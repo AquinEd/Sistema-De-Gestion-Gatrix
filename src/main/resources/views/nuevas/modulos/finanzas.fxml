@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.nuevos.FinanzasController"
+            fitToWidth="true" styleClass="page-scroll">
+    <content>
+        <VBox styleClass="page">
+            <HBox alignment="CENTER_LEFT">
+                <VBox>
+                    <Label text="Módulo de Finanzas" styleClass="page-title"/>
+                    <Label text="Pagos, caja e ingresos del negocio" styleClass="page-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Registrar Pago" onAction="#pago" styleClass="primary-btn"/>
+                <Region prefWidth="8"/>
+                <Button text="Cerrar Caja" onAction="#cierre" styleClass="secondary-btn"/>
+            </HBox>
+            <HBox spacing="9">
+                <Label text="Los filtros avanzados estarán disponibles junto a los reportes." styleClass="page-subtitle"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Filtros" onAction="#filtros" styleClass="secondary-btn"/>
+            </HBox>
+            <GridPane hgap="10">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="25"/>
+                    <ColumnConstraints percentWidth="25"/>
+                    <ColumnConstraints percentWidth="25"/>
+                    <ColumnConstraints percentWidth="25"/>
+                </columnConstraints>
+                <VBox styleClass="metric-card">
+                    <Label fx:id="mIngresos" text="S/ 0.00" styleClass="metric-value"/>
+                    <Label text="Ingresos" styleClass="metric-label"/>
+                </VBox>
+                <VBox GridPane.columnIndex="1" styleClass="metric-card">
+                    <Label fx:id="mPagos" text="0" styleClass="metric-value"/>
+                    <Label text="Pagos registrados" styleClass="metric-label"/>
+                </VBox>
+                <VBox GridPane.columnIndex="2" styleClass="metric-card">
+                    <Label fx:id="mEgresos" text="S/ 0.00" styleClass="metric-value"/>
+                    <Label text="Egresos" styleClass="metric-label"/>
+                </VBox>
+                <VBox GridPane.columnIndex="3" styleClass="metric-card">
+                    <Label fx:id="mCaja" text="S/ 0.00" styleClass="metric-value"/>
+                    <Label text="Caja actual" styleClass="metric-label"/>
+                </VBox>
+            </GridPane>
+            <VBox styleClass="card" spacing="10" minHeight="380">
+                <Label text="Movimientos recientes" styleClass="section-title"/>
+                <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colFecha" text="Fecha" prefWidth="145"/>
+                        <TableColumn fx:id="colConcepto" text="Concepto" prefWidth="210"/>
+                        <TableColumn fx:id="colCliente" text="Cliente" prefWidth="160"/>
+                        <TableColumn fx:id="colMetodo" text="Método" prefWidth="120"/>
+                        <TableColumn fx:id="colMonto" text="Monto" prefWidth="110"/>
+                        <TableColumn fx:id="colEstado" text="Estado" prefWidth="120"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

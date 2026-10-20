@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" styleClass="page-scroll" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/17.0.12" fx:controller="com.gatrix.sistemaGatrix.controller.nuevos.AtencionController">
+    <content>
+        <VBox styleClass="page">
+            <HBox alignment="CENTER_LEFT">
+                <VBox>
+                    <Label styleClass="page-title" text="Módulo de Atención" />
+                    <Label styleClass="page-subtitle" text="Gestión de clientes y órdenes de servicio" />
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button onAction="#nuevaAtencion" styleClass="primary-btn" text="+ Nueva Atención" />
+            </HBox>
+            <HBox spacing="9">
+                <TextField fx:id="buscar" promptText="Buscar cliente, placa o teléfono..." HBox.hgrow="ALWAYS" />
+                <Button onAction="#filtros" styleClass="secondary-btn" text="Filtros" />
+            </HBox>
+            <GridPane hgap="10">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="25" />
+                    <ColumnConstraints percentWidth="25" />
+                    <ColumnConstraints percentWidth="25" />
+                    <ColumnConstraints percentWidth="25" />
+                </columnConstraints>
+                <VBox styleClass="metric-card">
+                    <Label fx:id="mProgramadas" styleClass="metric-value" text="0" />
+                    <Label styleClass="metric-label" text="Órdenes programadas" />
+                </VBox>
+                <VBox styleClass="metric-card" GridPane.columnIndex="1">
+                    <Label fx:id="mClientes" styleClass="metric-value" text="0" />
+                    <Label styleClass="metric-label" text="Clientes atendidos" />
+                </VBox>
+                <VBox styleClass="metric-card" GridPane.columnIndex="2">
+                    <Label fx:id="mProceso" styleClass="metric-value" text="0" />
+                    <Label styleClass="metric-label" text="Servicios en proceso" />
+                </VBox>
+                <VBox styleClass="metric-card" GridPane.columnIndex="3">
+                    <Label fx:id="mCompletados" styleClass="metric-value" text="0" />
+                    <Label styleClass="metric-label" text="Servicios completados" />
+                </VBox>
+            <rowConstraints>
+               <RowConstraints />
+            </rowConstraints>
+            </GridPane>
+            <VBox minHeight="360" spacing="10" styleClass="card">
+                <HBox alignment="CENTER_LEFT">
+                    <Label styleClass="section-title" text="Atenciones" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Button fx:id="btnEditar" disable="true" onAction="#editar" styleClass="secondary-btn" text="Editar" />
+                    <Region prefWidth="7" />
+                    <Button fx:id="btnFinalizar" disable="true" onAction="#finalizar" styleClass="primary-btn,success-btn" text="Finalizar servicio" />
+                </HBox>
+                <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colCliente" prefWidth="180" text="Cliente" />
+                        <TableColumn fx:id="colVehiculo" prefWidth="180" text="Vehículo" />
+                        <TableColumn fx:id="colServicio" prefWidth="180" text="Servicio" />
+                        <TableColumn fx:id="colHora" prefWidth="110" text="Hora" />
+                        <TableColumn fx:id="colEstado" prefWidth="140" text="Estado" />
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

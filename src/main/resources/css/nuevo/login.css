@@ -1,0 +1,118 @@
+/* ---------- LOGIN ---------- */
+
+.login-left {
+    -fx-background-color: linear-gradient(to bottom right, #0b2a5b, #0a4b8d);
+}
+
+.login-brand-pane {
+    -fx-padding: 42 28 26 28;
+}
+
+.login-brand-title {
+    -fx-text-fill: white;
+    -fx-font-size: 29px;
+    -fx-font-weight: bold;
+}
+
+.login-brand-subtitle {
+    -fx-text-fill: rgba(255,255,255,0.68);
+    -fx-font-size: 15px;
+}
+
+.login-version {
+    -fx-text-fill: rgba(255,255,255,0.58);
+    -fx-font-size: 12px;
+}
+
+.login-form-wrap {
+    -fx-padding: 32 54 32 54;
+}
+
+.login-card {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 18;
+    -fx-padding: 28;
+    -fx-effect: dropshadow(gaussian, rgba(31,45,61,0.10), 18, 0, 0, 7);
+}
+
+.login-kicker {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #75869a;
+}
+
+.login-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #102b54;
+}
+
+.login-description {
+    -fx-text-fill: #7a889b;
+    -fx-font-size: 15px;
+    -fx-padding: 0 0 20 0;
+}
+
+.input-wrap {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #d8e0ea;
+    -fx-border-radius: 10;
+    -fx-padding: 0 10 0 10;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.inner-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-effect: null;
+    -fx-padding: 9 4 9 4;
+    -fx-faint-focus-color: transparent;
+    -fx-focus-color: transparent;
+}
+
+.remember-check {
+    -fx-font-size: 13px;
+    -fx-text-fill: #33485f;
+}
+
+.login-submit {
+    -fx-font-size: 15px;
+    -fx-padding: 10;
+    -fx-background-radius: 12;
+}
+
+.splash-caption {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0b2a5b;
+}
+
+.splash-subtitle {
+    -fx-text-fill: #7a889b;
+    -fx-font-size: 15px;
+}
+
+.splash-ring-primary {
+    -fx-fill: transparent;
+    -fx-stroke: #1676e8;
+    -fx-stroke-width: 4;
+    -fx-opacity: 0.7;
+}
+
+.splash-ring-secondary {
+    -fx-fill: transparent;
+    -fx-stroke: #0b2a5b;
+    -fx-stroke-width: 3;
+    -fx-opacity: 0.5;
+}
+
+.splash-logo-circle {
+    -fx-fill: white;
+    -fx-stroke: #d8e2ed;
+    -fx-stroke-width: 2;
+}

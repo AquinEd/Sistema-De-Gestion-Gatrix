@@ -1,0 +1,86 @@
+/* ---------- FORMULARIOS Y VENTANAS MODALES ---------- */
+
+.form-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #24374e;
+}
+
+.dialog-overlay {
+    -fx-background-color: rgba(31,41,55,0.42);
+    -fx-padding: 36;
+}
+
+.dialog-card {
+    -fx-background-color: white;
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(226,232,240,0.95);
+    -fx-border-radius: 20;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.28), 30, 0, 0, 12);
+    -fx-max-width: 760;
+}
+
+.dialog-title {
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #12223a;
+}
+
+.dialog-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #7a889b;
+}
+
+.dialog-header {
+    -fx-padding: 18 20 10 20;
+}
+
+.dialog-body {
+    -fx-padding: 18 20 18 20;
+}
+
+.dialog-footer {
+    -fx-padding: 12 20 16 20;
+}
+
+.dialog-card-padding {
+    -fx-padding: 22;
+}
+
+.dialog-balance {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #12223a;
+}
+
+.profile-role {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #12223a;
+}
+
+.service-list {
+    -fx-pref-height: 150;
+}
+
+.service-list .list-cell {
+    -fx-padding: 9 12 9 12;
+    -fx-font-size: 14px;
+}
+
+.service-list .list-cell:hover {
+    -fx-background-color: #f1f6fc;
+}
+
+.dialog-card .scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.dialog-card .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.dialog-table {
+    -fx-min-height: 320;
+}

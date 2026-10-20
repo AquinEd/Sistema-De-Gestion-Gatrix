@@ -1,0 +1,163 @@
+/* ---------- ESTRUCTURA DE MÓDULOS ---------- */
+
+.sidebar {
+    -fx-background-color: linear-gradient(to bottom, #08366e, #0876c9);
+    -fx-padding: 20 14 17 14;
+    -fx-pref-width: 220;
+    -fx-min-width: 220;
+}
+
+.brand-title {
+    -fx-text-fill: white;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.brand-sub {
+    -fx-text-fill: rgba(255,255,255,0.68);
+    -fx-font-size: 12px;
+}
+
+.nav-btn {
+    -fx-background-color: rgba(8,48,99,0.42);
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 13;
+    -fx-border-color: rgba(255,255,255,0.18);
+    -fx-border-radius: 13;
+    -fx-padding: 12 14 12 14;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.nav-btn:hover {
+    -fx-background-color: rgba(255,255,255,0.14);
+}
+
+.nav-active {
+    -fx-background-color: linear-gradient(to right, #2d7fd4, #1493ff);
+    -fx-border-color: rgba(255,255,255,0.35);
+}
+
+.shell-top {
+    -fx-background-color: #ffffff;
+    -fx-padding: 12 22 12 22;
+    -fx-border-color: transparent transparent #e9edf3 transparent;
+}
+
+.page-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-padding: 0;
+}
+
+.page-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.page {
+    -fx-padding: 22 24 28 24;
+    -fx-spacing: 16;
+    -fx-background-color: #f5f7fb;
+}
+
+.page-title {
+    -fx-font-size: 31px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #12223a;
+}
+
+.page-subtitle {
+    -fx-font-size: 15px;
+    -fx-text-fill: #7a889b;
+}
+
+.section-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #172a45;
+}
+
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 16;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(31,45,61,0.08), 12, 0, 0, 4);
+}
+
+.card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(31,45,61,0.13), 16, 0, 0, 6);
+}
+
+.metric-card {
+    -fx-background-color: white;
+    -fx-background-radius: 15;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 15;
+    -fx-padding: 14;
+    -fx-min-height: 92;
+    -fx-effect: dropshadow(gaussian, rgba(31,45,61,0.065), 8, 0, 0, 3);
+}
+
+.metric-value {
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #12223a;
+}
+
+.metric-label {
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #7a889b;
+}
+
+.table-view {
+    -fx-background-color: transparent;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 11;
+    -fx-background-radius: 11;
+    -fx-font-size: 13px;
+    -fx-selection-bar: #eaf3ff;
+    -fx-selection-bar-non-focused: #eef4fb;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #f2f5f9;
+    -fx-background-radius: 10 10 0 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-padding: 9 7 9 7;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #42536a;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #edf1f5 transparent;
+    -fx-cell-size: 43px;
+}
+
+.empty-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5c6e84;
+}
+
+.empty-sub {
+    -fx-font-size: 12px;
+    -fx-text-fill: #98a4b3;
+}
+
+.module-hero-icon {
+    -fx-background-color: #f2f7fd;
+    -fx-background-radius: 40;
+    -fx-padding: 12;
+}

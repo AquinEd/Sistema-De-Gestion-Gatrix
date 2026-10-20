@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.nuevos.LoginController"
+            styleClass="app-bg">
+    <top>
+        <HBox fx:id="titleBar" styleClass="titlebar" alignment="CENTER_LEFT">
+            <Label text="Gatrix Desktop  •  Sistema de Gestión Interna" styleClass="titlebar-text"/>
+            <Region HBox.hgrow="ALWAYS"/><Button text="—" onAction="#minimizar" styleClass="window-btn"/>
+            <Button text="□" onAction="#maximizar" styleClass="window-btn"/>
+            <Button text="×" onAction="#cerrar" styleClass="window-btn,window-close"/>
+        </HBox>
+    </top>
+    <center>
+        <HBox>
+            <VBox prefWidth="360" minWidth="330" styleClass="login-left,login-brand-pane" alignment="TOP_CENTER" spacing="10">
+                <StackPane prefWidth="128" prefHeight="128" styleClass="logo-frame,logo-frame-large">
+                    <Circle radius="59" styleClass="logo-circle-white"/>
+                    <ImageView fitWidth="110" fitHeight="110" preserveRatio="false" smooth="true">
+                        <image>
+                            <Image url="@../../images/nueva/logo.jpeg"/>
+                        </image>
+                        <clip>
+                            <Circle centerX="55" centerY="55" radius="55"/>
+                        </clip>
+                    </ImageView>
+                </StackPane>
+                <Label text="Gatrix" styleClass="login-brand-title"/>
+                <Label text="Sistema interno" styleClass="login-brand-subtitle"/>
+                <Region VBox.vgrow="ALWAYS"/>
+                <Separator styleClass="separator-soft"/>
+                <Label text="v1.0  •  Gestión interna" styleClass="login-version"/>
+            </VBox>
+            <StackPane HBox.hgrow="ALWAYS" styleClass="login-form-wrap">
+                <VBox maxWidth="540" styleClass="login-card" spacing="8">
+                    <Label text="BIENVENIDO" styleClass="login-kicker"/>
+                    <Label text="Inicia sesión" styleClass="login-title"/>
+                    <Label text="Ingresa tus credenciales de personal." styleClass="login-description"/>
+                    <Label text="Usuario" styleClass="form-label"/>
+                    <HBox styleClass="input-wrap" prefHeight="47">
+                        <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
+                            <image>
+                                <Image url="@../../images/icons/gatrix/user-gray.png"/>
+                            </image>
+                        </ImageView>
+                        <TextField fx:id="txtUsuario" promptText="Ingresa tu usuario" styleClass="inner-field" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <Label fx:id="errorUsuario" styleClass="error-text" minHeight="18"/>
+                    <Label text="Contraseña" styleClass="form-label"/>
+                    <HBox styleClass="input-wrap" prefHeight="47">
+                        <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
+                            <image>
+                                <Image url="@../../images/icons/gatrix/lock-gray.png"/>
+                            </image>
+                        </ImageView>
+                        <StackPane HBox.hgrow="ALWAYS">
+                            <PasswordField fx:id="txtPassword" promptText="Ingresa tu contraseña" styleClass="inner-field"/>
+                            <TextField fx:id="txtPasswordVisible" promptText="Ingresa tu contraseña" styleClass="inner-field" visible="false" managed="false"/>
+                            <Button fx:id="btnOjo" onAction="#togglePassword" styleClass="icon-btn" StackPane.alignment="CENTER_RIGHT">
+                                <graphic>
+                                    <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
+                                        <image>
+                                            <Image url="@../../images/icons/gatrix/eye-closed-gray.png"/>
+                                        </image>
+                                    </ImageView>
+                                </graphic>
+                            </Button>
+                        </StackPane>
+                    </HBox>
+                    <Label fx:id="errorPassword" styleClass="error-text" minHeight="18"/>
+                    <CheckBox text="Recordarme" styleClass="remember-check"/>
+                    <Button text="Ingresar al sistema" onAction="#ingresar" styleClass="primary-btn,login-submit" maxWidth="Infinity" prefHeight="46"/>
+                    <Label text="Acceso exclusivo para personal autorizado" styleClass="muted" alignment="CENTER" maxWidth="Infinity"/>
+                    <Label fx:id="mensajeExito" styleClass="success-text" alignment="CENTER" maxWidth="Infinity" minHeight="22"/>
+                </VBox>
+            </StackPane>
+        </HBox>
+    </center>
+</BorderPane>
