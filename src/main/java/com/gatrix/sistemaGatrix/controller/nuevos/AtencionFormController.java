@@ -9,6 +9,8 @@ import com.gatrix.sistemaGatrix.model.service.AtencionService;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoService;
 import com.gatrix.sistemaGatrix.model.service.ServicioService;
 import com.gatrix.sistemaGatrix.util.Animator;
+import com.gatrix.sistemaGatrix.util.FormValidator;
+import com.gatrix.sistemaGatrix.util.ValidationUtils;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -37,8 +39,8 @@ public class AtencionFormController implements DialogController {
     private final EmpleadoService empleadoService;
     private final AtencionService atencionService;
 
-    @FXML private Label titulo,error;
-    @FXML private TextField cliente,telefono,documento,placa,vehiculo,hora;
+    @FXML private Label titulo, error;
+    @FXML private TextField cliente, telefono, documento, placa, vehiculo, hora, correo;
     @FXML private ComboBox<TipoDocumento> tipoDocumento;
     @FXML private ComboBox<Empleado> operario;
     @FXML private ListView<Servicio> servicios;
@@ -48,11 +50,12 @@ public class AtencionFormController implements DialogController {
     private OrdenAtencion editando;
     private Runnable onSaved;
 
-    @FXML public void initialize(){
+    @FXML public void initialize() {
         tipoDocumento.getItems().setAll(TipoDocumento.values());
         servicios.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         cargarServicios();
         cargarOperarios();
+        setupValidation();
     }
 
     private void cargarServicios() {
@@ -82,6 +85,53 @@ public class AtencionFormController implements DialogController {
             configurarCeldaOperario(operario);
         } catch (Exception e) {
             error.setText("No se pudieron cargar los operarios.");
+        }
+    }
+
+    private void setupValidation() {
+        ValidationUtils.applyPlacaMask(placa);
+        ValidationUtils.applyTelefonoMask(telefono);
+
+        tipoDocumento.valueProperty().addListener((obs, old, nuevo) -> {
+            actualizarMascaraDocumento(nuevo);
+            FormValidator.validateFields(documento);
+        });
+
+        FormValidator.validateOnBlur(cliente, "Cliente", FormValidator.notEmpty());
+        FormValidator.validateOnBlur(tipoDocumento, "Tipo de documento", FormValidator.selected());
+        FormValidator.validateOnBlur(placa, "Placa", FormValidator.notEmpty());
+        FormValidator.validateOnBlur(vehiculo, "Marca/Modelo", FormValidator.notEmpty());
+        FormValidator.validateOnBlur(operario, "Operario", FormValidator.selected());
+        FormValidator.validateOnBlur(servicios, "Servicios", FormValidator.selectionNotEmpty());
+
+        FormValidator.validateOnInput(documento, "Nro. Documento",
+                FormValidator.documentoSegunTipo(tipoDocumento));
+
+        FormValidator.validateOnInput(telefono, "Teléfono", FormValidator.telefono());
+
+        FormValidator.validateOptional(correo, "Correo", FormValidator.email());
+        FormValidator.validateOptional(observaciones, "Observaciones", c -> true);
+
+        FormValidator.validateOnSubmit(hora, "Fecha/Hora", tf -> {
+            if (tf.getText().isBlank()) return true;
+            try {
+                LocalDateTime.parse(tf.getText().trim(), FECHA_HORA);
+                return true;
+            } catch (DateTimeParseException e) {
+                return false;
+            }
+        });
+    }
+
+    private void actualizarMascaraDocumento(TipoDocumento tipo) {
+        if (tipo == null) return;
+
+        documento.clear();
+
+        switch (tipo) {
+            case DNI -> ValidationUtils.applyDniMask(documento);
+            case RUC -> ValidationUtils.applyRucMask(documento);
+            case CE -> ValidationUtils.applyCeMask(documento);
         }
     }
 
@@ -132,9 +182,21 @@ public class AtencionFormController implements DialogController {
     @FXML private void guardar(){
         error.setText("");
 
-        try {
-            validarCampos();
+        FormValidator.ValidationResult result = FormValidator.validateAll();
+        if (!result.isValid()) {
+            result.showErrors();
+            error.setText("Corrige los campos marcados en rojo antes de guardar.");
+            Animator.shake(error);
+            return;
+        }
 
+        if (result.hasWarnings()) {
+            for (FormValidator.FieldError w : result.getWarnings()) {
+                System.out.println("Warning en " + w.fieldName() + ": " + w.message());
+            }
+        }
+
+        try {
             List<Servicio> serviciosSeleccionados = new ArrayList<>(
                     servicios.getSelectionModel().getSelectedItems()
             );
@@ -153,6 +215,7 @@ public class AtencionFormController implements DialogController {
                     operario.getValue(),
                     serviciosSeleccionados,
                     observaciones.getText().trim()
+                    // Nota: correo no se pasa al service actual; se requiere actualizar AtencionService
             );
 
             if (onSaved != null) {
@@ -167,6 +230,7 @@ public class AtencionFormController implements DialogController {
         }
     }
 
+    @Deprecated
     private void validarCampos() {
         if (cliente.getText().isBlank()
                 || tipoDocumento.getValue() == null

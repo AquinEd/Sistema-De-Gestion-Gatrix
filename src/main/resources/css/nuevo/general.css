@@ -168,6 +168,41 @@
     -fx-border-width: 1 0 0 0;
 }
 
+/* ---------- VALIDACIÓN DE FORMULARIOS ---------- */
+
+.field-error {
+    -fx-border-color: #d83e45;
+    -fx-border-width: 2;
+    -fx-background-color: #fef2f2;
+}
+
+.field-error:focus {
+    -fx-focus-color: #d83e45;
+    -fx-faint-focus-color: rgba(216,62,69,0.14);
+}
+
+.field-valid {
+    -fx-border-color: #20a464;
+    -fx-border-width: 2;
+    -fx-background-color: #f0fdf4;
+}
+
+.field-valid:focus {
+    -fx-focus-color: #20a464;
+    -fx-faint-focus-color: rgba(32,164,100,0.14);
+}
+
+.field-warning {
+    -fx-border-color: #f59e0b;
+    -fx-border-width: 2;
+    -fx-background-color: #fffbeb;
+}
+
+.field-warning:focus {
+    -fx-focus-color: #f59e0b;
+    -fx-faint-focus-color: rgba(245,158,11,0.14);
+}
+
 /* ---------- IDENTIDAD VISUAL ---------- */
 
 .logo-frame {

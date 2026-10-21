@@ -1,70 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.effect.*?>
 <?import javafx.scene.layout.*?>
 
-<StackPane xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="com.gatrix.sistemaGatrix.controller.nuevos.AtencionFormController"
-           styleClass="dialog-overlay">
-    <VBox maxWidth="760" maxHeight="700" styleClass="dialog-card">
+<StackPane styleClass="dialog-overlay" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gatrix.sistemaGatrix.controller.nuevos.AtencionFormController">
+    <VBox maxHeight="700" maxWidth="760" styleClass="dialog-card">
         <HBox alignment="CENTER_LEFT" styleClass="dialog-header">
             <VBox>
-                <Label fx:id="titulo" text="Nueva atención" styleClass="dialog-title"/>
-                <Label text="Registra el cliente, vehículo, operario y uno o más servicios."
-                       styleClass="dialog-subtitle"/>
+                <Label fx:id="titulo" styleClass="dialog-title" text="Nueva atención" />
+                <Label styleClass="dialog-subtitle" text="Registra el cliente, vehículo, operario y uno o más servicios." />
             </VBox>
         </HBox>
-        <Separator/>
+        <Separator />
         <ScrollPane fitToWidth="true" styleClass="page-scroll" VBox.vgrow="ALWAYS">
             <content>
-                <GridPane hgap="12" vgap="10" styleClass="dialog-body">
+                <GridPane hgap="12" styleClass="dialog-body" vgap="10">
                     <columnConstraints>
-                        <ColumnConstraints percentWidth="50"/>
-                        <ColumnConstraints percentWidth="50"/>
+                        <ColumnConstraints percentWidth="50" />
+                        <ColumnConstraints percentWidth="50" />
                     </columnConstraints>
 
-                    <Label text="Cliente *" styleClass="form-label"/>
-                    <Label text="Teléfono" GridPane.columnIndex="1" styleClass="form-label"/>
-                    <TextField fx:id="cliente" GridPane.rowIndex="1"/>
-                    <TextField fx:id="telefono" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    <Label styleClass="form-label" text="Cliente *" />
+                    <Label styleClass="form-label" text="Teléfono" GridPane.columnIndex="1" />
+                    <TextField fx:id="cliente" GridPane.rowIndex="1" />
+                    <TextField fx:id="telefono" promptText="e.j 987652324" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                    <Label text="Tipo de documento *" GridPane.rowIndex="2" styleClass="form-label"/>
-                    <Label text="Nro. de documento *" GridPane.columnIndex="1" GridPane.rowIndex="2"
-                           styleClass="form-label"/>
-                    <ComboBox fx:id="tipoDocumento" GridPane.rowIndex="3" maxWidth="Infinity"/>
-                    <TextField fx:id="documento" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                    <Label styleClass="form-label" text="Tipo de documento *" GridPane.rowIndex="2" />
+                    <Label styleClass="form-label" text="Nro. de documento *" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                    <ComboBox fx:id="tipoDocumento" maxWidth="Infinity" GridPane.rowIndex="3" />
+                    <TextField fx:id="documento" promptText="dni, ruc, ce" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
-                    <Label text="Placa *" GridPane.rowIndex="4" styleClass="form-label"/>
-                    <Label text="Marca / modelo *" GridPane.columnIndex="1" GridPane.rowIndex="4"
-                           styleClass="form-label"/>
-                    <TextField fx:id="placa" GridPane.rowIndex="5"/>
-                    <TextField fx:id="vehiculo" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                    <Label styleClass="form-label" text="Correo" GridPane.rowIndex="4" />
+                    <TextField fx:id="correo" promptText="abc@def.com" GridPane.columnIndex="0" GridPane.rowIndex="5" />
 
-                    <Label text="Operario *" GridPane.rowIndex="6" styleClass="form-label"/>
-                    <Label text="Fecha / hora" GridPane.columnIndex="1" GridPane.rowIndex="6"
-                           styleClass="form-label"/>
-                    <ComboBox fx:id="operario" GridPane.rowIndex="7" maxWidth="Infinity"/>
-                    <TextField fx:id="hora" GridPane.columnIndex="1" GridPane.rowIndex="7"
-                               promptText="dd/MM/yyyy HH:mm"/>
+                    <Label styleClass="form-label" text="Placa *" GridPane.rowIndex="7" />
+                    <Label styleClass="form-label" text="Marca *" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                    <TextField fx:id="placa" promptText="ABC-123" GridPane.rowIndex="8" />
+                    <TextField fx:id="vehiculo" promptText="Mitsubishi, Toyota, Dodge ..." GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
-                    <Label text="Servicios * (Ctrl + clic para seleccionar varios)" GridPane.rowIndex="8" GridPane.columnSpan="2"
-                           styleClass="form-label"/>
-                    <ListView fx:id="servicios" GridPane.rowIndex="9" GridPane.columnSpan="2"
-                              styleClass="service-list"/>
+                    <Label styleClass="form-label" text="Operario *" GridPane.rowIndex="14" />
+                    <Label styleClass="form-label" text="Fecha y Hora de Ingreso *" GridPane.columnIndex="1" GridPane.rowIndex="14" />
+                    <ComboBox fx:id="operario" maxWidth="Infinity" GridPane.rowIndex="15" />
+                    <TextField fx:id="hora" editable="false" promptText="dd/MM/yyyy HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="15" />
 
-                    <Label text="Observaciones" GridPane.rowIndex="10" GridPane.columnSpan="2"
-                           styleClass="form-label"/>
-                    <TextArea fx:id="observaciones" GridPane.rowIndex="11" GridPane.columnSpan="2"
-                              prefRowCount="3" wrapText="true"/>
-                    <Label fx:id="error" GridPane.rowIndex="12" GridPane.columnSpan="2"
-                           styleClass="error-text"/>
+                    <Label styleClass="form-label" text="Servicios * (Ctrl + clic para seleccionar varios)" GridPane.columnSpan="2" GridPane.rowIndex="18" />
+                    <ListView fx:id="servicios" styleClass="service-list" GridPane.columnSpan="2" GridPane.rowIndex="19">
+                        <cursor>
+                            <Cursor fx:constant="HAND" />
+                        </cursor>
+                        <effect>
+                     <Glow />
+                        </effect>
+                    </ListView>
+
+                    <Label styleClass="form-label" text="Observaciones" GridPane.columnSpan="2" GridPane.rowIndex="20" />
+                    <TextArea fx:id="observaciones" prefRowCount="3" wrapText="true" GridPane.columnSpan="2" GridPane.rowIndex="21" />
+                    <Label fx:id="error" styleClass="error-text" GridPane.columnSpan="2" GridPane.rowIndex="22" />
+
+                    <Separator prefWidth="200.0" GridPane.columnSpan="2" GridPane.rowIndex="6" />
+
+                    <Separator prefWidth="200.0" GridPane.columnSpan="2" GridPane.rowIndex="13" />
+
+                    <TextField promptText="Eclipse, Corolla, RAM 700 ..." GridPane.rowIndex="10" />
+                    <Label styleClass="form-label" text="Modelo" GridPane.rowIndex="9" />
+                    <TextField promptText="Negro, Blanco, Rojo ..." GridPane.columnIndex="1" GridPane.rowIndex="10" />
+
+                    <Label styleClass="form-label" text="Color" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                    <TextField promptText="Sedan, Camioneta ..." GridPane.rowIndex="12" />
+
+                    <Label styleClass="form-label" text="Tipo de vehiculo" GridPane.rowIndex="11" />
+                    <Label styleClass="form-label" text="Fecha de entrega *" GridPane.rowIndex="16" />
+
+                    <DatePicker prefHeight="25.0" prefWidth="230.0" GridPane.rowIndex="17" />
+                    <Label styleClass="form-label" text="Hora de entrega *" GridPane.columnIndex="1" GridPane.rowIndex="16" />
+                    <TextField promptText="HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="17" />
                 </GridPane>
             </content>
         </ScrollPane>
-        <Separator/>
+        <Separator />
         <HBox alignment="CENTER_RIGHT" spacing="9" styleClass="dialog-footer">
-            <Button text="Cancelar" onAction="#cancelar" styleClass="secondary-btn"/>
-            <Button text="Guardar" onAction="#guardar" styleClass="primary-btn"/>
+            <Button onAction="#cancelar" styleClass="secondary-btn" text="Cancelar" />
+            <Button onAction="#guardar" styleClass="primary-btn" text="Guardar" />
         </HBox>
     </VBox>
 </StackPane>
