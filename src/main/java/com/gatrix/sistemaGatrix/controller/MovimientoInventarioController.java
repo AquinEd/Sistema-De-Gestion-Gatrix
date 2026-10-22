@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.controller.nuevos;
+package com.gatrix.sistemaGatrix.controller;
 
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.entity.TipoMovimiento;

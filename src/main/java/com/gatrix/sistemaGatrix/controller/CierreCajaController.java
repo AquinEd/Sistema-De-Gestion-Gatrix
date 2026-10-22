@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.controller.nuevos;
+package com.gatrix.sistemaGatrix.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;

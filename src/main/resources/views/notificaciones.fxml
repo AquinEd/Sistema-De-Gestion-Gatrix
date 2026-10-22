@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.NotificacionesController"
+           styleClass="dialog-overlay">
+    <VBox maxWidth="520" styleClass="dialog-card,dialog-card-padding" spacing="14">
+        <Label text="Notificaciones" styleClass="dialog-title"/>
+        <Label fx:id="mensaje" wrapText="true" styleClass="dialog-subtitle"/>
+        <HBox alignment="CENTER_RIGHT">
+            <Button text="Cerrar" onAction="#cerrar" styleClass="secondary-btn"/>
+        </HBox>
+    </VBox>
+</StackPane>

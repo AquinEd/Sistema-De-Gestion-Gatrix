@@ -1,6 +1,6 @@
 package com.gatrix.sistemaGatrix.util;
 
-import com.gatrix.sistemaGatrix.controller.nuevos.DialogController;
+import com.gatrix.sistemaGatrix.controller.DialogController;
 import java.util.function.Consumer;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;

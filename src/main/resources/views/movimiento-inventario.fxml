@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.MovimientoInventarioController"
+           styleClass="dialog-overlay">
+    <VBox maxWidth="620" styleClass="dialog-card">
+        <VBox spacing="4" styleClass="dialog-header">
+            <Label text="Registrar movimiento" styleClass="dialog-title"/>
+            <Label text="Entrada, salida o ajuste de inventario." styleClass="dialog-subtitle"/>
+        </VBox>
+        <Separator/>
+        <GridPane hgap="12" vgap="10" styleClass="dialog-body">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50"/>
+                <ColumnConstraints percentWidth="50"/>
+            </columnConstraints>
+            <Label text="Tipo *" styleClass="form-label"/>
+            <Label text="Cantidad *" GridPane.columnIndex="1" styleClass="form-label"/>
+            <ComboBox fx:id="tipo" GridPane.rowIndex="1" maxWidth="Infinity"/>
+            <TextField fx:id="cantidad" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+            <Label text="Producto *" GridPane.rowIndex="2" GridPane.columnSpan="2" styleClass="form-label"/>
+            <ComboBox fx:id="producto" GridPane.rowIndex="3" GridPane.columnSpan="2" maxWidth="Infinity"/>
+            <Label text="Motivo" GridPane.rowIndex="4" GridPane.columnSpan="2" styleClass="form-label"/>
+            <TextArea fx:id="motivo" GridPane.rowIndex="5" GridPane.columnSpan="2" prefRowCount="3"/>
+            <Label fx:id="error" GridPane.rowIndex="6" GridPane.columnSpan="2" styleClass="error-text"/>
+        </GridPane>
+        <Separator/>
+        <HBox alignment="CENTER_RIGHT" spacing="9" styleClass="dialog-footer">
+            <Button text="Cancelar" onAction="#cancelar" styleClass="secondary-btn"/>
+            <Button text="Registrar" onAction="#guardar" styleClass="primary-btn,success-btn"/>
+        </HBox>
+    </VBox>
+</StackPane>

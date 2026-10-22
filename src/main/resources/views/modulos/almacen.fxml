@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.AlmacenController"
+            fitToWidth="true" styleClass="page-scroll">
+    <content>
+        <VBox styleClass="page">
+            <HBox alignment="CENTER_LEFT">
+                <VBox>
+                    <Label text="Módulo de Almacén" styleClass="page-title"/>
+                    <Label text="Control de inventario, productos y stock" styleClass="page-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="+ Nuevo Producto" onAction="#nuevo" styleClass="primary-btn,success-btn"/>
+                <Region prefWidth="8"/>
+                <Button text="Registrar Movimiento" onAction="#movimiento" styleClass="secondary-btn"/>
+            </HBox>
+            <HBox spacing="9">
+                <TextField fx:id="buscar" promptText="Buscar producto..." HBox.hgrow="ALWAYS"/>
+                <Button text="Filtros" onAction="#filtros" styleClass="secondary-btn"/>
+            </HBox>
+            <GridPane hgap="10">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="25"/>
+                    <ColumnConstraints percentWidth="25"/>
+                    <ColumnConstraints percentWidth="25"/>
+                    <ColumnConstraints percentWidth="25"/>
+                </columnConstraints><VBox styleClass="metric-card">
+                <Label fx:id="mProductos" text="0" styleClass="metric-value"/>
+                <Label text="Productos registrados" styleClass="metric-label"/>
+            </VBox>
+                <VBox GridPane.columnIndex="1" styleClass="metric-card">
+                    <Label fx:id="mBajo" text="0" styleClass="metric-value"/>
+                    <Label text="Stock bajo" styleClass="metric-label"/>
+                </VBox>
+                <VBox GridPane.columnIndex="2" styleClass="metric-card">
+                    <Label fx:id="mMovimientos" text="0" styleClass="metric-value"/>
+                    <Label text="Movimientos" styleClass="metric-label"/>
+                </VBox><VBox GridPane.columnIndex="3" styleClass="metric-card">
+                <Label fx:id="mCategorias" text="0" styleClass="metric-value"/>
+                <Label text="Categorías activas" styleClass="metric-label"/>
+            </VBox>
+            </GridPane>
+            <VBox styleClass="card" spacing="10" minHeight="360">
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Inventario de productos" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnEditar" text="Editar" disable="true" onAction="#editar" styleClass="secondary-btn"/>
+                    <Region prefWidth="7"/>
+                    <Button fx:id="btnHistorial" text="Historial" disable="true" onAction="#historial" styleClass="secondary-btn"/>
+                </HBox>
+                <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colProducto" text="Producto" prefWidth="220"/>
+                        <TableColumn fx:id="colCategoria" text="Categoría" prefWidth="150"/>
+                        <TableColumn fx:id="colStock" text="Stock" prefWidth="90"/>
+                        <TableColumn fx:id="colMinimo" text="Mínimo" prefWidth="90"/>
+                        <TableColumn fx:id="colCosto" text="Costo" prefWidth="110"/>
+                        <TableColumn fx:id="colEstado" text="Estado" prefWidth="130"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

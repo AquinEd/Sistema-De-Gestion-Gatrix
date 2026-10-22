@@ -307,6 +307,30 @@ EXECUTE FUNCTION fn_validar_roles_orden();
 
 COMMIT;
 
+CREATE OR REPLACE FUNCTION fn_validar_fecha_ingreso_orden()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.fecha_hora_ingreso < (NOW() - INTERVAL '1 minute') THEN
+        RAISE EXCEPTION 
+            'No se puede registrar una orden de atención con una fecha y hora pasada (Proporcionado: %, Actual: %).', 
+            NEW.fecha_hora_ingreso, NOW();
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_orden_validar_ingreso ON orden_atencion;
+CREATE TRIGGER trg_orden_validar_ingreso
+BEFORE INSERT
+ON orden_atencion
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_fecha_ingreso_orden();
+
+-----(INSERTS)-----
+
 INSERT INTO empleado (dni, nombres, apellidos, cargo, activo)
 VALUES ('12345678', 'Carlos', 'Gomez', 'ADMINISTRADOR', TRUE);
 

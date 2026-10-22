@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.gatrix.sistemaGatrix.controller.PagoFormController"
+           styleClass="dialog-overlay">
+    <VBox maxWidth="650" styleClass="dialog-card">
+        <VBox spacing="4" styleClass="dialog-header">
+            <Label text="Registrar pago" styleClass="dialog-title"/>
+            <Label text="Selecciona una orden finalizada y registra su método de pago."
+                   styleClass="dialog-subtitle"/>
+        </VBox>
+        <Separator/>
+        <GridPane hgap="12" vgap="10" styleClass="dialog-body">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50"/>
+                <ColumnConstraints percentWidth="50"/>
+            </columnConstraints>
+
+            <Label text="Orden de atención *" styleClass="form-label"/>
+            <Label text="Cliente" GridPane.columnIndex="1" styleClass="form-label"/>
+            <ComboBox fx:id="orden" GridPane.rowIndex="1" maxWidth="Infinity"/>
+            <TextField fx:id="cliente" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                       editable="false"/>
+
+            <Label text="Método *" GridPane.rowIndex="2" styleClass="form-label"/>
+            <Label text="Monto" GridPane.columnIndex="1" GridPane.rowIndex="2"
+                   styleClass="form-label"/>
+            <ComboBox fx:id="metodo" GridPane.rowIndex="3" maxWidth="Infinity"/>
+            <TextField fx:id="monto" GridPane.columnIndex="1" GridPane.rowIndex="3"
+                       editable="false"/>
+
+            <Label text="Nro. de operación" GridPane.rowIndex="4" GridPane.columnSpan="2"
+                   styleClass="form-label"/>
+            <TextField fx:id="nroOperacion" GridPane.rowIndex="5" GridPane.columnSpan="2"
+                       promptText="Opcional para pagos en efectivo"/>
+
+            <Label fx:id="error" GridPane.rowIndex="6" GridPane.columnSpan="2"
+                   styleClass="error-text"/>
+        </GridPane>
+        <Separator/>
+        <HBox alignment="CENTER_RIGHT" spacing="9" styleClass="dialog-footer">
+            <Button text="Cancelar" onAction="#cancelar" styleClass="secondary-btn"/>
+            <Button text="Registrar pago" onAction="#guardar" styleClass="primary-btn"/>
+        </HBox>
+    </VBox>
+</StackPane>

@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.controller.nuevos;
+package com.gatrix.sistemaGatrix.controller;
 
 import com.gatrix.sistemaGatrix.model.entity.DetalleOrden;
 import com.gatrix.sistemaGatrix.model.entity.Empleado;
