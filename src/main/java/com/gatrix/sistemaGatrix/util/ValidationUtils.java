@@ -22,6 +22,7 @@ public final class ValidationUtils {
     private static final Pattern NUMERIC_PATTERN = Pattern.compile("^[0-9]+$");
     private static final Pattern DECIMAL_PATTERN = Pattern.compile("^[0-9]+(\\.[0-9]{1,2})?$");
     public static final DateTimeFormatter FECHA_HORA_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    public static final DateTimeFormatter HORA_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     public static boolean isValidDni(String value) {
         return value != null && DNI_PATTERN.matcher(value).matches();

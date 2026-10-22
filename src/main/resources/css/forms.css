@@ -61,15 +61,34 @@
 
 .service-list {
     -fx-pref-height: 150;
+    -fx-background-color: white;
+    -fx-background-radius: 11;
+    -fx-border-color: #d8e0ea;
+    -fx-border-radius: 11;
 }
 
 .service-list .list-cell {
     -fx-padding: 9 12 9 12;
     -fx-font-size: 14px;
+    -fx-text-fill: #24374e;
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
 }
 
-.service-list .list-cell:hover {
+.service-list .list-cell:filled:hover {
     -fx-background-color: #f1f6fc;
+    -fx-text-fill: #1676e8;
+}
+
+.service-list .list-cell:filled:selected {
+    -fx-background-color: #e8f0fe;
+    -fx-text-fill: #1676e8;
+    -fx-font-weight: bold;
+}
+
+.service-list .list-cell:filled:selected:hover {
+    -fx-background-color: #d6e4fd;
+    -fx-text-fill: #1676e8;
 }
 
 .dialog-card .scroll-pane {
