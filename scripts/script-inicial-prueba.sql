@@ -278,12 +278,12 @@ BEGIN
     FROM empleado
     WHERE id_empleado = NEW.id_recepcionista;
 
-    IF v_cargo_recepcionista IS DISTINCT FROM 'RECEPCIONISTA' THEN
+    IF v_cargo_recepcionista IS DISTINCT FROM 'RECEPCIONISTA' 
+       AND v_cargo_recepcionista IS DISTINCT FROM 'ADMINISTRADOR' THEN
         RAISE EXCEPTION
-            'El empleado % debe tener cargo RECEPCIONISTA.',
+            'El empleado % debe tener cargo RECEPCIONISTA o ADMINISTRADOR para registrar una atención.',
             NEW.id_recepcionista;
     END IF;
-
     SELECT cargo
     INTO v_cargo_operario
     FROM empleado
