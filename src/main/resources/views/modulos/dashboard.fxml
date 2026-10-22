@@ -50,7 +50,7 @@
                     <StackPane styleClass="module-hero-icon" maxWidth="72" maxHeight="72">
                         <ImageView fitWidth="48" fitHeight="48">
                             <image>
-                                <Image url="@../../../images/icons/dashboard/users-blue.png"/>
+                                <Image url="@../../images/icons/dashboard/users-blue.png"/>
                             </image>
                         </ImageView>
                     </StackPane>
@@ -63,7 +63,7 @@
                     <StackPane styleClass="module-hero-icon" maxWidth="72" maxHeight="72">
                         <ImageView fitWidth="48" fitHeight="48">
                             <image>
-                                <Image url="@../../../images/icons/gatrix/package-green.png"/>
+                                <Image url="@../../images/icons/gatrix/package-green.png"/>
                             </image>
                         </ImageView>
                     </StackPane>
@@ -76,7 +76,7 @@
                     <StackPane styleClass="module-hero-icon" maxWidth="72" maxHeight="72">
                         <ImageView fitWidth="48" fitHeight="48">
                             <image>
-                                <Image url="@../../../images/icons/gatrix/money-blue.png"/>
+                                <Image url="@../../images/icons/gatrix/money-blue.png"/>
                             </image>
                         </ImageView>
                     </StackPane>

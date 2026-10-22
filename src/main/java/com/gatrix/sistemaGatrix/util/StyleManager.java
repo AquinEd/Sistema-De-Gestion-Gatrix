@@ -4,10 +4,10 @@ import javafx.scene.Scene;
 
 public final class StyleManager {
 
-    private static final String GENERAL = "/css/nuevo/general.css";
-    private static final String LOGIN = "/css/nuevo/login.css";
-    private static final String MODULES = "/css/nuevo/modules.css";
-    private static final String FORMS = "/css/nuevo/forms.css";
+    private static final String GENERAL = "/css/general.css";
+    private static final String LOGIN = "/css/login.css";
+    private static final String MODULES = "/css/modules.css";
+    private static final String FORMS = "/css/forms.css";
 
     private StyleManager() {}
 

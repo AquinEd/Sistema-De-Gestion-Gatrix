@@ -21,7 +21,7 @@
                 <Circle radius="50" styleClass="logo-circle-white" />
                 <ImageView fitHeight="92" fitWidth="92" preserveRatio="false" smooth="true">
                     <image>
-                        <Image url="@../../images/nueva/logo.jpeg" />
+                        <Image url="@../images/negocio/logo.jpeg" />
                     </image>
                     <clip>
                         <Circle centerX="46" centerY="46" radius="46" />
@@ -35,7 +35,7 @@
                 <graphic>
                     <ImageView fitHeight="21" fitWidth="21">
                         <image>
-                            <Image url="@../../images/icons/gatrix/home-white.png" />
+                            <Image url="@../images/icons/gatrix/home-white.png" />
                         </image>
                     </ImageView>
                 </graphic>
@@ -44,7 +44,7 @@
                 <graphic>
                     <ImageView fitHeight="21" fitWidth="21">
                         <image>
-                            <Image url="@../../images/icons/gatrix/users-white.png" />
+                            <Image url="@../images/icons/gatrix/users-white.png" />
                         </image>
                     </ImageView>
                 </graphic>
@@ -53,7 +53,7 @@
                 <graphic>
                     <ImageView fitHeight="21" fitWidth="21">
                         <image>
-                            <Image url="@../../images/icons/gatrix/warehouse-white.png" />
+                            <Image url="@../images/icons/gatrix/warehouse-white.png" />
                         </image>
                     </ImageView>
                 </graphic>
@@ -62,7 +62,7 @@
                 <graphic>
                     <ImageView fitHeight="21" fitWidth="21">
                         <image>
-                            <Image url="@../../images/icons/gatrix/chart-white.png" />
+                            <Image url="@../images/icons/gatrix/chart-white.png" />
                         </image>
                     </ImageView>
                 </graphic>
@@ -80,7 +80,7 @@
                         <graphic>
                             <ImageView fitHeight="18" fitWidth="18">
                                 <image>
-                                    <Image url="@../../images/icons/gatrix/bell-gray.png" />
+                                    <Image url="@../images/icons/gatrix/bell-gray.png" />
                                 </image>
                             </ImageView>
                         </graphic>
@@ -89,7 +89,7 @@
                         <graphic>
                             <ImageView fitHeight="18" fitWidth="18">
                                 <image>
-                                    <Image url="@../../images/icons/gatrix/user-blue.png" />
+                                    <Image url="@../images/icons/gatrix/user-blue.png" />
                                 </image>
                             </ImageView>
                         </graphic>
