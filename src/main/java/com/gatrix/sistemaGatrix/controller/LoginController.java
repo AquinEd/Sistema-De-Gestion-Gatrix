@@ -102,7 +102,8 @@ public class LoginController {
         txtPassword.setManaged(!visible);
         txtPassword.setVisible(!visible);
 
-        ImageView icon = new ImageView(new Image(getClass().getResourceAsStream(visible ? "/images/icons/gatrix/eye-open-gray.png" : "/images/icons/gatrix/eye-closed-gray.png")));
+        ImageView icon = new ImageView(new Image(getClass().getResourceAsStream(visible ?
+                "/images/icons/gatrix/eye-open-gray.png" : "/images/icons/gatrix/eye-closed-gray.png")));
         icon.setFitWidth(20);
         icon.setFitHeight(20);
         icon.setPreserveRatio(true);

@@ -95,7 +95,7 @@ public class AtencionController {
     }
 
     @FXML private void nuevaAtencion(){
-        DialogManager.show("/views/nuevas/formularios/atencion-form.fxml",
+        DialogManager.show("/views/formularios/atencion-form.fxml",
                 c -> {
                     AtencionFormController x = (AtencionFormController) c;
                     x.configure(null, this::actualizar);
@@ -106,7 +106,7 @@ public class AtencionController {
         OrdenAtencion orden = tabla.getSelectionModel().getSelectedItem();
 
         if (orden != null) {
-            DialogManager.show("/views/nuevas/formularios/atencion-form.fxml",
+            DialogManager.show("/views/formularios/atencion-form.fxml",
                     c -> {
                 AtencionFormController x = (AtencionFormController) c;
                 x.configure(orden, this::actualizar);
@@ -118,7 +118,7 @@ public class AtencionController {
         OrdenAtencion orden = tabla.getSelectionModel().getSelectedItem();
 
         if (orden != null) {
-            DialogManager.show("/views/nuevas/finalizar-servicio.fxml",
+            DialogManager.show("/views/finalizar-servicio.fxml",
                     c -> {
                 FinalizarServicioController x = (FinalizarServicioController) c;
                 x.configure(orden, this::actualizar);
@@ -127,7 +127,7 @@ public class AtencionController {
     }
 
     @FXML private void filtros(){
-        DialogManager.show("/views/nuevas/filtros.fxml",
+        DialogManager.show("/views/filtros.fxml",
                 c -> ((FiltrosController) c).configure("Atención"));
     }
 

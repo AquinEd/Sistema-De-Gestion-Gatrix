@@ -27,12 +27,12 @@ public final class Navigator {
     }
 
     public static void showLogin(){
-        setScene("/views/nuevas/login.fxml", 1080, 680, SceneStyle.LOGIN);
+        setScene("/views/login.fxml", 1080, 680, SceneStyle.LOGIN);
     }
 
     public static void showSplash(){
         setScene(
-                "/views/nuevas/splash.fxml",
+                "/views/splash.fxml",
                 Math.max(stage.getWidth(),1080),
                 Math.max(stage.getHeight(),680),
                 SceneStyle.SPLASH
@@ -41,7 +41,7 @@ public final class Navigator {
 
     public static void showShell(String initial){
         try{
-            FXMLLoader loader = new FXMLLoader(Navigator.class.getResource("/views/nuevas/shell.fxml"));
+            FXMLLoader loader = new FXMLLoader(Navigator.class.getResource("/views/shell.fxml"));
 
             if (applicationContext != null) {
                 loader.setControllerFactory(applicationContext::getBean);

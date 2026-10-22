@@ -76,22 +76,22 @@ public class ShellController {
     }
 
     @FXML private void dashboard(){
-        showContent("/views/nuevas/modulos/dashboard.fxml");
+        showContent("/views/modulos/dashboard.fxml");
     }
     @FXML private void atencion(){
-        showContent("/views/nuevas/modulos/atencion.fxml");
+        showContent("/views/modulos/atencion.fxml");
     }
     @FXML private void almacen(){
-        showContent("/views/nuevas/modulos/almacen.fxml");
+        showContent("/views/modulos/almacen.fxml");
     }
     @FXML private void finanzas(){
-        showContent("/views/nuevas/modulos/finanzas.fxml");
+        showContent("/views/modulos/finanzas.fxml");
     }
     @FXML private void notificaciones(){
-        DialogManager.show("/views/nuevas/notificaciones.fxml",null);
+        DialogManager.show("/views/notificaciones.fxml",null);
     }
     @FXML private void perfil(){
-        DialogManager.show("/views/nuevas/perfil.fxml",null);
+        DialogManager.show("/views/perfil.fxml",null);
     }
     @FXML private void minimizar(){
         Navigator.stage().setIconified(true);

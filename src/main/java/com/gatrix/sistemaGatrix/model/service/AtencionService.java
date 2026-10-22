@@ -16,6 +16,7 @@ import com.gatrix.sistemaGatrix.model.repository.OrdenAtencionRepository;
 import com.gatrix.sistemaGatrix.model.repository.ServicioRepository;
 import com.gatrix.sistemaGatrix.model.repository.VehiculoRepository;
 import com.gatrix.sistemaGatrix.security.SesionManager;
+import com.gatrix.sistemaGatrix.util.ValidationUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -303,18 +304,20 @@ public class AtencionService {
             throw new IllegalArgumentException("Completa el documento del cliente.");
         }
 
-        validarDocumento(tipoDocumento, nroDocumento.trim());
-
-        if (telefono != null && !telefono.isBlank() && !telefono.trim().matches("\\d{9}")) {
-            throw new IllegalArgumentException("El teléfono debe contener 9 dígitos.");
+        if (!ValidationUtils.isValidDocumento(tipoDocumento.name(), nroDocumento.trim())) {
+            throw new IllegalArgumentException("El número de documento no corresponde al tipo seleccionado.");
         }
-        if (placa == null || placa.isBlank()) {
+
+        if (ValidationUtils.notEmpty(telefono) && !ValidationUtils.isValidTelefono(telefono.trim())) {
+            throw new IllegalArgumentException("El teléfono debe contener 9 dígitos y empezar con 9.");
+        }
+        if (!ValidationUtils.notEmpty(placa)) {
             throw new IllegalArgumentException("Ingresa la placa del vehículo.");
         }
         if (placa.trim().length() > 10) {
             throw new IllegalArgumentException("La placa no debe superar 10 caracteres.");
         }
-        if (descripcionVehiculo == null || descripcionVehiculo.isBlank()) {
+        if (!ValidationUtils.notEmpty(descripcionVehiculo)) {
             throw new IllegalArgumentException("Ingresa la marca o descripción del vehículo.");
         }
         if (descripcionVehiculo.trim().length() > 50) {
@@ -328,18 +331,6 @@ public class AtencionService {
         }
         if (observaciones != null && observaciones.trim().length() > 250) {
             throw new IllegalArgumentException("Las observaciones no deben superar 250 caracteres.");
-        }
-    }
-
-    private void validarDocumento(TipoDocumento tipoDocumento, String nroDocumento) {
-        boolean valido = switch (tipoDocumento) {
-            case DNI -> nroDocumento.matches("\\d{8}");
-            case RUC -> nroDocumento.matches("\\d{11}");
-            case CE -> nroDocumento.matches("[A-Za-z0-9]{1,15}");
-        };
-
-        if (!valido) {
-            throw new IllegalArgumentException("El número de documento no corresponde al tipo seleccionado.");
         }
     }
 

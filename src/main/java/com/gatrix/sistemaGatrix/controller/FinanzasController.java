@@ -51,17 +51,17 @@ public class FinanzasController {
     }
 
     @FXML private void pago(){
-        DialogManager.show("/views/nuevas/formularios/pago-form.fxml",
+        DialogManager.show("/views/formularios/pago-form.fxml",
                 c -> ((PagoFormController)c).configure(this::actualizar));
     }
 
     @FXML private void cierre(){
-        DialogManager.show("/views/nuevas/cierre-caja.fxml",
+        DialogManager.show("/views/cierre-caja.fxml",
                 c -> ((CierreCajaController)c).configure(pagoService.totalIngresos()));
     }
 
     @FXML private void filtros(){
-        DialogManager.show("/views/nuevas/filtros.fxml",
+        DialogManager.show("/views/filtros.fxml",
                 c -> ((FiltrosController)c).configure("Finanzas"));
     }
 

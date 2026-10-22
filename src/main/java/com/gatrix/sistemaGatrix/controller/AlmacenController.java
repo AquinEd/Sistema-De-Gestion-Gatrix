@@ -76,7 +76,7 @@ public class AlmacenController {
     }
 
     @FXML private void nuevo(){
-        DialogManager.show("/views/nuevas/formularios/producto-form.fxml",
+        DialogManager.show("/views/formularios/producto-form.fxml",
                 c -> {
             ProductoFormController x = (ProductoFormController)c;
             x.configure(null,this::actualizar);
@@ -84,7 +84,7 @@ public class AlmacenController {
     }
 
     @FXML private void movimiento(){
-        DialogManager.show("/views/nuevas/movimiento-inventario.fxml",
+        DialogManager.show("/views/movimiento-inventario.fxml",
                 c -> ((MovimientoInventarioController) c).configure(this::actualizar));
     }
 
@@ -92,7 +92,7 @@ public class AlmacenController {
         Producto p = tabla.getSelectionModel().getSelectedItem();
 
         if (p != null) {
-            DialogManager.show("/views/nuevas/formularios/producto-form.fxml",
+            DialogManager.show("/views/formularios/producto-form.fxml",
                     c -> {
                 ProductoFormController x = (ProductoFormController) c;
                 x.configure(p,this::actualizar);
@@ -104,13 +104,13 @@ public class AlmacenController {
         Producto p = tabla.getSelectionModel().getSelectedItem();
 
         if (p != null) {
-            DialogManager.show("/views/nuevas/historial-producto.fxml",
+            DialogManager.show("/views/historial-producto.fxml",
                     c -> ((HistorialProductoController) c).configure(p));
         }
     }
 
     @FXML private void filtros(){
-        DialogManager.show("/views/nuevas/filtros.fxml",
+        DialogManager.show("/views/filtros.fxml",
                 c -> ((FiltrosController) c).configure("Almacén"));
     }
 }

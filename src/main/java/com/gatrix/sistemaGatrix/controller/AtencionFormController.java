@@ -10,6 +10,7 @@ import com.gatrix.sistemaGatrix.model.service.EmpleadoService;
 import com.gatrix.sistemaGatrix.model.service.ServicioService;
 import com.gatrix.sistemaGatrix.util.Animator;
 import com.gatrix.sistemaGatrix.util.FormValidator;
+import com.gatrix.sistemaGatrix.util.ShortcutUtils;
 import com.gatrix.sistemaGatrix.util.ValidationUtils;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
@@ -21,6 +22,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -32,9 +34,6 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class AtencionFormController implements DialogController {
-
-    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
     private final ServicioService servicioService;
     private final EmpleadoService empleadoService;
     private final AtencionService atencionService;
@@ -115,7 +114,7 @@ public class AtencionFormController implements DialogController {
         FormValidator.validateOnSubmit(hora, "Fecha/Hora", tf -> {
             if (tf.getText().isBlank()) return true;
             try {
-                LocalDateTime.parse(tf.getText().trim(), FECHA_HORA);
+                LocalDateTime.parse(tf.getText().trim(), ValidationUtils.FECHA_HORA_FORMATTER);
                 return true;
             } catch (DateTimeParseException e) {
                 return false;
@@ -171,11 +170,11 @@ public class AtencionFormController implements DialogController {
             placa.setText(editando.getVehiculo().getPlaca());
             vehiculo.setText(editando.getVehiculo().getMarca());
             operario.setValue(editando.getOperario());
-            hora.setText(editando.getFechaHoraIngreso().format(FECHA_HORA));
+            hora.setText(editando.getFechaHoraIngreso().format(ValidationUtils.FECHA_HORA_FORMATTER));
             observaciones.setText(valor(editando.getObservaciones()));
             seleccionarServicios(editando.getDetalles());
         } else {
-            hora.setText(LocalDateTime.now().format(FECHA_HORA));
+            hora.setText(LocalDateTime.now().plusMinutes(10).format(ValidationUtils.FECHA_HORA_FORMATTER));
         }
     }
 
@@ -192,7 +191,7 @@ public class AtencionFormController implements DialogController {
 
         if (result.hasWarnings()) {
             for (FormValidator.FieldError w : result.getWarnings()) {
-                System.out.println("Warning en " + w.fieldName() + ": " + w.message());
+                mostrarError(w.fieldName() + " " + w.message());
             }
         }
 
@@ -215,7 +214,7 @@ public class AtencionFormController implements DialogController {
                     operario.getValue(),
                     serviciosSeleccionados,
                     observaciones.getText().trim()
-                    // Nota: correo no se pasa al service actual; se requiere actualizar AtencionService
+                    // Correo no se pasa al service actual, ACTUALIZAR!
             );
 
             if (onSaved != null) {
@@ -225,34 +224,34 @@ public class AtencionFormController implements DialogController {
             stage.close();
         } catch (IllegalArgumentException | IllegalStateException e) {
             mostrarError(e.getMessage());
+        } catch (DataIntegrityViolationException e) {
+            String mensajeRaiz = extraerMensajeBaseDeDatos(e);
+            mostrarError(mensajeRaiz);
         } catch (Exception e) {
             mostrarError("No se pudo guardar la atención. Revisa los datos ingresados.");
         }
     }
 
-    @Deprecated
-    private void validarCampos() {
-        if (cliente.getText().isBlank()
-                || tipoDocumento.getValue() == null
-                || documento.getText().isBlank()
-                || placa.getText().isBlank()
-                || vehiculo.getText().isBlank()
-                || operario.getValue() == null) {
-            throw new IllegalArgumentException("Completa los campos obligatorios.");
+    private String extraerMensajeBaseDeDatos(Exception e) {
+        Throwable causa = e.getCause();
+        while (causa != null) {
+            String mensaje = causa.getMessage();
+            if (mensaje != null && mensaje.contains("ERROR:")) {
+                int indice = mensaje.indexOf("ERROR:");
+                return mensaje.substring(indice + 6).trim().split("\n")[0];
+            }
+            causa = causa.getCause();
         }
-
-        if (servicios.getSelectionModel().getSelectedItems().isEmpty()) {
-            throw new IllegalArgumentException("Selecciona al menos un servicio.");
-        }
+        return "Error de integridad en la base de datos.";
     }
 
     private LocalDateTime obtenerFechaHora() {
         if (hora.getText().isBlank()) {
-            return LocalDateTime.now();
+            return LocalDateTime.now().plusMinutes(10);
         }
 
         try {
-            return LocalDateTime.parse(hora.getText().trim(), FECHA_HORA);
+            return LocalDateTime.parse(hora.getText().trim(), ValidationUtils.FECHA_HORA_FORMATTER);
         } catch (DateTimeParseException e) {
             throw new IllegalArgumentException("Usa el formato de fecha dd/MM/yyyy HH:mm.");
         }
@@ -291,6 +290,7 @@ public class AtencionFormController implements DialogController {
     }
 
     public void setDialogStage(Stage s){
-        stage = s;
+        this.stage = s;
+        ShortcutUtils.configurarAtajosDialogo(s, this::guardar, this::cancelar);
     }
 }

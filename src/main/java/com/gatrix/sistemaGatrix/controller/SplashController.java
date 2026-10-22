@@ -59,7 +59,7 @@ public class SplashController {
 
         PauseTransition end = new PauseTransition(Duration.millis(1800));
         end.setOnFinished(
-                e -> Navigator.showShell("/views/nuevas/modulos/dashboard.fxml"));
+                e -> Navigator.showShell("/views/modulos/dashboard.fxml"));
         end.play();
     }
 }

@@ -26,14 +26,14 @@ public class DashboardController {
     }
 
     @FXML private void abrirAtencion(){
-        Navigator.showModule("/views/nuevas/modulos/atencion.fxml");
+        Navigator.showModule("/views/modulos/atencion.fxml");
     }
 
     @FXML private void abrirAlmacen(){
-        Navigator.showModule("/views/nuevas/modulos/almacen.fxml");
+        Navigator.showModule("/views/modulos/almacen.fxml");
     }
 
     @FXML private void abrirFinanzas(){
-        Navigator.showModule("/views/nuevas/modulos/finanzas.fxml");
+        Navigator.showModule("/views/modulos/finanzas.fxml");
     }
 }
