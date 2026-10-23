@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 public class DetalleOrden {
 
     @EmbeddedId
+    @Builder.Default
     private DetalleOrdenId id = new DetalleOrdenId();
 
     @ManyToOne(fetch = FetchType.LAZY)

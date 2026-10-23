@@ -134,6 +134,23 @@ public final class ValidationUtils {
         });
     }
 
+    public static void applyPlacaMask(TextField field, FormValidationSession session) {
+        session.observe(field.textProperty(), (obs, old, val) -> {
+            if (val == null) return;
+            String upper = val.toUpperCase(java.util.Locale.ROOT).replace("-", "");
+            if (upper.length() > 6) upper = upper.substring(0, 6);
+            StringBuilder formatted = new StringBuilder();
+            for (int i = 0; i < upper.length(); i++) {
+                if (i == 3) formatted.append('-');
+                formatted.append(upper.charAt(i));
+            }
+            if (!formatted.toString().equals(val)) {
+                field.setText(formatted.toString());
+                field.positionCaret(formatted.length());
+            }
+        });
+    }
+
     public static void applyNumericMask(TextField field, int maxLength) {
         TextFormatter<String> formatter = new TextFormatter<>(change -> {
             String newText = change.getControlNewText();
