@@ -14,6 +14,7 @@ import com.gatrix.sistemaGatrix.util.ShortcutUtils;
 import com.gatrix.sistemaGatrix.util.ValidationUtils;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -25,7 +26,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -40,8 +43,10 @@ public class AtencionFormController implements DialogController {
 
     @FXML private Label titulo, error;
     @FXML private TextField cliente, telefono, documento, placa, vehiculo, hora, correo;
+    @FXML private TextField modelo, color, tipoVehiculo, horaEntrega;
     @FXML private ComboBox<TipoDocumento> tipoDocumento;
     @FXML private ComboBox<Empleado> operario;
+    @FXML private DatePicker fechaEntrega;
     @FXML private ListView<Servicio> servicios;
     @FXML private TextArea observaciones;
 
@@ -52,6 +57,17 @@ public class AtencionFormController implements DialogController {
     @FXML public void initialize() {
         tipoDocumento.getItems().setAll(TipoDocumento.values());
         servicios.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        servicios.setCellFactory(param -> new ListCell<>() {
+            @Override
+            protected void updateItem(Servicio item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText("");
+                } else {
+                    setText(item.getNombre() + "  ·  S/ " + item.getPrecioBase());
+                }
+            }
+        });
         cargarServicios();
         cargarOperarios();
         setupValidation();
@@ -96,26 +112,55 @@ public class AtencionFormController implements DialogController {
             FormValidator.validateFields(documento);
         });
 
+        fechaEntrega.setEditable(false);
+        fechaEntrega.setPromptText("Seleccionar fecha");
+
+        FormValidator.validateOnInput(horaEntrega, "Hora de entrega", tf -> {
+            if (tf.getText().isBlank()) return true;
+            try {
+                LocalTime.parse(tf.getText().trim(), ValidationUtils.HORA_FORMATTER);
+                return true;
+            } catch (DateTimeParseException e) {
+                return false;
+            }
+        });
+
         FormValidator.validateOnBlur(cliente, "Cliente", FormValidator.notEmpty());
         FormValidator.validateOnBlur(tipoDocumento, "Tipo de documento", FormValidator.selected());
         FormValidator.validateOnBlur(placa, "Placa", FormValidator.notEmpty());
-        FormValidator.validateOnBlur(vehiculo, "Marca/Modelo", FormValidator.notEmpty());
+        FormValidator.validateOnBlur(vehiculo, "Marca", FormValidator.notEmpty());
         FormValidator.validateOnBlur(operario, "Operario", FormValidator.selected());
         FormValidator.validateOnBlur(servicios, "Servicios", FormValidator.selectionNotEmpty());
 
+        FormValidator.validateOnBlur(fechaEntrega, "Fecha de entrega", dp -> dp.getValue() != null);
+        FormValidator.validateOnBlur(horaEntrega, "Hora de entrega", FormValidator.notEmpty());
+
         FormValidator.validateOnInput(documento, "Nro. Documento",
                 FormValidator.documentoSegunTipo(tipoDocumento));
-
         FormValidator.validateOnInput(telefono, "Teléfono", FormValidator.telefono());
 
         FormValidator.validateOptional(correo, "Correo", FormValidator.email());
+        FormValidator.validateOptional(modelo, "Modelo", c -> true);
+        FormValidator.validateOptional(color, "Color", c -> true);
+        FormValidator.validateOptional(tipoVehiculo, "Tipo de vehículo", c -> true);
         FormValidator.validateOptional(observaciones, "Observaciones", c -> true);
 
-        FormValidator.validateOnSubmit(hora, "Fecha/Hora", tf -> {
+        FormValidator.validateOnSubmit(hora, "Fecha/Hora Ingreso", tf -> {
             if (tf.getText().isBlank()) return true;
             try {
                 LocalDateTime.parse(tf.getText().trim(), ValidationUtils.FECHA_HORA_FORMATTER);
                 return true;
+            } catch (DateTimeParseException e) {
+                return false;
+            }
+        });
+
+        FormValidator.validateOnSubmit(fechaEntrega, "Fecha/Hora Entrega", dp -> {
+            if (dp.getValue() == null || horaEntrega.getText().isBlank()) return true;
+            try {
+                LocalDateTime ingreso = obtenerFechaHora();
+                LocalDateTime entrega = LocalDateTime.of(dp.getValue(), LocalTime.parse(horaEntrega.getText().trim(), ValidationUtils.HORA_FORMATTER));
+                return !entrega.isBefore(ingreso);
             } catch (DateTimeParseException e) {
                 return false;
             }
@@ -165,12 +210,20 @@ public class AtencionFormController implements DialogController {
         if (editando != null) {
             cliente.setText(editando.getCliente().getNombreRazon());
             telefono.setText(valor(editando.getCliente().getTelefono()));
+            correo.setText(valor(editando.getCliente().getCorreo()));
             tipoDocumento.setValue(editando.getCliente().getTipoDocumento());
             documento.setText(editando.getCliente().getNroDocumento());
             placa.setText(editando.getVehiculo().getPlaca());
             vehiculo.setText(editando.getVehiculo().getMarca());
+            modelo.setText(valor(editando.getVehiculo().getModelo()));
+            color.setText(valor(editando.getVehiculo().getColor()));
+            tipoVehiculo.setText(valor(editando.getVehiculo().getTipoVehiculo()));
             operario.setValue(editando.getOperario());
             hora.setText(editando.getFechaHoraIngreso().format(ValidationUtils.FECHA_HORA_FORMATTER));
+            if (editando.getFechaHoraEntrega() != null) {
+                fechaEntrega.setValue(editando.getFechaHoraEntrega().toLocalDate());
+                horaEntrega.setText(editando.getFechaHoraEntrega().format(ValidationUtils.HORA_FORMATTER));
+            }
             observaciones.setText(valor(editando.getObservaciones()));
             seleccionarServicios(editando.getDetalles());
         } else {
@@ -182,6 +235,22 @@ public class AtencionFormController implements DialogController {
         error.setText("");
 
         FormValidator.ValidationResult result = FormValidator.validateAll();
+        if (!result.isValid()) {
+            System.out.println("=== ERRORES DE VALIDACIÓN ===");
+
+            for (FormValidator.FieldError e : result.getErrors()) {
+                System.out.println(
+                        "Campo: " + e.fieldName()
+                                + " | Mensaje: " + e.message()
+                                + " | Control: " + e.control()
+                );
+            }
+
+            result.showErrors();
+            error.setText("Corrige los campos marcados en rojo antes de guardar.");
+            Animator.shake(error);
+            return;
+        }
         if (!result.isValid()) {
             result.showErrors();
             error.setText("Corrige los campos marcados en rojo antes de guardar.");
@@ -202,19 +271,33 @@ public class AtencionFormController implements DialogController {
 
             LocalDateTime fechaHora = obtenerFechaHora();
 
+            LocalDateTime fechaHoraEntrega = null;
+            if (fechaEntrega.getValue() != null && !horaEntrega.getText().isBlank()) {
+                try {
+                    LocalTime horaEntregaParsed = LocalTime.parse(horaEntrega.getText().trim(), ValidationUtils.HORA_FORMATTER);
+                    fechaHoraEntrega = LocalDateTime.of(fechaEntrega.getValue(), horaEntregaParsed);
+                } catch (DateTimeParseException e) {
+                    fechaHoraEntrega = null;
+                }
+            }
+
             atencionService.guardarOrden(
                     editando,
                     cliente.getText().trim(),
                     tipoDocumento.getValue(),
                     documento.getText().trim(),
                     telefono.getText().trim(),
+                    correo.getText().trim(),
                     placa.getText().trim(),
                     vehiculo.getText().trim(),
+                    modelo.getText().trim(),
+                    color.getText().trim(),
+                    tipoVehiculo.getText().trim(),
                     fechaHora,
+                    fechaHoraEntrega,
                     operario.getValue(),
                     serviciosSeleccionados,
                     observaciones.getText().trim()
-                    // Correo no se pasa al service actual, ACTUALIZAR!
             );
 
             if (onSaved != null) {

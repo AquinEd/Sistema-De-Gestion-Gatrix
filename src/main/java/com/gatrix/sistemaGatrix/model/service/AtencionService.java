@@ -94,9 +94,14 @@ public class AtencionService {
             TipoDocumento tipoDocumento,
             String nroDocumento,
             String telefono,
+            String correo,
             String placa,
             String descripcionVehiculo,
+            String modelo,
+            String color,
+            String tipoVehiculo,
             LocalDateTime fechaHora,
+            LocalDateTime fechaHoraEntrega,
             Empleado operario,
             List<Servicio> servicios,
             String observaciones
@@ -127,14 +132,18 @@ public class AtencionService {
                 nombreCliente.trim(),
                 tipoDocumento,
                 nroDocumento.trim(),
-                telefono == null ? null : telefono.trim()
+                telefono == null ? null : telefono.trim(),
+                correo == null ? null : correo.trim()
         );
 
         Vehiculo vehiculo = resolverVehiculo(
                 orden,
                 cliente,
                 placa.trim().toUpperCase(),
-                descripcionVehiculo.trim()
+                descripcionVehiculo.trim(),
+                modelo == null ? null : modelo.trim(),
+                color == null ? null : color.trim(),
+                tipoVehiculo == null ? null : tipoVehiculo.trim()
         );
 
         Empleado recepcionista = resolverRecepcionista(orden);
@@ -160,6 +169,7 @@ public class AtencionService {
                         : fechaHora;
 
         orden.setFechaHoraIngreso(fechaIngreso);
+        orden.setFechaHoraEntrega(fechaHoraEntrega);
         orden.setObservaciones(
                 observaciones == null || observaciones.isBlank()
                         ? null
@@ -227,7 +237,8 @@ public class AtencionService {
             String nombreCliente,
             TipoDocumento tipoDocumento,
             String nroDocumento,
-            String telefono
+            String telefono,
+            String correo
     ) {
         Cliente cliente = clienteRepository
                 .findByTipoDocumentoAndNroDocumento(tipoDocumento, nroDocumento)
@@ -242,6 +253,7 @@ public class AtencionService {
         cliente.setTipoDocumento(tipoDocumento);
         cliente.setNroDocumento(nroDocumento);
         cliente.setTelefono(telefono == null || telefono.isBlank() ? null : telefono);
+        cliente.setCorreo(correo == null || correo.isBlank() ? null : correo);
 
         return clienteRepository.save(cliente);
     }
@@ -250,7 +262,10 @@ public class AtencionService {
             OrdenAtencion orden,
             Cliente cliente,
             String placa,
-            String descripcionVehiculo
+            String descripcionVehiculo,
+            String modelo,
+            String color,
+            String tipoVehiculo
     ) {
         Vehiculo vehiculo = vehiculoRepository.findByPlacaIgnoreCase(placa)
                 .orElseGet(() -> {
@@ -263,6 +278,9 @@ public class AtencionService {
         vehiculo.setCliente(cliente);
         vehiculo.setPlaca(placa);
         vehiculo.setMarca(descripcionVehiculo);
+        vehiculo.setModelo(modelo == null || modelo.isBlank() ? null : modelo);
+        vehiculo.setColor(color == null || color.isBlank() ? null : color);
+        vehiculo.setTipoVehiculo(tipoVehiculo == null || tipoVehiculo.isBlank() ? null : tipoVehiculo);
 
         return vehiculoRepository.save(vehiculo);
     }
