@@ -52,6 +52,8 @@
                     <Button fx:id="btnEditar" disable="true" onAction="#editar" styleClass="secondary-btn" text="Editar" />
                     <Region prefWidth="7" />
                     <Button fx:id="btnFinalizar" disable="true" onAction="#finalizar" styleClass="primary-btn,success-btn" text="Finalizar servicio" />
+                    <Region prefWidth="7" />
+                    <Button fx:id="btnEntregar" disable="true" onAction="#entregar" styleClass="primary-btn,success-btn" text="Entregar" />
                 </HBox>
                 <TableView fx:id="tabla" VBox.vgrow="ALWAYS" styleClass="atencion-table">
                     <columns>

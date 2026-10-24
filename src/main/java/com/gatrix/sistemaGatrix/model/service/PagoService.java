@@ -27,6 +27,25 @@ public class PagoService {
         return pagoRepository.findAllConDetalle();
     }
 
+    public void validarPagoCompleto(OrdenAtencion orden) {
+        if (orden == null || orden.getIdOrden() == null) {
+            throw new IllegalArgumentException("Selecciona una orden válida.");
+        }
+        Pago pago = pagoRepository.findByOrdenAtencion_IdOrden(orden.getIdOrden())
+                .orElseThrow(() -> new IllegalArgumentException("La orden no tiene un pago registrado."));
+        if (pago.getOrdenAtencion() == null
+                || !orden.getIdOrden().equals(pago.getOrdenAtencion().getIdOrden())) {
+            throw new IllegalArgumentException("El pago no corresponde a la orden.");
+        }
+        if (!esPagoConfirmado(pago)) {
+            throw new IllegalArgumentException("El pago de la orden no está confirmado.");
+        }
+        if (orden.getTotal() == null || pago.getMonto() == null
+                || pago.getMonto().compareTo(orden.getTotal()) != 0) {
+            throw new IllegalArgumentException("El importe confirmado no coincide con el total de la orden.");
+        }
+    }
+
     public List<MetodoPago> listarMetodosPago() {
         return metodoPagoRepository.findAllByOrderByNombreAsc();
     }
@@ -40,7 +59,7 @@ public class PagoService {
 
     public BigDecimal totalIngresos() {
         return listarPagos().stream()
-                .filter(pago -> pago.getEstadoPago() == EstadoPago.CONFIRMADO)
+                .filter(PagoService::esPagoConfirmado)
                 .map(Pago::getMonto)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -49,7 +68,7 @@ public class PagoService {
         LocalDate hoy = LocalDate.now();
 
         return listarPagos().stream()
-                .filter(pago -> pago.getEstadoPago() == EstadoPago.CONFIRMADO)
+                .filter(PagoService::esPagoConfirmado)
                 .filter(pago -> pago.getFechaHora() != null && pago.getFechaHora().toLocalDate().equals(hoy))
                 .map(Pago::getMonto)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -97,5 +116,9 @@ public class PagoService {
         ordenAtencionRepository.save(orden);
 
         return guardado;
+    }
+
+    private static boolean esPagoConfirmado(Pago pago) {
+        return pago.getEstadoPago() == EstadoPago.CONFIRMADO;
     }
 }

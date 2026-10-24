@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +38,38 @@ public class AtencionService {
     private final VehiculoRepository vehiculoRepository;
     private final ServicioRepository servicioRepository;
     private final SesionManager sesionManager;
+    private final PagoService pagoService;
+    private final Clock clock;
+
+    @Transactional
+    public void entregarOrden(OrdenAtencion ordenAtencion) {
+        if (ordenAtencion == null || ordenAtencion.getIdOrden() == null) {
+            throw new IllegalArgumentException("Selecciona una orden válida.");
+        }
+        OrdenAtencion orden = ordenAtencionRepository.findByIdParaEntrega(ordenAtencion.getIdOrden())
+                .orElseThrow(() -> new IllegalArgumentException("La orden ya no existe."));
+        validarOrdenParaEntrega(orden);
+        pagoService.validarPagoCompleto(orden);
+        LocalDateTime entrega = LocalDateTime.now(clock);
+        if (entrega.isBefore(orden.getFechaHoraFinalizacion())) {
+            throw new IllegalArgumentException("La entrega real no puede ser anterior a la finalización.");
+        }
+        orden.setFechaHoraEntregaReal(entrega);
+        orden.setEstado(EstadoOrden.ENTREGADA);
+        ordenAtencionRepository.saveAndFlush(orden);
+    }
+
+    private void validarOrdenParaEntrega(OrdenAtencion orden) {
+        if (orden.getEstado() != EstadoOrden.PAGADA) {
+            throw new IllegalArgumentException("Solo se puede entregar una orden pagada.");
+        }
+        if (orden.getFechaHoraEntregaReal() != null) {
+            throw new IllegalArgumentException("La entrega de la orden ya fue registrada.");
+        }
+        if (orden.getFechaHoraFinalizacion() == null) {
+            throw new IllegalArgumentException("La orden no tiene fecha de finalización.");
+        }
+    }
 
     public List<OrdenAtencion> listarOrdenes() {
         return ordenAtencionRepository.findAllConDetalle();
