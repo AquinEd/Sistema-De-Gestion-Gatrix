@@ -161,3 +161,28 @@
     -fx-background-radius: 40;
     -fx-padding: 12;
 }
+
+/* ---- Tabla de atenciones: selección y cursor ---- */
+.atencion-table .table-row-cell:filled {
+    -fx-cursor: hand;
+}
+
+.atencion-table .table-row-cell:filled:hover {
+    -fx-background-color: #f0f6ff;
+}
+
+.atencion-table .table-row-cell:filled:selected,
+.atencion-table .table-row-cell:filled:selected:focused {
+    -fx-background-color: #eaf3ff;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+}
+
+.atencion-table .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #12223a;
+    -fx-background-color: transparent;
+}
+
+.atencion-table .table-row-cell:filled:selected:hover {
+    -fx-background-color: #dcecff;
+}

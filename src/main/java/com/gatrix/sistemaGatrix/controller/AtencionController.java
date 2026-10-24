@@ -38,6 +38,10 @@ public class AtencionController {
     private FilteredList<OrdenAtencion> filtrada;
 
     @FXML public void initialize(){
+        tabla.setColumnResizePolicy(
+                TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS
+        );
+
         colCliente.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().getCliente().getNombreRazon()));
         colVehiculo.setCellValueFactory(

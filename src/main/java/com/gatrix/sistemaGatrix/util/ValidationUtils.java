@@ -117,38 +117,46 @@ public final class ValidationUtils {
         field.setTextFormatter(null);
     }
 
+    public static String formatearPlaca(String texto) {
+        if (texto == null || texto.isEmpty()) return "";
+
+        StringBuilder caracteres = new StringBuilder(6);
+        String mayusculas = texto.toUpperCase(java.util.Locale.ROOT);
+        for (int i = 0; i < mayusculas.length() && caracteres.length() < 6; i++) {
+            char c = mayusculas.charAt(i);
+            if (caracteres.length() < 3 && c >= 'A' && c <= 'Z') {
+                caracteres.append(c);
+            } else if (caracteres.length() >= 3 && c >= '0' && c <= '9') {
+                caracteres.append(c);
+            }
+        }
+
+        if (caracteres.length() <= 3) return caracteres.toString();
+        return caracteres.substring(0, 3) + "-" + caracteres.substring(3);
+    }
+
     public static void applyPlacaMask(TextField field) {
-        field.textProperty().addListener((obs, old, val) -> {
-            if (val == null) return;
-            String upper = val.toUpperCase().replace("-", "");
-            if (upper.length() > 6) upper = upper.substring(0, 6);
-            StringBuilder formatted = new StringBuilder();
-            for (int i = 0; i < upper.length(); i++) {
-                if (i == 3) formatted.append('-');
-                formatted.append(upper.charAt(i));
-            }
-            if (!formatted.toString().equals(val)) {
-                field.setText(formatted.toString());
-                field.positionCaret(formatted.length());
-            }
-        });
+        field.setTextFormatter(new TextFormatter<String>(change -> {
+            if (!change.isContentChange()) return change;
+
+            String propuesto = change.getControlNewText();
+            String normalizado = formatearPlaca(propuesto);
+            if (normalizado.equals(propuesto)) return change;
+
+            int originalCaret = Math.max(0, Math.min(change.getCaretPosition(), propuesto.length()));
+            String prefijo = propuesto.substring(0, originalCaret);
+            int cursor = Math.min(formatearPlaca(prefijo).length(), normalizado.length());
+
+            change.setRange(0, change.getControlText().length());
+            change.setText(normalizado);
+            change.setCaretPosition(cursor);
+            change.setAnchor(cursor);
+            return change;
+        }));
     }
 
     public static void applyPlacaMask(TextField field, FormValidationSession session) {
-        session.observe(field.textProperty(), (obs, old, val) -> {
-            if (val == null) return;
-            String upper = val.toUpperCase(java.util.Locale.ROOT).replace("-", "");
-            if (upper.length() > 6) upper = upper.substring(0, 6);
-            StringBuilder formatted = new StringBuilder();
-            for (int i = 0; i < upper.length(); i++) {
-                if (i == 3) formatted.append('-');
-                formatted.append(upper.charAt(i));
-            }
-            if (!formatted.toString().equals(val)) {
-                field.setText(formatted.toString());
-                field.positionCaret(formatted.length());
-            }
-        });
+        applyPlacaMask(field);
     }
 
     public static void applyNumericMask(TextField field, int maxLength) {

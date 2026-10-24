@@ -53,7 +53,7 @@
                     <Region prefWidth="7" />
                     <Button fx:id="btnFinalizar" disable="true" onAction="#finalizar" styleClass="primary-btn,success-btn" text="Finalizar servicio" />
                 </HBox>
-                <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                <TableView fx:id="tabla" VBox.vgrow="ALWAYS" styleClass="atencion-table">
                     <columns>
                         <TableColumn fx:id="colCliente" prefWidth="180" text="Cliente" />
                         <TableColumn fx:id="colVehiculo" prefWidth="180" text="Vehículo" />
