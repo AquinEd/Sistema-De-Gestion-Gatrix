@@ -9,6 +9,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -78,6 +79,11 @@ public class ProductoFormController implements DialogController {
             mostrarError("Revisa los valores numéricos de stock, mínimo y costo.");
         } catch (IllegalArgumentException e) {
             mostrarError(e.getMessage());
+        } catch (DataIntegrityViolationException e) {
+            mostrarError(
+                    "No se pudo guardar el producto. "
+                            + "Compruebe que su nombre no esté registrado."
+            );
         } catch (Exception e) {
             mostrarError("No se pudo guardar el producto.");
         }

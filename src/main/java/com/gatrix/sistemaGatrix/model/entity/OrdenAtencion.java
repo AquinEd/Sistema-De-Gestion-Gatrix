@@ -58,8 +58,14 @@ public class OrdenAtencion {
     @Column(name = "fecha_hora_ingreso", nullable = false)
     private LocalDateTime fechaHoraIngreso;
 
-    @Column(name = "fecha_hora_entrega")
-    private LocalDateTime fechaHoraEntrega;
+    @Column(name = "fecha_hora_entrega_estimada")
+    private LocalDateTime fechaHoraEntregaEstimada;
+
+    @Column(name = "fecha_hora_finalizacion")
+    private LocalDateTime fechaHoraFinalizacion;
+
+    @Column(name = "fecha_hora_entrega_real")
+    private LocalDateTime fechaHoraEntregaReal;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false, length = 15)

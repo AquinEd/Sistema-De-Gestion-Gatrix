@@ -21,8 +21,29 @@ public class ProductoService {
         return productoRepository.findAllByOrderByNombreAsc();
     }
 
+    @Transactional
     public Producto guardarProducto(Producto producto) {
-        return productoRepository.save(producto);
+        if (producto == null || producto.getNombre() == null || producto.getNombre().isBlank()) {
+            throw new IllegalArgumentException(
+                    "El nombre del producto es obligatorio."
+            );
+        }
+
+        String nombre = producto.getNombre().trim();
+        Integer id = producto.getIdProducto();
+
+        boolean duplicado = id == null ?
+                productoRepository.existeNombreNormalizado(nombre) : productoRepository.existeNombreNormalizadoExcluyendo(nombre, id);
+
+        if (duplicado) {
+            throw new IllegalArgumentException(
+                    "Ya existe un producto registrado con ese nombre."
+            );
+        }
+
+        producto.setNombre(nombre);
+
+        return productoRepository.saveAndFlush(producto);
     }
 
     public long contarProductosBajoStock() {

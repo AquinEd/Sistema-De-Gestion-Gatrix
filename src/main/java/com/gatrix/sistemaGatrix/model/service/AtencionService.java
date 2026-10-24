@@ -64,8 +64,8 @@ public class AtencionService {
                 .filter(orden -> orden.getEstado() == EstadoOrden.FINALIZADA
                         || orden.getEstado() == EstadoOrden.PAGADA
                         || orden.getEstado() == EstadoOrden.ENTREGADA)
-                .filter(orden -> orden.getFechaHoraEntrega() != null
-                        && orden.getFechaHoraEntrega().toLocalDate().equals(hoy))
+                .filter(orden -> orden.getFechaHoraFinalizacion() != null
+                        && orden.getFechaHoraFinalizacion().toLocalDate().equals(hoy))
                 .count();
     }
 
@@ -101,7 +101,7 @@ public class AtencionService {
             String color,
             String tipoVehiculo,
             LocalDateTime fechaHora,
-            LocalDateTime fechaHoraEntrega,
+            LocalDateTime fechaHoraEntregaEstimada,
             Empleado operario,
             List<Servicio> servicios,
             String observaciones
@@ -146,6 +146,13 @@ public class AtencionService {
                 tipoVehiculo == null ? null : tipoVehiculo.trim()
         );
 
+        if (orden.getIdOrden() != null && (
+                orden.getEstado() == EstadoOrden.FINALIZADA
+                        || orden.getEstado() == EstadoOrden.PAGADA
+                        || orden.getEstado() == EstadoOrden.ENTREGADA)) {
+            throw new IllegalStateException("No se puede editar una orden ya finalizada.");
+        }
+
         Empleado recepcionista = resolverRecepcionista(orden);
         Empleado operarioGestionado = empleadoRepository.findById(operario.getIdEmpleado())
                 .orElseThrow(() -> new IllegalArgumentException("El operario ya no existe."));
@@ -168,8 +175,15 @@ public class AtencionService {
                         ? LocalDateTime.now()
                         : fechaHora;
 
+        if (fechaHoraEntregaEstimada != null
+                && fechaHoraEntregaEstimada.isBefore(fechaIngreso)) {
+            throw new IllegalArgumentException(
+                    "La entrega estimada no puede ser anterior al ingreso."
+            );
+        }
+
         orden.setFechaHoraIngreso(fechaIngreso);
-        orden.setFechaHoraEntrega(fechaHoraEntrega);
+        orden.setFechaHoraEntregaEstimada(fechaHoraEntregaEstimada);
         orden.setObservaciones(
                 observaciones == null || observaciones.isBlank()
                         ? null
@@ -227,8 +241,15 @@ public class AtencionService {
             throw new IllegalArgumentException("La orden ya fue finalizada.");
         }
 
+        LocalDateTime finalizacion = LocalDateTime.now();
+        if (finalizacion.isBefore(orden.getFechaHoraIngreso())) {
+            throw new IllegalArgumentException(
+                    "No se puede finalizar antes de la fecha y hora de ingreso."
+            );
+        }
+
+        orden.setFechaHoraFinalizacion(finalizacion);
         orden.setEstado(EstadoOrden.FINALIZADA);
-        orden.setFechaHoraEntrega(LocalDateTime.now());
         ordenAtencionRepository.save(orden);
     }
 

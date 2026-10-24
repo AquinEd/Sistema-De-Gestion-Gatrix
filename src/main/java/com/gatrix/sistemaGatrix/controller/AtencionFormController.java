@@ -224,7 +224,7 @@ public class AtencionFormController implements DialogController {
             tipoVehiculo.setText(valor(editando.getVehiculo().getTipoVehiculo()));
             operario.setValue(editando.getOperario());
             hora.setText(editando.getFechaHoraIngreso().format(ValidationUtils.FECHA_HORA_FORMATTER));
-            cargarFechaHoraEntrega(editando.getFechaHoraEntrega());
+            cargarFechaHoraEntrega(editando.getFechaHoraEntregaEstimada());
             observaciones.setText(valor(editando.getObservaciones()));
             seleccionarServicios(editando.getDetalles());
         } else {
@@ -233,9 +233,9 @@ public class AtencionFormController implements DialogController {
         }
     }
 
-    private void cargarFechaHoraEntrega(LocalDateTime entrega) {
-        fechaEntrega.setValue(entrega == null ? null : entrega.toLocalDate());
-        horaEntrega.setText(entrega == null ? "" : entrega.format(ValidationUtils.HORA_FORMATTER));
+    private void cargarFechaHoraEntrega(LocalDateTime entregaEstimada) {
+        fechaEntrega.setValue(entregaEstimada == null ? null : entregaEstimada.toLocalDate());
+        horaEntrega.setText(entregaEstimada == null ? "" : entregaEstimada.format(ValidationUtils.HORA_FORMATTER));
     }
 
     @FXML private void guardar(){
@@ -259,13 +259,13 @@ public class AtencionFormController implements DialogController {
 
             LocalDateTime fechaHora = obtenerFechaHora();
 
-            LocalDateTime fechaHoraEntrega = null;
+            LocalDateTime fechaHoraEntregaEstimada = null;
             if (fechaEntrega.getValue() != null && !horaEntrega.getText().isBlank()) {
                 try {
                     LocalTime horaEntregaParsed = LocalTime.parse(horaEntrega.getText().trim(), ValidationUtils.HORA_FORMATTER);
-                    fechaHoraEntrega = LocalDateTime.of(fechaEntrega.getValue(), horaEntregaParsed);
+                    fechaHoraEntregaEstimada = LocalDateTime.of(fechaEntrega.getValue(), horaEntregaParsed);
                 } catch (DateTimeParseException e) {
-                    fechaHoraEntrega = null;
+                    fechaHoraEntregaEstimada = null;
                 }
             }
 
@@ -282,7 +282,7 @@ public class AtencionFormController implements DialogController {
                     color.getText().trim(),
                     tipoVehiculo.getText().trim(),
                     fechaHora,
-                    fechaHoraEntrega,
+                    fechaHoraEntregaEstimada,
                     operario.getValue(),
                     serviciosSeleccionados,
                     observaciones.getText().trim()
