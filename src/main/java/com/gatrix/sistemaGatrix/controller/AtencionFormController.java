@@ -25,6 +25,7 @@ public class AtencionFormController implements DialogController {
     private final EmpleadoService empleadoService;
     private final AtencionService atencionService;
     private final FormValidationSessionFactory validationFactory;
+    private final AlertManager alertManager;
     private FormValidationSession validation;
 
     @FXML private Label titulo, error;
@@ -102,20 +103,20 @@ public class AtencionFormController implements DialogController {
         fechaEntrega.setEditable(false);
         fechaEntrega.setPromptText("Seleccionar fecha");
 
-        validation.validateOnBlur(cliente, "Cliente", FormValidator.notEmpty());
-        validation.validateOnBlur(tipoDocumento, "Tipo de documento", FormValidator.selected());
-        validation.validateOnBlur(placa, "Placa", FormValidator.notEmpty());
-        validation.validateOnBlur(vehiculo, "Marca", FormValidator.contieneLetra());
-        validation.validateOnBlur(operario, "Operario", FormValidator.selected());
-        validation.validateOnBlur(servicios, "Servicios", FormValidator.selectionNotEmpty());
+        validation.validateOnBlur(cliente, "Cliente", FormValidator.notEmpty(), "Debes ingresar el nombre del cliente.");
+        validation.validateOnBlur(tipoDocumento, "Tipo de documento", FormValidator.selected(), "Selecciona un tipo de documento.");
+        validation.validateOnBlur(placa, "Placa", FormValidator.notEmpty(), "La placa no puede estar vacía.");
+        validation.validateOnBlur(vehiculo, "Marca", FormValidator.contieneLetra(), "Debe contener al menos una letra.");
+        validation.validateOnBlur(operario, "Operario", FormValidator.selected(), "Selecciona un operario.");
+        validation.validateOnBlur(servicios, "Servicios", FormValidator.selectionNotEmpty(), "Selecciona al menos un servicio.");
 
         validation.validateOnInput(documento, "Nro. Documento",
-                FormValidator.documentoSegunTipo(tipoDocumento));
-        validation.validateOnInput(telefono, "Teléfono", FormValidator.telefono());
+                FormValidator.documentoSegunTipo(tipoDocumento), "El documento no corresponde al tipo seleccionado.");
+        validation.validateOnInput(telefono, "Teléfono", FormValidator.telefono(), "Ingresa un teléfono válido.");
 
-        validation.validateOptional(correo, "Correo", FormValidator.email());
+        validation.validateOptional(correo, "Correo", FormValidator.email(), "Introduce un correo con formato válido (ejemplo@dominio.com).");
         validation.validateOptional(modelo, "Modelo", c -> true);
-        validation.validateOptional(color, "Color", FormValidator.contieneLetra());
+        validation.validateOptional(color, "Color", FormValidator.contieneLetra(), "Debe contener al menos una letra.");
         validation.validateOptional(tipoVehiculo, "Tipo de vehículo", c -> true);
         validation.validateOptional(observaciones, "Observaciones", c -> true);
 
@@ -127,7 +128,7 @@ public class AtencionFormController implements DialogController {
             } catch (DateTimeParseException e) {
                 return false;
             }
-        });
+        }, "Formato esperado: dd/MM/yyyy HH:mm.");
 
         validation.validateOnInput(horaEntrega, "Hora de entrega", tf -> {
                     String texto = tf.getText().trim();
@@ -139,27 +140,22 @@ public class AtencionFormController implements DialogController {
                     } catch (DateTimeParseException e) {
                         return false;
                     }
-                }
+                }, "Ingresa una hora HH:mm y selecciona también la fecha."
         );
 
         validation.validateOnSubmit(fechaEntrega, "Fecha/Hora Entrega", dp -> {
-            if (dp.getValue() == null && horaEntrega.getText().isBlank()) return true; //PARA QUE SEA OPCIONAL
+            if (dp.getValue() == null && horaEntrega.getText().isBlank()) return true;
             if (dp.getValue() == null || horaEntrega.getText().isBlank()) return false;
             try {
                 LocalDateTime ingreso = obtenerFechaHora();
                 LocalTime horaSeleccionada = LocalTime.parse(
                         horaEntrega.getText().trim(), ValidationUtils.HORA_FORMATTER);
                 LocalDateTime entrega = LocalDateTime.of(dp.getValue(), horaSeleccionada);
-                if (entrega.isBefore(ingreso)) {
-                    mostrarError("La fecha y hora de entrega no pueden ser anteriores a la fecha y hora de ingreso.");
-                    return false;
-                } else {
-                    return true;
-                }
+                return !entrega.isBefore(ingreso);
             } catch (RuntimeException e) {
                 return false;
             }
-        });
+        }, "Fecha y hora deben estar completas, ser válidas y no preceder al ingreso.");
 
         BooleanSupplier entregaSinCompletar = () ->
                 fechaEntrega.getValue() == null
@@ -248,15 +244,12 @@ public class AtencionFormController implements DialogController {
         FormValidator.ValidationResult result = validation.validateAll();
         if (!result.isValid()) {
             result.showErrors();
-            error.setText("Corrige los campos marcados en rojo antes de guardar.");
-            Animator.shake(error);
+            alertManager.erroresValidacion(stage, result);
             return;
         }
 
-        if (result.hasWarnings()) {
-            for (FormValidator.FieldError w : result.getWarnings()) {
-                System.out.println("Advertencia de validación: " + w.fieldName() + " - " + w.message());
-            }
+        if (!alertManager.confirmarAdvertencias(stage, result)) {
+            return;
         }
 
         try {
@@ -359,8 +352,11 @@ public class AtencionFormController implements DialogController {
     }
 
     private void mostrarError(String mensaje) {
-        error.setText(mensaje == null || mensaje.isBlank() ? "Revisa los datos ingresados." : mensaje);
+        String texto = mensaje == null || mensaje.isBlank()
+                ? "Revisa los datos ingresados." : mensaje;
+        error.setText(texto);
         Animator.shake(error);
+        alertManager.error(stage, "No se pudo guardar la atención", texto);
     }
 
     @FXML private void cancelar(){

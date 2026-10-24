@@ -14,8 +14,7 @@ public final class FormValidationSession implements AutoCloseable {
     public enum ValidationStrategy { ON_BLUR, REAL_TIME, ON_SUBMIT }
 
     private record Rule<T extends Control>(String name, Predicate<T> predicate,
-                                           ValidationStrategy strategy, boolean optional, int debounceMs) {}
-
+                                           ValidationStrategy strategy, boolean optional, int debounceMs, String message) {}
     private static final class Registration<T extends Control> {
         final T control;
         final Rule<T> rule;
@@ -26,57 +25,50 @@ public final class FormValidationSession implements AutoCloseable {
 
     private final Map<Control, Registration<?>> fieldRegistry = new LinkedHashMap<>();
     private final Map<Control, PauseTransition> debounceTimers = new HashMap<>();
-    private final Map<Control, BooleanSupplier> neutralWhenValid = new HashMap<>();
     private final List<Runnable> extraCleanup = new ArrayList<>();
+    private final Map<Control, BooleanSupplier> neutralWhenValid = new HashMap<>();
     private boolean closed;
 
     public <T extends Control> void validateOnBlur(T control, String name, Predicate<T> predicate) {
-        register(control, new Rule<>(name, predicate, ValidationStrategy.ON_BLUR, false, 0));
+        register(control, new Rule<>(name, predicate, ValidationStrategy.ON_BLUR, false, 0, "Verifica este campo."));
     }
     public <T extends Control> void validateOnInput(T control, String name, Predicate<T> predicate) {
         validateOnInput(control, name, predicate, 300);
     }
     public <T extends Control> void validateOnInput(T control, String name, Predicate<T> predicate, int debounceMs) {
-        register(control, new Rule<>(name, predicate, ValidationStrategy.REAL_TIME, false, debounceMs));
+        register(control, new Rule<>(name, predicate, ValidationStrategy.REAL_TIME, false, debounceMs, "Formato o valor inválido."));
     }
     public <T extends Control> void validateOnSubmit(T control, String name, Predicate<T> predicate) {
-        register(control, new Rule<>(name, predicate, ValidationStrategy.ON_SUBMIT, false, 0));
+        register(control, new Rule<>(name, predicate, ValidationStrategy.ON_SUBMIT, false, 0, "Verifica este campo."));
     }
     public <T extends Control> void validateOptional(T control, String name, Predicate<T> predicate) {
-        register(control, new Rule<>(name, predicate, ValidationStrategy.ON_SUBMIT, true, 0));
+        register(control, new Rule<>(name, predicate, ValidationStrategy.ON_SUBMIT, true, 0, "El valor ingresado no tiene un formato válido."));
+    }
+
+    public <T extends Control> void validateOnBlur(T control, String name, Predicate<T> predicate, String message) {
+        register(control, new Rule<>(name, predicate, ValidationStrategy.ON_BLUR, false, 0, message));
+    }
+    public <T extends Control> void validateOnInput(T control, String name, Predicate<T> predicate, String message) {
+        register(control, new Rule<>(name, predicate, ValidationStrategy.REAL_TIME, false, 300, message));
+    }
+    public <T extends Control> void validateOnSubmit(T control, String name, Predicate<T> predicate, String message) {
+        register(control, new Rule<>(name, predicate, ValidationStrategy.ON_SUBMIT, false, 0, message));
+    }
+    public <T extends Control> void validateOptional(T control, String name, Predicate<T> predicate, String message) {
+        register(control, new Rule<>(name, predicate, ValidationStrategy.ON_SUBMIT, true, 0, message));
     }
 
     public void neutralWhenValid(Control control, BooleanSupplier condition) {
         requireOpen();
-
-        Objects.requireNonNull(control, "control");
-        Objects.requireNonNull(condition, "condition");
-
-        if (!fieldRegistry.containsKey(control)) {
-            throw new IllegalArgumentException(
-                    "El control debe registrarse antes de configurar su estilo."
-            );
-        }
-
-        neutralWhenValid.put(control, condition);
+        if (!fieldRegistry.containsKey(control)) throw new IllegalArgumentException("Registra el control primero.");
+        neutralWhenValid.put(control, Objects.requireNonNull(condition));
     }
 
     private boolean isEmpty(Control control) {
-        if (control instanceof TextInputControl input) {
-            return input.getText() == null
-                    || input.getText().isBlank();
-        }
-        if (control instanceof ComboBox<?> comboBox) {
-            return comboBox.getValue() == null;
-        }
-        if (control instanceof DatePicker datePicker) {
-            return datePicker.getValue() == null;
-        }
-        if (control instanceof ListView<?> listView) {
-            return listView.getSelectionModel()
-                    .getSelectedItems()
-                    .isEmpty();
-        }
+        if (control instanceof TextInputControl input) return input.getText() == null || input.getText().isBlank();
+        if (control instanceof ComboBox<?> combo) return combo.getValue() == null;
+        if (control instanceof DatePicker dp) return dp.getValue() == null;
+        if (control instanceof ListView<?> list) return list.getSelectionModel().getSelectedItems().isEmpty();
         return false;
     }
 
@@ -137,45 +129,29 @@ public final class FormValidationSession implements AutoCloseable {
         }
     }
 
-    private <T extends Control> boolean validateRegistration(Registration<T> registration) {
-        Control control = registration.control;
-        boolean optionalEmpty = registration.rule.optional()
-                && isEmpty(control);
+    private <T extends Control> boolean validateRegistration(Registration<T> r) {
+        Control control = r.control;
+        boolean optionalEmpty = r.rule.optional() && isEmpty(control);
         boolean valid;
-        if (optionalEmpty) {
-            valid = true;
-        } else {
-            try {
-                valid = registration.rule.predicate()
-                        .test(registration.control);
-            } catch (RuntimeException ex) {
-                valid = false;
-            }
+        if (optionalEmpty) valid = true;
+        else {
+            try { valid = r.rule.predicate().test(r.control); }
+            catch (RuntimeException ex) { valid = false; }
         }
-        control.getStyleClass().removeAll(
-                FormValidator.ERROR_CLASS,
-                FormValidator.VALID_CLASS,
-                FormValidator.WARNING_CLASS
-        );
+        control.getStyleClass().removeAll(FormValidator.ERROR_CLASS,
+                FormValidator.VALID_CLASS, FormValidator.WARNING_CLASS);
         if (!valid) {
-            control.getStyleClass().add(
-                    registration.rule.optional()
-                            ? FormValidator.WARNING_CLASS
-                            : FormValidator.ERROR_CLASS
-            );
+            control.getStyleClass().add(r.rule.optional()
+                    ? FormValidator.WARNING_CLASS : FormValidator.ERROR_CLASS);
             return false;
         }
-
         boolean neutral = optionalEmpty;
         BooleanSupplier condition = neutralWhenValid.get(control);
         if (condition != null) {
-            try {
-                neutral = neutral || condition.getAsBoolean();
-            } catch (RuntimeException ex) {}
+            try { neutral = neutral || condition.getAsBoolean(); }
+            catch (RuntimeException ignored) {}
         }
-        if (!neutral) {
-            control.getStyleClass().add(FormValidator.VALID_CLASS);
-        }
+        if (!neutral) control.getStyleClass().add(FormValidator.VALID_CLASS);
         return true;
     }
 
@@ -201,7 +177,7 @@ public final class FormValidationSession implements AutoCloseable {
             if (!validateRegistration(registration)) {
                 FormValidator.FieldError detail = new FormValidator.FieldError(
                         registration.control, registration.rule.name(),
-                        registration.rule.name() + " inválido");
+                        registration.rule.message());
                 (registration.rule.optional() ? warnings : errors).add(detail);
             }
         }

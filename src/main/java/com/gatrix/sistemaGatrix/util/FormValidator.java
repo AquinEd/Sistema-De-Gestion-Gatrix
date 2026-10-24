@@ -26,6 +26,12 @@ public final class FormValidator {
         public boolean isValid() { return errors.isEmpty(); }
         public boolean hasErrors() { return !errors.isEmpty(); }
         public boolean hasWarnings() { return !warnings.isEmpty(); }
+        public List<String> getErrorMessages() { return formatMessages(errors); }
+        public List<String> getWarningMessages() { return formatMessages(warnings); }
+        private static List<String> formatMessages(List<FieldError> source) {
+            return source.stream().map(e -> e.fieldName() + ": " + e.message()).toList();
+        }
+
         public List<FieldError> getErrors() { return errors; }
         public List<FieldError> getWarnings() { return warnings; }
 
@@ -47,12 +53,8 @@ public final class FormValidator {
     }
 
     public static Predicate<TextField> contieneLetra() {
-        return tf -> {
-            String texto = tf.getText();
-            return texto != null
-                    && texto.codePoints()
-                    .anyMatch(Character::isLetter);
-        };
+        return tf -> tf.getText() != null
+                && tf.getText().codePoints().anyMatch(Character::isLetter);
     }
 
     public static Predicate<TextField> email() {
