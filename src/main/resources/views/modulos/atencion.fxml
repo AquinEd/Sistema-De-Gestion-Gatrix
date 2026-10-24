@@ -59,6 +59,7 @@
                         <TableColumn fx:id="colVehiculo" prefWidth="180" text="Vehículo" />
                         <TableColumn fx:id="colServicio" prefWidth="180" text="Servicio" />
                         <TableColumn fx:id="colHora" prefWidth="110" text="Hora" />
+                        <TableColumn fx:id="colEntrega" prefWidth="140" text="Entrega" />
                         <TableColumn fx:id="colEstado" prefWidth="140" text="Estado" />
                     </columns>
                 </TableView>

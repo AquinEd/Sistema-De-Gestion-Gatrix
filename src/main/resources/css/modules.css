@@ -186,3 +186,26 @@
 .atencion-table .table-row-cell:filled:selected:hover {
     -fx-background-color: #dcecff;
 }
+/* Urgencia de entrega: el color pertenece únicamente a la etiqueta. */
+.atencion-table .entrega-etiqueta {
+    -fx-padding: 4 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 11px;
+}
+.atencion-table .entrega-entregada,
+.atencion-table .entrega-sin_estimacion {
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #374151;
+}
+.atencion-table .entrega-retrasada {
+    -fx-background-color: #fee2e2;
+    -fx-text-fill: #991b1b;
+}
+.atencion-table .entrega-por_vencer {
+    -fx-background-color: #fef3c7;
+    -fx-text-fill: #854d0e;
+}
+.atencion-table .entrega-a_tiempo {
+    -fx-background-color: #dcfce7;
+    -fx-text-fill: #166534;
+}

@@ -1,0 +1,257 @@
+Fecha Lima: 2026-10-24T11:59:58.3007401-05:00
+Comando: ./mvnw.cmd -B -Dstyle.color=never -Dtest=EntregaUrgenciaCalculatorTest test
+FASE: RED inicial, funcionalidad ausente
+Reintento fuera del sandbox; intento anterior detenido sin salida Maven. Fecha: 2026-10-24T12:00:58.8824451-05:00
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.gatrix:sistemaGatrix >----------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.263 s
+[INFO] Finished at: 2026-10-24T12:01:00-05:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Unknown lifecycle phase ".color=never". You must specify a valid lifecycle phase or a goal in the format <plugin-prefix>:<goal> or <plugin-group-id>:<plugin-artifact-id>[:<plugin-version>]:<goal>. Available lifecycle phases are: pre-clean, clean, post-clean, validate, initialize, generate-sources, process-sources, generate-resources, process-resources, compile, process-classes, generate-test-sources, process-test-sources, generate-test-resources, process-test-resources, test-compile, process-test-classes, test, prepare-package, package, pre-integration-test, integration-test, post-integration-test, verify, install, deploy, pre-site, site, post-site, site-deploy. -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/LifecyclePhaseNotFoundException
+EXIT_CODE=1
+Comando corregido (argumentos PowerShell entre comillas): ./mvnw.cmd -B '-Dstyle.color=never' '-Dtest=EntregaUrgenciaCalculatorTest' test
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.gatrix:sistemaGatrix >----------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ sistemaGatrix ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 104 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ sistemaGatrix ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ sistemaGatrix ---
+[INFO] skip non existing resourceDirectory C:\Users\Eduardo\GitHub-Proyectos\sistemaGatrix\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ sistemaGatrix ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 3 source files with javac [debug parameters release 21] to target\test-classes
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by lombok.permit.Permit
+WARNING: Please consider reporting this to the maintainers of class lombok.permit.Permit
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/util/EntregaUrgenciaCalculatorTest.java:[34,83] cannot find symbol
+  symbol:   class EntregaUrgencia
+  location: class com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest
+[INFO] 1 error
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.931 s
+[INFO] Finished at: 2026-10-24T12:01:12-05:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:testCompile (default-testCompile) on project sistemaGatrix: Compilation failure
+[ERROR] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/util/EntregaUrgenciaCalculatorTest.java:[34,83] cannot find symbol
+[ERROR]   symbol:   class EntregaUrgencia
+[ERROR]   location: class com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+EXIT_CODE=1
+RED conductual: contrato sin implementar (return null). Fecha: 2026-10-24T12:01:27.1073403-05:00
+Comando: ./mvnw.cmd -B '-Dstyle.color=never' '-Dtest=EntregaUrgenciaCalculatorTest' test
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.gatrix:sistemaGatrix >----------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ sistemaGatrix ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 104 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ sistemaGatrix ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 73 source files with javac [debug parameters release 21] to target\classes
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by lombok.permit.Permit
+WARNING: Please consider reporting this to the maintainers of class lombok.permit.Permit
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ sistemaGatrix ---
+[INFO] skip non existing resourceDirectory C:\Users\Eduardo\GitHub-Proyectos\sistemaGatrix\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ sistemaGatrix ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ sistemaGatrix ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest
+[ERROR] Tests run: 11, Failures: 11, Errors: 0, Skipped: 0, Time elapsed: 0.118 s <<< FAILURE! -- in com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest
+[ERROR] com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(String, EstadoOrden, LocalDateTime, EntregaUrgencia)[1] -- Time elapsed: 0.035 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <ENTREGADA> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(EntregaUrgenciaCalculatorTest.java:35)
+
+[ERROR] com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(String, EstadoOrden, LocalDateTime, EntregaUrgencia)[2] -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <ENTREGADA> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(EntregaUrgenciaCalculatorTest.java:35)
+
+[ERROR] com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(String, EstadoOrden, LocalDateTime, EntregaUrgencia)[3] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <SIN_ESTIMACION> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(EntregaUrgenciaCalculatorTest.java:35)
+
+[ERROR] com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(String, EstadoOrden, LocalDateTime, EntregaUrgencia)[4] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <RETRASADA> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(EntregaUrgenciaCalculatorTest.java:35)
+
+[ERROR] com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(String, EstadoOrden, LocalDateTime, EntregaUrgencia)[5] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <POR_VENCER> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(EntregaUrgenciaCalculatorTest.java:35)
+
+[ERROR] com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(String, EstadoOrden, LocalDateTime, EntregaUrgencia)[6] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <POR_VENCER> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(EntregaUrgenciaCalculatorTest.java:35)
+
+[ERROR] com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(String, EstadoOrden, LocalDateTime, EntregaUrgencia)[7] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <POR_VENCER> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(EntregaUrgenciaCalculatorTest.java:35)
+
+[ERROR] com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(String, EstadoOrden, LocalDateTime, EntregaUrgencia)[8] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <A_TIEMPO> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(EntregaUrgenciaCalculatorTest.java:35)
+
+[ERROR] com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(String, EstadoOrden, LocalDateTime, EntregaUrgencia)[9] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <A_TIEMPO> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(EntregaUrgenciaCalculatorTest.java:35)
+
+[ERROR] com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(String, EstadoOrden, LocalDateTime, EntregaUrgencia)[10] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <RETRASADA> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(EntregaUrgenciaCalculatorTest.java:35)
+
+[ERROR] com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(String, EstadoOrden, LocalDateTime, EntregaUrgencia)[11] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <RETRASADA> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest.calculaUrgencia(EntregaUrgenciaCalculatorTest.java:35)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   EntregaUrgenciaCalculatorTest.calculaUrgencia:35 expected: <RETRASADA> but was: <null>
+[ERROR]   EntregaUrgenciaCalculatorTest.calculaUrgencia:35 expected: <RETRASADA> but was: <null>
+[ERROR]   EntregaUrgenciaCalculatorTest.calculaUrgencia:35 expected: <ENTREGADA> but was: <null>
+[ERROR]   EntregaUrgenciaCalculatorTest.calculaUrgencia:35 expected: <ENTREGADA> but was: <null>
+[ERROR]   EntregaUrgenciaCalculatorTest.calculaUrgencia:35 expected: <SIN_ESTIMACION> but was: <null>
+[ERROR]   EntregaUrgenciaCalculatorTest.calculaUrgencia:35 expected: <RETRASADA> but was: <null>
+[ERROR]   EntregaUrgenciaCalculatorTest.calculaUrgencia:35 expected: <POR_VENCER> but was: <null>
+[ERROR]   EntregaUrgenciaCalculatorTest.calculaUrgencia:35 expected: <POR_VENCER> but was: <null>
+[ERROR]   EntregaUrgenciaCalculatorTest.calculaUrgencia:35 expected: <POR_VENCER> but was: <null>
+[ERROR]   EntregaUrgenciaCalculatorTest.calculaUrgencia:35 expected: <A_TIEMPO> but was: <null>
+[ERROR]   EntregaUrgenciaCalculatorTest.calculaUrgencia:35 expected: <A_TIEMPO> but was: <null>
+[INFO] 
+[ERROR] Tests run: 11, Failures: 11, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.597 s
+[INFO] Finished at: 2026-10-24T12:01:33-05:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project sistemaGatrix: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\Eduardo\GitHub-Proyectos\sistemaGatrix\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+EXIT_CODE=1

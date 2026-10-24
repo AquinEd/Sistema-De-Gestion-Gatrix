@@ -4,6 +4,21 @@ import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
 import com.gatrix.sistemaGatrix.model.entity.OrdenAtencion;
 import com.gatrix.sistemaGatrix.model.service.AtencionService;
 import com.gatrix.sistemaGatrix.util.DialogManager;
+import com.gatrix.sistemaGatrix.util.EntregaUrgencia;
+import com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculator;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.scene.Scene;
+import javafx.scene.control.TableCell;
+import javafx.stage.Window;
+import javafx.util.Duration;
+import jakarta.annotation.PreDestroy;
+import org.springframework.context.annotation.Scope;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -18,9 +33,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.format.DateTimeFormatter;
+import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
 @Component
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
 public class AtencionController {
 
@@ -31,11 +48,23 @@ public class AtencionController {
     @FXML private TextField buscar;
     @FXML private TableView<OrdenAtencion> tabla;
     @FXML private TableColumn<OrdenAtencion,String> colCliente,colVehiculo,colServicio,colHora,colEstado;
+    @FXML private TableColumn<OrdenAtencion, EntregaUrgencia> colEntrega;
     @FXML private Label mProgramadas,mClientes,mProceso,mCompletados;
     @FXML private Button btnEditar,btnFinalizar;
 
     private final ObservableList<OrdenAtencion> datos = FXCollections.observableArrayList();
     private FilteredList<OrdenAtencion> filtrada;
+    private final ObjectProperty<LocalDateTime> ahora = new SimpleObjectProperty<>(LocalDateTime.now());
+    private final Timeline reloj = new Timeline(new KeyFrame(Duration.minutes(1),
+            event -> ahora.set(LocalDateTime.now())));
+    private Window ventanaObservada;
+    private final ChangeListener<Boolean> visibilidad = (obs, anterior, visible) -> actualizarReloj();
+    private final ChangeListener<Window> cambioVentana = (obs, anterior, nueva) -> observarVentana(nueva);
+    private final ChangeListener<Scene> cambioEscena = (obs, anterior, nueva) -> {
+        if (anterior != null) anterior.windowProperty().removeListener(cambioVentana);
+        if (nueva != null) nueva.windowProperty().addListener(cambioVentana);
+        observarVentana(nueva == null ? null : nueva.getWindow());
+    };
 
     @FXML public void initialize(){
         tabla.setColumnResizePolicy(
@@ -64,6 +93,9 @@ public class AtencionController {
                 ));
         colEstado.setCellValueFactory(
                 d -> new SimpleStringProperty(formatearEstado(d.getValue().getEstado())));
+        configurarEntrega();
+        reloj.setCycleCount(Timeline.INDEFINITE);
+        tabla.sceneProperty().addListener(cambioEscena);
 
         filtrada = new FilteredList<>(datos, x -> true);
         tabla.setItems(filtrada);
@@ -84,9 +116,61 @@ public class AtencionController {
     }
 
     public void actualizar(){
+        ahora.set(LocalDateTime.now());
         datos.setAll(atencionService.listarOrdenes());
         actualizarMetricas();
         actualizarAcciones(tabla.getSelectionModel().getSelectedItem());
+    }
+
+    private void configurarEntrega() {
+        colEntrega.setCellValueFactory(d -> Bindings.createObjectBinding(
+                () -> EntregaUrgenciaCalculator.calcular(d.getValue().getEstado(),
+                        d.getValue().getFechaHoraEntregaEstimada(), ahora.get()), ahora));
+        colEntrega.setCellFactory(columna -> new TableCell<>() {
+            private final Label etiqueta = new Label();
+
+            @Override
+            protected void updateItem(EntregaUrgencia urgencia, boolean vacia) {
+                super.updateItem(urgencia, vacia);
+                setText(null);
+                setGraphic(null);
+                etiqueta.setText(null);
+                etiqueta.getStyleClass().setAll("entrega-etiqueta");
+                if (vacia || urgencia == null) return;
+                etiqueta.setText(switch (urgencia) {
+                    case ENTREGADA -> "Entregada";
+                    case SIN_ESTIMACION -> "Sin estimación";
+                    case RETRASADA -> "Retrasada";
+                    case POR_VENCER -> "Por vencer";
+                    case A_TIEMPO -> "A tiempo";
+                });
+                etiqueta.getStyleClass().add("entrega-" + urgencia.name().toLowerCase(java.util.Locale.ROOT));
+                setGraphic(etiqueta);
+            }
+        });
+    }
+
+    private void observarVentana(Window nueva) {
+        if (ventanaObservada != null) ventanaObservada.showingProperty().removeListener(visibilidad);
+        ventanaObservada = nueva;
+        if (nueva != null) nueva.showingProperty().addListener(visibilidad);
+        actualizarReloj();
+    }
+
+    private void actualizarReloj() {
+        reloj.stop();
+        if (tabla.getScene() != null && ventanaObservada != null && ventanaObservada.isShowing()) {
+            ahora.set(LocalDateTime.now());
+            reloj.playFromStart();
+        }
+    }
+
+    @PreDestroy
+    public void cerrar() {
+        reloj.stop();
+        tabla.sceneProperty().removeListener(cambioEscena);
+        if (tabla.getScene() != null) tabla.getScene().windowProperty().removeListener(cambioVentana);
+        observarVentana(null);
     }
 
     public void actualizarMetricas(){
