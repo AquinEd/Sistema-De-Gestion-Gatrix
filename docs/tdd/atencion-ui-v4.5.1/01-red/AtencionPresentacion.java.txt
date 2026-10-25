@@ -1,0 +1,32 @@
+package com.gatrix.sistemaGatrix.util;
+
+import com.gatrix.sistemaGatrix.model.entity.*;
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.*;
+
+public final class AtencionPresentacion {
+    private AtencionPresentacion() {}
+    public enum Periodo { HOY, SEMANA, MES }
+    public record Intervalo(LocalDateTime inicio, LocalDateTime fin) {
+        public boolean contiene(LocalDateTime fecha) { return false; }
+    }
+    public record Filtro(Periodo periodo, String texto, EstadoOrden estado, Integer servicioId) {}
+    public record Medida(long actual, long anterior) {
+        public Optional<BigDecimal> variacion() { return Optional.empty(); }
+    }
+    public record Indicadores(Medida atenciones, Medida clientes, Medida enProceso, Medida finalizadas) {}
+    public record Resultado(List<OrdenAtencion> ordenes, Indicadores indicadores) {}
+    public record Pagina(List<OrdenAtencion> filas, int indice, int paginas, int desde, int hasta, int total) {}
+    public static Intervalo intervalo(Periodo periodo, LocalDate hoy, boolean anterior) {
+        return new Intervalo(hoy.atStartOfDay(), hoy.atStartOfDay());
+    }
+    public static Resultado evaluar(List<OrdenAtencion> datos, Filtro filtro, LocalDate hoy, boolean ascendente) {
+        var cero = new Medida(0,0);
+        return new Resultado(List.of(), new Indicadores(cero,cero,cero,cero));
+    }
+    public static Pagina paginar(List<OrdenAtencion> datos, int indice, int tamano) {
+        return new Pagina(List.of(),0,1,0,0,0);
+    }
+    public static OrdenAtencion seleccionVisible(List<OrdenAtencion> filas, Integer id) { return null; }
+}

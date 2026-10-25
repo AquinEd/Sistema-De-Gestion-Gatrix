@@ -1,0 +1,686 @@
+diff --git a/src/main/java/com/gatrix/sistemaGatrix/controller/AtencionController.java b/src/main/java/com/gatrix/sistemaGatrix/controller/AtencionController.java
+index 16a8b13..db978d7 100644
+--- a/src/main/java/com/gatrix/sistemaGatrix/controller/AtencionController.java
++++ b/src/main/java/com/gatrix/sistemaGatrix/controller/AtencionController.java
+@@ -3,6 +3,9 @@ package com.gatrix.sistemaGatrix.controller;
+ import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
+ import com.gatrix.sistemaGatrix.model.entity.OrdenAtencion;
+ import com.gatrix.sistemaGatrix.model.service.AtencionService;
++import com.gatrix.sistemaGatrix.model.service.ServicioService;
++import com.gatrix.sistemaGatrix.util.AtencionPresentacion;
++import com.gatrix.sistemaGatrix.util.AtencionPresentacion.*;
+ import com.gatrix.sistemaGatrix.util.DialogManager;
+ import com.gatrix.sistemaGatrix.util.AlertManager;
+ import com.gatrix.sistemaGatrix.util.EntregaUrgencia;
+@@ -23,18 +26,26 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+ import javafx.beans.property.SimpleStringProperty;
+ import javafx.collections.FXCollections;
+ import javafx.collections.ObservableList;
+-import javafx.collections.transformation.FilteredList;
+ import javafx.fxml.FXML;
+ import javafx.scene.control.Button;
+ import javafx.scene.control.Label;
+ import javafx.scene.control.TableColumn;
+ import javafx.scene.control.TableView;
+ import javafx.scene.control.TextField;
++import javafx.scene.control.ComboBox;
++import javafx.scene.control.ScrollPane;
++import javafx.scene.control.Tooltip;
++import javafx.scene.layout.VBox;
++import javafx.scene.layout.HBox;
++import javafx.scene.layout.FlowPane;
++import javafx.scene.layout.Region;
+ import lombok.RequiredArgsConstructor;
+ import org.springframework.stereotype.Component;
+ 
+ import java.time.format.DateTimeFormatter;
+ import java.time.LocalDateTime;
++import java.time.Clock;
++import java.util.*;
+ import java.util.stream.Collectors;
+ 
+ @Component
+@@ -46,6 +57,8 @@ public class AtencionController {
+ 
+     private final AtencionService atencionService;
+     private final AlertManager alertManager;
++    private final ServicioService servicioService;
++    private final Clock clock;
+ 
+     @FXML private TextField buscar;
+     @FXML private TableView<OrdenAtencion> tabla;
+@@ -53,12 +66,36 @@ public class AtencionController {
+     @FXML private TableColumn<OrdenAtencion, EntregaUrgencia> colEntrega;
+     @FXML private Label mProgramadas,mClientes,mProceso,mCompletados;
+     @FXML private Button btnEditar,btnFinalizar,btnEntregar;
++    @FXML private ComboBox<Periodo> periodo;
++    @FXML private ComboBox<EstadoOpcion> estadoFiltro;
++    @FXML private ComboBox<ServicioOpcion> servicioFiltro;
++    @FXML private Button btnOrden, btnAnterior, btnSiguiente;
++    @FXML private Label vAtenciones, vClientes, vProceso, vFinalizadas, rango, pagina, tituloTabla;
++    @FXML private Label detalleVacio, detalleId, detalleCliente, detalleDocumento, detalleContacto;
++    @FXML private Label detalleVehiculo, detallePlaca, detalleAtributos, detalleObservaciones, detalleFechas, detalleUrgencia;
++    @FXML private VBox detalleContenido, detalleServicios, tablaPanel, detallePanel;
++    @FXML private FlowPane contenido, tarjetas;
++    @FXML private HBox numerosPagina;
++    @FXML private ScrollPane vista;
++    @FXML private ScrollPane detalleScroll;
+ 
+     private final ObservableList<OrdenAtencion> datos = FXCollections.observableArrayList();
+-    private FilteredList<OrdenAtencion> filtrada;
+-    private final ObjectProperty<LocalDateTime> ahora = new SimpleObjectProperty<>(LocalDateTime.now());
++    private final ObservableList<OrdenAtencion> filasPagina = FXCollections.observableArrayList();
++    private List<OrdenAtencion> resultados = List.of();
++    private int paginaActual;
++    private boolean ascendente;
++    private boolean cargando;
++    private boolean cerrado;
++    private static final int TAMANO_PAGINA = 5;
++    private record EstadoOpcion(EstadoOrden estado, String nombre) {
++        @Override public String toString() { return nombre; }
++    }
++    private record ServicioOpcion(Integer id, String nombre) {
++        @Override public String toString() { return nombre; }
++    }
++    private final ObjectProperty<LocalDateTime> ahora = new SimpleObjectProperty<>();
+     private final Timeline reloj = new Timeline(new KeyFrame(Duration.minutes(1),
+-            event -> ahora.set(LocalDateTime.now())));
++            event -> actualizarInstante()));
+     private Window ventanaObservada;
+     private final ChangeListener<Boolean> visibilidad = (obs, anterior, visible) -> actualizarReloj();
+     private final ChangeListener<Window> cambioVentana = (obs, anterior, nueva) -> observarVentana(nueva);
+@@ -69,6 +106,7 @@ public class AtencionController {
+     };
+ 
+     @FXML public void initialize(){
++        ahora.set(LocalDateTime.now(clock));
+         tabla.setColumnResizePolicy(
+                 TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS
+         );
+@@ -95,33 +133,163 @@ public class AtencionController {
+                 ));
+         colEstado.setCellValueFactory(
+                 d -> new SimpleStringProperty(formatearEstado(d.getValue().getEstado())));
++        for (var columna : List.of(colCliente, colVehiculo, colServicio, colHora)) {
++            columna.setCellFactory(col -> new TableCell<>() {
++                private final Label texto = new Label();
++                {
++                    texto.setWrapText(true);
++                    texto.maxWidthProperty().bind(widthProperty().subtract(12));
++                    texto.getStyleClass().add("at-celda-texto");
++                }
++                @Override protected void updateItem(String valor, boolean empty) {
++                    super.updateItem(valor, empty);
++                    setText(null);
++                    setGraphic(null);
++                    setTooltip(null);
++                    if (empty || valor == null) return;
++                    texto.setText(valor);
++                    setGraphic(texto);
++                    setTooltip(new Tooltip(valor));
++                }
++            });
++        }
++        colEstado.setCellFactory(col -> new TableCell<>() {
++            private final Label etiqueta = new Label();
++            @Override protected void updateItem(String estado, boolean empty) {
++                super.updateItem(estado, empty);
++                setText(null);
++                setGraphic(null);
++                if (empty || estado == null) return;
++                etiqueta.setText(estado);
++                String estilo = switch (estado) {
++                    case "Registrada" -> "registrada";
++                    case "En proceso" -> "proceso";
++                    case "Finalizada" -> "finalizada";
++                    case "Pagada" -> "pagada";
++                    default -> "entregada";
++                };
++                etiqueta.getStyleClass().setAll("at-estado", "at-estado-" + estilo);
++                setGraphic(etiqueta);
++            }
++        });
++        // Sorting is centralized before pagination, including the ID tie-breaker.
++        tabla.getColumns().forEach(col -> col.setSortable(false));
+         configurarEntrega();
+         reloj.setCycleCount(Timeline.INDEFINITE);
+         tabla.sceneProperty().addListener(cambioEscena);
+ 
+-        filtrada = new FilteredList<>(datos, x -> true);
+-        tabla.setItems(filtrada);
+-        buscar.textProperty().addListener((o,a,b) -> filtrar(b));
+-        tabla.getSelectionModel().selectedItemProperty().addListener((o,a,b) -> actualizarAcciones(b));
++        tabla.setItems(filasPagina);
++        periodo.getItems().setAll(Periodo.values());
++        periodo.setValue(Periodo.HOY);
++        estadoFiltro.getItems().add(new EstadoOpcion(null, "Todos los estados"));
++        for (EstadoOrden estado : EstadoOrden.values()) estadoFiltro.getItems().add(new EstadoOpcion(estado, formatearEstado(estado)));
++        estadoFiltro.getSelectionModel().selectFirst();
++        buscar.textProperty().addListener((o,a,b) -> aplicarFiltros(true));
++        periodo.valueProperty().addListener((o,a,b) -> aplicarFiltros(true));
++        estadoFiltro.valueProperty().addListener((o,a,b) -> aplicarFiltros(true));
++        servicioFiltro.valueProperty().addListener((o,a,b) -> aplicarFiltros(true));
++        tabla.getSelectionModel().selectedItemProperty().addListener((o,a,b) -> {
++            OrdenAtencion visible = seleccionActual();
++            actualizarAcciones(visible);
++            mostrarDetalle(visible);
++        });
++        ahora.addListener((o,a,b) -> actualizarUrgenciaDetalle());
++        vista.viewportBoundsProperty().addListener((o,a,b) -> ajustarDiseno(b.getWidth()));
+ 
+         actualizar();
+     }
+ 
+-    private void filtrar(String q){
+-        String texto = q == null ? "" : q.toLowerCase();
++    private void aplicarFiltros(boolean reiniciarPagina) {
++        if (cargando || periodo.getValue() == null) return;
++        Integer id = idSeleccionado();
++        EstadoOpcion estado = estadoFiltro.getValue();
++        ServicioOpcion servicio = servicioFiltro.getValue();
++        var filtro = new Filtro(periodo.getValue(), buscar.getText(), estado == null ? null : estado.estado(),
++                servicio == null ? null : servicio.id());
++        var resultado = AtencionPresentacion.evaluar(datos, filtro, ahora.get().toLocalDate(), ascendente);
++        resultados = resultado.ordenes();
++        var m = resultado.indicadores();
++        indicador(mProgramadas, vAtenciones, m.atenciones());
++        indicador(mClientes, vClientes, m.clientes());
++        indicador(mProceso, vProceso, m.enProceso());
++        indicador(mCompletados, vFinalizadas, m.finalizadas());
++        tituloTabla.setText("Atenciones · " + periodo.getValue());
++        btnOrden.setText(ascendente ? "↑" : "↓");
++        btnOrden.setTooltip(new Tooltip(ascendente ? "Ingreso: más antiguas primero" : "Ingreso: más recientes primero"));
++        mostrarPagina(reiniciarPagina ? 0 : paginaActual, id);
++    }
++
++    private void indicador(Label valor, Label variacion, Medida medida) {
++        valor.setText(String.valueOf(medida.actual()));
++        variacion.getStyleClass().removeAll("at-variacion-positiva", "at-variacion-negativa");
++        variacion.setText(medida.variacion().map(p -> (p.signum() > 0 ? "+" : "") + p.toPlainString() + "%").orElse("Sin comparación"));
++        medida.variacion().ifPresent(p -> variacion.getStyleClass().add(p.signum() < 0 ? "at-variacion-negativa" : "at-variacion-positiva"));
++        variacion.setTooltip(new Tooltip("Período calendario anterior: " + medida.anterior()
++                + ". Mismos filtros y estados actuales; el período actual puede estar en curso."));
++    }
+ 
+-        filtrada.setPredicate(orden -> texto.isBlank()
+-                || orden.getCliente().getNombreRazon().toLowerCase().contains(texto)
+-                || orden.getCliente().getNroDocumento().toLowerCase().contains(texto)
+-                || orden.getVehiculo().getPlaca().toLowerCase().contains(texto)
+-                || valor(orden.getCliente().getTelefono()).contains(texto));
++    private Integer idSeleccionado() {
++        var seleccion = tabla.getSelectionModel().getSelectedItem();
++        return seleccion == null ? null : seleccion.getIdOrden();
++    }
++
++    private OrdenAtencion seleccionActual() {
++        return AtencionPresentacion.seleccionVisible(filasPagina, idSeleccionado());
++    }
++
++    private void mostrarPagina(int indice, Integer seleccionado) {
++        var p = AtencionPresentacion.paginar(resultados, indice, TAMANO_PAGINA);
++        paginaActual = p.indice();
++        tabla.getSelectionModel().clearSelection();
++        filasPagina.setAll(p.filas());
++        var visible = AtencionPresentacion.seleccionVisible(p.filas(), seleccionado);
++        if (visible != null) tabla.getSelectionModel().select(visible);
++        actualizarAcciones(visible);
++        mostrarDetalle(visible);
++        rango.setText("Mostrando " + p.desde() + " a " + p.hasta() + " de " + p.total() + " atenciones");
++        pagina.setText("Página " + (p.indice() + 1) + " de " + p.paginas());
++        btnAnterior.setDisable(p.indice() == 0);
++        btnSiguiente.setDisable(p.indice() == p.paginas() - 1);
++        numerosPagina.getChildren().clear();
++        int inicio = Math.max(0, Math.min(p.indice() - 2, p.paginas() - 5));
++        for (int i = inicio; i < Math.min(inicio + 5, p.paginas()); i++) {
++            int destino = i;
++            Button boton = new Button(String.valueOf(i + 1));
++            boton.getStyleClass().add(i == p.indice() ? "at-pagina-activa" : "at-pagina-boton");
++            boton.setDisable(i == p.indice());
++            boton.setOnAction(e -> mostrarPagina(destino, idSeleccionado()));
++            numerosPagina.getChildren().add(boton);
++        }
++    }
++
++    @FXML private void anteriorPagina() { mostrarPagina(paginaActual - 1, idSeleccionado()); }
++    @FXML private void siguientePagina() { mostrarPagina(paginaActual + 1, idSeleccionado()); }
++    @FXML private void ordenar() { ascendente = !ascendente; aplicarFiltros(true); }
++    @FXML private void refrescar() { actualizar(); }
++
++    private void cargarServicios() {
++        Integer previo = servicioFiltro.getValue() == null ? null : servicioFiltro.getValue().id();
++        Map<Integer, ServicioOpcion> opciones = new HashMap<>();
++        servicioService.listarServiciosActivos().forEach(s -> opciones.put(s.getIdServicio(), new ServicioOpcion(s.getIdServicio(), s.getNombre())));
++        datos.forEach(o -> o.getDetalles().forEach(d -> opciones.putIfAbsent(d.getServicio().getIdServicio(),
++                new ServicioOpcion(d.getServicio().getIdServicio(), d.getServicio().getNombre()))));
++        servicioFiltro.getItems().setAll(new ServicioOpcion(null, "Todos los servicios"));
++        servicioFiltro.getItems().addAll(opciones.values().stream().sorted(Comparator.comparing(ServicioOpcion::nombre,
++                String.CASE_INSENSITIVE_ORDER).thenComparing(ServicioOpcion::id)).toList());
++        servicioFiltro.setValue(servicioFiltro.getItems().stream().filter(s -> Objects.equals(previo, s.id()))
++                .findFirst().orElse(servicioFiltro.getItems().getFirst()));
+     }
+ 
+     public void actualizar(){
+-        ahora.set(LocalDateTime.now());
+-        datos.setAll(atencionService.listarOrdenes());
+-        actualizarMetricas();
+-        actualizarAcciones(tabla.getSelectionModel().getSelectedItem());
++        cargando = true;
++        try {
++            ahora.set(LocalDateTime.now(clock));
++            datos.setAll(atencionService.listarOrdenes());
++            cargarServicios();
++        } finally {
++            cargando = false;
++        }
++        aplicarFiltros(false);
+     }
+ 
+     private void configurarEntrega() {
+@@ -139,19 +307,102 @@ public class AtencionController {
+                 etiqueta.setText(null);
+                 etiqueta.getStyleClass().setAll("entrega-etiqueta");
+                 if (vacia || urgencia == null) return;
+-                etiqueta.setText(switch (urgencia) {
+-                    case ENTREGADA -> "Entregada";
+-                    case SIN_ESTIMACION -> "Sin estimación";
+-                    case RETRASADA -> "Retrasada";
+-                    case POR_VENCER -> "Por vencer";
+-                    case A_TIEMPO -> "A tiempo";
+-                });
+-                etiqueta.getStyleClass().add("entrega-" + urgencia.name().toLowerCase(java.util.Locale.ROOT));
++                pintarUrgencia(etiqueta, urgencia);
+                 setGraphic(etiqueta);
+             }
+         });
+     }
+ 
++    private void pintarUrgencia(Label etiqueta, EntregaUrgencia urgencia) {
++        etiqueta.setText(switch (urgencia) {
++            case ENTREGADA -> "Entregada";
++            case SIN_ESTIMACION -> "Sin estimación";
++            case RETRASADA -> "Retrasada";
++            case POR_VENCER -> "Por vencer";
++            case A_TIEMPO -> "A tiempo";
++        });
++        etiqueta.getStyleClass().setAll("entrega-etiqueta", "entrega-" + urgencia.name().toLowerCase(Locale.ROOT));
++    }
++
++    private void mostrarDetalle(OrdenAtencion orden) {
++        detalleVacio.setVisible(orden == null);
++        detalleVacio.setManaged(orden == null);
++        detalleContenido.setVisible(orden != null);
++        detalleContenido.setManaged(orden != null);
++        detalleScroll.setVisible(orden != null);
++        detalleScroll.setManaged(orden != null);
++        detalleServicios.getChildren().clear();
++        detalleId.setText(orden == null ? "Sin selección" : String.format("ATN-%05d", orden.getIdOrden()));
++        if (orden == null) {
++            detalleCliente.setText(""); detalleDocumento.setText(""); detalleContacto.setText("");
++            detalleVehiculo.setText(""); detallePlaca.setText(""); detalleAtributos.setText("");
++            detalleObservaciones.setText(""); detalleFechas.setText(""); detalleUrgencia.setText("");
++            detalleUrgencia.getStyleClass().clear();
++            return;
++        }
++        var cliente = orden.getCliente();
++        detalleCliente.setText(cliente.getNombreRazon());
++        detalleDocumento.setText((cliente.getTipoDocumento() == null ? "Documento" : cliente.getTipoDocumento().toString())
++                + ": " + texto(cliente.getNroDocumento()));
++        detalleContacto.setText("Teléfono: " + texto(cliente.getTelefono()) + "\nCorreo: " + texto(cliente.getCorreo()));
++        var vehiculo = orden.getVehiculo();
++        detalleVehiculo.setText(texto(vehiculo.getMarca()) + " · " + texto(vehiculo.getModelo()));
++        detallePlaca.setText(texto(vehiculo.getPlaca()));
++        detalleAtributos.setText("Color: " + texto(vehiculo.getColor()) + "\nTipo: " + texto(vehiculo.getTipoVehiculo()));
++        for (var detalle : orden.getDetalles()) {
++            Label nombre = new Label(detalle.getServicio().getNombre());
++            nombre.setWrapText(true);
++            nombre.getStyleClass().add("at-detalle-nombre");
++            Label descripcion = new Label(texto(detalle.getServicio().getDescripcion()));
++            descripcion.setWrapText(true);
++            descripcion.getStyleClass().add("at-detalle-secundario");
++            Label precio = new Label("Cantidad: " + detalle.getCantidad() + " · Precio aplicado: "
++                    + (detalle.getPrecioAplicado() == null ? "Sin registro" : String.format(Locale.US, "S/ %.2f", detalle.getPrecioAplicado())));
++            precio.setWrapText(true);
++            precio.getStyleClass().add("at-detalle-secundario");
++            var bloque = new VBox(3, nombre, descripcion, precio);
++            bloque.getStyleClass().add("at-servicio-item");
++            detalleServicios.getChildren().add(bloque);
++        }
++        detalleObservaciones.setText(texto(orden.getObservaciones()));
++        detalleFechas.setText("Estado: " + formatearEstado(orden.getEstado())
++                + "\nIngreso: " + fecha(orden.getFechaHoraIngreso())
++                + "\nEntrega estimada: " + fecha(orden.getFechaHoraEntregaEstimada())
++                + "\nFinalización: " + fecha(orden.getFechaHoraFinalizacion())
++                + "\nEntrega real: " + fecha(orden.getFechaHoraEntregaReal()));
++        actualizarUrgenciaDetalle();
++    }
++
++    private void actualizarUrgenciaDetalle() {
++        var orden = seleccionActual();
++        if (orden != null) pintarUrgencia(detalleUrgencia,
++                EntregaUrgenciaCalculator.calcular(orden.getEstado(), orden.getFechaHoraEntregaEstimada(), ahora.get()));
++    }
++
++    private String texto(String valor) { return valor == null || valor.isBlank() ? "Sin registro" : valor; }
++    private String fecha(LocalDateTime valor) { return valor == null ? "Sin registro" : valor.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")); }
++
++    private void ajustarDiseno(double ancho) {
++        // Leave a small allowance for snapped pixels/borders to avoid a spurious 3+1 wrap.
++        double disponible = Math.max(300, Math.floor(ancho) - 42);
++        contenido.setPrefWrapLength(disponible);
++        tarjetas.setPrefWrapLength(disponible);
++        boolean lateral = disponible >= 1100;
++        double izquierda = lateral ? Math.floor((disponible - 16) * 0.64) : disponible;
++        tablaPanel.setPrefWidth(izquierda);
++        detallePanel.setPrefWidth(lateral ? disponible - izquierda - 16 : disponible);
++        for (var tarjeta : tarjetas.getChildren()) {
++            ((Region) tarjeta).setPrefWidth(Math.floor(disponible >= 760
++                    ? (disponible - 36) / 4 : (disponible - 12) / 2));
++        }
++    }
++
++    private void actualizarInstante() {
++        LocalDateTime anterior = ahora.get();
++        ahora.set(LocalDateTime.now(clock));
++        if (anterior != null && !anterior.toLocalDate().equals(ahora.get().toLocalDate())) aplicarFiltros(true);
++    }
++
+     private void observarVentana(Window nueva) {
+         if (ventanaObservada != null) ventanaObservada.showingProperty().removeListener(visibilidad);
+         ventanaObservada = nueva;
+@@ -161,14 +412,15 @@ public class AtencionController {
+ 
+     private void actualizarReloj() {
+         reloj.stop();
+-        if (tabla.getScene() != null && ventanaObservada != null && ventanaObservada.isShowing()) {
+-            ahora.set(LocalDateTime.now());
++        if (!cerrado && tabla.getScene() != null && ventanaObservada != null && ventanaObservada.isShowing()) {
++            actualizarInstante();
+             reloj.playFromStart();
+         }
+     }
+ 
+     @PreDestroy
+     public void cerrar() {
++        cerrado = true;
+         reloj.stop();
+         tabla.sceneProperty().removeListener(cambioEscena);
+         if (tabla.getScene() != null) tabla.getScene().windowProperty().removeListener(cambioVentana);
+@@ -176,12 +428,7 @@ public class AtencionController {
+     }
+ 
+     public void actualizarMetricas(){
+-        mProgramadas.setText(
+-                String.valueOf(atencionService.contarOrdenesProgramadasHoy())
+-        );
+-        mClientes.setText(String.valueOf(atencionService.contarClientesAtendidosHoy()));
+-        mProceso.setText(String.valueOf(atencionService.contarServiciosEnProceso()));
+-        mCompletados.setText(String.valueOf(atencionService.contarCompletadosHoy()));
++        aplicarFiltros(false);
+     }
+ 
+     @FXML private void nuevaAtencion(){
+@@ -193,7 +440,7 @@ public class AtencionController {
+     }
+ 
+     @FXML private void editar(){
+-        OrdenAtencion orden = tabla.getSelectionModel().getSelectedItem();
++        OrdenAtencion orden = seleccionActual();
+ 
+         if (orden != null) {
+             DialogManager.show("/views/formularios/atencion-form.fxml",
+@@ -205,7 +452,7 @@ public class AtencionController {
+     }
+ 
+     @FXML private void finalizar(){
+-        OrdenAtencion orden = tabla.getSelectionModel().getSelectedItem();
++        OrdenAtencion orden = seleccionActual();
+ 
+         if (orden != null) {
+             DialogManager.show("/views/finalizar-servicio.fxml",
+@@ -216,13 +463,8 @@ public class AtencionController {
+         }
+     }
+ 
+-    @FXML private void filtros(){
+-        DialogManager.show("/views/filtros.fxml",
+-                c -> ((FiltrosController) c).configure("Atención"));
+-    }
+-
+     @FXML private void entregar() {
+-        OrdenAtencion seleccionada = tabla.getSelectionModel().getSelectedItem();
++        OrdenAtencion seleccionada = seleccionActual();
+         if (seleccionada == null) return;
+         Window owner = tabla.getScene().getWindow();
+         if (!alertManager.confirmar(owner, "Entregar vehículo",
+@@ -245,8 +487,7 @@ public class AtencionController {
+                     .findFirst().orElseThrow();
+             int indice = datos.indexOf(seleccionada);
+             if (indice >= 0) datos.set(indice, actualizada);
+-            tabla.getSelectionModel().select(actualizada);
+-            actualizarAcciones(actualizada);
++            aplicarFiltros(false);
+         } catch (Exception e) {
+             btnEntregar.setDisable(true);
+             alertManager.advertencia(owner, "Entrega registrada",
+@@ -268,6 +509,8 @@ public class AtencionController {
+         btnFinalizar.setDisable(sinSeleccion || cerrada);
+         btnEntregar.setDisable(sinSeleccion || orden.getEstado() != EstadoOrden.PAGADA
+                 || orden.getFechaHoraEntregaReal() != null);
++        btnEntregar.setVisible(!btnEntregar.isDisabled());
++        btnEntregar.setManaged(btnEntregar.isVisible());
+     }
+ 
+     private String formatearEstado(EstadoOrden estado) {
+@@ -284,7 +527,4 @@ public class AtencionController {
+         };
+     }
+ 
+-    private String valor(String texto) {
+-        return texto == null ? "" : texto;
+-    }
+ }
+diff --git a/src/main/resources/views/modulos/atencion.fxml b/src/main/resources/views/modulos/atencion.fxml
+index 1fef73a..5e93233 100644
+--- a/src/main/resources/views/modulos/atencion.fxml
++++ b/src/main/resources/views/modulos/atencion.fxml
+@@ -1,71 +1,118 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+-
+ <?import javafx.scene.control.*?>
+ <?import javafx.scene.layout.*?>
+-
+-<ScrollPane fitToWidth="true" styleClass="page-scroll" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/17.0.12" fx:controller="com.gatrix.sistemaGatrix.controller.AtencionController">
++<?import org.kordamp.ikonli.javafx.FontIcon?>
++<ScrollPane fx:id="vista" fitToWidth="true" hbarPolicy="NEVER" styleClass="atencion-vista"
++            stylesheets="@../../css/atencion.css" xmlns:fx="http://javafx.com/fxml/1"
++            fx:controller="com.gatrix.sistemaGatrix.controller.AtencionController">
+     <content>
+-        <VBox styleClass="page">
+-            <HBox alignment="CENTER_LEFT">
+-                <VBox>
+-                    <Label styleClass="page-title" text="Módulo de Atención" />
+-                    <Label styleClass="page-subtitle" text="Gestión de clientes y órdenes de servicio" />
++        <VBox spacing="16" styleClass="atencion-page">
++            <HBox alignment="CENTER_LEFT" spacing="12">
++                <VBox spacing="4" HBox.hgrow="ALWAYS">
++                    <Label text="Módulo de Atención" styleClass="at-titulo"/>
++                    <Label text="Gestión de clientes, vehículos y órdenes de servicio" wrapText="true" styleClass="at-subtitulo"/>
+                 </VBox>
+-                <Region HBox.hgrow="ALWAYS" />
+-                <Button onAction="#nuevaAtencion" styleClass="primary-btn" text="+ Nueva Atención" />
++                <Button text="Nueva Atención" onAction="#nuevaAtencion" styleClass="at-boton-principal">
++                    <graphic><FontIcon iconLiteral="fas-user-plus" iconSize="16" iconColor="WHITE"/></graphic>
++                </Button>
+             </HBox>
+-            <HBox spacing="9">
+-                <TextField fx:id="buscar" promptText="Buscar cliente, placa o teléfono..." HBox.hgrow="ALWAYS" />
+-                <Button onAction="#filtros" styleClass="secondary-btn" text="Filtros" />
+-            </HBox>
+-            <GridPane hgap="10">
+-                <columnConstraints>
+-                    <ColumnConstraints percentWidth="25" />
+-                    <ColumnConstraints percentWidth="25" />
+-                    <ColumnConstraints percentWidth="25" />
+-                    <ColumnConstraints percentWidth="25" />
+-                </columnConstraints>
+-                <VBox styleClass="metric-card">
+-                    <Label fx:id="mProgramadas" styleClass="metric-value" text="0" />
+-                    <Label styleClass="metric-label" text="Órdenes programadas" />
+-                </VBox>
+-                <VBox styleClass="metric-card" GridPane.columnIndex="1">
+-                    <Label fx:id="mClientes" styleClass="metric-value" text="0" />
+-                    <Label styleClass="metric-label" text="Clientes atendidos" />
+-                </VBox>
+-                <VBox styleClass="metric-card" GridPane.columnIndex="2">
+-                    <Label fx:id="mProceso" styleClass="metric-value" text="0" />
+-                    <Label styleClass="metric-label" text="Servicios en proceso" />
++            <FlowPane hgap="10" vgap="10" alignment="CENTER_LEFT" styleClass="at-filtros">
++                <TextField fx:id="buscar" prefWidth="245" promptText="Buscar cliente, documento, placa o teléfono…" styleClass="at-busqueda"/>
++                <ComboBox fx:id="periodo" prefWidth="100" accessibleText="Período por fecha de ingreso"/>
++                <ComboBox fx:id="estadoFiltro" prefWidth="165" accessibleText="Filtrar por estado"/>
++                <ComboBox fx:id="servicioFiltro" prefWidth="180" accessibleText="Filtrar por servicio"/>
++                <Button fx:id="btnOrden" text="↓" onAction="#ordenar" accessibleText="Alternar orden por ingreso" styleClass="at-boton-icono"/>
++                <Button text="↻" onAction="#refrescar" accessibleText="Actualizar datos" styleClass="at-boton-icono">
++                    <tooltip><Tooltip text="Volver a cargar órdenes y catálogo"/></tooltip>
++                </Button>
++            </FlowPane>
++            <FlowPane fx:id="tarjetas" hgap="12" vgap="12">
++                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="at-tarjeta">
++                    <StackPane styleClass="at-icono-fondo,at-icono-azul"><FontIcon iconLiteral="far-calendar-alt" iconColor="#2275e8" iconSize="23"/></StackPane>
++                    <VBox spacing="3"><Label fx:id="mProgramadas" text="0" styleClass="at-numero"/><Label text="Atenciones del período" wrapText="true" styleClass="at-metrica-nombre"/><Label fx:id="vAtenciones" text="Sin comparación" styleClass="at-variacion"/></VBox>
++                </HBox>
++                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="at-tarjeta">
++                    <StackPane styleClass="at-icono-fondo,at-icono-verde"><FontIcon iconLiteral="fas-users" iconColor="#18a96a" iconSize="22"/></StackPane>
++                    <VBox spacing="3"><Label fx:id="mClientes" text="0" styleClass="at-numero"/><Label text="Clientes del período" wrapText="true" styleClass="at-metrica-nombre"/><Label fx:id="vClientes" text="Sin comparación" styleClass="at-variacion"/></VBox>
++                </HBox>
++                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="at-tarjeta">
++                    <StackPane styleClass="at-icono-fondo,at-icono-violeta"><FontIcon iconLiteral="fas-sync-alt" iconColor="#9b6bdf" iconSize="22"/></StackPane>
++                    <VBox spacing="3"><Label fx:id="mProceso" text="0" styleClass="at-numero"/><Label text="Atenciones en proceso" wrapText="true" styleClass="at-metrica-nombre"/><Label fx:id="vProceso" text="Sin comparación" styleClass="at-variacion"/></VBox>
++                </HBox>
++                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="at-tarjeta">
++                    <StackPane styleClass="at-icono-fondo,at-icono-naranja"><FontIcon iconLiteral="far-check-circle" iconColor="#ed990c" iconSize="23"/></StackPane>
++                    <VBox spacing="3"><Label fx:id="mCompletados" text="0" styleClass="at-numero"/><Label text="Atenciones finalizadas" wrapText="true" styleClass="at-metrica-nombre"/><Label fx:id="vFinalizadas" text="Sin comparación" styleClass="at-variacion"/></VBox>
++                </HBox>
++            </FlowPane>
++            <Label text="Según fecha de ingreso · Variación frente al período calendario anterior, con los mismos filtros y estados actuales." wrapText="true" styleClass="at-nota"/>
++            <FlowPane fx:id="contenido" hgap="16" vgap="16" alignment="TOP_LEFT">
++                <VBox fx:id="tablaPanel" spacing="14" prefWidth="760" minWidth="0" styleClass="at-panel">
++                    <Label fx:id="tituloTabla" text="Atenciones · Hoy" styleClass="at-panel-titulo"/>
++                    <TableView fx:id="tabla" prefHeight="352" minHeight="352" fixedCellSize="60" styleClass="atencion-table">
++                        <columns>
++                            <TableColumn fx:id="colCliente" text="Cliente" prefWidth="130" minWidth="85"/>
++                            <TableColumn fx:id="colVehiculo" text="Vehículo" prefWidth="135" minWidth="95"/>
++                            <TableColumn fx:id="colServicio" text="Servicios" prefWidth="140" minWidth="95"/>
++                            <TableColumn fx:id="colHora" text="Ingreso" prefWidth="112" minWidth="85"/>
++                            <TableColumn fx:id="colEntrega" text="Entrega" prefWidth="115" minWidth="92"/>
++                            <TableColumn fx:id="colEstado" text="Estado" prefWidth="110" minWidth="85"/>
++                        </columns>
++                        <placeholder><Label text="No hay atenciones para estos filtros" wrapText="true" styleClass="at-subtitulo"/></placeholder>
++                    </TableView>
++                    <VBox spacing="10">
++                        <Label fx:id="rango" text="Mostrando 0 a 0 de 0 atenciones" wrapText="true" styleClass="at-nota"/>
++                        <HBox spacing="5" alignment="CENTER">
++                            <Button fx:id="btnAnterior" text="‹" onAction="#anteriorPagina" accessibleText="Página anterior" styleClass="at-pagina-boton"/>
++                            <HBox fx:id="numerosPagina" spacing="5"/>
++                            <Button fx:id="btnSiguiente" text="›" onAction="#siguientePagina" accessibleText="Página siguiente" styleClass="at-pagina-boton"/>
++                            <Label fx:id="pagina" text="Página 1 de 1" styleClass="at-nota"/>
++                        </HBox>
++                    </VBox>
+                 </VBox>
+-                <VBox styleClass="metric-card" GridPane.columnIndex="3">
+-                    <Label fx:id="mCompletados" styleClass="metric-value" text="0" />
+-                    <Label styleClass="metric-label" text="Servicios completados" />
++                <VBox fx:id="detallePanel" spacing="14" prefWidth="390" minWidth="0" styleClass="at-panel">
++                    <HBox alignment="CENTER_LEFT" spacing="8">
++                        <Label text="Detalles de la Atención" styleClass="at-panel-titulo" HBox.hgrow="ALWAYS"/>
++                        <Label fx:id="detalleId" text="Sin selección" styleClass="at-id"/>
++                    </HBox>
++                    <Label fx:id="detalleVacio" text="Selecciona una atención para ver sus detalles" wrapText="true" styleClass="at-vacio"/>
++                    <ScrollPane fx:id="detalleScroll" fitToWidth="true" hbarPolicy="NEVER" prefHeight="395" maxHeight="410" visible="false" managed="false" styleClass="at-detalle-scroll">
++                    <content><VBox fx:id="detalleContenido" spacing="12" visible="false" managed="false">
++                        <VBox spacing="5" styleClass="at-seccion">
++                            <Label text="Datos del cliente" styleClass="at-seccion-titulo"/>
++                            <Label fx:id="detalleCliente" wrapText="true" styleClass="at-detalle-nombre"/>
++                            <Label fx:id="detalleDocumento" wrapText="true" styleClass="at-detalle-secundario"/>
++                            <Label fx:id="detalleContacto" wrapText="true" styleClass="at-detalle-secundario"/>
++                        </VBox>
++                        <VBox spacing="5" styleClass="at-seccion">
++                            <Label text="Datos del vehículo" styleClass="at-seccion-titulo"/>
++                            <Label fx:id="detalleVehiculo" wrapText="true" styleClass="at-detalle-nombre"/>
++                            <Label fx:id="detallePlaca" styleClass="at-placa"/>
++                            <Label fx:id="detalleAtributos" wrapText="true" styleClass="at-detalle-secundario"/>
++                        </VBox>
++                        <VBox spacing="6" styleClass="at-seccion">
++                            <Label text="Servicios seleccionados" styleClass="at-seccion-titulo"/>
++                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="150" prefHeight="110" styleClass="at-servicios-scroll">
++                                <content><VBox fx:id="detalleServicios" spacing="7"/></content>
++                            </ScrollPane>
++                        </VBox>
++                        <VBox spacing="5" styleClass="at-seccion">
++                            <Label text="Observaciones" styleClass="at-seccion-titulo"/>
++                            <Label fx:id="detalleObservaciones" wrapText="true" styleClass="at-observaciones"/>
++                        </VBox>
++                        <VBox spacing="7" styleClass="at-seccion">
++                            <Label text="Seguimiento de la atención" styleClass="at-seccion-titulo"/>
++                            <Label fx:id="detalleFechas" wrapText="true" styleClass="at-detalle-secundario"/>
++                            <Label fx:id="detalleUrgencia"/>
++                        </VBox>
++                    </VBox></content>
++                    </ScrollPane>
++                    <FlowPane hgap="8" vgap="8">
++                        <Button fx:id="btnEditar" text="Editar" onAction="#editar" disable="true" styleClass="at-boton-secundario"/>
++                        <Button fx:id="btnFinalizar" text="Finalizar atención" onAction="#finalizar" disable="true" styleClass="at-boton-finalizar"/>
++                        <Button fx:id="btnEntregar" text="Entregar" onAction="#entregar" disable="true" visible="false" managed="false" styleClass="at-boton-principal"/>
++                    </FlowPane>
+                 </VBox>
+-            <rowConstraints>
+-               <RowConstraints />
+-            </rowConstraints>
+-            </GridPane>
+-            <VBox minHeight="360" spacing="10" styleClass="card">
+-                <HBox alignment="CENTER_LEFT">
+-                    <Label styleClass="section-title" text="Atenciones" />
+-                    <Region HBox.hgrow="ALWAYS" />
+-                    <Button fx:id="btnEditar" disable="true" onAction="#editar" styleClass="secondary-btn" text="Editar" />
+-                    <Region prefWidth="7" />
+-                    <Button fx:id="btnFinalizar" disable="true" onAction="#finalizar" styleClass="primary-btn,success-btn" text="Finalizar servicio" />
+-                    <Region prefWidth="7" />
+-                    <Button fx:id="btnEntregar" disable="true" onAction="#entregar" styleClass="primary-btn,success-btn" text="Entregar" />
+-                </HBox>
+-                <TableView fx:id="tabla" VBox.vgrow="ALWAYS" styleClass="atencion-table">
+-                    <columns>
+-                        <TableColumn fx:id="colCliente" prefWidth="180" text="Cliente" />
+-                        <TableColumn fx:id="colVehiculo" prefWidth="180" text="Vehículo" />
+-                        <TableColumn fx:id="colServicio" prefWidth="180" text="Servicio" />
+-                        <TableColumn fx:id="colHora" prefWidth="110" text="Hora" />
+-                        <TableColumn fx:id="colEntrega" prefWidth="140" text="Entrega" />
+-                        <TableColumn fx:id="colEstado" prefWidth="140" text="Estado" />
+-                    </columns>
+-                </TableView>
+-            </VBox>
++            </FlowPane>
+         </VBox>
+     </content>
+ </ScrollPane>
+diff --git a/src/test/java/com/gatrix/sistemaGatrix/controller/EstimacionAtencionFormTest.java b/src/test/java/com/gatrix/sistemaGatrix/controller/EstimacionAtencionFormTest.java
+index ab852c4..325eb40 100644
+--- a/src/test/java/com/gatrix/sistemaGatrix/controller/EstimacionAtencionFormTest.java
++++ b/src/test/java/com/gatrix/sistemaGatrix/controller/EstimacionAtencionFormTest.java
+@@ -29,10 +29,15 @@ class EstimacionAtencionFormTest {
+     @BeforeAll
+     static void iniciarJavaFx() throws Exception {
+         var listo = new CountDownLatch(1);
+-        Platform.startup(() -> {
++        Runnable inicio = () -> {
+             Platform.setImplicitExit(false);
+             listo.countDown();
+-        });
++        };
++        try {
++            Platform.startup(inicio);
++        } catch (IllegalStateException yaIniciado) {
++            Platform.runLater(inicio);
++        }
+         assertTrue(listo.await(20, TimeUnit.SECONDS));
+     }
+ 

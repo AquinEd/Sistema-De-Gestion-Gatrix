@@ -29,10 +29,15 @@ class EstimacionAtencionFormTest {
     @BeforeAll
     static void iniciarJavaFx() throws Exception {
         var listo = new CountDownLatch(1);
-        Platform.startup(() -> {
+        Runnable inicio = () -> {
             Platform.setImplicitExit(false);
             listo.countDown();
-        });
+        };
+        try {
+            Platform.startup(inicio);
+        } catch (IllegalStateException yaIniciado) {
+            Platform.runLater(inicio);
+        }
         assertTrue(listo.await(20, TimeUnit.SECONDS));
     }
 
