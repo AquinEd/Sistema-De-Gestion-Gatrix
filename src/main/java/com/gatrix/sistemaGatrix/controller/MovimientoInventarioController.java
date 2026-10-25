@@ -13,32 +13,43 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import com.gatrix.sistemaGatrix.util.ValidationUtils;
 
 @Component
 @RequiredArgsConstructor
 public class MovimientoInventarioController implements DialogController {
     private final ProductoService productoService;
 
-    @FXML private ComboBox<TipoMovimiento> tipo;
-    @FXML private ComboBox<Producto> producto;
-    @FXML private TextField cantidad;
-    @FXML private TextArea motivo;
-    @FXML private Label error;
+    @FXML
+    private ComboBox<TipoMovimiento> tipo;
+    @FXML
+    private ComboBox<Producto> producto;
+    @FXML
+    private TextField cantidad;
+    @FXML
+    private TextArea motivo;
+    @FXML
+    private Label error;
 
     private Stage stage;
     private Runnable done;
 
-    @FXML public void initialize(){
+    @FXML
+    public void initialize() {
         tipo.getItems().setAll(TipoMovimiento.values());
         producto.getItems().setAll(productoService.listarProductos());
+
         configurarProductoCombo();
+
+        ValidationUtils.applyNumericMask(cantidad, 10);
     }
 
-    public void configure(Runnable d){
+    public void configure(Runnable d) {
         done = d;
     }
 
-    @FXML private void guardar(){
+    @FXML
+    private void guardar() {
         try {
             int valor = Integer.parseInt(cantidad.getText().trim());
 
@@ -46,8 +57,7 @@ public class MovimientoInventarioController implements DialogController {
                     producto.getValue(),
                     tipo.getValue(),
                     valor,
-                    motivo.getText().trim()
-            );
+                    motivo.getText().trim());
 
             if (done != null) {
                 done.run();
@@ -86,11 +96,12 @@ public class MovimientoInventarioController implements DialogController {
         Animator.shake(error);
     }
 
-    @FXML private void cancelar(){
+    @FXML
+    private void cancelar() {
         stage.close();
     }
 
-    public void setDialogStage(Stage s){
+    public void setDialogStage(Stage s) {
         stage = s;
     }
 }

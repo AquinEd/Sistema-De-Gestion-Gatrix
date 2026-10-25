@@ -11,6 +11,7 @@ import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
+import com.gatrix.sistemaGatrix.util.ValidationUtils;
 
 import java.math.BigDecimal;
 
@@ -19,19 +20,30 @@ import java.math.BigDecimal;
 public class ProductoFormController implements DialogController {
     private final ProductoService productoService;
 
-    @FXML private Label titulo,error;
-    @FXML private TextField nombre,stock,minimo,costo,proveedor;
-    @FXML private ComboBox<String> categoria;
+    @FXML
+    private Label titulo, error;
+    @FXML
+    private TextField nombre, stock, minimo, costo, proveedor;
+    @FXML
+    private ComboBox<String> categoria;
 
     private Stage stage;
     private Producto editando;
     private Runnable done;
 
-    @FXML public void initialize(){
-        categoria.getItems().addAll("Químicos","Accesorios","Consumibles","Herramientas");
+    @FXML
+    public void initialize() {
+        categoria.getItems().addAll(
+                "Químicos",
+                "Accesorios",
+                "Consumibles",
+                "Herramientas");
+
+        ValidationUtils.applyNumericMask(stock, 10);
+        ValidationUtils.applyNumericMask(minimo, 10);
     }
 
-    public void configure(Producto p,Runnable d){
+    public void configure(Producto p, Runnable d) {
         editando = p;
         done = d;
         titulo.setText(p == null ? "Nuevo producto" : "Editar producto");
@@ -46,7 +58,8 @@ public class ProductoFormController implements DialogController {
         }
     }
 
-    @FXML private void guardar(){
+    @FXML
+    private void guardar() {
         try {
             if (nombre.getText().isBlank() || categoria.getValue() == null) {
                 throw new IllegalArgumentException("Completa los campos obligatorios.");
@@ -54,7 +67,7 @@ public class ProductoFormController implements DialogController {
 
             int stockActual = Integer.parseInt(stock.getText().trim());
             int stockMinimo = Integer.parseInt(minimo.getText().trim());
-            BigDecimal costoUnitario = new BigDecimal(costo.getText().trim().replace(",","."));
+            BigDecimal costoUnitario = new BigDecimal(costo.getText().trim().replace(",", "."));
 
             if (stockActual < 0 || stockMinimo < 0 || costoUnitario.signum() < 0) {
                 throw new IllegalArgumentException("Stock, mínimo y costo no pueden ser negativos.");
@@ -82,8 +95,7 @@ public class ProductoFormController implements DialogController {
         } catch (DataIntegrityViolationException e) {
             mostrarError(
                     "No se pudo guardar el producto. "
-                            + "Compruebe que su nombre no esté registrado."
-            );
+                            + "Compruebe que su nombre no esté registrado.");
         } catch (Exception e) {
             mostrarError("No se pudo guardar el producto.");
         }
@@ -94,11 +106,12 @@ public class ProductoFormController implements DialogController {
         Animator.shake(error);
     }
 
-    @FXML private void cancelar(){
+    @FXML
+    private void cancelar() {
         stage.close();
     }
 
-    public void setDialogStage(Stage s){
+    public void setDialogStage(Stage s) {
         stage = s;
     }
 }

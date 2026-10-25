@@ -16,439 +16,413 @@ import java.util.Collection;
 import java.util.Objects;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import com.gatrix.sistemaGatrix.util.ValidationUtils;
+import com.gatrix.sistemaGatrix.util.Animator;
 
 @Component
 public class FiltrosAlmacenController
-        implements DialogController {
+                implements DialogController {
 
-    private static final String TODAS =
-            "Todas las categorías";
+        private static final String TODAS = "Todas las categorías";
 
-    private static final String TODOS_PROVEEDORES =
-            "Todos los proveedores";
+        private static final String TODOS_PROVEEDORES = "Todos los proveedores";
 
-    private static final String TODOS_ESTADOS =
-            "Todos los estados";
+        private static final String TODOS_ESTADOS = "Todos los estados";
 
-    private static final String SIN_PROVEEDOR =
-            "Sin proveedor";
+        private static final String SIN_PROVEEDOR = "Sin proveedor";
 
-    @FXML
-    private ComboBox<String> estado;
-
-    @FXML
-    private ComboBox<String> categoria;
-
-    @FXML
-    private ComboBox<String> proveedor;
-
-    @FXML
-    private TextField stockDesde;
-
-    @FXML
-    private TextField stockHasta;
-
-    @FXML
-    private TextField costoDesde;
-
-    @FXML
-    private TextField costoHasta;
-
-    @FXML
-    private Label error;
-
-    private Stage stage;
-
-    private Consumer<Criterios> alAplicar;
-
-    // CONDICIONES DEL FILTRO
-
-    public record Criterios(
-            String estado,
-            String categoria,
-            String proveedor,
-            Integer stockDesde,
-            Integer stockHasta,
-            BigDecimal costoDesde,
-            BigDecimal costoHasta
-    ) {
-
-        public static Criterios todos() {
-
-            return new Criterios(
-                    TODOS_ESTADOS,
-                    TODAS,
-                    TODOS_PROVEEDORES,
-                    null,
-                    null,
-                    null,
-                    null
-            );
+        @FXML
+        private void initialize() {
+                ValidationUtils.applyNumericMask(stockDesde, 10);
+                ValidationUtils.applyNumericMask(stockHasta, 10);
         }
 
-        public boolean acepta(Producto p) {
+        @FXML
+        private ComboBox<String> estado;
 
-            if (p == null) {
-                return false;
-            }
+        @FXML
+        private ComboBox<String> categoria;
 
-            String nombreCategoria =
-                    p.getCategoria() == null
-                            ? ""
-                            : p.getCategoria();
+        @FXML
+        private ComboBox<String> proveedor;
 
-            String nombreProveedor =
-                    p.getProveedor() == null
-                    || p.getProveedor().isBlank()
-                            ? SIN_PROVEEDOR
-                            : p.getProveedor();
+        @FXML
+        private TextField stockDesde;
 
-            // FILTRO POR CATEGORIA
+        @FXML
+        private TextField stockHasta;
 
-            if (!TODAS.equals(categoria)
-                    && !Objects.equals(
-                            categoria,
-                            nombreCategoria
-                    )) {
+        @FXML
+        private TextField costoDesde;
 
-                return false;
-            }
+        @FXML
+        private TextField costoHasta;
 
-            // FILTRO POR PROVEEDOR
+        @FXML
+        private Label error;
 
-            if (!TODOS_PROVEEDORES.equals(proveedor)
-                    && !Objects.equals(
-                            proveedor,
-                            nombreProveedor
-                    )) {
+        private Stage stage;
 
-                return false;
-            }
+        private Consumer<Criterios> alAplicar;
 
-            // ESTADO SEGUN STOCK ACTUAL Y MINIMO
+        // CONDICIONES DEL FILTRO
 
-            int stock = p.getStock();
-            int minimo = p.getMinimo();
+        public record Criterios(
+                        String estado,
+                        String categoria,
+                        String proveedor,
+                        Integer stockDesde,
+                        Integer stockHasta,
+                        BigDecimal costoDesde,
+                        BigDecimal costoHasta) {
 
-            String estadoReal;
+                public static Criterios todos() {
 
-            if (stock == 0
-                    || (minimo > 0
-                    && stock * 2L <= minimo)) {
+                        return new Criterios(
+                                        TODOS_ESTADOS,
+                                        TODAS,
+                                        TODOS_PROVEEDORES,
+                                        null,
+                                        null,
+                                        null,
+                                        null);
+                }
 
-                estadoReal = "Crítico";
+                public boolean acepta(Producto p) {
 
-            } else if (stock <= minimo) {
+                        if (p == null) {
+                                return false;
+                        }
 
-                estadoReal = "Stock bajo";
+                        String nombreCategoria = p.getCategoria() == null
+                                        ? ""
+                                        : p.getCategoria();
 
-            } else {
+                        String nombreProveedor = p.getProveedor() == null
+                                        || p.getProveedor().isBlank()
+                                                        ? SIN_PROVEEDOR
+                                                        : p.getProveedor();
 
-                estadoReal = "Disponible";
-            }
+                        // FILTRO POR CATEGORIA
 
-            if (!TODOS_ESTADOS.equals(estado)
-                    && !estado.equals(estadoReal)) {
+                        if (!TODAS.equals(categoria)
+                                        && !Objects.equals(
+                                                        categoria,
+                                                        nombreCategoria)) {
 
-                return false;
-            }
+                                return false;
+                        }
 
-            // RANGO DE STOCK
+                        // FILTRO POR PROVEEDOR
 
-            if (stockDesde != null
-                    && stock < stockDesde) {
+                        if (!TODOS_PROVEEDORES.equals(proveedor)
+                                        && !Objects.equals(
+                                                        proveedor,
+                                                        nombreProveedor)) {
 
-                return false;
-            }
+                                return false;
+                        }
 
-            if (stockHasta != null
-                    && stock > stockHasta) {
+                        // ESTADO SEGUN STOCK ACTUAL Y MINIMO
 
-                return false;
-            }
+                        int stock = p.getStock();
+                        int minimo = p.getMinimo();
 
-            // RANGO DE COSTO UNITARIO
+                        String estadoReal;
 
-            if (costoDesde != null
-                    && p.getCosto()
-                    .compareTo(costoDesde) < 0) {
+                        if (stock == 0
+                                        || (minimo > 0
+                                                        && stock * 2L <= minimo)) {
 
-                return false;
-            }
+                                estadoReal = "Crítico";
 
-            return costoHasta == null
-                    || p.getCosto()
-                    .compareTo(costoHasta) <= 0;
-        }
-    }
+                        } else if (stock <= minimo) {
 
-    // CONFIGURAR FILTROS
+                                estadoReal = "Stock bajo";
 
-    public void configure(
-            Collection<Producto> productos,
-            Criterios actuales,
-            Consumer<Criterios> alAplicar
-    ) {
+                        } else {
 
-        this.alAplicar = alAplicar;
+                                estadoReal = "Disponible";
+                        }
 
-        estado.getItems().setAll(
-                TODOS_ESTADOS,
-                "Disponible",
-                "Stock bajo",
-                "Crítico"
-        );
+                        if (!TODOS_ESTADOS.equals(estado)
+                                        && !estado.equals(estadoReal)) {
 
-        categoria.getItems().clear();
-        categoria.getItems().add(TODAS);
+                                return false;
+                        }
 
-        proveedor.getItems().clear();
-        proveedor.getItems().add(TODOS_PROVEEDORES);
+                        // RANGO DE STOCK
 
-        TreeSet<String> categorias =
-                new TreeSet<>(
-                        String.CASE_INSENSITIVE_ORDER
-                );
+                        if (stockDesde != null
+                                        && stock < stockDesde) {
 
-        TreeSet<String> proveedores =
-                new TreeSet<>(
-                        String.CASE_INSENSITIVE_ORDER
-                );
+                                return false;
+                        }
 
-        // OBTENER DATOS REGISTRADOS
+                        if (stockHasta != null
+                                        && stock > stockHasta) {
 
-        for (Producto p : productos) {
+                                return false;
+                        }
 
-            if (p.getCategoria() != null
-                    && !p.getCategoria().isBlank()) {
+                        // RANGO DE COSTO UNITARIO
 
-                categorias.add(p.getCategoria());
-            }
+                        if (costoDesde != null
+                                        && p.getCosto()
+                                                        .compareTo(costoDesde) < 0) {
 
-            proveedores.add(
-                    p.getProveedor() == null
-                    || p.getProveedor().isBlank()
-                            ? SIN_PROVEEDOR
-                            : p.getProveedor()
-            );
+                                return false;
+                        }
+
+                        return costoHasta == null
+                                        || p.getCosto()
+                                                        .compareTo(costoHasta) <= 0;
+                }
         }
 
-        categoria.getItems().addAll(categorias);
-        proveedor.getItems().addAll(proveedores);
+        // CONFIGURAR FILTROS
 
-        Criterios c = actuales == null
-                ? Criterios.todos()
-                : actuales;
+        public void configure(
+                        Collection<Producto> productos,
+                        Criterios actuales,
+                        Consumer<Criterios> alAplicar) {
 
-        estado.setValue(
-                estado.getItems().contains(c.estado())
-                        ? c.estado()
-                        : TODOS_ESTADOS
-        );
+                this.alAplicar = alAplicar;
 
-        categoria.setValue(
-                categoria.getItems().contains(c.categoria())
-                        ? c.categoria()
-                        : TODAS
-        );
+                estado.getItems().setAll(
+                                TODOS_ESTADOS,
+                                "Disponible",
+                                "Stock bajo",
+                                "Crítico");
 
-        proveedor.setValue(
-                proveedor.getItems().contains(c.proveedor())
-                        ? c.proveedor()
-                        : TODOS_PROVEEDORES
-        );
+                categoria.getItems().clear();
+                categoria.getItems().add(TODAS);
 
-        stockDesde.setText(
-                c.stockDesde() == null
-                        ? ""
-                        : c.stockDesde().toString()
-        );
+                proveedor.getItems().clear();
+                proveedor.getItems().add(TODOS_PROVEEDORES);
 
-        stockHasta.setText(
-                c.stockHasta() == null
-                        ? ""
-                        : c.stockHasta().toString()
-        );
+                TreeSet<String> categorias = new TreeSet<>(
+                                String.CASE_INSENSITIVE_ORDER);
 
-        costoDesde.setText(
-                c.costoDesde() == null
-                        ? ""
-                        : c.costoDesde().toPlainString()
-        );
+                TreeSet<String> proveedores = new TreeSet<>(
+                                String.CASE_INSENSITIVE_ORDER);
 
-        costoHasta.setText(
-                c.costoHasta() == null
-                        ? ""
-                        : c.costoHasta().toPlainString()
-        );
+                // OBTENER DATOS REGISTRADOS
 
-        error.setText("");
-    }
+                for (Producto p : productos) {
 
-    // LIMPIAR TODOS LOS CAMPOS
+                        if (p.getCategoria() != null
+                                        && !p.getCategoria().isBlank()) {
 
-    @FXML
-    private void limpiar() {
+                                categorias.add(p.getCategoria());
+                        }
 
-        estado.setValue(TODOS_ESTADOS);
+                        proveedores.add(
+                                        p.getProveedor() == null
+                                                        || p.getProveedor().isBlank()
+                                                                        ? SIN_PROVEEDOR
+                                                                        : p.getProveedor());
+                }
 
-        categoria.setValue(TODAS);
+                categoria.getItems().addAll(categorias);
+                proveedor.getItems().addAll(proveedores);
 
-        proveedor.setValue(TODOS_PROVEEDORES);
+                Criterios c = actuales == null
+                                ? Criterios.todos()
+                                : actuales;
 
-        stockDesde.clear();
-        stockHasta.clear();
+                estado.setValue(
+                                estado.getItems().contains(c.estado())
+                                                ? c.estado()
+                                                : TODOS_ESTADOS);
 
-        costoDesde.clear();
-        costoHasta.clear();
+                categoria.setValue(
+                                categoria.getItems().contains(c.categoria())
+                                                ? c.categoria()
+                                                : TODAS);
 
-        error.setText("");
-    }
+                proveedor.setValue(
+                                proveedor.getItems().contains(c.proveedor())
+                                                ? c.proveedor()
+                                                : TODOS_PROVEEDORES);
 
-    // APLICAR FILTROS
+                stockDesde.setText(
+                                c.stockDesde() == null
+                                                ? ""
+                                                : c.stockDesde().toString());
 
-    @FXML
-    private void aplicar() {
+                stockHasta.setText(
+                                c.stockHasta() == null
+                                                ? ""
+                                                : c.stockHasta().toString());
 
-        try {
+                costoDesde.setText(
+                                c.costoDesde() == null
+                                                ? ""
+                                                : c.costoDesde().toPlainString());
 
-            Integer sDesde = entero(
-                    stockDesde.getText(),
-                    "Stock mínimo"
-            );
+                costoHasta.setText(
+                                c.costoHasta() == null
+                                                ? ""
+                                                : c.costoHasta().toPlainString());
 
-            Integer sHasta = entero(
-                    stockHasta.getText(),
-                    "Stock máximo"
-            );
-
-            BigDecimal cDesde = decimal(
-                    costoDesde.getText(),
-                    "Costo desde"
-            );
-
-            BigDecimal cHasta = decimal(
-                    costoHasta.getText(),
-                    "Costo hasta"
-            );
-
-            // VALIDACION DEL RANGO DE STOCK
-
-            if (sDesde != null
-                    && sHasta != null
-                    && sDesde > sHasta) {
-
-                throw new IllegalArgumentException(
-                        "El stock mínimo no puede superar al máximo."
-                );
-            }
-
-            // VALIDACION DEL RANGO DE COSTO
-
-            if (cDesde != null
-                    && cHasta != null
-                    && cDesde.compareTo(cHasta) > 0) {
-
-                throw new IllegalArgumentException(
-                        "El costo inicial no puede superar al costo final."
-                );
-            }
-
-            Criterios criterios = new Criterios(
-                    estado.getValue(),
-                    categoria.getValue(),
-                    proveedor.getValue(),
-                    sDesde,
-                    sHasta,
-                    cDesde,
-                    cHasta
-            );
-
-            alAplicar.accept(criterios);
-
-            stage.close();
-
-        } catch (IllegalArgumentException e) {
-
-            error.setText(e.getMessage());
-        }
-    }
-
-    // VALIDAR ENTEROS
-
-    private Integer entero(
-            String texto,
-            String nombre
-    ) {
-
-        if (texto == null || texto.isBlank()) {
-            return null;
+                error.setText("");
         }
 
-        try {
+        // LIMPIAR TODOS LOS CAMPOS
 
-            int valor = Integer.parseInt(
-                    texto.trim()
-            );
+        @FXML
+        private void limpiar() {
 
-            if (valor < 0) {
-                throw new NumberFormatException();
-            }
+                estado.setValue(TODOS_ESTADOS);
 
-            return valor;
+                categoria.setValue(TODAS);
 
-        } catch (NumberFormatException e) {
+                proveedor.setValue(TODOS_PROVEEDORES);
 
-            throw new IllegalArgumentException(
-                    nombre
-                    + ": escribe un número entero no negativo."
-            );
-        }
-    }
+                stockDesde.clear();
+                stockHasta.clear();
 
-    // VALIDAR COSTOS
+                costoDesde.clear();
+                costoHasta.clear();
 
-    private BigDecimal decimal(
-            String texto,
-            String nombre
-    ) {
-
-        if (texto == null || texto.isBlank()) {
-            return null;
+                error.setText("");
         }
 
-        try {
+        // APLICAR FILTROS
 
-            BigDecimal valor = new BigDecimal(
-                    texto.trim().replace(',', '.')
-            );
+        @FXML
+        private void aplicar() {
 
-            if (valor.signum() < 0) {
-                throw new NumberFormatException();
-            }
+                try {
 
-            return valor;
+                        Integer sDesde = entero(
+                                        stockDesde.getText(),
+                                        "Stock mínimo");
 
-        } catch (NumberFormatException e) {
+                        Integer sHasta = entero(
+                                        stockHasta.getText(),
+                                        "Stock máximo");
 
-            throw new IllegalArgumentException(
-                    nombre
-                    + ": escribe un importe válido no negativo."
-            );
+                        BigDecimal cDesde = decimal(
+                                        costoDesde.getText(),
+                                        "Costo desde");
+
+                        BigDecimal cHasta = decimal(
+                                        costoHasta.getText(),
+                                        "Costo hasta");
+
+                        // VALIDACION DEL RANGO DE STOCK
+
+                        if (sDesde != null
+                                        && sHasta != null
+                                        && sDesde > sHasta) {
+
+                                throw new IllegalArgumentException(
+                                                "El stock mínimo no puede superar al máximo.");
+                        }
+
+                        // VALIDACION DEL RANGO DE COSTO
+
+                        if (cDesde != null
+                                        && cHasta != null
+                                        && cDesde.compareTo(cHasta) > 0) {
+
+                                throw new IllegalArgumentException(
+                                                "El costo inicial no puede superar al costo final.");
+                        }
+
+                        Criterios criterios = new Criterios(
+                                        estado.getValue(),
+                                        categoria.getValue(),
+                                        proveedor.getValue(),
+                                        sDesde,
+                                        sHasta,
+                                        cDesde,
+                                        cHasta);
+
+                        alAplicar.accept(criterios);
+
+                        stage.close();
+
+                } catch (
+
+                IllegalArgumentException e) {
+                        error.setText(e.getMessage());
+                        Animator.shake(error);
+                }
+
         }
-    }
 
-    // CANCELAR
+        // VALIDAR ENTEROS
 
-    @FXML
-    private void cancelar() {
+        private Integer entero(
+                        String texto,
+                        String nombre) {
 
-        stage.close();
-    }
+                if (texto == null || texto.isBlank()) {
+                        return null;
+                }
 
-    @Override
-    public void setDialogStage(Stage stage) {
+                try {
 
-        this.stage = stage;
-    }
+                        int valor = Integer.parseInt(
+                                        texto.trim());
+
+                        if (valor < 0) {
+                                throw new NumberFormatException();
+                        }
+
+                        return valor;
+
+                } catch (NumberFormatException e) {
+
+                        throw new IllegalArgumentException(
+                                        nombre
+                                                        + ": escribe un número entero no negativo.");
+                }
+        }
+
+        // VALIDAR COSTOS
+
+        private BigDecimal decimal(
+                        String texto,
+                        String nombre) {
+
+                if (texto == null || texto.isBlank()) {
+                        return null;
+                }
+
+                try {
+
+                        BigDecimal valor = new BigDecimal(
+                                        texto.trim().replace(',', '.'));
+
+                        if (valor.signum() < 0) {
+                                throw new NumberFormatException();
+                        }
+
+                        return valor;
+
+                } catch (NumberFormatException e) {
+
+                        throw new IllegalArgumentException(
+                                        nombre
+                                                        + ": escribe un importe válido no negativo.");
+                }
+        }
+
+        // CANCELAR
+
+        @FXML
+        private void cancelar() {
+
+                stage.close();
+        }
+
+        @Override
+        public void setDialogStage(Stage stage) {
+
+                this.stage = stage;
+        }
 }
