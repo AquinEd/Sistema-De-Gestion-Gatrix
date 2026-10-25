@@ -1,67 +1,475 @@
-<?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.AlmacenController"
-            fitToWidth="true" styleClass="page-scroll">
+<ScrollPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.gatrix.sistemaGatrix.controller.AlmacenController"
+            fitToWidth="true"
+            hbarPolicy="AS_NEEDED"
+            vbarPolicy="AS_NEEDED"
+            styleClass="page-scroll"
+            style="-fx-background: #f5f7fb; -fx-background-color: #f5f7fb; -fx-border-color: transparent;">
+
     <content>
-        <VBox styleClass="page">
-            <HBox alignment="CENTER_LEFT">
-                <VBox>
-                    <Label text="Módulo de Almacén" styleClass="page-title"/>
-                    <Label text="Control de inventario, productos y stock" styleClass="page-subtitle"/>
+        <VBox minWidth="970" spacing="17" styleClass="page"
+              style="-fx-background-color: #f5f7fb; -fx-padding: 22 24 28 24; -fx-font-family: 'Segoe UI';">
+
+            <!-- ENCABEZADO -->
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="4">
+                    <Label text="Módulo de Almacén"
+                           styleClass="page-title"
+                           style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #192a44;"/>
+                    <Label text="Control de inventario, productos y stock"
+                           styleClass="page-subtitle"
+                           style="-fx-font-size: 12px; -fx-text-fill: #8291a4;"/>
                 </VBox>
+
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="+ Nuevo Producto" onAction="#nuevo" styleClass="primary-btn,success-btn"/>
-                <Region prefWidth="8"/>
-                <Button text="Registrar Movimiento" onAction="#movimiento" styleClass="secondary-btn"/>
+
+                <Button text="Nuevo Producto"
+                        onAction="#nuevo"
+                        minHeight="41"
+                        graphicTextGap="8"
+                        styleClass="primary-btn,success-btn"
+                        style="-fx-background-color: #16a34a; -fx-background-radius: 12; -fx-padding: 10 17; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 12px; -fx-cursor: hand;">
+                    <graphic>
+                        <FontIcon iconLiteral="fas-plus"
+                                  iconSize="14"
+                                  iconColor="WHITE"/>
+                    </graphic>
+                </Button>
+
+                <Button text="Registrar Movimiento"
+                        onAction="#movimiento"
+                        minHeight="41"
+                        graphicTextGap="8"
+                        styleClass="secondary-btn"
+                        style="-fx-background-color: white; -fx-border-color: #e1e7f0; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 10 16; -fx-text-fill: #31445e; -fx-font-size: 12px; -fx-font-weight: bold; -fx-cursor: hand;">
+                    <graphic>
+                        <FontIcon iconLiteral="fas-exchange-alt"
+                                  iconSize="14"
+                                  iconColor="#16a34a"/>
+                    </graphic>
+                </Button>
             </HBox>
-            <HBox spacing="9">
-                <TextField fx:id="buscar" promptText="Buscar producto..." HBox.hgrow="ALWAYS"/>
-                <Button text="Filtros" onAction="#filtros" styleClass="secondary-btn"/>
-            </HBox>
-            <GridPane hgap="10">
-                <columnConstraints>
-                    <ColumnConstraints percentWidth="25"/>
-                    <ColumnConstraints percentWidth="25"/>
-                    <ColumnConstraints percentWidth="25"/>
-                    <ColumnConstraints percentWidth="25"/>
-                </columnConstraints><VBox styleClass="metric-card">
-                <Label fx:id="mProductos" text="0" styleClass="metric-value"/>
-                <Label text="Productos registrados" styleClass="metric-label"/>
-            </VBox>
-                <VBox GridPane.columnIndex="1" styleClass="metric-card">
-                    <Label fx:id="mBajo" text="0" styleClass="metric-value"/>
-                    <Label text="Stock bajo" styleClass="metric-label"/>
-                </VBox>
-                <VBox GridPane.columnIndex="2" styleClass="metric-card">
-                    <Label fx:id="mMovimientos" text="0" styleClass="metric-value"/>
-                    <Label text="Movimientos" styleClass="metric-label"/>
-                </VBox><VBox GridPane.columnIndex="3" styleClass="metric-card">
-                <Label fx:id="mCategorias" text="0" styleClass="metric-value"/>
-                <Label text="Categorías activas" styleClass="metric-label"/>
-            </VBox>
-            </GridPane>
-            <VBox styleClass="card" spacing="10" minHeight="360">
-                <HBox alignment="CENTER_LEFT">
-                    <Label text="Inventario de productos" styleClass="section-title"/>
-                    <Region HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="btnEditar" text="Editar" disable="true" onAction="#editar" styleClass="secondary-btn"/>
-                    <Region prefWidth="7"/>
-                    <Button fx:id="btnHistorial" text="Historial" disable="true" onAction="#historial" styleClass="secondary-btn"/>
+
+            <!-- BUSQUEDA -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <HBox spacing="10"
+                      alignment="CENTER_LEFT"
+                      HBox.hgrow="ALWAYS"
+                      minHeight="42"
+                      style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e4eaf2; -fx-border-radius: 12; -fx-padding: 0 13;">
+
+                    <FontIcon iconLiteral="fas-search"
+                              iconColor="#95a4b7"
+                              iconSize="15"/>
+
+                    <TextField fx:id="buscar"
+                               promptText="Buscar producto..."
+                               HBox.hgrow="ALWAYS"
+                               style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 12px; -fx-padding: 0; -fx-focus-color: transparent; -fx-faint-focus-color: transparent;"/>
                 </HBox>
-                <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
-                    <columns>
-                        <TableColumn fx:id="colProducto" text="Producto" prefWidth="220"/>
-                        <TableColumn fx:id="colCategoria" text="Categoría" prefWidth="150"/>
-                        <TableColumn fx:id="colStock" text="Stock" prefWidth="90"/>
-                        <TableColumn fx:id="colMinimo" text="Mínimo" prefWidth="90"/>
-                        <TableColumn fx:id="colCosto" text="Costo" prefWidth="110"/>
-                        <TableColumn fx:id="colEstado" text="Estado" prefWidth="130"/>
-                    </columns>
-                </TableView>
-            </VBox>
+
+                <Button text="Filtros"
+                        onAction="#filtros"
+                        minHeight="42"
+                        graphicTextGap="9"
+                        styleClass="secondary-btn"
+                        style="-fx-background-color: white; -fx-border-color: #e4eaf2; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 10 16; -fx-text-fill: #43566e; -fx-font-weight: bold; -fx-cursor: hand;">
+                    <graphic>
+                        <FontIcon iconLiteral="fas-sliders-h"
+                                  iconColor="#526b86"
+                                  iconSize="13"/>
+                    </graphic>
+                </Button>
+            </HBox>
+
+            <!-- CONTENIDO -->
+            <HBox spacing="15" alignment="TOP_LEFT">
+
+                <VBox spacing="15"
+                      minWidth="635"
+                      HBox.hgrow="ALWAYS">
+
+                    <!-- ESTADISTICAS -->
+                    <GridPane hgap="11">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="25"/>
+                            <ColumnConstraints percentWidth="25"/>
+                            <ColumnConstraints percentWidth="25"/>
+                            <ColumnConstraints percentWidth="25"/>
+                        </columnConstraints>
+
+                        <VBox spacing="5"
+                              minHeight="126"
+                              styleClass="metric-card"
+                              style="-fx-background-color: white; -fx-background-radius: 18; -fx-border-color: #edf1f5; -fx-border-radius: 18; -fx-padding: 14;">
+
+                            <StackPane minWidth="34"
+                                       minHeight="34"
+                                       maxWidth="34"
+                                       maxHeight="34"
+                                       style="-fx-background-color: #e7f8ee; -fx-background-radius: 11;">
+                                <FontIcon iconLiteral="fas-box"
+                                          iconSize="17"
+                                          iconColor="#1aaf5a"/>
+                            </StackPane>
+
+                            <Label fx:id="mProductos"
+                                   text="0"
+                                   styleClass="metric-value"
+                                   style="-fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #1b2d47;"/>
+
+                            <Label text="Productos registrados"
+                                   wrapText="true"
+                                   styleClass="metric-label"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #8291a5;"/>
+                        </VBox>
+
+                        <VBox GridPane.columnIndex="1"
+                              spacing="5"
+                              minHeight="126"
+                              styleClass="metric-card"
+                              style="-fx-background-color: white; -fx-background-radius: 18; -fx-border-color: #edf1f5; -fx-border-radius: 18; -fx-padding: 14;">
+
+                            <StackPane minWidth="34"
+                                       minHeight="34"
+                                       maxWidth="34"
+                                       maxHeight="34"
+                                       style="-fx-background-color: #fff3e1; -fx-background-radius: 11;">
+                                <FontIcon iconLiteral="fas-exclamation-triangle"
+                                          iconSize="17"
+                                          iconColor="#e8a22a"/>
+                            </StackPane>
+
+                            <Label fx:id="mBajo"
+                                   text="0"
+                                   styleClass="metric-value"
+                                   style="-fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #1b2d47;"/>
+
+                            <Label text="Productos con alerta"
+                                   wrapText="true"
+                                   styleClass="metric-label"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #8291a5;"/>
+                        </VBox>
+
+                        <VBox GridPane.columnIndex="2"
+                              spacing="5"
+                              minHeight="126"
+                              styleClass="metric-card"
+                              style="-fx-background-color: white; -fx-background-radius: 18; -fx-border-color: #edf1f5; -fx-border-radius: 18; -fx-padding: 14;">
+
+                            <StackPane minWidth="34"
+                                       minHeight="34"
+                                       maxWidth="34"
+                                       maxHeight="34"
+                                       style="-fx-background-color: #eaf3ff; -fx-background-radius: 11;">
+                                <FontIcon iconLiteral="fas-exchange-alt"
+                                          iconSize="17"
+                                          iconColor="#398be1"/>
+                            </StackPane>
+
+                            <Label fx:id="mMovimientos"
+                                   text="0"
+                                   styleClass="metric-value"
+                                   style="-fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #1b2d47;"/>
+
+                            <Label text="Movimientos registrados"
+                                   wrapText="true"
+                                   styleClass="metric-label"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #8291a5;"/>
+                        </VBox>
+
+                        <VBox GridPane.columnIndex="3"
+                              spacing="5"
+                              minHeight="126"
+                              styleClass="metric-card"
+                              style="-fx-background-color: white; -fx-background-radius: 18; -fx-border-color: #edf1f5; -fx-border-radius: 18; -fx-padding: 14;">
+
+                            <StackPane minWidth="34"
+                                       minHeight="34"
+                                       maxWidth="34"
+                                       maxHeight="34"
+                                       style="-fx-background-color: #f1eafe; -fx-background-radius: 11;">
+                                <FontIcon iconLiteral="fas-th-large"
+                                          iconSize="17"
+                                          iconColor="#9970d1"/>
+                            </StackPane>
+
+                            <Label fx:id="mCategorias"
+                                   text="0"
+                                   styleClass="metric-value"
+                                   style="-fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #1b2d47;"/>
+
+                            <Label text="Categorías activas"
+                                   wrapText="true"
+                                   styleClass="metric-label"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #8291a5;"/>
+                        </VBox>
+                    </GridPane>
+
+                    <!-- INVENTARIO -->
+                    <VBox spacing="13"
+                          minHeight="477"
+                          styleClass="card"
+                          style="-fx-background-color: white; -fx-background-radius: 19; -fx-border-color: #e8edf4; -fx-border-radius: 19; -fx-padding: 17 15 15 15;">
+
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Inventario de Productos"
+                                   styleClass="section-title"
+                                   style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #213550;"/>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <FontIcon iconLiteral="fas-list-ul"
+                                      iconSize="15"
+                                      iconColor="#91a5bf"/>
+                        </HBox>
+
+                        <!-- COLUMNA ALERTA CON ICONOS DINAMICOS -->
+                        <TableView fx:id="tabla"
+                                   fixedCellSize="43"
+                                   minHeight="390"
+                                   prefHeight="390"
+                                   style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e5eaf1; -fx-border-radius: 12; -fx-table-cell-border-color: transparent; -fx-font-size: 12px; -fx-selection-bar: #d3dce8; -fx-selection-bar-non-focused: #e2e8f0; -fx-text-background-color: #15283f;">
+
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                            </columnResizePolicy>
+
+                            <columns>
+                                <TableColumn fx:id="colProducto"
+                                             text="Producto"
+                                             prefWidth="185"
+                                             minWidth="135"/>
+
+                                <TableColumn fx:id="colCategoria"
+                                             text="Categoría"
+                                             prefWidth="125"
+                                             minWidth="95"/>
+
+                                <TableColumn fx:id="colStock"
+                                             text="Stock actual"
+                                             prefWidth="102"
+                                             minWidth="80"/>
+
+                                <TableColumn fx:id="colMinimo"
+                                             text="Stock mínimo"
+                                             prefWidth="106"
+                                             minWidth="88"/>
+
+                                <TableColumn fx:id="colCosto"
+                                             text="Costo unitario"
+                                             prefWidth="120"
+                                             minWidth="97"/>
+
+                                <TableColumn fx:id="colEstado"
+                                             text="Estado"
+                                             prefWidth="118"
+                                             minWidth="88"/>
+
+                                <TableColumn fx:id="colAlerta"
+                                             text="Alerta"
+                                             prefWidth="65"
+                                             minWidth="59"
+                                             sortable="false"
+                                             reorderable="false"/>
+                            </columns>
+
+                            <placeholder>
+                                <VBox alignment="CENTER" spacing="7">
+                                    <FontIcon iconLiteral="fas-box-open"
+                                              iconSize="25"
+                                              iconColor="#adbed2"/>
+                                    <Label text="No hay productos para mostrar"
+                                           style="-fx-text-fill: #8190a2;"/>
+                                </VBox>
+                            </placeholder>
+                        </TableView>
+
+                        <HBox spacing="7" alignment="CENTER_LEFT">
+                            <FontIcon iconLiteral="fas-mouse-pointer"
+                                      iconSize="11"
+                                      iconColor="#91a2b8"/>
+
+                            <Label text="Selecciona una fila para ver el detalle, editar o consultar su historial"
+                                   style="-fx-font-size: 10px; -fx-text-fill: #8999ad;"/>
+                        </HBox>
+                    </VBox>
+                </VBox>
+
+                <!-- PANEL DERECHO -->
+                <VBox spacing="14"
+                      minWidth="278"
+                      prefWidth="293"
+                      maxWidth="315">
+
+                    <!-- ALERTAS REALES -->
+                    <VBox spacing="12"
+                          style="-fx-background-color: white; -fx-background-radius: 19; -fx-border-color: #e8edf4; -fx-border-radius: 19; -fx-padding: 15;">
+
+                        <HBox spacing="9" alignment="CENTER_LEFT">
+                            <Label text="Alertas de Stock"
+                                   style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #263850;"/>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <Label fx:id="cantidadAlertas"
+                                   text="0"
+                                   style="-fx-background-color: #fff3df; -fx-background-radius: 20; -fx-padding: 4 12; -fx-font-weight: bold; -fx-text-fill: #c98d22;"/>
+                        </HBox>
+
+                        <VBox fx:id="listaAlertas" spacing="7"/>
+                    </VBox>
+
+                    <!-- MOVIMIENTOS REALES -->
+                    <VBox spacing="12"
+                          style="-fx-background-color: white; -fx-background-radius: 19; -fx-border-color: #e8edf4; -fx-border-radius: 19; -fx-padding: 15;">
+
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Movimientos Recientes"
+                                   style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #263850;"/>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <FontIcon iconLiteral="fas-history"
+                                      iconSize="14"
+                                      iconColor="#7d9fc8"/>
+                        </HBox>
+
+                        <VBox fx:id="listaMovimientos" spacing="7"/>
+                    </VBox>
+
+                    <!-- DETALLE DEL PRODUCTO -->
+                    <VBox spacing="12"
+                          style="-fx-background-color: white; -fx-background-radius: 19; -fx-border-color: #e8edf4; -fx-border-radius: 19; -fx-padding: 15;">
+
+                        <Label text="Detalle del Producto"
+                               style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #263850;"/>
+
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <StackPane minWidth="64"
+                                       minHeight="67"
+                                       maxWidth="64"
+                                       maxHeight="67"
+                                       style="-fx-background-color: #edf2f8; -fx-background-radius: 11;">
+
+                                <FontIcon iconLiteral="fas-box-open"
+                                          iconSize="24"
+                                          iconColor="#98adc4"/>
+                            </StackPane>
+
+                            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                <Label fx:id="detalleNombre"
+                                       text="Selecciona un producto"
+                                       wrapText="true"
+                                       style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #283a52;"/>
+
+                                <Label text="Información del producto seleccionado"
+                                       wrapText="true"
+                                       style="-fx-font-size: 10px; -fx-text-fill: #8c9bac;"/>
+                            </VBox>
+                        </HBox>
+
+                        <GridPane hgap="6" vgap="7">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="45"/>
+                                <ColumnConstraints percentWidth="55"/>
+                            </columnConstraints>
+
+                            <Label text="Categoría"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #8998a9;"/>
+
+                            <Label fx:id="detalleCategoria"
+                                   text="—"
+                                   GridPane.columnIndex="1"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #344962;"/>
+
+                            <Label text="Proveedor"
+                                   GridPane.rowIndex="1"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #8998a9;"/>
+
+                            <Label fx:id="detalleProveedor"
+                                   text="—"
+                                   GridPane.columnIndex="1"
+                                   GridPane.rowIndex="1"
+                                   wrapText="true"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #344962;"/>
+
+                            <Label text="Stock actual"
+                                   GridPane.rowIndex="2"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #8998a9;"/>
+
+                            <Label fx:id="detalleStock"
+                                   text="—"
+                                   GridPane.columnIndex="1"
+                                   GridPane.rowIndex="2"
+                                   style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #344962;"/>
+
+                            <Label text="Stock mínimo"
+                                   GridPane.rowIndex="3"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #8998a9;"/>
+
+                            <Label fx:id="detalleMinimo"
+                                   text="—"
+                                   GridPane.columnIndex="1"
+                                   GridPane.rowIndex="3"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #344962;"/>
+
+                            <Label text="Costo unitario"
+                                   GridPane.rowIndex="4"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #8998a9;"/>
+
+                            <Label fx:id="detalleCosto"
+                                   text="—"
+                                   GridPane.columnIndex="1"
+                                   GridPane.rowIndex="4"
+                                   style="-fx-font-size: 11px; -fx-text-fill: #344962;"/>
+                        </GridPane>
+
+                        <HBox spacing="9">
+                            <Button fx:id="btnEditar"
+                                    text="Editar"
+                                    disable="true"
+                                    onAction="#editar"
+                                    HBox.hgrow="ALWAYS"
+                                    maxWidth="Infinity"
+                                    minHeight="38"
+                                    graphicTextGap="7"
+                                    styleClass="secondary-btn"
+                                    style="-fx-background-color: #16a34a; -fx-background-radius: 11; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 11px; -fx-cursor: hand;">
+
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-edit"
+                                              iconSize="13"
+                                              iconColor="WHITE"/>
+                                </graphic>
+                            </Button>
+
+                            <Button fx:id="btnHistorial"
+                                    text="Ver historial"
+                                    disable="true"
+                                    onAction="#historial"
+                                    HBox.hgrow="ALWAYS"
+                                    maxWidth="Infinity"
+                                    minHeight="38"
+                                    graphicTextGap="7"
+                                    styleClass="secondary-btn"
+                                    style="-fx-background-color: #edf4ff; -fx-background-radius: 11; -fx-text-fill: #476383; -fx-border-color: #dae5f3; -fx-border-radius: 11; -fx-font-weight: bold; -fx-font-size: 11px; -fx-cursor: hand;">
+
+                                <graphic>
+                                    <FontIcon iconLiteral="fas-history"
+                                              iconSize="12"
+                                              iconColor="#476383"/>
+                                </graphic>
+                            </Button>
+                        </HBox>
+                    </VBox>
+                </VBox>
+            </HBox>
         </VBox>
     </content>
 </ScrollPane>

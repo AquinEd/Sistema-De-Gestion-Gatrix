@@ -1,0 +1,215 @@
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.gatrix.sistemaGatrix.controller.FiltrosAlmacenController"
+           alignment="CENTER"
+           styleClass="dialog-overlay">
+
+    <VBox prefWidth="570"
+          maxWidth="570"
+          maxHeight="-1"
+          spacing="15"
+          style="-fx-background-color: white; -fx-background-radius: 20; -fx-padding: 24; -fx-border-color: #e2e8f0; -fx-border-radius: 20; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.25), 24, 0, 0, 10); -fx-font-family: 'Segoe UI';">
+
+        <!-- ENCABEZADO -->
+
+        <HBox alignment="CENTER_LEFT" spacing="13">
+
+            <StackPane minWidth="43"
+                       minHeight="43"
+                       maxWidth="43"
+                       maxHeight="43"
+                       style="-fx-background-color: #eaf2ff; -fx-background-radius: 13;">
+
+                <FontIcon iconLiteral="fas-filter"
+                          iconSize="19"
+                          iconColor="#2477d4"/>
+            </StackPane>
+
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+
+                <Label text="Filtros de Almacén"
+                       style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #162c4b;"/>
+
+                <Label text="Encuentra productos según sus datos de inventario"
+                       style="-fx-font-size: 12px; -fx-text-fill: #8191a7;"/>
+            </VBox>
+
+            <Button onAction="#cancelar"
+                    minWidth="32"
+                    minHeight="32"
+                    style="-fx-background-color: #f3f6fa; -fx-background-radius: 10; -fx-cursor: hand;">
+
+                <graphic>
+                    <FontIcon iconLiteral="fas-times"
+                              iconColor="#65758a"
+                              iconSize="14"/>
+                </graphic>
+            </Button>
+        </HBox>
+
+        <Separator style="-fx-opacity: 0.55;"/>
+
+        <!-- INFORMACION -->
+
+        <HBox alignment="CENTER_LEFT"
+              spacing="9"
+              style="-fx-background-color: #f0f6ff; -fx-padding: 10 12; -fx-background-radius: 11;">
+
+            <FontIcon iconLiteral="fas-info-circle"
+                      iconSize="14"
+                      iconColor="#4d83c4"/>
+
+            <Label text="Categorías y proveedores disponibles en tus productos registrados"
+                   wrapText="true"
+                   HBox.hgrow="ALWAYS"
+                   style="-fx-font-size: 11px; -fx-text-fill: #526d92;"/>
+        </HBox>
+
+        <!-- ESTADO Y CATEGORIA -->
+
+        <GridPane hgap="13" vgap="7">
+
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50"/>
+                <ColumnConstraints percentWidth="50"/>
+            </columnConstraints>
+
+            <Label text="Estado del stock"
+                   style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #34445b;"/>
+
+            <Label text="Categoría"
+                   GridPane.columnIndex="1"
+                   style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #34445b;"/>
+
+            <ComboBox fx:id="estado"
+                      GridPane.rowIndex="1"
+                      maxWidth="Infinity"
+                      prefHeight="40"/>
+
+            <ComboBox fx:id="categoria"
+                      GridPane.columnIndex="1"
+                      GridPane.rowIndex="1"
+                      maxWidth="Infinity"
+                      prefHeight="40"/>
+        </GridPane>
+
+        <!-- PROVEEDOR -->
+
+        <VBox spacing="7">
+
+            <Label text="Proveedor"
+                   style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #34445b;"/>
+
+            <ComboBox fx:id="proveedor"
+                      maxWidth="Infinity"
+                      prefHeight="40"/>
+        </VBox>
+
+        <!-- CANTIDAD DISPONIBLE -->
+
+        <VBox spacing="7">
+
+            <HBox alignment="CENTER_LEFT" spacing="8">
+
+                <FontIcon iconLiteral="fas-boxes"
+                          iconSize="13"
+                          iconColor="#3d87d7"/>
+
+                <Label text="Cantidad disponible (unidades)"
+                       style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #34445b;"/>
+            </HBox>
+
+            <HBox spacing="12">
+
+                <TextField fx:id="stockDesde"
+                           promptText="Mínimo: 0"
+                           prefHeight="40"
+                           HBox.hgrow="ALWAYS"/>
+
+                <TextField fx:id="stockHasta"
+                           promptText="Máximo: sin límite"
+                           prefHeight="40"
+                           HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
+
+        <!-- COSTO UNITARIO -->
+
+        <VBox spacing="7">
+
+            <HBox alignment="CENTER_LEFT" spacing="8">
+
+                <FontIcon iconLiteral="fas-coins"
+                          iconSize="13"
+                          iconColor="#16a34a"/>
+
+                <Label text="Costo unitario (S/)"
+                       style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #34445b;"/>
+            </HBox>
+
+            <HBox spacing="12">
+
+                <TextField fx:id="costoDesde"
+                           promptText="Desde: S/ 0.00"
+                           prefHeight="40"
+                           HBox.hgrow="ALWAYS"/>
+
+                <TextField fx:id="costoHasta"
+                           promptText="Hasta: sin límite"
+                           prefHeight="40"
+                           HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
+
+        <!-- VALIDACIONES -->
+
+        <Label fx:id="error"
+               text=""
+               wrapText="true"
+               style="-fx-text-fill: #d33c48; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+
+        <Separator style="-fx-opacity: 0.55;"/>
+
+        <!-- BOTONES -->
+
+        <HBox alignment="CENTER_RIGHT" spacing="9">
+
+            <Button text="Limpiar campos"
+                    onAction="#limpiar"
+                    graphicTextGap="7"
+                    minHeight="40"
+                    style="-fx-background-color: #f1f5f9; -fx-text-fill: #51647c; -fx-background-radius: 11; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 10 15; -fx-cursor: hand;">
+
+                <graphic>
+                    <FontIcon iconLiteral="fas-eraser"
+                              iconSize="13"
+                              iconColor="#62758e"/>
+                </graphic>
+            </Button>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Button text="Cancelar"
+                    onAction="#cancelar"
+                    minHeight="40"
+                    style="-fx-background-color: white; -fx-text-fill: #42546a; -fx-border-color: #dce5ef; -fx-border-radius: 11; -fx-background-radius: 11; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 10 15; -fx-cursor: hand;"/>
+
+            <Button text="Aplicar filtros"
+                    onAction="#aplicar"
+                    minHeight="40"
+                    graphicTextGap="8"
+                    style="-fx-background-color: #1676e8; -fx-text-fill: white; -fx-background-radius: 11; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 10 17; -fx-cursor: hand;">
+
+                <graphic>
+                    <FontIcon iconLiteral="fas-check"
+                              iconColor="WHITE"
+                              iconSize="13"/>
+                </graphic>
+            </Button>
+        </HBox>
+    </VBox>
+</StackPane>
