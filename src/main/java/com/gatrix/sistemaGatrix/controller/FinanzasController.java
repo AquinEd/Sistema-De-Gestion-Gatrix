@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.controller;
 
+import com.gatrix.sistemaGatrix.model.entity.EstadoPago;
+import com.gatrix.sistemaGatrix.model.entity.MetodoPago;
 import com.gatrix.sistemaGatrix.model.entity.Pago;
 import com.gatrix.sistemaGatrix.model.service.PagoService;
 import com.gatrix.sistemaGatrix.util.DialogManager;
@@ -7,79 +9,420 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 
 @Component
 @RequiredArgsConstructor
 public class FinanzasController {
 
-    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final int TAMANO_PAGINA = 7;
+    private static final String TODOS_METODOS = "Todos los métodos";
+    private static final String TODOS_ESTADOS = "Todos los estados";
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FECHA_CORTA = DateTimeFormatter.ofPattern("dd/MM");
+    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM HH:mm");
+    private static final String[] DIAS = {"Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"};
 
     private final PagoService pagoService;
 
+    @FXML private DatePicker fechaInicio;
+    @FXML private DatePicker fechaFin;
+    @FXML private ComboBox<String> metodoFiltro;
+    @FXML private ComboBox<String> estadoFiltro;
+    @FXML private ComboBox<String> semanaFiltro;
+    @FXML private Label mensajeFiltro;
+
+    @FXML private Label mIngresos;
+    @FXML private Label mPagos;
+    @FXML private Label mEgresos;
+    @FXML private Label mCaja;
+    @FXML private Label lblResultado;
+    @FXML private Label lblPagina;
+    @FXML private Label lblPeriodo;
+    @FXML private Label lblTotalSemana;
+    @FXML private Label lblBalanceIngresos;
+    @FXML private Label lblVariacion;
+
+    @FXML private Button btnAnterior;
+    @FXML private Button btnSiguiente;
     @FXML private TableView<Pago> tabla;
-    @FXML private TableColumn<Pago,String> colFecha,colConcepto,colCliente,colMetodo,colMonto,colEstado;
-    @FXML private Label mIngresos,mPagos,mEgresos,mCaja;
+    @FXML private TableColumn<Pago, String> colFecha;
+    @FXML private TableColumn<Pago, String> colConcepto;
+    @FXML private TableColumn<Pago, String> colCliente;
+    @FXML private TableColumn<Pago, String> colMetodo;
+    @FXML private TableColumn<Pago, String> colMonto;
+    @FXML private TableColumn<Pago, String> colEstado;
+    @FXML private BarChart<String, Number> graficoIngresos;
+    @FXML private VBox listaUltimos;
 
-    private final ObservableList<Pago> datos = FXCollections.observableArrayList();
+    private final ObservableList<Pago> datosPagina = FXCollections.observableArrayList();
+    private List<Pago> todosLosPagos = List.of();
+    private List<Pago> pagosFiltrados = List.of();
+    private int paginaActual;
 
-    @FXML public void initialize(){
-        colFecha.setCellValueFactory(
-                d -> new SimpleStringProperty(d.getValue().getFechaHora().format(FECHA_HORA)));
-        colConcepto.setCellValueFactory(
-                d -> new SimpleStringProperty("Orden #" + d.getValue().getOrdenAtencion().getIdOrden()));
-        colCliente.setCellValueFactory(
-                d -> new SimpleStringProperty(
-                        d.getValue().getOrdenAtencion().getCliente().getNombreRazon()
-                ));
-        colMetodo.setCellValueFactory(
-                d -> new SimpleStringProperty(d.getValue().getMetodoPago().getNombre()));
-        colMonto.setCellValueFactory(
-                d -> new SimpleStringProperty(String.format("S/ %.2f",d.getValue().getMonto())));
-        colEstado.setCellValueFactory(
-                d -> new SimpleStringProperty(formatearEstado(d.getValue())));
-        tabla.setItems(datos);
+    @FXML
+    public void initialize() {
+        configurarTabla();
+        configurarGrafico();
 
+        estadoFiltro.getItems().setAll(
+                TODOS_ESTADOS, "Confirmado", "Pendiente", "Anulado"
+        );
+        estadoFiltro.getSelectionModel().selectFirst();
+
+        semanaFiltro.getItems().setAll("Esta semana", "Semana anterior");
+        semanaFiltro.getSelectionModel().selectFirst();
+
+        cargarMetodos();
         actualizar();
     }
 
-    @FXML private void pago(){
+    private void configurarTabla() {
+        colFecha.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().getFechaHora() == null ? "—" :
+                        d.getValue().getFechaHora().format(FECHA_CORTA)
+        ));
+        colConcepto.setCellValueFactory(d -> new SimpleStringProperty(
+                "Orden #" + d.getValue().getOrdenAtencion().getIdOrden()
+        ));
+        colCliente.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().getOrdenAtencion().getCliente().getNombreRazon()
+        ));
+        colMetodo.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().getMetodoPago().getNombre()
+        ));
+        colMonto.setCellValueFactory(d -> new SimpleStringProperty(
+                moneda(d.getValue().getMonto())
+        ));
+        colEstado.setCellValueFactory(d -> new SimpleStringProperty(
+                formatearEstado(d.getValue().getEstadoPago())
+        ));
+        colEstado.setCellFactory(columna -> new TableCell<>() {
+            private final Label etiqueta = new Label();
+
+            {
+                etiqueta.getStyleClass().add("fin-state");
+                setAlignment(Pos.CENTER_LEFT);
+            }
+
+            @Override
+            protected void updateItem(String estado, boolean vacio) {
+                super.updateItem(estado, vacio);
+                if (vacio || estado == null) {
+                    setGraphic(null);
+                    return;
+                }
+                etiqueta.setText(estado);
+                etiqueta.getStyleClass().removeAll(
+                        "fin-state-confirmed", "fin-state-pending", "fin-state-cancelled"
+                );
+                String estilo = switch (estado) {
+                    case "Confirmado" -> "fin-state-confirmed";
+                    case "Pendiente" -> "fin-state-pending";
+                    default -> "fin-state-cancelled";
+                };
+                etiqueta.getStyleClass().add(estilo);
+                setGraphic(etiqueta);
+                setText(null);
+            }
+        });
+        tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tabla.setItems(datosPagina);
+    }
+
+    private void configurarGrafico() {
+        graficoIngresos.setLegendVisible(false);
+        graficoIngresos.setAnimated(false);
+        NumberAxis ejeValores = (NumberAxis) graficoIngresos.getYAxis();
+        ejeValores.setMinorTickVisible(false);
+        ejeValores.setTickLabelFormatter(new StringConverter<>() {
+            @Override
+            public String toString(Number valor) {
+                double numero = valor.doubleValue();
+                return numero >= 1000
+                        ? String.format(Locale.US, "%.0fk", numero / 1000)
+                        : String.format(Locale.US, "%.0f", numero);
+            }
+
+            @Override
+            public Number fromString(String texto) {
+                return 0;
+            }
+        });
+    }
+
+    private void cargarMetodos() {
+        String seleccionAnterior = metodoFiltro.getValue();
+        List<String> nombres = new ArrayList<>();
+        nombres.add(TODOS_METODOS);
+        for (MetodoPago metodo : pagoService.listarMetodosPago()) {
+            if (!nombres.contains(metodo.getNombre())) {
+                nombres.add(metodo.getNombre());
+            }
+        }
+        metodoFiltro.getItems().setAll(nombres);
+        metodoFiltro.getSelectionModel().select(
+                nombres.contains(seleccionAnterior) ? seleccionAnterior : TODOS_METODOS
+        );
+    }
+
+    public void actualizar() {
+        todosLosPagos = pagoService.listarPagos();
+        cargarMetodos();
+        aplicarFiltros();
+    }
+
+    @FXML
+    private void aplicarFiltros() {
+        LocalDate desde = fechaInicio.getValue();
+        LocalDate hasta = fechaFin.getValue();
+        if (desde != null && hasta != null && desde.isAfter(hasta)) {
+            mensajeFiltro.setText("La fecha inicial no puede ser posterior a la final.");
+            mensajeFiltro.setManaged(true);
+            mensajeFiltro.setVisible(true);
+            return;
+        }
+        mensajeFiltro.setManaged(false);
+        mensajeFiltro.setVisible(false);
+
+        String metodo = metodoFiltro.getValue();
+        String estado = estadoFiltro.getValue();
+        pagosFiltrados = todosLosPagos.stream()
+                .filter(p -> {
+                    if (p.getFechaHora() == null) {
+                        return desde == null && hasta == null;
+                    }
+                    LocalDate fechaPago = p.getFechaHora().toLocalDate();
+                    return (desde == null || !fechaPago.isBefore(desde))
+                            && (hasta == null || !fechaPago.isAfter(hasta));
+                })
+                .filter(p -> metodo == null || TODOS_METODOS.equals(metodo)
+                        || p.getMetodoPago().getNombre().equals(metodo))
+                .filter(p -> estado == null || TODOS_ESTADOS.equals(estado)
+                        || formatearEstado(p.getEstadoPago()).equals(estado))
+                .sorted(Comparator.comparing(
+                        Pago::getFechaHora,
+                        Comparator.nullsLast(Comparator.reverseOrder())
+                ))
+                .toList();
+
+        paginaActual = 0;
+        actualizarPagina();
+        actualizarResumen();
+        actualizarGrafico();
+        actualizarUltimos();
+    }
+
+    @FXML
+    private void limpiarFiltros() {
+        fechaInicio.setValue(null);
+        fechaFin.setValue(null);
+        metodoFiltro.getSelectionModel().select(TODOS_METODOS);
+        estadoFiltro.getSelectionModel().select(TODOS_ESTADOS);
+        aplicarFiltros();
+    }
+
+    @FXML
+    private void refrescar() {
+        actualizar();
+    }
+
+    @FXML
+    private void verTodos() {
+        limpiarFiltros();
+    }
+
+    @FXML
+    private void verMovimientos() {
+        tabla.requestFocus();
+        if (!datosPagina.isEmpty()) {
+            tabla.getSelectionModel().selectFirst();
+            tabla.scrollTo(0);
+        }
+    }
+
+    private void actualizarPagina() {
+        int total = pagosFiltrados.size();
+        int paginas = Math.max(1, (int) Math.ceil(total / (double) TAMANO_PAGINA));
+        paginaActual = Math.min(paginaActual, paginas - 1);
+        int inicio = paginaActual * TAMANO_PAGINA;
+        int fin = Math.min(inicio + TAMANO_PAGINA, total);
+
+        datosPagina.setAll(pagosFiltrados.subList(inicio, fin));
+        lblPagina.setText((paginaActual + 1) + " / " + paginas);
+        lblResultado.setText(total == 0
+                ? "Sin movimientos registrados"
+                : "Mostrando " + (inicio + 1) + " a " + fin + " de " + total);
+        btnAnterior.setDisable(paginaActual == 0);
+        btnSiguiente.setDisable(paginaActual >= paginas - 1);
+    }
+
+    @FXML
+    private void anteriorPagina() {
+        if (paginaActual > 0) {
+            paginaActual--;
+            actualizarPagina();
+        }
+    }
+
+    @FXML
+    private void siguientePagina() {
+        if ((paginaActual + 1) * TAMANO_PAGINA < pagosFiltrados.size()) {
+            paginaActual++;
+            actualizarPagina();
+        }
+    }
+
+    private void actualizarResumen() {
+        LocalDate hoy = LocalDate.now();
+        BigDecimal ingresosHoy = sumarConfirmados(pagosFiltrados.stream()
+                .filter(p -> p.getFechaHora() != null
+                        && p.getFechaHora().toLocalDate().equals(hoy))
+                .toList());
+        BigDecimal totalConfirmados = sumarConfirmados(pagosFiltrados);
+
+        mIngresos.setText(moneda(ingresosHoy));
+        mPagos.setText(String.valueOf(pagosFiltrados.size()));
+        mEgresos.setText("—");
+        mCaja.setText(moneda(totalConfirmados));
+        lblBalanceIngresos.setText(moneda(totalConfirmados));
+
+        LocalDate inicioSemana = hoy.with(DayOfWeek.MONDAY);
+        BigDecimal semanaActual = sumarEntre(inicioSemana, inicioSemana.plusDays(6));
+        BigDecimal semanaAnterior = sumarEntre(inicioSemana.minusWeeks(1), inicioSemana.minusDays(1));
+        if (semanaAnterior.signum() == 0) {
+            lblVariacion.setText("Sin comparativo previo");
+        } else {
+            BigDecimal variacion = semanaActual.subtract(semanaAnterior)
+                    .multiply(BigDecimal.valueOf(100))
+                    .divide(semanaAnterior, 1, RoundingMode.HALF_UP);
+            lblVariacion.setText(String.format(Locale.US, "%+.1f%%", variacion));
+        }
+    }
+
+    private BigDecimal sumarConfirmados(List<Pago> pagos) {
+        return pagos.stream()
+                .filter(p -> p.getEstadoPago() == EstadoPago.CONFIRMADO)
+                .map(Pago::getMonto)
+                .filter(monto -> monto != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private BigDecimal sumarEntre(LocalDate desde, LocalDate hasta) {
+        return sumarConfirmados(pagosFiltrados.stream()
+                .filter(p -> p.getFechaHora() != null)
+                .filter(p -> {
+                    LocalDate dia = p.getFechaHora().toLocalDate();
+                    return !dia.isBefore(desde) && !dia.isAfter(hasta);
+                })
+                .toList());
+    }
+
+    @FXML
+    private void cambiarSemana() {
+        actualizarGrafico();
+    }
+
+    private void actualizarGrafico() {
+        LocalDate lunes = LocalDate.now().with(DayOfWeek.MONDAY);
+        if ("Semana anterior".equals(semanaFiltro.getValue())) {
+            lunes = lunes.minusWeeks(1);
+        }
+        XYChart.Series<String, Number> serie = new XYChart.Series<>();
+        for (int i = 0; i < 7; i++) {
+            LocalDate dia = lunes.plusDays(i);
+            BigDecimal totalDia = sumarEntre(dia, dia);
+            serie.getData().add(new XYChart.Data<>(DIAS[i], totalDia.doubleValue()));
+        }
+        graficoIngresos.getData().setAll(serie);
+        lblTotalSemana.setText("Total de la semana: " + moneda(sumarEntre(lunes, lunes.plusDays(6))));
+        lblPeriodo.setText(FECHA.format(lunes) + "  –  " + FECHA.format(lunes.plusDays(6)));
+    }
+
+    private void actualizarUltimos() {
+        listaUltimos.getChildren().clear();
+        if (pagosFiltrados.isEmpty()) {
+            Label vacio = new Label("Aún no hay movimientos.");
+            vacio.getStyleClass().add("fin-muted-small");
+            vacio.setWrapText(true);
+            listaUltimos.getChildren().add(vacio);
+            return;
+        }
+        for (Pago pago : pagosFiltrados.stream().limit(3).toList()) {
+            Label icono = new Label(pago.getEstadoPago() == EstadoPago.ANULADO ? "×" : "↑");
+            icono.getStyleClass().add("fin-recent-symbol");
+            HBox fondo = new HBox(icono);
+            fondo.setAlignment(Pos.CENTER);
+            fondo.getStyleClass().add("fin-recent-icon");
+
+            Label concepto = new Label("Pago de orden #" + pago.getOrdenAtencion().getIdOrden());
+            concepto.getStyleClass().add("fin-recent-description");
+            concepto.setWrapText(true);
+
+            Label fecha = new Label(pago.getFechaHora() == null
+                    ? "Sin fecha" : pago.getFechaHora().format(FECHA_HORA));
+            fecha.getStyleClass().add("fin-recent-date");
+
+            Label monto = new Label(moneda(pago.getMonto()));
+            monto.getStyleClass().add("fin-recent-amount");
+
+            VBox texto = new VBox(2, concepto, fecha, monto);
+            HBox fila = new HBox(6, fondo, texto);
+            fila.setAlignment(Pos.TOP_LEFT);
+            fila.getStyleClass().add("fin-recent-item");
+            listaUltimos.getChildren().add(fila);
+        }
+    }
+
+    @FXML
+    private void pago() {
         DialogManager.show("/views/formularios/pago-form.fxml",
-                c -> ((PagoFormController)c).configure(this::actualizar));
+                c -> ((PagoFormController) c).configure(this::actualizar));
     }
 
-    @FXML private void cierre(){
+    @FXML
+    private void cierre() {
         DialogManager.show("/views/cierre-caja.fxml",
-                c -> ((CierreCajaController)c).configure(pagoService.totalIngresos()));
+                c -> ((CierreCajaController) c).configure(pagoService.totalIngresos()));
     }
 
-    @FXML private void filtros(){
-        DialogManager.show("/views/filtros.fxml",
-                c -> ((FiltrosController)c).configure("Finanzas"));
-    }
-
-    public void actualizar(){
-        datos.setAll(pagoService.listarPagos());
-
-        BigDecimal total = pagoService.totalIngresos();
-        mIngresos.setText(String.format("S/ %.2f",total));
-        mPagos.setText(String.valueOf(datos.size()));
-        mEgresos.setText("S/ 0.00");
-        mCaja.setText(String.format("S/ %.2f",total));
-    }
-
-    private String formatearEstado(Pago pago) {
-        return switch (pago.getEstadoPago()) {
-            case PENDIENTE -> "Pendiente";
+    private String formatearEstado(EstadoPago estado) {
+        if (estado == null) {
+            return "Pendiente";
+        }
+        return switch (estado) {
             case CONFIRMADO -> "Confirmado";
+            case PENDIENTE -> "Pendiente";
             case ANULADO -> "Anulado";
         };
+    }
+
+    private String moneda(BigDecimal importe) {
+        return String.format(Locale.US, "S/ %,.2f", importe == null ? BigDecimal.ZERO : importe);
     }
 }
