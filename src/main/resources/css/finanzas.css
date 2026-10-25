@@ -343,3 +343,127 @@
 .fin-recent-amount { -fx-text-fill: #132a4d; -fx-font-size: 10px; -fx-font-weight: bold; }
 .fin-recent-date { -fx-text-fill: #99a5b4; -fx-font-size: 9px; }
 .fin-footer-note { -fx-text-fill: #91a1b3; -fx-font-size: 10px; }
+
+/* Diseño adaptable del panel principal: cada sección conserva espacio propio. */
+.fin-main-flow {
+    -fx-alignment: TOP_LEFT;
+}
+.fin-aside {
+    -fx-min-width: 0;
+}
+.fin-chart-panel {
+    -fx-padding: 14 15 15 15;
+}
+.fin-chart {
+    -fx-min-height: 260;
+}
+.fin-chart .axis {
+    -fx-font-size: 11px;
+}
+.fin-chart .chart-content {
+    -fx-padding: 10 5 5 5;
+}
+.fin-section-title {
+    -fx-font-size: 13px;
+}
+.fin-mini-panel {
+    -fx-padding: 15 14;
+    -fx-min-height: 172;
+}
+.fin-mini-panel .fin-section-title {
+    -fx-font-size: 12px;
+}
+.fin-balance-amount {
+    -fx-font-size: 18px;
+}
+.fin-recent-description, .fin-recent-amount {
+    -fx-font-size: 11px;
+}
+.fin-recent-date {
+    -fx-font-size: 10px;
+}
+.fin-page-summary {
+    -fx-text-fill: #69798c;
+    -fx-font-size: 10px;
+}
+.fin-page-number, .fin-page-number-active {
+    -fx-min-width: 27;
+    -fx-min-height: 27;
+    -fx-background-radius: 8;
+    -fx-background-color: #f1f6fc;
+    -fx-text-fill: #203c65;
+    -fx-font-size: 11px;
+    -fx-cursor: hand;
+}
+.fin-page-number-active {
+    -fx-background-color: #187cf1;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-opacity: 1;
+}
+.fin-action-outline:disabled {
+    -fx-opacity: 0.48;
+}
+
+/* Vista imprimible del comprobante interno. */
+.fin-dialog-overlay {
+    -fx-background-color: rgba(12, 26, 49, 0.46);
+}
+.fin-receipt-dialog {
+    -fx-background-color: #f3f6fb;
+    -fx-background-radius: 16;
+    -fx-padding: 20;
+}
+.fin-receipt-sheet {
+    -fx-background-color: white;
+    -fx-border-color: #dce5f0;
+    -fx-border-width: 1;
+    -fx-background-radius: 11;
+    -fx-border-radius: 11;
+    -fx-padding: 20 22;
+}
+.fin-receipt-brand {
+    -fx-text-fill: #135aa1;
+    -fx-font-weight: bold;
+    -fx-font-size: 24px;
+}
+.fin-receipt-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #142847;
+}
+.fin-receipt-warning {
+    -fx-text-fill: #bc5f18;
+    -fx-font-size: 11px;
+}
+.fin-receipt-separator {
+    -fx-pref-height: 1;
+    -fx-min-height: 1;
+    -fx-background-color: #dce6f1;
+}
+.fin-receipt-key {
+    -fx-font-size: 12px;
+    -fx-text-fill: #758497;
+}
+.fin-receipt-val {
+    -fx-font-size: 12px;
+    -fx-text-fill: #1a3558;
+    -fx-font-weight: bold;
+}
+.fin-receipt-total-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #556b88;
+}
+.fin-receipt-total {
+    -fx-font-size: 21px;
+    -fx-text-fill: #0d4b92;
+    -fx-font-weight: bold;
+}
+.fin-receipt-caption {
+    -fx-font-size: 10px;
+    -fx-text-fill: #8b99a9;
+}
+.fin-receipt-status {
+    -fx-text-fill: #325980;
+    -fx-font-size: 11px;
+}

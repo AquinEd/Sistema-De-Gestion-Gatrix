@@ -5,10 +5,12 @@ import com.gatrix.sistemaGatrix.model.entity.MetodoPago;
 import com.gatrix.sistemaGatrix.model.entity.Pago;
 import com.gatrix.sistemaGatrix.model.service.PagoService;
 import com.gatrix.sistemaGatrix.util.DialogManager;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.NumberAxis;
@@ -20,6 +22,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
@@ -59,7 +63,7 @@ public class FinanzasController {
 
     @FXML private Label mIngresos;
     @FXML private Label mPagos;
-    @FXML private Label mEgresos;
+    @FXML private Label mPromedio;
     @FXML private Label mCaja;
     @FXML private Label lblResultado;
     @FXML private Label lblPagina;
@@ -67,6 +71,17 @@ public class FinanzasController {
     @FXML private Label lblTotalSemana;
     @FXML private Label lblBalanceIngresos;
     @FXML private Label lblVariacion;
+
+    @FXML private ScrollPane finScroll;
+    @FXML private VBox finPage;
+    @FXML private FlowPane finMain;
+    @FXML private VBox panelMovimientos;
+    @FXML private VBox panelDerecho;
+    @FXML private FlowPane panelTarjetas;
+    @FXML private VBox tarjetaBalance;
+    @FXML private VBox tarjetaUltimos;
+    @FXML private HBox paginasNumeradas;
+    @FXML private Button btnBoleta;
 
     @FXML private Button btnAnterior;
     @FXML private Button btnSiguiente;
@@ -89,6 +104,9 @@ public class FinanzasController {
     public void initialize() {
         configurarTabla();
         configurarGrafico();
+        finScroll.viewportBoundsProperty().addListener((observado, anterior, actual) ->
+                ajustarDiseno(actual.getWidth()));
+        Platform.runLater(() -> ajustarDiseno(finScroll.getViewportBounds().getWidth()));
 
         estadoFiltro.getItems().setAll(
                 TODOS_ESTADOS, "Confirmado", "Pendiente", "Anulado"
@@ -153,6 +171,10 @@ public class FinanzasController {
         });
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tabla.setItems(datosPagina);
+        tabla.getSelectionModel().selectedItemProperty().addListener(
+                (observado, anterior, seleccionado) -> btnBoleta.setDisable(
+                        seleccionado == null || seleccionado.getEstadoPago() != EstadoPago.CONFIRMADO
+                ));
     }
 
     private void configurarGrafico() {
@@ -255,10 +277,12 @@ public class FinanzasController {
     @FXML
     private void verTodos() {
         limpiarFiltros();
+        irATabla();
     }
 
     @FXML
     private void verMovimientos() {
+        irATabla();
         tabla.requestFocus();
         if (!datosPagina.isEmpty()) {
             tabla.getSelectionModel().selectFirst();
@@ -266,20 +290,104 @@ public class FinanzasController {
         }
     }
 
+    private void irATabla() {
+        Platform.runLater(() -> {
+            finPage.applyCss();
+            finPage.layout();
+            if (finPage.getScene() == null) {
+                return;
+            }
+            Bounds posicion = finPage.sceneToLocal(
+                    tabla.localToScene(tabla.getBoundsInLocal())
+            );
+            double disponible = finPage.getLayoutBounds().getHeight()
+                    - finScroll.getViewportBounds().getHeight();
+            if (disponible > 0) {
+                finScroll.setVvalue(Math.max(0, Math.min(1,
+                        (posicion.getMinY() - 18) / disponible
+                )));
+            }
+        });
+    }
+
+    // En monitores grandes hay dos columnas. En pantallas pequeñas,
+    // los paneles se apilan y cada uno ocupa todo el ancho disponible.
+    private void ajustarDiseno(double anchoViewport) {
+        if (anchoViewport <= 0) {
+            return;
+        }
+        double disponible = Math.max(300, anchoViewport - 40);
+        boolean dobleColumna = disponible >= 1160;
+        double anchoTabla = dobleColumna
+                ? Math.floor((disponible - 14) * 0.58)
+                : disponible;
+        double anchoDerecho = dobleColumna
+                ? disponible - anchoTabla - 14
+                : disponible;
+
+        finMain.setPrefWrapLength(disponible);
+        panelMovimientos.setPrefWidth(anchoTabla);
+        panelDerecho.setPrefWidth(anchoDerecho);
+        graficoIngresos.setPrefHeight(anchoDerecho >= 650 ? 360 : 315);
+
+        double espacioTarjetas = 12;
+        boolean tarjetasLadoALado = anchoDerecho >= 590;
+        double anchoTarjeta = tarjetasLadoALado
+                ? (anchoDerecho - espacioTarjetas) / 2
+                : anchoDerecho;
+        panelTarjetas.setPrefWrapLength(anchoDerecho);
+        tarjetaBalance.setPrefWidth(anchoTarjeta);
+        tarjetaUltimos.setPrefWidth(anchoTarjeta);
+    }
+
+    @FXML
+    private void generarBoleta() {
+        Pago seleccionado = tabla.getSelectionModel().getSelectedItem();
+        if (seleccionado == null || seleccionado.getEstadoPago() != EstadoPago.CONFIRMADO) {
+            mensajeFiltro.setText("Selecciona un pago confirmado para generar el comprobante.");
+            mensajeFiltro.setVisible(true);
+            mensajeFiltro.setManaged(true);
+            return;
+        }
+        DialogManager.show("/views/boleta-interna.fxml",
+                c -> ((BoletaInternaController) c).configure(seleccionado));
+    }
+
     private void actualizarPagina() {
         int total = pagosFiltrados.size();
         int paginas = Math.max(1, (int) Math.ceil(total / (double) TAMANO_PAGINA));
-        paginaActual = Math.min(paginaActual, paginas - 1);
+        paginaActual = Math.max(0, Math.min(paginaActual, paginas - 1));
         int inicio = paginaActual * TAMANO_PAGINA;
         int fin = Math.min(inicio + TAMANO_PAGINA, total);
 
         datosPagina.setAll(pagosFiltrados.subList(inicio, fin));
-        lblPagina.setText((paginaActual + 1) + " / " + paginas);
+        lblPagina.setText("Página " + (paginaActual + 1) + " de " + paginas);
+        actualizarNumerosPagina(paginas);
         lblResultado.setText(total == 0
                 ? "Sin movimientos registrados"
                 : "Mostrando " + (inicio + 1) + " a " + fin + " de " + total);
         btnAnterior.setDisable(paginaActual == 0);
         btnSiguiente.setDisable(paginaActual >= paginas - 1);
+    }
+
+    private void actualizarNumerosPagina(int paginas) {
+        paginasNumeradas.getChildren().clear();
+        int inicio = Math.max(0, Math.min(paginaActual - 2, paginas - 5));
+        int fin = Math.min(paginas, inicio + 5);
+
+        for (int indice = inicio; indice < fin; indice++) {
+            int destino = indice;
+            Button boton = new Button(String.valueOf(indice + 1));
+            boton.getStyleClass().add(indice == paginaActual
+                    ? "fin-page-number-active" : "fin-page-number");
+            boton.setDisable(indice == paginaActual);
+            boton.setOnAction(evento -> {
+                paginaActual = destino;
+                actualizarPagina();
+                tabla.scrollTo(0);
+            });
+            paginasNumeradas.getChildren().add(boton);
+        }
     }
 
     @FXML
@@ -308,7 +416,14 @@ public class FinanzasController {
 
         mIngresos.setText(moneda(ingresosHoy));
         mPagos.setText(String.valueOf(pagosFiltrados.size()));
-        mEgresos.setText("—");
+        long cantidadConfirmados = pagosFiltrados.stream()
+                .filter(p -> p.getEstadoPago() == EstadoPago.CONFIRMADO)
+                .count();
+        BigDecimal promedio = cantidadConfirmados == 0
+                ? BigDecimal.ZERO
+                : totalConfirmados.divide(BigDecimal.valueOf(cantidadConfirmados),
+                2, RoundingMode.HALF_UP);
+        mPromedio.setText(moneda(promedio));
         mCaja.setText(moneda(totalConfirmados));
         lblBalanceIngresos.setText(moneda(totalConfirmados));
 

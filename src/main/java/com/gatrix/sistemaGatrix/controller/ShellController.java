@@ -1,11 +1,14 @@
+
 package com.gatrix.sistemaGatrix.controller;
 
+import com.gatrix.sistemaGatrix.model.entity.Cargo;
 import com.gatrix.sistemaGatrix.model.entity.Usuario;
 import com.gatrix.sistemaGatrix.security.SesionManager;
 import com.gatrix.sistemaGatrix.util.Animator;
 import com.gatrix.sistemaGatrix.util.DialogManager;
 import com.gatrix.sistemaGatrix.util.Navigator;
 import com.gatrix.sistemaGatrix.util.WindowUtil;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -24,83 +27,156 @@ public class ShellController {
 
     @FXML private StackPane contentHost;
     @FXML private HBox titleBar;
-    @FXML private Button btnDashboard,btnAtencion,btnAlmacen,btnFinanzas, btnUsuario;
 
+    @FXML
+    private Button btnDashboard, btnAtencion, btnAlmacen,
+            btnFinanzas, btnEmpleados, btnUsuario;
 
-    @FXML public void initialize(){
-        javafx.application.Platform.runLater(()-> WindowUtil.makeDraggable(titleBar, Navigator.stage()));
+    @FXML
+    public void initialize() {
+        Platform.runLater(() ->
+                WindowUtil.makeDraggable(titleBar, Navigator.stage())
+        );
+
         cargarDatosUsuarioSesion();
     }
 
     private void cargarDatosUsuarioSesion() {
-        if (sesionManager != null && sesionManager.getUsuarioActual() != null) {
-            Usuario usuario = sesionManager.getUsuarioActual();
+        Usuario usuario = sesionManager.getUsuarioActual();
 
-            if (usuario.getEmpleado() != null) {
-                String nombresYApellidos = usuario.getEmpleado().getNombres() + " " + usuario.getEmpleado().getApellidos();
+        boolean administrador = usuario != null
+                && usuario.getEmpleado() != null
+                && usuario.getEmpleado().getCargo() == Cargo.ADMINISTRADOR;
 
-                if (btnUsuario != null) {
-                    btnUsuario.setText(nombresYApellidos);
-                }
+        if (btnEmpleados != null) {
+            btnEmpleados.setVisible(administrador);
+            btnEmpleados.setManaged(administrador);
+        }
+
+        if (usuario != null && usuario.getEmpleado() != null) {
+            String nombresYApellidos =
+                    usuario.getEmpleado().getNombres() + " "
+                            + usuario.getEmpleado().getApellidos();
+
+            if (btnUsuario != null) {
+                btnUsuario.setText(nombresYApellidos);
             }
         }
     }
 
-    public void setInitialView(String resource){
+    public void setInitialView(String resource) {
         showContent(resource);
     }
 
-    public void showContent(String resource){
-        try{
-            FXMLLoader l = new FXMLLoader(getClass().getResource(resource));
-            l.setControllerFactory(Navigator.getApplicationContext()::getBean);
+    public void showContent(String resource) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(resource)
+            );
 
-            Parent p = l.load();
-            contentHost.getChildren().setAll(p);
+            loader.setControllerFactory(
+                    Navigator.getApplicationContext()::getBean
+            );
+
+            Parent contenido = loader.load();
+
+            contentHost.getChildren().setAll(contenido);
+
             mark(resource);
-            Animator.pageIn(p);
+            Animator.pageIn(contenido);
+
         } catch (Exception e) {
-            throw new RuntimeException("No se pudo cargar módulo "+ resource,e);
+            throw new RuntimeException(
+                    "No se pudo cargar módulo " + resource, e
+            );
         }
     }
 
-    private void mark(String r){
-        for (Button b : new Button[]{btnDashboard,btnAtencion,btnAlmacen,btnFinanzas}) {
-            b.getStyleClass().remove("nav-active");
+    private void mark(String resource) {
+        for (Button boton : new Button[]{
+                btnDashboard,
+                btnAtencion,
+                btnAlmacen,
+                btnFinanzas,
+                btnEmpleados
+        }) {
+            if (boton != null) {
+                boton.getStyleClass().remove("nav-active");
+            }
         }
 
-        if (r.contains("dashboard")) btnDashboard.getStyleClass().add("nav-active");
-        else if(r.contains("atencion"))btnAtencion.getStyleClass().add("nav-active");
-        else if(r.contains("almacen"))btnAlmacen.getStyleClass().add("nav-active");
-        else if(r.contains("finanzas"))btnFinanzas.getStyleClass().add("nav-active");
+        if (resource.contains("dashboard")) {
+            btnDashboard.getStyleClass().add("nav-active");
+
+        } else if (resource.contains("atencion")) {
+            btnAtencion.getStyleClass().add("nav-active");
+
+        } else if (resource.contains("almacen")) {
+            btnAlmacen.getStyleClass().add("nav-active");
+
+        } else if (resource.contains("finanzas")) {
+            btnFinanzas.getStyleClass().add("nav-active");
+
+        } else if (resource.contains("empleados") && btnEmpleados != null) {
+            btnEmpleados.getStyleClass().add("nav-active");
+        }
     }
 
-    @FXML private void dashboard(){
+    @FXML
+    private void dashboard() {
         showContent("/views/modulos/dashboard.fxml");
     }
-    @FXML private void atencion(){
+
+    @FXML
+    private void atencion() {
         showContent("/views/modulos/atencion.fxml");
     }
-    @FXML private void almacen(){
+
+    @FXML
+    private void almacen() {
         showContent("/views/modulos/almacen.fxml");
     }
-    @FXML private void finanzas(){
+
+    @FXML
+    private void finanzas() {
         showContent("/views/modulos/finanzas.fxml");
     }
-    @FXML private void notificaciones(){
-        DialogManager.show("/views/notificaciones.fxml",null);
+
+    @FXML
+    private void empleados() {
+        Usuario usuario = sesionManager.getUsuarioActual();
+
+        if (usuario != null
+                && usuario.getEmpleado() != null
+                && usuario.getEmpleado().getCargo() == Cargo.ADMINISTRADOR) {
+
+            showContent("/views/modulos/empleados.fxml");
+        }
     }
-    @FXML private void perfil(){
-        DialogManager.show("/views/perfil.fxml",null);
+
+    @FXML
+    private void notificaciones() {
+        DialogManager.show("/views/notificaciones.fxml", null);
     }
-    @FXML private void minimizar(){
+
+    @FXML
+    private void perfil() {
+        DialogManager.show("/views/perfil.fxml", null);
+    }
+
+    @FXML
+    private void minimizar() {
         Navigator.stage().setIconified(true);
     }
-    @FXML private void maximizar(){
-        Stage s = Navigator.stage();
-        s.setMaximized(!s.isMaximized());
+
+    @FXML
+    private void maximizar() {
+        Stage stage = Navigator.stage();
+        stage.setMaximized(!stage.isMaximized());
     }
-    @FXML private void cerrar(){
+
+    @FXML
+    private void cerrar() {
         Navigator.stage().close();
     }
 }

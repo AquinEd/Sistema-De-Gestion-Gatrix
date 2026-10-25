@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.gatrix.sistemaGatrix.controller.BoletaInternaController"
+           alignment="CENTER" styleClass="fin-dialog-overlay"
+           stylesheets="@../../../../../../../../Downloads/Gatrix_Finanzas_Responsive_Paginacion_Boleta/src/main/resources/css/finanzas.css">
+    <VBox alignment="TOP_CENTER" spacing="15" maxWidth="535" styleClass="fin-receipt-dialog">
+        <VBox fx:id="contenidoImprimible" alignment="TOP_CENTER" spacing="17"
+              prefWidth="475" maxWidth="475" styleClass="fin-receipt-sheet">
+            <Label text="GATRIX" styleClass="fin-receipt-brand"/>
+            <Label text="COMPROBANTE INTERNO DE PAGO" styleClass="fin-receipt-title"/>
+            <Label text="No válido como boleta electrónica SUNAT"
+                   styleClass="fin-receipt-warning" wrapText="true"/>
+            <Region styleClass="fin-receipt-separator"/>
+            <GridPane hgap="15" vgap="11">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="43"/>
+                    <ColumnConstraints percentWidth="57"/>
+                </columnConstraints>
+                <Label text="Referencia" styleClass="fin-receipt-key"/>
+                <Label fx:id="numeroComprobante" GridPane.columnIndex="1"
+                       text="—" styleClass="fin-receipt-val"/>
+                <Label text="Fecha de pago" GridPane.rowIndex="1" styleClass="fin-receipt-key"/>
+                <Label fx:id="fechaPago" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                       text="—" styleClass="fin-receipt-val"/>
+                <Label text="Cliente" GridPane.rowIndex="2" styleClass="fin-receipt-key"/>
+                <Label fx:id="nombreCliente" GridPane.columnIndex="1" GridPane.rowIndex="2"
+                       text="—" wrapText="true" styleClass="fin-receipt-val"/>
+                <Label text="Documento" GridPane.rowIndex="3" styleClass="fin-receipt-key"/>
+                <Label fx:id="documentoCliente" GridPane.columnIndex="1" GridPane.rowIndex="3"
+                       text="—" styleClass="fin-receipt-val"/>
+                <Label text="Servicio" GridPane.rowIndex="4" styleClass="fin-receipt-key"/>
+                <Label fx:id="numeroOrden" GridPane.columnIndex="1" GridPane.rowIndex="4"
+                       text="—" styleClass="fin-receipt-val"/>
+                <Label text="Método" GridPane.rowIndex="5" styleClass="fin-receipt-key"/>
+                <Label fx:id="metodoPago" GridPane.columnIndex="1" GridPane.rowIndex="5"
+                       text="—" styleClass="fin-receipt-val"/>
+                <Label text="N.º de operación" GridPane.rowIndex="6" styleClass="fin-receipt-key"/>
+                <Label fx:id="numeroOperacion" GridPane.columnIndex="1" GridPane.rowIndex="6"
+                       text="—" styleClass="fin-receipt-val"/>
+            </GridPane>
+            <Region styleClass="fin-receipt-separator"/>
+            <HBox alignment="CENTER_RIGHT" spacing="14">
+                <Label text="TOTAL PAGADO" styleClass="fin-receipt-total-label"/>
+                <Label fx:id="importe" text="S/ 0.00" styleClass="fin-receipt-total"/>
+            </HBox>
+            <Label text="Documento interno emitido para control de pagos de Gatrix."
+                   wrapText="true" styleClass="fin-receipt-caption"/>
+        </VBox>
+        <Label fx:id="mensajeImpresion" wrapText="true" styleClass="fin-receipt-status"/>
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <Button text="Cerrar" onAction="#cerrar" styleClass="fin-action-outline"/>
+            <Button text="Imprimir / guardar como PDF" onAction="#imprimir"
+                    styleClass="fin-action-primary"/>
+        </HBox>
+    </VBox>
+</StackPane>
