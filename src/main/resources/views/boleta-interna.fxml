@@ -6,7 +6,7 @@
 <StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="com.gatrix.sistemaGatrix.controller.BoletaInternaController"
            alignment="CENTER" styleClass="fin-dialog-overlay"
-           stylesheets="@../../../../../../../../Downloads/Gatrix_Finanzas_Responsive_Paginacion_Boleta/src/main/resources/css/finanzas.css">
+           stylesheets="@../css/finanzas.css">
     <VBox alignment="TOP_CENTER" spacing="15" maxWidth="535" styleClass="fin-receipt-dialog">
         <VBox fx:id="contenidoImprimible" alignment="TOP_CENTER" spacing="17"
               prefWidth="475" maxWidth="475" styleClass="fin-receipt-sheet">

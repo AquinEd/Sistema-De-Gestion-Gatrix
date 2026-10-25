@@ -1,3 +1,4 @@
+
 package com.gatrix.sistemaGatrix.model.service;
 
 import com.gatrix.sistemaGatrix.model.entity.Cargo;
@@ -53,24 +54,49 @@ public class EmpleadoGestionService {
         }
     }
 
-    public record AtencionVista(Integer idOrden, String cliente, LocalDateTime fecha, String estado) {
+    public record AtencionVista(
+            Integer idOrden,
+            String cliente,
+            LocalDateTime fecha,
+            String estado
+    ) {
     }
 
     @Transactional(readOnly = true)
     public List<EmpleadoVista> listarEmpleados() {
         verificarAdministrador();
-        Map<Integer, Usuario> usuarios = usuarioRepository.findAll().stream()
-                .collect(Collectors.toMap(u -> u.getEmpleado().getIdEmpleado(), Function.identity()));
 
-        return empleadoRepository.findAll(Sort.by("apellidos", "nombres")).stream()
-                .map(e -> {
-                    Usuario u = usuarios.get(e.getIdEmpleado());
+        Map<Integer, Usuario> usuarios = usuarioRepository.findAll()
+                .stream()
+                .filter(u -> u.getEmpleado() != null)
+                .collect(Collectors.toMap(
+                        u -> u.getEmpleado().getIdEmpleado(),
+                        Function.identity()
+                ));
+
+        return empleadoRepository
+                .findAll(Sort.by("apellidos", "nombres"))
+                .stream()
+                .map(empleado -> {
+                    Usuario usuario = usuarios.get(
+                            empleado.getIdEmpleado()
+                    );
+
                     return new EmpleadoVista(
-                            e.getIdEmpleado(), e.getDni(), e.getNombres(), e.getApellidos(),
-                            e.getCargo(), Boolean.TRUE.equals(e.getActivo()),
-                            u == null ? null : u.getNombreUsuario(),
-                            u != null && Boolean.TRUE.equals(u.getActivo()),
-                            u == null ? null : u.getUltimoAcceso()
+                            empleado.getIdEmpleado(),
+                            empleado.getDni(),
+                            empleado.getNombres(),
+                            empleado.getApellidos(),
+                            empleado.getCargo(),
+                            Boolean.TRUE.equals(empleado.getActivo()),
+                            usuario == null
+                                    ? null
+                                    : usuario.getNombreUsuario(),
+                            usuario != null
+                                    && Boolean.TRUE.equals(usuario.getActivo()),
+                            usuario == null
+                                    ? null
+                                    : usuario.getUltimoAcceso()
                     );
                 })
                 .toList();
@@ -79,14 +105,20 @@ public class EmpleadoGestionService {
     @Transactional(readOnly = true)
     public List<AtencionVista> ultimasAtenciones(Integer idEmpleado) {
         verificarAdministrador();
+
         if (idEmpleado == null) {
             return List.of();
         }
-        return ordenAtencionRepository.findPorEmpleadoConCliente(idEmpleado).stream()
+
+        return ordenAtencionRepository
+                .findPorEmpleadoConCliente(idEmpleado)
+                .stream()
                 .limit(3)
-                .map(o -> new AtencionVista(
-                        o.getIdOrden(), o.getCliente().getNombreRazon(), o.getFechaHoraIngreso(),
-                        o.getEstado().name()
+                .map(orden -> new AtencionVista(
+                        orden.getIdOrden(),
+                        orden.getCliente().getNombreRazon(),
+                        orden.getFechaHoraIngreso(),
+                        orden.getEstado().name()
                 ))
                 .toList();
     }
@@ -105,128 +137,229 @@ public class EmpleadoGestionService {
             boolean cuentaActiva
     ) {
         verificarAdministrador();
+
         String documento = limpiar(dni);
         String nombresLimpios = limpiar(nombres);
         String apellidosLimpios = limpiar(apellidos);
 
+        // Validar datos del empleado.
         if (!documento.matches("\\d{8}")) {
-            throw new IllegalArgumentException("El DNI debe contener exactamente 8 dígitos.");
-        }
-        if (nombresLimpios.isBlank() || apellidosLimpios.isBlank() || cargo == null) {
-            throw new IllegalArgumentException("Completa nombres, apellidos y cargo.");
-        }
-        if (nombresLimpios.length() > 80 || apellidosLimpios.length() > 80) {
-            throw new IllegalArgumentException("Nombres y apellidos admiten hasta 80 caracteres.");
+            throw new IllegalArgumentException(
+                    "El DNI debe contener exactamente 8 dígitos."
+            );
         }
 
-        Empleado empleado = idEmpleado == null ? new Empleado() : empleadoRepository.findById(idEmpleado)
-                .orElseThrow(() -> new IllegalArgumentException("El empleado ya no existe."));
+        if (nombresLimpios.isBlank()
+                || apellidosLimpios.isBlank()
+                || cargo == null) {
+            throw new IllegalArgumentException(
+                    "Completa nombres, apellidos y cargo."
+            );
+        }
 
-        boolean dniRepetido = empleadoRepository.findAll().stream()
-                .anyMatch(e -> e.getDni().equals(documento)
-                        && !e.getIdEmpleado().equals(idEmpleado));
+        if (nombresLimpios.length() > 80
+                || apellidosLimpios.length() > 80) {
+            throw new IllegalArgumentException(
+                    "Nombres y apellidos admiten hasta 80 caracteres."
+            );
+        }
+
+        // Obtener el empleado actual o crear uno nuevo.
+        Empleado empleado = idEmpleado == null
+                ? new Empleado()
+                : empleadoRepository.findById(idEmpleado)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El empleado ya no existe."
+                ));
+
+        // Verificar que el DNI no pertenezca a otro empleado.
+        boolean dniRepetido = empleadoRepository.findByDni(documento)
+                .filter(e -> !e.getIdEmpleado().equals(idEmpleado))
+                .isPresent();
+
         if (dniRepetido) {
-            throw new IllegalArgumentException("Ya existe otro empleado con ese DNI.");
+            throw new IllegalArgumentException(
+                    "Ya existe otro empleado con ese DNI."
+            );
         }
 
-        if (esEmpleadoActual(idEmpleado) && !activo) {
-            throw new IllegalArgumentException("No puedes desactivar tu propio empleado.");
-        }
-        if (esEmpleadoActual(idEmpleado) && cargo != Cargo.ADMINISTRADOR) {
-            throw new IllegalArgumentException("No puedes cambiar tu propio cargo de administrador.");
+        boolean empleadoActual = esEmpleadoActual(idEmpleado);
+
+        // Impedir que el administrador se quite sus propios permisos.
+        if (empleadoActual && !activo) {
+            throw new IllegalArgumentException(
+                    "No puedes desactivar tu propio empleado."
+            );
         }
 
-        Usuario cuentaExistente = idEmpleado == null ? null : usuarioRepository.findAll().stream()
-                .filter(u -> idEmpleado.equals(u.getEmpleado().getIdEmpleado()))
-                .findFirst().orElse(null);
+        if (empleadoActual && cargo != Cargo.ADMINISTRADOR) {
+            throw new IllegalArgumentException(
+                    "No puedes cambiar tu propio cargo de administrador."
+            );
+        }
+
+        // Buscar directamente la cuenta asociada, sin recorrer todos los usuarios.
+        Usuario cuentaExistente = idEmpleado == null
+                ? null
+                : usuarioRepository.findByEmpleado_IdEmpleado(idEmpleado)
+                .orElse(null);
 
         if (cuentaExistente != null && !asociarCuenta) {
-            throw new IllegalArgumentException("No se puede desvincular una cuenta existente desde este formulario.");
+            throw new IllegalArgumentException(
+                    "No se puede desvincular una cuenta existente desde este formulario."
+            );
         }
 
         String usuarioLimpio = limpiar(nombreUsuario);
+
+        // No eliminar espacios de las contraseñas.
         String clave = claveNueva == null ? "" : claveNueva;
 
         if (asociarCuenta) {
-            if (usuarioLimpio.length() < 4 || usuarioLimpio.length() > 30) {
-                throw new IllegalArgumentException("El usuario debe tener entre 4 y 30 caracteres.");
+            if (usuarioLimpio.length() < 4
+                    || usuarioLimpio.length() > 30) {
+                throw new IllegalArgumentException(
+                        "El usuario debe tener entre 4 y 30 caracteres."
+                );
             }
+
             if (!usuarioLimpio.matches("[A-Za-z0-9._-]+")) {
-                throw new IllegalArgumentException("El usuario solo admite letras, números, punto, guion y guion bajo.");
+                throw new IllegalArgumentException(
+                        "El usuario solo admite letras, números, punto, guion y guion bajo."
+                );
             }
-            Usuario usuarioRepetido = usuarioRepository.findByNombreUsuario(usuarioLimpio).orElse(null);
-            if (usuarioRepetido != null && (cuentaExistente == null
-                    || !usuarioRepetido.getIdUsuario().equals(cuentaExistente.getIdUsuario()))) {
-                throw new IllegalArgumentException("Ese nombre de usuario ya está registrado.");
+
+            Usuario usuarioRepetido = usuarioRepository
+                    .findByNombreUsuario(usuarioLimpio)
+                    .orElse(null);
+
+            if (usuarioRepetido != null
+                    && (cuentaExistente == null
+                    || !usuarioRepetido.getIdUsuario()
+                    .equals(cuentaExistente.getIdUsuario()))) {
+                throw new IllegalArgumentException(
+                        "Ese nombre de usuario ya está registrado."
+                );
             }
-            if (cuentaExistente == null && clave.length() < 8) {
-                throw new IllegalArgumentException("La contraseña inicial debe tener al menos 8 caracteres.");
+
+            // Una cuenta nueva requiere contraseña inicial.
+            if (cuentaExistente == null
+                    && (clave.isBlank() || clave.length() < 8)) {
+                throw new IllegalArgumentException(
+                        "La contraseña inicial debe tener al menos 8 caracteres."
+                );
             }
-            if (!clave.isBlank() && clave.length() < 8) {
-                throw new IllegalArgumentException("La nueva contraseña debe tener al menos 8 caracteres.");
+
+            // En una cuenta existente, dejar la contraseña vacía
+            // significa conservar la contraseña actual.
+            if (!clave.isEmpty()
+                    && (clave.isBlank() || clave.length() < 8)) {
+                throw new IllegalArgumentException(
+                        "La nueva contraseña debe tener al menos 8 caracteres."
+                );
             }
-            if (esEmpleadoActual(idEmpleado) && !cuentaActiva) {
-                throw new IllegalArgumentException("No puedes desactivar tu propia cuenta.");
+
+            if (empleadoActual && !cuentaActiva) {
+                throw new IllegalArgumentException(
+                        "No puedes desactivar tu propia cuenta."
+                );
             }
         }
 
+        // Guardar datos del empleado.
         empleado.setDni(documento);
         empleado.setNombres(nombresLimpios);
         empleado.setApellidos(apellidosLimpios);
         empleado.setCargo(cargo);
         empleado.setActivo(activo);
+
         empleado = empleadoRepository.save(empleado);
 
+        // Crear o actualizar la cuenta asociada.
         if (asociarCuenta) {
-            Usuario usuario = cuentaExistente == null ? new Usuario() : cuentaExistente;
+            Usuario usuario = cuentaExistente == null
+                    ? new Usuario()
+                    : cuentaExistente;
+
             usuario.setEmpleado(empleado);
             usuario.setNombreUsuario(usuarioLimpio);
             usuario.setActivo(activo && cuentaActiva);
-            if (cuentaExistente == null || !clave.isBlank()) {
+
+            // Cifrar solo si es una cuenta nueva
+            // o si se proporcionó una nueva contraseña.
+            if (cuentaExistente == null || !clave.isEmpty()) {
                 usuario.setClaveHash(passwordEncoder.encode(clave));
             }
+
             usuarioRepository.save(usuario);
-        } else if (cuentaExistente != null && !activo) {
-            cuentaExistente.setActivo(false);
-            usuarioRepository.save(cuentaExistente);
         }
     }
 
     @Transactional
     public void cambiarEstado(Integer idEmpleado) {
         verificarAdministrador();
-        Empleado empleado = empleadoRepository.findById(idEmpleado)
-                .orElseThrow(() -> new IllegalArgumentException("El empleado ya no existe."));
-        boolean nuevoEstado = !Boolean.TRUE.equals(empleado.getActivo());
-        if (esEmpleadoActual(idEmpleado) && !nuevoEstado) {
-            throw new IllegalArgumentException("No puedes desactivar tu propio empleado.");
+
+        if (idEmpleado == null) {
+            throw new IllegalArgumentException(
+                    "Selecciona un empleado válido."
+            );
         }
+
+        Empleado empleado = empleadoRepository.findById(idEmpleado)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El empleado ya no existe."
+                ));
+
+        boolean nuevoEstado = !Boolean.TRUE.equals(
+                empleado.getActivo()
+        );
+
+        if (esEmpleadoActual(idEmpleado) && !nuevoEstado) {
+            throw new IllegalArgumentException(
+                    "No puedes desactivar tu propio empleado."
+            );
+        }
+
         empleado.setActivo(nuevoEstado);
         empleadoRepository.save(empleado);
 
-        // Si se desactiva al empleado, se bloquea también su acceso.
-        // Al reactivarlo, el acceso permanece bloqueado hasta habilitarlo expresamente.
+        // Al desactivar un empleado, bloquear también su cuenta.
+        // Al reactivarlo, la cuenta permanece bloqueada hasta
+        // que un administrador la habilite expresamente.
         if (!nuevoEstado) {
-            usuarioRepository.findAll().stream()
-                    .filter(u -> idEmpleado.equals(u.getEmpleado().getIdEmpleado()))
-                    .findFirst().ifPresent(u -> {
-                        u.setActivo(false);
-                        usuarioRepository.save(u);
+            usuarioRepository.findByEmpleado_IdEmpleado(idEmpleado)
+                    .ifPresent(usuario -> {
+                        usuario.setActivo(false);
+                        usuarioRepository.save(usuario);
                     });
         }
     }
 
     private boolean esEmpleadoActual(Integer idEmpleado) {
         Usuario actual = sesionManager.getUsuarioActual();
-        return idEmpleado != null && actual != null && actual.getEmpleado() != null
-                && idEmpleado.equals(actual.getEmpleado().getIdEmpleado());
+
+        return idEmpleado != null
+                && actual != null
+                && actual.getEmpleado() != null
+                && idEmpleado.equals(
+                actual.getEmpleado().getIdEmpleado()
+        );
     }
 
     private void verificarAdministrador() {
         Usuario actual = sesionManager.getUsuarioActual();
-        if (actual == null || actual.getEmpleado() == null
-                || actual.getEmpleado().getCargo() != Cargo.ADMINISTRADOR) {
-            throw new IllegalStateException("Solo un administrador puede gestionar empleados.");
+
+        if (actual == null
+                || !Boolean.TRUE.equals(actual.getActivo())
+                || actual.getEmpleado() == null
+                || !Boolean.TRUE.equals(
+                actual.getEmpleado().getActivo()
+        )
+                || actual.getEmpleado().getCargo()
+                != Cargo.ADMINISTRADOR) {
+            throw new IllegalStateException(
+                    "Solo un administrador activo puede gestionar empleados."
+            );
         }
     }
 

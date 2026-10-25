@@ -18,8 +18,11 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Scope;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 
 @Component
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
 public class ShellController {
 
@@ -70,9 +73,15 @@ public class ShellController {
 
     public void showContent(String resource) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource(resource)
-            );
+            java.net.URL ubicacion = getClass().getResource(resource);
+
+            if (ubicacion == null) {
+                throw new IllegalArgumentException(
+                        "No existe el recurso FXML: " + resource
+                );
+            }
+
+            FXMLLoader loader = new FXMLLoader(ubicacion);
 
             loader.setControllerFactory(
                     Navigator.getApplicationContext()::getBean

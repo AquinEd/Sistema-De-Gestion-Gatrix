@@ -7,13 +7,18 @@ import javafx.print.PrinterJob;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import org.springframework.context.annotation.Scope;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 
 @Component
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+@RequiredArgsConstructor
 public class BoletaInternaController implements DialogController {
 
     private static final DateTimeFormatter FECHA =
@@ -62,6 +67,7 @@ public class BoletaInternaController implements DialogController {
 
         // Se puede elegir «Microsoft Print to PDF» si está disponible en Windows.
         if (!trabajo.showPrintDialog(dialogStage)) {
+            trabajo.cancelJob();
             return;
         }
 

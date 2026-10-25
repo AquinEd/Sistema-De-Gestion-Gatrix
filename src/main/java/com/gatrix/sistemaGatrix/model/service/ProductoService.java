@@ -8,6 +8,7 @@ import com.gatrix.sistemaGatrix.model.repository.ProductoRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.math.BigDecimal;
 
 import java.util.List;
 
@@ -40,9 +41,40 @@ public class ProductoService {
                     "Ya existe un producto registrado con ese nombre."
             );
         }
+        if (producto.getCategoria() == null
+                || producto.getCategoria().isBlank()
+                || producto.getCategoria().trim().length() > 60) {
+            throw new IllegalArgumentException(
+                    "Ingresa una categoría de hasta 60 caracteres."
+            );
+        }
 
+        if (producto.getStock() == null || producto.getStock() < 0
+                || producto.getMinimo() == null || producto.getMinimo() < 0) {
+            throw new IllegalArgumentException(
+                    "El stock y el mínimo deben ser valores no negativos."
+            );
+        }
+
+        if (producto.getCosto() == null
+                || producto.getCosto().compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                    "El costo no puede ser negativo."
+            );
+        }
+
+        if (producto.getProveedor() != null
+                && producto.getProveedor().trim().length() > 120) {
+            throw new IllegalArgumentException(
+                    "El proveedor no debe superar 120 caracteres."
+            );
+        }
         producto.setNombre(nombre);
+        producto.setCategoria(producto.getCategoria().trim());
 
+        if (producto.getProveedor() != null) {
+            producto.setProveedor(producto.getProveedor().trim());
+        }
         return productoRepository.saveAndFlush(producto);
     }
 
@@ -90,14 +122,24 @@ public class ProductoService {
             throw new IllegalArgumentException("La cantidad debe ser mayor a cero.");
         }
 
-        Producto productoGestionado = productoRepository.findById(producto.getIdProducto())
-                .orElseThrow(() -> new IllegalArgumentException("El producto ya no existe."));
+        Producto productoGestionado = productoRepository
+                .findByIdParaMovimiento(producto.getIdProducto())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("El producto ya no existe.")
+                );
 
         int stockActual = productoGestionado.getStock();
-        int stockNuevo = 0;
 
-        switch (tipo) {
-            case ENTRADA -> stockNuevo = stockActual + cantidad;
+        int stockNuevo = switch (tipo) {
+            case ENTRADA -> {
+                if (cantidad > Integer.MAX_VALUE - stockActual) {
+                    throw new IllegalArgumentException(
+                            "La entrada supera el límite permitido de stock."
+                    );
+                }
+
+                yield stockActual + cantidad;
+            }
 
             case SALIDA -> {
                 if (cantidad > stockActual) {
@@ -106,15 +148,14 @@ public class ProductoService {
                     );
                 }
 
-                stockNuevo = stockActual - cantidad;
+                yield stockActual - cantidad;
             }
 
-            case AJUSTE -> stockNuevo = cantidad;
-        }
+            case AJUSTE -> cantidad;
+        };
 
         productoGestionado.setStock(stockNuevo);
         productoRepository.save(productoGestionado);
-
         MovimientoInventario movimiento = MovimientoInventario.builder()
                 .producto(productoGestionado)
                 .tipo(tipo)
