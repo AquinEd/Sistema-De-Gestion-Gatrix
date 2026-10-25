@@ -17,6 +17,8 @@ import com.gatrix.sistemaGatrix.model.repository.ServicioRepository;
 import com.gatrix.sistemaGatrix.model.repository.VehiculoRepository;
 import com.gatrix.sistemaGatrix.security.SesionManager;
 import com.gatrix.sistemaGatrix.util.ValidationUtils;
+import com.gatrix.sistemaGatrix.util.ModoEstimacion;
+import com.gatrix.sistemaGatrix.util.EstimacionAtencionCalculator;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -137,7 +139,8 @@ public class AtencionService {
             LocalDateTime fechaHoraEntregaEstimada,
             Empleado operario,
             List<Servicio> servicios,
-            String observaciones
+            String observaciones,
+            ModoEstimacion modoEstimacion
     ) {
         validarDatos(
                 nombreCliente,
@@ -160,30 +163,16 @@ public class AtencionService {
                     .orElseThrow(() -> new IllegalArgumentException("La orden ya no existe."));
         }
 
-        Cliente cliente = resolverCliente(
-                orden,
-                nombreCliente.trim(),
-                tipoDocumento,
-                nroDocumento.trim(),
-                telefono == null ? null : telefono.trim(),
-                correo == null ? null : correo.trim()
-        );
-
-        Vehiculo vehiculo = resolverVehiculo(
-                orden,
-                cliente,
-                placa.trim().toUpperCase(),
-                descripcionVehiculo.trim(),
-                modelo == null ? null : modelo.trim(),
-                color == null ? null : color.trim(),
-                tipoVehiculo == null ? null : tipoVehiculo.trim()
-        );
-
-        if (orden.getIdOrden() != null && (
-                orden.getEstado() == EstadoOrden.FINALIZADA
-                        || orden.getEstado() == EstadoOrden.PAGADA
-                        || orden.getEstado() == EstadoOrden.ENTREGADA)) {
+        if (orden.getIdOrden() != null
+                && orden.getEstado() != EstadoOrden.REGISTRADA
+                && orden.getEstado() != EstadoOrden.EN_PROCESO) {
             throw new IllegalStateException("No se puede editar una orden ya finalizada.");
+        }
+        if (modoEstimacion == null) {
+            throw new IllegalArgumentException("Selecciona el modo de estimación.");
+        }
+        if (modoEstimacion == ModoEstimacion.CONSERVAR && orden.getIdOrden() == null) {
+            throw new IllegalArgumentException("Solo se puede conservar la estimación de una orden existente.");
         }
 
         Empleado recepcionista = resolverRecepcionista(orden);
@@ -195,18 +184,23 @@ public class AtencionService {
                         .orElseThrow(() -> new IllegalArgumentException("Uno de los servicios ya no existe.")))
                 .toList();
 
+        if (serviciosGestionados.stream().anyMatch(servicio -> servicio.getDuracionEstimadaMinutos() == null
+                || servicio.getDuracionEstimadaMinutos() <= 0)) {
+            throw new IllegalArgumentException("Todos los servicios deben tener duración positiva en minutos.");
+        }
+
         BigDecimal total = serviciosGestionados.stream()
                 .map(Servicio::getPrecioBase)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        orden.setCliente(cliente);
-        orden.setVehiculo(vehiculo);
-        orden.setRecepcionista(recepcionista);
-        orden.setOperario(operarioGestionado);
+        LocalDateTime ahora = LocalDateTime.now(clock);
         LocalDateTime fechaIngreso =
                 fechaHora == null
-                        ? LocalDateTime.now()
+                        ? ahora
                         : fechaHora;
+
+        fechaHoraEntregaEstimada = resolverEstimacion(orden, fechaIngreso,
+                fechaHoraEntregaEstimada, serviciosGestionados, modoEstimacion);
 
         if (fechaHoraEntregaEstimada != null
                 && fechaHoraEntregaEstimada.isBefore(fechaIngreso)) {
@@ -214,6 +208,18 @@ public class AtencionService {
                     "La entrega estimada no puede ser anterior al ingreso."
             );
         }
+
+        Cliente cliente = resolverCliente(
+                orden, nombreCliente.trim(), tipoDocumento, nroDocumento.trim(),
+                telefono == null ? null : telefono.trim(), correo == null ? null : correo.trim());
+        Vehiculo vehiculo = resolverVehiculo(
+                orden, cliente, placa.trim().toUpperCase(), descripcionVehiculo.trim(),
+                modelo == null ? null : modelo.trim(), color == null ? null : color.trim(),
+                tipoVehiculo == null ? null : tipoVehiculo.trim());
+        orden.setCliente(cliente);
+        orden.setVehiculo(vehiculo);
+        orden.setRecepcionista(recepcionista);
+        orden.setOperario(operarioGestionado);
 
         orden.setFechaHoraIngreso(fechaIngreso);
         orden.setFechaHoraEntregaEstimada(fechaHoraEntregaEstimada);
@@ -226,7 +232,7 @@ public class AtencionService {
 
         if (orden.getIdOrden() == null) {
             orden.setEstado(
-                    fechaIngreso.isAfter(LocalDateTime.now())
+                    fechaIngreso.isAfter(ahora)
                             ? EstadoOrden.REGISTRADA
                             : EstadoOrden.EN_PROCESO
             );
@@ -257,6 +263,22 @@ public class AtencionService {
         ordenGuardada.setDetalles(detalles);
 
         return ordenGuardada;
+    }
+
+    private LocalDateTime resolverEstimacion(OrdenAtencion orden, LocalDateTime ingreso,
+                                            LocalDateTime manual, List<Servicio> servicios,
+                                            ModoEstimacion modo) {
+        return switch (modo) {
+            case AUTOMATICA -> EstimacionAtencionCalculator.calcular(ingreso,
+                    servicios.stream().map(Servicio::getDuracionEstimadaMinutos).toList());
+            case CONSERVAR -> orden.getFechaHoraEntregaEstimada();
+            case MANUAL -> {
+                if (manual == null) {
+                    throw new IllegalArgumentException("Completa la fecha y hora de la estimación manual.");
+                }
+                yield manual;
+            }
+        };
     }
 
     @Transactional

@@ -3,6 +3,8 @@ package com.gatrix.sistemaGatrix.util;
 import javafx.animation.PauseTransition;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
 import javafx.scene.control.*;
 import javafx.util.Duration;
 
@@ -76,6 +78,12 @@ public final class FormValidationSession implements AutoCloseable {
         requireOpen();
         property.addListener(listener);
         extraCleanup.add(() -> property.removeListener(listener));
+    }
+
+    public <T> void observeList(ObservableList<T> items, ListChangeListener<? super T> listener) {
+        requireOpen();
+        items.addListener(listener);
+        extraCleanup.add(() -> items.removeListener(listener));
     }
 
     private <T extends Control> void register(T control, Rule<T> rule) {

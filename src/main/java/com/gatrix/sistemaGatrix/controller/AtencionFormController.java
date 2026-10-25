@@ -26,6 +26,7 @@ public class AtencionFormController implements DialogController {
     private final AtencionService atencionService;
     private final FormValidationSessionFactory validationFactory;
     private final AlertManager alertManager;
+    private final Clock clock;
     private FormValidationSession validation;
 
     @FXML private Label titulo, error;
@@ -36,29 +37,23 @@ public class AtencionFormController implements DialogController {
     @FXML private DatePicker fechaEntrega;
     @FXML private ListView<Servicio> servicios;
     @FXML private TextArea observaciones;
+    @FXML private CheckBox ajusteManual;
+    @FXML private Button btnGuardar;
 
     private Stage stage;
     private OrdenAtencion editando;
     private Runnable onSaved;
+    private boolean cargandoFormulario;
+    private boolean estimacionModificada;
 
     @FXML public void initialize() {
         validation = validationFactory.create();
         tipoDocumento.getItems().setAll(TipoDocumento.values());
         servicios.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
-        servicios.setCellFactory(param -> new ListCell<>() {
-            @Override
-            protected void updateItem(Servicio item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText("");
-                } else {
-                    setText(item.getNombre() + "  ·  S/ " + item.getPrecioBase());
-                }
-            }
-        });
         cargarServicios();
         cargarOperarios();
         setupValidation();
+        setupEstimacion();
     }
 
     private void cargarServicios() {
@@ -73,7 +68,7 @@ public class AtencionFormController implements DialogController {
                     setText(
                             empty || item == null
                                     ? ""
-                                    : item.getNombre() + "  ·  S/ " + item.getPrecioBase()
+                                    : item.getNombre() + " — S/ " + item.getPrecioBase() + " · " + item.getDuracionEstimadaMinutos() + " min"
                     );
                 }
             });
@@ -108,7 +103,11 @@ public class AtencionFormController implements DialogController {
         validation.validateOnBlur(placa, "Placa", FormValidator.notEmpty(), "La placa no puede estar vacía.");
         validation.validateOnBlur(vehiculo, "Marca", FormValidator.contieneLetra(), "Debe contener al menos una letra.");
         validation.validateOnBlur(operario, "Operario", FormValidator.selected(), "Selecciona un operario.");
-        validation.validateOnBlur(servicios, "Servicios", FormValidator.selectionNotEmpty(), "Selecciona al menos un servicio.");
+        validation.validateOnBlur(servicios, "Servicios", lv ->
+                !lv.getSelectionModel().getSelectedItems().isEmpty()
+                        && lv.getSelectionModel().getSelectedItems().stream().allMatch(s ->
+                        s.getDuracionEstimadaMinutos() != null && s.getDuracionEstimadaMinutos() > 0),
+                "Selecciona servicios con duración positiva en minutos.");
 
         validation.validateOnInput(documento, "Nro. Documento",
                 FormValidator.documentoSegunTipo(tipoDocumento), "El documento no corresponde al tipo seleccionado.");
@@ -121,7 +120,7 @@ public class AtencionFormController implements DialogController {
         validation.validateOptional(observaciones, "Observaciones", c -> true);
 
         validation.validateOnSubmit(hora, "Fecha/Hora Ingreso", tf -> {
-            if (tf.getText().isBlank()) return true;
+            if (tf.getText().isBlank()) return false;
             try {
                 LocalDateTime.parse(tf.getText().trim(), ValidationUtils.FECHA_HORA_FORMATTER);
                 return true;
@@ -144,7 +143,14 @@ public class AtencionFormController implements DialogController {
         );
 
         validation.validateOnSubmit(fechaEntrega, "Fecha/Hora Entrega", dp -> {
-            if (dp.getValue() == null && horaEntrega.getText().isBlank()) return true;
+            if (modoEstimacionActual() == ModoEstimacion.CONSERVAR) {
+                LocalDateTime original = editando.getFechaHoraEntregaEstimada();
+                try {
+                    return original == null || !original.isBefore(obtenerFechaHora());
+                } catch (RuntimeException e) {
+                    return false;
+                }
+            }
             if (dp.getValue() == null || horaEntrega.getText().isBlank()) return false;
             try {
                 LocalDateTime ingreso = obtenerFechaHora();
@@ -169,6 +175,59 @@ public class AtencionFormController implements DialogController {
                 validation.validateFields(fechaEntrega));
         validation.observe(hora.textProperty(), (obs, oldV, newV) ->
                 validation.validateFields(fechaEntrega));
+    }
+
+    private void setupEstimacion() {
+        validation.observeList(servicios.getSelectionModel().getSelectedItems(), change -> actualizarEstimacion());
+        validation.observe(hora.textProperty(), (obs, anterior, nueva) -> actualizarEstimacion());
+        validation.observe(ajusteManual.selectedProperty(), (obs, anterior, manual) -> {
+            if (cargandoFormulario) return;
+            estimacionModificada = true;
+            actualizarModoEstimacion();
+        });
+        validation.observe(fechaEntrega.valueProperty(), (obs, anterior, nueva) -> marcarAjusteManual());
+        validation.observe(horaEntrega.textProperty(), (obs, anterior, nueva) -> marcarAjusteManual());
+    }
+
+    private void marcarAjusteManual() {
+        if (!cargandoFormulario && ajusteManual.isSelected()) estimacionModificada = true;
+    }
+
+    private ModoEstimacion modoEstimacionActual() {
+        if (!ajusteManual.isSelected()) return ModoEstimacion.AUTOMATICA;
+        return editando != null && !estimacionModificada ? ModoEstimacion.CONSERVAR : ModoEstimacion.MANUAL;
+    }
+
+    private boolean ordenCerrada() {
+        return editando != null && editando.getEstado() != EstadoOrden.REGISTRADA
+                && editando.getEstado() != EstadoOrden.EN_PROCESO;
+    }
+
+    private void actualizarModoEstimacion() {
+        boolean cerrada = ordenCerrada();
+        btnGuardar.setDisable(cerrada);
+        servicios.setDisable(cerrada);
+        hora.setDisable(cerrada);
+        hora.setEditable(!cerrada);
+        ajusteManual.setDisable(cerrada);
+        fechaEntrega.setDisable(cerrada || !ajusteManual.isSelected());
+        horaEntrega.setDisable(cerrada || !ajusteManual.isSelected());
+        actualizarEstimacion();
+    }
+
+    private void actualizarEstimacion() {
+        if (cargandoFormulario || ordenCerrada() || ajusteManual.isSelected()) return;
+        if (servicios.getSelectionModel().getSelectedItems().isEmpty() || hora.getText().isBlank()) {
+            cargarFechaHoraEntrega(null);
+            return;
+        }
+        try {
+            cargarFechaHoraEntrega(EstimacionAtencionCalculator.calcular(obtenerFechaHora(),
+                    servicios.getSelectionModel().getSelectedItems().stream()
+                            .map(Servicio::getDuracionEstimadaMinutos).toList()));
+        } catch (IllegalArgumentException e) {
+            cargarFechaHoraEntrega(null);
+        }
     }
 
     private void actualizarMascaraDocumento(TipoDocumento tipo) {
@@ -202,8 +261,11 @@ public class AtencionFormController implements DialogController {
     }
 
     public void configure(OrdenAtencion editando,Runnable onSaved){
+        cargandoFormulario = true;
         this.editando = editando;
         this.onSaved = onSaved;
+        ajusteManual.setSelected(editando != null);
+        servicios.getSelectionModel().clearSelection();
 
         titulo.setText(
                 editando != null
@@ -228,9 +290,12 @@ public class AtencionFormController implements DialogController {
             observaciones.setText(valor(editando.getObservaciones()));
             seleccionarServicios(editando.getDetalles());
         } else {
-            hora.setText(LocalDateTime.now().plusMinutes(10).format(ValidationUtils.FECHA_HORA_FORMATTER));
+            hora.setText(LocalDateTime.now(clock).plusMinutes(10).format(ValidationUtils.FECHA_HORA_FORMATTER));
             cargarFechaHoraEntrega(null);
         }
+        cargandoFormulario = false;
+        estimacionModificada = false;
+        actualizarModoEstimacion();
     }
 
     private void cargarFechaHoraEntrega(LocalDateTime entregaEstimada) {
@@ -239,6 +304,7 @@ public class AtencionFormController implements DialogController {
     }
 
     @FXML private void guardar(){
+        if (ordenCerrada()) return;
         error.setText("");
 
         FormValidator.ValidationResult result = validation.validateAll();
@@ -259,15 +325,10 @@ public class AtencionFormController implements DialogController {
 
             LocalDateTime fechaHora = obtenerFechaHora();
 
-            LocalDateTime fechaHoraEntregaEstimada = null;
-            if (fechaEntrega.getValue() != null && !horaEntrega.getText().isBlank()) {
-                try {
-                    LocalTime horaEntregaParsed = LocalTime.parse(horaEntrega.getText().trim(), ValidationUtils.HORA_FORMATTER);
-                    fechaHoraEntregaEstimada = LocalDateTime.of(fechaEntrega.getValue(), horaEntregaParsed);
-                } catch (DateTimeParseException e) {
-                    fechaHoraEntregaEstimada = null;
-                }
-            }
+            LocalDateTime fechaHoraEntregaEstimada = modoEstimacionActual() == ModoEstimacion.CONSERVAR
+                    ? editando.getFechaHoraEntregaEstimada()
+                    : LocalDateTime.of(fechaEntrega.getValue(),
+                            LocalTime.parse(horaEntrega.getText().trim(), ValidationUtils.HORA_FORMATTER));
 
             atencionService.guardarOrden(
                     editando,
@@ -285,7 +346,8 @@ public class AtencionFormController implements DialogController {
                     fechaHoraEntregaEstimada,
                     operario.getValue(),
                     serviciosSeleccionados,
-                    observaciones.getText().trim()
+                    observaciones.getText().trim(),
+                    modoEstimacionActual()
             );
 
             if (onSaved != null) {
@@ -318,7 +380,11 @@ public class AtencionFormController implements DialogController {
 
     private LocalDateTime obtenerFechaHora() {
         if (hora.getText().isBlank()) {
-            return LocalDateTime.now().plusMinutes(10);
+            throw new IllegalArgumentException("Completa la fecha y hora de ingreso.");
+        }
+        if (editando != null && hora.getText().trim().equals(
+                editando.getFechaHoraIngreso().format(ValidationUtils.FECHA_HORA_FORMATTER))) {
+            return editando.getFechaHoraIngreso();
         }
 
         try {

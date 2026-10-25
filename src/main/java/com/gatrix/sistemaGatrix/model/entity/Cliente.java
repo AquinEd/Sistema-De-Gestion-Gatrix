@@ -39,7 +39,7 @@ public class Cliente {
     @Column(name = "nro_documento", nullable = false, length = 15)
     private String nroDocumento;
 
-    @Column(name = "telefono", length = 15)
+    @Column(name = "telefono", nullable = false, length = 15)
     private String telefono;
 
     @Column(name = "correo", length = 100)
