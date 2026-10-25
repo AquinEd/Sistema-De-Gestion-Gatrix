@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.controller;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
+
 import com.gatrix.sistemaGatrix.model.entity.OrdenAtencion;
 import com.gatrix.sistemaGatrix.model.service.AtencionService;
 import com.gatrix.sistemaGatrix.util.Animator;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class FinalizarServicioController implements DialogController {
+    private final AccesoService accesoService;
     private final AtencionService atencionService;
 
     private Stage stage;
@@ -34,6 +37,7 @@ public class FinalizarServicioController implements DialogController {
 
     @FXML private void confirmar(){
         try {
+            accesoService.verificarAccesoModulo("/views/modulos/atencion.fxml");
             atencionService.finalizarOrden(atencion);
 
             if (done != null) {
@@ -41,7 +45,7 @@ public class FinalizarServicioController implements DialogController {
             }
 
             stage.close();
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             descripcion.setText(e.getMessage());
             Animator.shake(descripcion);
         }

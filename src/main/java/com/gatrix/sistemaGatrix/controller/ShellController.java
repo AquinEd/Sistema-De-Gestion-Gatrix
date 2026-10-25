@@ -4,6 +4,7 @@ package com.gatrix.sistemaGatrix.controller;
 import com.gatrix.sistemaGatrix.model.entity.Cargo;
 import com.gatrix.sistemaGatrix.model.entity.Usuario;
 import com.gatrix.sistemaGatrix.security.SesionManager;
+import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.util.Animator;
 import com.gatrix.sistemaGatrix.util.DialogManager;
 import com.gatrix.sistemaGatrix.util.Navigator;
@@ -27,6 +28,7 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 public class ShellController {
 
     private final SesionManager sesionManager;
+    private final AccesoService accesoService;
 
     @FXML private StackPane contentHost;
     @FXML private HBox titleBar;
@@ -47,14 +49,16 @@ public class ShellController {
     private void cargarDatosUsuarioSesion() {
         Usuario usuario = sesionManager.getUsuarioActual();
 
-        boolean administrador = usuario != null
-                && usuario.getEmpleado() != null
-                && usuario.getEmpleado().getCargo() == Cargo.ADMINISTRADOR;
+        Cargo cargo = usuario == null || usuario.getEmpleado() == null
+                || !Boolean.TRUE.equals(usuario.getActivo())
+                || !Boolean.TRUE.equals(usuario.getEmpleado().getActivo())
+                ? null : usuario.getEmpleado().getCargo();
 
-        if (btnEmpleados != null) {
-            btnEmpleados.setVisible(administrador);
-            btnEmpleados.setManaged(administrador);
-        }
+        configurarVisibilidad(btnDashboard, cargo != null);
+        configurarVisibilidad(btnAtencion, cargo == Cargo.ADMINISTRADOR || cargo == Cargo.RECEPCIONISTA);
+        configurarVisibilidad(btnFinanzas, cargo == Cargo.ADMINISTRADOR || cargo == Cargo.RECEPCIONISTA);
+        configurarVisibilidad(btnAlmacen, cargo == Cargo.ADMINISTRADOR || cargo == Cargo.OPERARIO);
+        configurarVisibilidad(btnEmpleados, cargo == Cargo.ADMINISTRADOR);
 
         if (usuario != null && usuario.getEmpleado() != null) {
             String nombresYApellidos =
@@ -67,11 +71,20 @@ public class ShellController {
         }
     }
 
+    private void configurarVisibilidad(Button boton, boolean permitido) {
+        if (boton != null) {
+            boton.setVisible(permitido);
+            boton.setManaged(permitido);
+        }
+    }
+
     public void setInitialView(String resource) {
         showContent(resource);
     }
 
     public void showContent(String resource) {
+        // Verificación central: ocultar un botón no sustituye los permisos.
+        accesoService.verificarAccesoModulo(resource);
         try {
             java.net.URL ubicacion = getClass().getResource(resource);
 
@@ -153,14 +166,7 @@ public class ShellController {
 
     @FXML
     private void empleados() {
-        Usuario usuario = sesionManager.getUsuarioActual();
-
-        if (usuario != null
-                && usuario.getEmpleado() != null
-                && usuario.getEmpleado().getCargo() == Cargo.ADMINISTRADOR) {
-
-            showContent("/views/modulos/empleados.fxml");
-        }
+        showContent("/views/modulos/empleados.fxml");
     }
 
     @FXML

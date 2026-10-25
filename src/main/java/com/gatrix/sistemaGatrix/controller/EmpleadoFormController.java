@@ -76,6 +76,28 @@ public class EmpleadoFormController implements DialogController {
     }
 
     @FXML private void guardar() {
+        error.setText("");
+        if (!dni.getText().trim().matches("\\d{8}")
+                || nombres.getText().isBlank() || apellidos.getText().isBlank()
+                || cargo.getValue() == null) {
+            error.setText("Completa un DNI de 8 dígitos, nombres, apellidos y cargo.");
+            return;
+        }
+        if (asociarCuenta.isSelected()) {
+            String user = nombreUsuario.getText().trim();
+            String password = clave.getText();
+            boolean nuevaCuenta = editando == null || !editando.tieneCuenta();
+            if (user.length() < 4 || user.length() > 30
+                    || !user.matches("[A-Za-z0-9._-]+")) {
+                error.setText("El nombre de usuario debe tener entre 4 y 30 caracteres válidos.");
+                return;
+            }
+            if ((nuevaCuenta && (password.isBlank() || password.length() < 8))
+                    || (!password.isEmpty() && (password.isBlank() || password.length() < 8))) {
+                error.setText("La contraseña debe tener al menos 8 caracteres y no solo espacios.");
+                return;
+            }
+        }
         try {
             empleadoGestionService.guardarEmpleado(
                     editando == null ? null : editando.idEmpleado(),

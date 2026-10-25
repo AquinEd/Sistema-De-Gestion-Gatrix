@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.controller;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
+
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.service.*;
 import com.gatrix.sistemaGatrix.util.*;
@@ -21,6 +23,7 @@ import java.util.function.BooleanSupplier;
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
 public class AtencionFormController implements DialogController {
+    private final AccesoService accesoService;
     private final ServicioService servicioService;
     private final EmpleadoService empleadoService;
     private final AtencionService atencionService;
@@ -253,6 +256,7 @@ public class AtencionFormController implements DialogController {
         }
 
         try {
+            accesoService.verificarAccesoModulo("/views/modulos/atencion.fxml");
             List<Servicio> serviciosSeleccionados = new ArrayList<>(
                     servicios.getSelectionModel().getSelectedItems()
             );

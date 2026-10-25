@@ -1,89 +1,130 @@
 package com.gatrix.sistemaGatrix.controller;
 
-import com.gatrix.sistemaGatrix.model.entity.Cliente;
+import com.gatrix.sistemaGatrix.security.AccesoService;
+
 import com.gatrix.sistemaGatrix.model.entity.Pago;
+import com.gatrix.sistemaGatrix.model.entity.TipoComprobante;
+import com.gatrix.sistemaGatrix.model.service.ComprobanteService;
+import com.gatrix.sistemaGatrix.model.service.ComprobanteService.DatosComprobante;
+import com.gatrix.sistemaGatrix.util.ComprobanteWordExporter;
 import javafx.fxml.FXML;
-import javafx.print.PrinterJob;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.ScrollPane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import java.io.File;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
-import org.springframework.context.annotation.Scope;
-import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import java.util.stream.Collectors;
 
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
 public class BoletaInternaController implements DialogController {
 
-    private static final DateTimeFormatter FECHA =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private final AccesoService accesoService;
+    private final ComprobanteService comprobanteService;
+    private final ComprobanteWordExporter wordExporter;
 
-    @FXML private VBox contenidoImprimible;
-    @FXML private Label numeroComprobante;
-    @FXML private Label fechaPago;
-    @FXML private Label nombreCliente;
-    @FXML private Label documentoCliente;
-    @FXML private Label numeroOrden;
-    @FXML private Label metodoPago;
-    @FXML private Label numeroOperacion;
-    @FXML private Label importe;
-    @FXML private Label mensajeImpresion;
+    @FXML private ComboBox<TipoComprobante> tipoComprobante;
+    @FXML private ScrollPane contenidoComprobante;
+    @FXML private Label numeroComprobante, fechaPago, nombreCliente, documentoCliente;
+    @FXML private Label numeroOrden, metodoPago, numeroOperacion, referenciaExterna;
+    @FXML private Label servicios, subtotal, igv, importe, mensajeImpresion;
 
     private Stage dialogStage;
+    private Integer idPago;
+
+    @FXML
+    public void initialize() {
+        tipoComprobante.getItems().setAll(TipoComprobante.BOLETA, TipoComprobante.FACTURA);
+        tipoComprobante.getSelectionModel().select(TipoComprobante.BOLETA);
+        tipoComprobante.valueProperty().addListener((observado, anterior, actual) -> {
+            if (idPago != null && actual != null) {
+                try {
+                    pintar(comprobanteService.vistaPrevia(idPago, actual));
+                    mensajeImpresion.setText("");
+                } catch (IllegalArgumentException e) {
+                    mensajeImpresion.setText(e.getMessage());
+                }
+            }
+        });
+    }
 
     public void configure(Pago pago) {
         if (pago == null || pago.getIdPago() == null) {
             throw new IllegalArgumentException("Selecciona un pago registrado.");
         }
+        idPago = pago.getIdPago();
+        try {
+            DatosComprobante vista = comprobanteService.vistaPrevia(idPago, tipoComprobante.getValue());
+            tipoComprobante.setValue(vista.tipo());
+            tipoComprobante.setDisable(vista.emitido());
+            pintar(vista);
+        } catch (IllegalArgumentException e) {
+            mensajeImpresion.setText(e.getMessage());
+        }
+    }
 
-        Cliente cliente = pago.getOrdenAtencion().getCliente();
-        numeroComprobante.setText(String.format(Locale.US, "REC-%06d", pago.getIdPago()));
-        fechaPago.setText(pago.getFechaHora() == null
-                ? "Sin fecha" : pago.getFechaHora().format(FECHA));
-        nombreCliente.setText(cliente.getNombreRazon());
-        documentoCliente.setText(cliente.getTipoDocumento() + ": " + cliente.getNroDocumento());
-        numeroOrden.setText("Orden #" + pago.getOrdenAtencion().getIdOrden());
-        metodoPago.setText(pago.getMetodoPago().getNombre());
-        numeroOperacion.setText(pago.getNroOperacion() == null || pago.getNroOperacion().isBlank()
-                ? "No registrada" : pago.getNroOperacion());
-        importe.setText(String.format(Locale.US, "S/ %,.2f",
-                pago.getMonto() == null ? BigDecimal.ZERO : pago.getMonto()));
+    private void pintar(DatosComprobante d) {
+        numeroComprobante.setText(d.serieNumero());
+        fechaPago.setText(d.fecha() == null ? "Sin fecha" : d.fecha().format(FECHA));
+        nombreCliente.setText(d.cliente());
+        documentoCliente.setText(d.documentoCliente());
+        numeroOrden.setText("Orden #" + d.idOrden());
+        metodoPago.setText(d.metodo());
+        numeroOperacion.setText(d.numeroOperacion());
+        referenciaExterna.setText(d.referenciaBancaria());
+        servicios.setText(d.servicios().stream()
+                .map(s -> s.nombre() + "  x" + s.cantidad() + "  —  " + moneda(s.total()))
+                .collect(Collectors.joining("\n")));
+        subtotal.setText(moneda(d.subtotal()));
+        igv.setText(moneda(d.igv()));
+        importe.setText(moneda(d.total()));
     }
 
     @FXML
-    private void imprimir() {
+    private void guardarWord() {
         mensajeImpresion.setText("");
-        PrinterJob trabajo = PrinterJob.createPrinterJob();
-        if (trabajo == null) {
-            mensajeImpresion.setText("No hay una impresora disponible.");
+        if (idPago == null) {
+            mensajeImpresion.setText("Selecciona un pago válido.");
             return;
         }
-
-        // Se puede elegir «Microsoft Print to PDF» si está disponible en Windows.
-        if (!trabajo.showPrintDialog(dialogStage)) {
-            trabajo.cancelJob();
-            return;
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Guardar comprobante interno como Word");
+        chooser.setInitialFileName("Gatrix-" + tipoComprobante.getValue() + "-OP-"
+                + String.format(Locale.ROOT, "%08d", idPago) + ".docx");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Documento Word (*.docx)", "*.docx"));
+        File archivo = chooser.showSaveDialog(dialogStage);
+        if (archivo == null) {
+            return; // No crear registros si el usuario cancela el guardado.
         }
-
-        contenidoImprimible.applyCss();
-        contenidoImprimible.layout();
-        if (trabajo.printPage(contenidoImprimible)) {
-            trabajo.endJob();
-            mensajeImpresion.setText("Comprobante enviado a imprimir.");
-        } else {
-            trabajo.cancelJob();
-            mensajeImpresion.setText("No se pudo imprimir el comprobante.");
+        try {
+            accesoService.verificarAccesoModulo("/views/modulos/finanzas.fxml");
+            DatosComprobante emitido = comprobanteService.emitirOConsultar(idPago, tipoComprobante.getValue());
+            wordExporter.guardar(archivo.toPath(), emitido);
+            pintar(emitido);
+            tipoComprobante.setDisable(true);
+            mensajeImpresion.setText("Archivo Word guardado. Ábrelo en Word para imprimirlo cuando desees.");
+        } catch (Exception e) {
+            mensajeImpresion.setText("No se pudo guardar: " + e.getMessage());
         }
     }
 
-    @FXML
-    private void cerrar() {
+    private String moneda(BigDecimal importe) {
+        return String.format(Locale.US, "S/ %,.2f", importe);
+    }
+
+    @FXML private void cerrar() {
         if (dialogStage != null) {
             dialogStage.close();
         }
@@ -92,5 +133,17 @@ public class BoletaInternaController implements DialogController {
     @Override
     public void setDialogStage(Stage stage) {
         dialogStage = stage;
+        ajustarAlturaVistaPrevia();
+        stage.heightProperty().addListener((obs, antes, ahora) -> ajustarAlturaVistaPrevia());
+    }
+
+    private void ajustarAlturaVistaPrevia() {
+        if (dialogStage == null || contenidoComprobante == null) {
+            return;
+        }
+        // DialogManager crea una capa superpuesta del tamaño de la ventana.
+        // Limitar solo la hoja evita una tarjeta gigante con fondo vacío.
+        double alto = Math.min(590, Math.max(300, dialogStage.getHeight() - 180));
+        contenidoComprobante.setPrefHeight(alto);
     }
 }

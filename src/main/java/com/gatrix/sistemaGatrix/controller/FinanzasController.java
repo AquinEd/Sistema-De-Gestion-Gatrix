@@ -5,6 +5,7 @@ import com.gatrix.sistemaGatrix.model.entity.MetodoPago;
 import com.gatrix.sistemaGatrix.model.entity.Pago;
 import com.gatrix.sistemaGatrix.model.service.PagoService;
 import com.gatrix.sistemaGatrix.util.DialogManager;
+import com.gatrix.sistemaGatrix.util.AlertManager;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -24,6 +25,8 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.TilePane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
@@ -55,6 +58,7 @@ public class FinanzasController {
     private static final String[] DIAS = {"Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"};
 
     private final PagoService pagoService;
+    private final AlertManager alertManager;
 
     @FXML private DatePicker fechaInicio;
     @FXML private DatePicker fechaFin;
@@ -79,7 +83,7 @@ public class FinanzasController {
     @FXML private FlowPane finMain;
     @FXML private VBox panelMovimientos;
     @FXML private VBox panelDerecho;
-    @FXML private FlowPane panelTarjetas;
+    @FXML private TilePane panelTarjetas;
     @FXML private VBox tarjetaBalance;
     @FXML private VBox tarjetaUltimos;
     @FXML private HBox paginasNumeradas;
@@ -101,6 +105,7 @@ public class FinanzasController {
     private List<Pago> todosLosPagos = List.of();
     private List<Pago> pagosFiltrados = List.of();
     private int paginaActual;
+    private boolean dobleColumnaActiva;
 
     @FXML
     public void initialize() {
@@ -108,6 +113,9 @@ public class FinanzasController {
         configurarGrafico();
         finScroll.viewportBoundsProperty().addListener((observado, anterior, actual) ->
                 ajustarDiseno(actual.getWidth()));
+        // La tabla crece hasta alcanzar la altura del gráfico y las tarjetas.
+        panelDerecho.heightProperty().addListener((observado, anterior, actual) ->
+                ajustarAlturaMovimientos());
         Platform.runLater(() -> ajustarDiseno(finScroll.getViewportBounds().getWidth()));
 
         estadoFiltro.getItems().setAll(
@@ -173,10 +181,12 @@ public class FinanzasController {
         });
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tabla.setItems(datosPagina);
-        tabla.getSelectionModel().selectedItemProperty().addListener(
-                (observado, anterior, seleccionado) -> btnBoleta.setDisable(
-                        seleccionado == null || seleccionado.getEstadoPago() != EstadoPago.CONFIRMADO
-                ));
+        // El botón permanece disponible: si no hay un pago seleccionado,
+        // mostrará una explicación en lugar de aparentar estar averiado.
+        btnBoleta.setDisable(false);
+        btnBoleta.setTooltip(new javafx.scene.control.Tooltip(
+                "Selecciona una fila con pago confirmado y después pulsa aquí."
+        ));
     }
 
     private void configurarGrafico() {
@@ -312,18 +322,19 @@ public class FinanzasController {
         });
     }
 
-    // En monitores grandes hay dos columnas. En pantallas pequeñas,
-    // los paneles se apilan y cada uno ocupa todo el ancho disponible.
+    // Dos columnas amplias cuando hay espacio; en ventana reducida,
+    // los paneles se apilan sin comprimir la tabla ni el gráfico.
     private void ajustarDiseno(double anchoViewport) {
         if (anchoViewport <= 0) {
             return;
         }
         double disponible = Math.max(300, anchoViewport - 40);
-        boolean dobleColumna = disponible >= 1160;
-        double anchoTabla = dobleColumna
+        dobleColumnaActiva = disponible >= 1160;
+
+        double anchoTabla = dobleColumnaActiva
                 ? Math.floor((disponible - 14) * 0.58)
                 : disponible;
-        double anchoDerecho = dobleColumna
+        double anchoDerecho = dobleColumnaActiva
                 ? disponible - anchoTabla - 14
                 : disponible;
 
@@ -332,27 +343,70 @@ public class FinanzasController {
         panelDerecho.setPrefWidth(anchoDerecho);
         graficoIngresos.setPrefHeight(anchoDerecho >= 650 ? 360 : 315);
 
-        double espacioTarjetas = 12;
-        boolean tarjetasLadoALado = anchoDerecho >= 590;
-        double anchoTarjeta = tarjetasLadoALado
-                ? (anchoDerecho - espacioTarjetas) / 2
-                : anchoDerecho;
-        panelTarjetas.setPrefWrapLength(anchoDerecho);
+        // TilePane mantiene ambas tarjetas juntas cuando caben,
+        // evitando la columna vacía observada debajo de la gráfica.
+        boolean dosTarjetas = anchoDerecho >= 470;
+        double anchoTarjeta = dosTarjetas
+                ? Math.floor((anchoDerecho - 12) / 2)
+                : Math.max(250, anchoDerecho - 12);
+        panelTarjetas.setPrefWidth(anchoDerecho);
+        panelTarjetas.setPrefColumns(dosTarjetas ? 2 : 1);
+        panelTarjetas.setPrefTileWidth(anchoTarjeta);
         tarjetaBalance.setPrefWidth(anchoTarjeta);
         tarjetaUltimos.setPrefWidth(anchoTarjeta);
+
+        ajustarAlturaMovimientos();
+    }
+
+    private void ajustarAlturaMovimientos() {
+        if (!dobleColumnaActiva) {
+            panelMovimientos.setMinHeight(Region.USE_COMPUTED_SIZE);
+            panelMovimientos.setPrefHeight(Region.USE_COMPUTED_SIZE);
+            tabla.setMinHeight(320);
+            tabla.setPrefHeight(510);
+            return;
+        }
+
+        double altoDerecho = panelDerecho.getHeight();
+        if (altoDerecho <= 200) {
+            return; // Esperar la primera disposición JavaFX.
+        }
+
+        // Alinear el panel de la tabla con el final de las tarjetas derechas.
+        // VBox puede reducir un TableView con prefHeight, por eso aquí
+        // también se ajusta minHeight para evitar el hueco bajo la paginación.
+        double altoTabla = Math.max(320, altoDerecho - 112);
+        panelMovimientos.setMinHeight(altoDerecho);
+        panelMovimientos.setPrefHeight(altoDerecho);
+        tabla.setMinHeight(altoTabla);
+        tabla.setPrefHeight(altoTabla);
     }
 
     @FXML
     private void generarBoleta() {
         Pago seleccionado = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionado == null || seleccionado.getEstadoPago() != EstadoPago.CONFIRMADO) {
-            mensajeFiltro.setText("Selecciona un pago confirmado para generar el comprobante.");
-            mensajeFiltro.setVisible(true);
-            mensajeFiltro.setManaged(true);
+        if (seleccionado == null) {
+            alertManager.advertencia(finScroll.getScene().getWindow(),
+                    "Selecciona un pago",
+                    "Primero haz clic en una fila de la tabla Movimientos recientes "
+                            + "que tenga estado Confirmado. Después pulsa Generar Boleta / Factura.");
             return;
         }
-        DialogManager.show("/views/boleta-interna.fxml",
-                c -> ((BoletaInternaController) c).configure(seleccionado));
+        if (seleccionado.getEstadoPago() != EstadoPago.CONFIRMADO) {
+            alertManager.advertencia(finScroll.getScene().getWindow(),
+                    "Pago no confirmado",
+                    "Solo se puede generar un comprobante para un pago confirmado.");
+            return;
+        }
+        try {
+            DialogManager.show("/views/boleta-interna.fxml",
+                    c -> ((BoletaInternaController) c).configure(seleccionado));
+        } catch (RuntimeException e) {
+            alertManager.error(finScroll.getScene().getWindow(),
+                    "No se pudo abrir el comprobante",
+                    "Revisa los datos del pago y el registro de errores. Detalle: "
+                            + e.getMessage());
+        }
     }
 
     private void actualizarPagina() {

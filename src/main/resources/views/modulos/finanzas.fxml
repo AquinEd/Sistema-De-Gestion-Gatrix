@@ -20,7 +20,7 @@
                         </ImageView>
                     </graphic>
                 </Button>
-                <Button fx:id="btnBoleta" onAction="#generarBoleta" text="Generar boleta" disable="true" styleClass="fin-action-outline"/>
+                <Button fx:id="btnBoleta" onAction="#generarBoleta" text="Generar Boleta / Factura" styleClass="fin-action-outline"/>
                 <Button onAction="#cierre" styleClass="fin-action-outline" text="Cerrar Caja">
                     <graphic>
                         <ImageView fitWidth="15" fitHeight="15" preserveRatio="true">
@@ -134,7 +134,7 @@
                         <Region HBox.hgrow="ALWAYS"/>
                         <Button text="Ver todos →" onAction="#verTodos" styleClass="fin-link-btn"/>
                     </HBox>
-                    <TableView fx:id="tabla" prefHeight="380" minHeight="300" styleClass="fin-table">
+                    <TableView fx:id="tabla" prefHeight="510" minHeight="320" maxHeight="Infinity" VBox.vgrow="ALWAYS" styleClass="fin-table">
                         <columns>
                             <TableColumn fx:id="colFecha" text="Fecha" prefWidth="81" minWidth="55"/>
                             <TableColumn fx:id="colConcepto" text="Concepto" prefWidth="112" minWidth="65"/>
@@ -172,7 +172,7 @@
                         </BarChart>
                         <Label fx:id="lblTotalSemana" text="Total de la semana: S/ 0.00" styleClass="fin-chart-total"/>
                     </VBox>
-                    <FlowPane alignment="TOP_LEFT" fx:id="panelTarjetas" hgap="12" vgap="12">
+                    <TilePane alignment="TOP_LEFT" tileAlignment="TOP_LEFT" fx:id="panelTarjetas" prefColumns="2" hgap="12" vgap="12">
                         <VBox spacing="10" styleClass="fin-panel,fin-mini-panel" fx:id="tarjetaBalance" minWidth="0" prefWidth="230">
                             <HBox spacing="5" alignment="CENTER_LEFT">
                                 <Region styleClass="fin-section-dot"/>
@@ -194,7 +194,7 @@
                             <VBox fx:id="listaUltimos" spacing="9" minHeight="136"/>
                             <Button text="Ver movimientos →" onAction="#verMovimientos" styleClass="fin-link-btn" maxWidth="Infinity"/>
                         </VBox>
-                    </FlowPane>
+                    </TilePane>
                 </VBox>
             </FlowPane>
         </VBox>

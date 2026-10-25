@@ -8,6 +8,7 @@ import com.gatrix.sistemaGatrix.model.repository.EmpleadoRepository;
 import com.gatrix.sistemaGatrix.model.repository.OrdenAtencionRepository;
 import com.gatrix.sistemaGatrix.model.repository.UsuarioRepository;
 import com.gatrix.sistemaGatrix.security.SesionManager;
+import com.gatrix.sistemaGatrix.security.AccesoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,6 +30,7 @@ public class EmpleadoGestionService {
     private final OrdenAtencionRepository ordenAtencionRepository;
     private final PasswordEncoder passwordEncoder;
     private final SesionManager sesionManager;
+    private final AccesoService accesoService;
 
     public record EmpleadoVista(
             Integer idEmpleado,
@@ -136,8 +138,6 @@ public class EmpleadoGestionService {
             String claveNueva,
             boolean cuentaActiva
     ) {
-        verificarAdministrador();
-
         String documento = limpiar(dni);
         String nombresLimpios = limpiar(nombres);
         String apellidosLimpios = limpiar(apellidos);
@@ -163,6 +163,39 @@ public class EmpleadoGestionService {
                     "Nombres y apellidos admiten hasta 80 caracteres."
             );
         }
+
+        // Los errores de formulario NO deben disparar consultas JPA.
+        String usuarioLimpio = limpiar(nombreUsuario);
+        String clave = claveNueva == null ? "" : claveNueva;
+
+        if (asociarCuenta) {
+            if (usuarioLimpio.length() < 4
+                    || usuarioLimpio.length() > 30
+                    || !usuarioLimpio.matches("[A-Za-z0-9._-]+")) {
+                throw new IllegalArgumentException(
+                        "El usuario debe tener entre 4 y 30 caracteres "
+                                + "y utilizar letras, números, punto, guion o guion bajo."
+                );
+            }
+
+            // Si se escribió una contraseña, debe tener al menos 8 caracteres.
+            // Los espacios también cuentan como caracteres.
+            if (!clave.isEmpty() && clave.length() < 8) {
+                throw new IllegalArgumentException(
+                        "La contraseña debe tener al menos 8 caracteres."
+                );
+            }
+
+            // Al crear un empleado con cuenta, la contraseña es obligatoria.
+            if (idEmpleado == null && clave.length() < 8) {
+                throw new IllegalArgumentException(
+                        "La contraseña inicial debe tener al menos 8 caracteres."
+                );
+            }
+        }
+
+
+        verificarAdministrador();
 
         // Obtener el empleado actual o crear uno nuevo.
         Empleado empleado = idEmpleado == null
@@ -210,52 +243,11 @@ public class EmpleadoGestionService {
             );
         }
 
-        String usuarioLimpio = limpiar(nombreUsuario);
-
-        // No eliminar espacios de las contraseñas.
-        String clave = claveNueva == null ? "" : claveNueva;
-
         if (asociarCuenta) {
-            if (usuarioLimpio.length() < 4
-                    || usuarioLimpio.length() > 30) {
-                throw new IllegalArgumentException(
-                        "El usuario debe tener entre 4 y 30 caracteres."
-                );
-            }
-
-            if (!usuarioLimpio.matches("[A-Za-z0-9._-]+")) {
-                throw new IllegalArgumentException(
-                        "El usuario solo admite letras, números, punto, guion y guion bajo."
-                );
-            }
-
-            Usuario usuarioRepetido = usuarioRepository
-                    .findByNombreUsuario(usuarioLimpio)
-                    .orElse(null);
-
-            if (usuarioRepetido != null
-                    && (cuentaExistente == null
-                    || !usuarioRepetido.getIdUsuario()
-                    .equals(cuentaExistente.getIdUsuario()))) {
-                throw new IllegalArgumentException(
-                        "Ese nombre de usuario ya está registrado."
-                );
-            }
-
-            // Una cuenta nueva requiere contraseña inicial.
-            if (cuentaExistente == null
-                    && (clave.isBlank() || clave.length() < 8)) {
+            // También cubre la creación de una cuenta para un empleado existente.
+            if (cuentaExistente == null && clave.length() < 8) {
                 throw new IllegalArgumentException(
                         "La contraseña inicial debe tener al menos 8 caracteres."
-                );
-            }
-
-            // En una cuenta existente, dejar la contraseña vacía
-            // significa conservar la contraseña actual.
-            if (!clave.isEmpty()
-                    && (clave.isBlank() || clave.length() < 8)) {
-                throw new IllegalArgumentException(
-                        "La nueva contraseña debe tener al menos 8 caracteres."
                 );
             }
 
@@ -263,6 +255,14 @@ public class EmpleadoGestionService {
                 throw new IllegalArgumentException(
                         "No puedes desactivar tu propia cuenta."
                 );
+            }
+
+            Usuario usuarioRepetido = usuarioRepository.findByNombreUsuario(usuarioLimpio)
+                    .orElse(null);
+            if (usuarioRepetido != null
+                    && (cuentaExistente == null
+                    || !usuarioRepetido.getIdUsuario().equals(cuentaExistente.getIdUsuario()))) {
+                throw new IllegalArgumentException("Ese nombre de usuario ya está registrado.");
             }
         }
 
@@ -347,20 +347,7 @@ public class EmpleadoGestionService {
     }
 
     private void verificarAdministrador() {
-        Usuario actual = sesionManager.getUsuarioActual();
-
-        if (actual == null
-                || !Boolean.TRUE.equals(actual.getActivo())
-                || actual.getEmpleado() == null
-                || !Boolean.TRUE.equals(
-                actual.getEmpleado().getActivo()
-        )
-                || actual.getEmpleado().getCargo()
-                != Cargo.ADMINISTRADOR) {
-            throw new IllegalStateException(
-                    "Solo un administrador activo puede gestionar empleados."
-            );
-        }
+        accesoService.verificarAdministrador();
     }
 
     private String limpiar(String valor) {

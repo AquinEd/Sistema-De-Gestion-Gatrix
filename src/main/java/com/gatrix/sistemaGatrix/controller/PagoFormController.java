@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.controller;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
+
 import com.gatrix.sistemaGatrix.model.entity.MetodoPago;
 import com.gatrix.sistemaGatrix.model.entity.OrdenAtencion;
 import com.gatrix.sistemaGatrix.model.service.PagoService;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class PagoFormController implements DialogController {
+    private final AccesoService accesoService;
     private final PagoService pagoService;
 
     @FXML private ComboBox<OrdenAtencion> orden;
@@ -47,6 +50,7 @@ public class PagoFormController implements DialogController {
         error.setText("");
 
         try {
+            accesoService.verificarAccesoModulo("/views/modulos/finanzas.fxml");
             pagoService.registrarPago(
                     orden.getValue(),
                     metodo.getValue(),
@@ -58,7 +62,7 @@ public class PagoFormController implements DialogController {
             }
 
             stage.close();
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             mostrarError(e.getMessage());
         } catch (Exception e) {
             mostrarError("No se pudo registrar el pago.");
