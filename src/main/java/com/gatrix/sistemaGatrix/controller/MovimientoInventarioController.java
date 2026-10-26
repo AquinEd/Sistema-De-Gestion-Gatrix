@@ -4,12 +4,9 @@ import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.entity.TipoMovimiento;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
 import com.gatrix.sistemaGatrix.util.Animator;
+import com.gatrix.sistemaGatrix.util.ValidationUtils;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -18,7 +15,6 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class MovimientoInventarioController implements DialogController {
     private final ProductoService productoService;
-
     @FXML private ComboBox<TipoMovimiento> tipo;
     @FXML private ComboBox<Producto> producto;
     @FXML private TextField cantidad;
@@ -26,71 +22,58 @@ public class MovimientoInventarioController implements DialogController {
     @FXML private Label error;
 
     private Stage stage;
-    private Runnable done;
+    private Runnable alGuardar;
 
-    @FXML public void initialize(){
+    @FXML
+    public void initialize() {
         tipo.getItems().setAll(TipoMovimiento.values());
         producto.getItems().setAll(productoService.listarProductos());
-        configurarProductoCombo();
-    }
-
-    public void configure(Runnable d){
-        done = d;
-    }
-
-    @FXML private void guardar(){
-        try {
-            int valor = Integer.parseInt(cantidad.getText().trim());
-
-            productoService.registrarMovimiento(
-                    producto.getValue(),
-                    tipo.getValue(),
-                    valor,
-                    motivo.getText().trim()
-            );
-
-            if (done != null) {
-                done.run();
+        ValidationUtils.applyNumericMask(cantidad, 10);
+        producto.setCellFactory(lista -> new ListCell<>() {
+            @Override protected void updateItem(Producto p, boolean empty) {
+                super.updateItem(p, empty);
+                setText(empty || p == null ? "" : p.getNombre() + " · Stock " + p.getStock());
             }
+        });
+        producto.setButtonCell(new ListCell<>() {
+            @Override protected void updateItem(Producto p, boolean empty) {
+                super.updateItem(p, empty);
+                setText(empty || p == null ? "" : p.getNombre());
+            }
+        });
+    }
 
+    public void configure(Runnable alGuardar) { this.alGuardar = alGuardar; }
+
+    @FXML private void guardar() {
+        try {
+            if (tipo.getValue() == null) throw new IllegalArgumentException("Selecciona el tipo de movimiento.");
+            if (producto.getValue() == null) throw new IllegalArgumentException("Selecciona un producto.");
+            int unidades;
+            try { unidades = Integer.parseInt(cantidad.getText().strip()); }
+            catch (RuntimeException e) { throw new IllegalArgumentException("Ingresa una cantidad entera válida."); }
+            if (unidades <= 0) throw new IllegalArgumentException("La cantidad debe ser mayor que cero.");
+            if (motivo.getText() != null && motivo.getText().length() > 250)
+                throw new IllegalArgumentException("El motivo no puede superar 250 caracteres.");
+
+            if (!AlmacenAvisos.confirmar(stage, "Confirmar movimiento",
+                    "¿Registrar " + tipo.getValue() + " de " + unidades
+                    + " unidades de «" + producto.getValue().getNombre() + "»?")) return;
+            productoService.registrarMovimiento(producto.getValue(), tipo.getValue(), unidades,
+                    motivo.getText() == null ? "" : motivo.getText().strip());
+            if (alGuardar != null) alGuardar.run();
             stage.close();
-        } catch (NumberFormatException e) {
-            mostrarError("Ingresa una cantidad numérica válida.");
         } catch (IllegalArgumentException e) {
-            mostrarError(e.getMessage());
-        } catch (Exception e) {
-            mostrarError("No se pudo registrar el movimiento.");
+            error.setText(e.getMessage());
+            Animator.shake(error);
+            AlmacenAvisos.advertencia(stage, "Revisa el movimiento", e.getMessage());
+        } catch (RuntimeException e) {
+            error.setText("No se pudo registrar el movimiento.");
+            Animator.shake(error);
+            AlmacenAvisos.error(stage, "Error de inventario", "No se pudo registrar el movimiento.");
         }
     }
 
-    private void configurarProductoCombo() {
-        producto.setCellFactory(param -> new ListCell<>() {
-            @Override
-            protected void updateItem(Producto item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? "" : item.getNombre() + " · Stock " + item.getStock());
-            }
-        });
-
-        producto.setButtonCell(new ListCell<>() {
-            @Override
-            protected void updateItem(Producto item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? "" : item.getNombre());
-            }
-        });
-    }
-
-    private void mostrarError(String mensaje) {
-        error.setText(mensaje);
-        Animator.shake(error);
-    }
-
-    @FXML private void cancelar(){
-        stage.close();
-    }
-
-    public void setDialogStage(Stage s){
-        stage = s;
-    }
+    @FXML private void cancelar() { stage.close(); }
+    @Override public void setDialogStage(Stage stage) { this.stage = stage; }
 }

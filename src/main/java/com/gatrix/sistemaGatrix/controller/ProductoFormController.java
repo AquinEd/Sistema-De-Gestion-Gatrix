@@ -3,102 +3,127 @@ package com.gatrix.sistemaGatrix.controller;
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
 import com.gatrix.sistemaGatrix.util.Animator;
+import com.gatrix.sistemaGatrix.util.ValidationUtils;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 
 @Component
 @RequiredArgsConstructor
 public class ProductoFormController implements DialogController {
     private final ProductoService productoService;
-
-    @FXML private Label titulo,error;
-    @FXML private TextField nombre,stock,minimo,costo,proveedor;
+    @FXML private Label titulo, error;
+    @FXML private TextField nombre, stock, minimo, costo, proveedor;
     @FXML private ComboBox<String> categoria;
 
     private Stage stage;
     private Producto editando;
-    private Runnable done;
+    private Runnable alGuardar;
 
-    @FXML public void initialize(){
-        categoria.getItems().addAll("Químicos","Accesorios","Consumibles","Herramientas");
+    @FXML
+    public void initialize() {
+        Set<String> categorias = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        categorias.addAll(List.of("Químicos", "Accesorios", "Consumibles", "Herramientas"));
+        productoService.listarProductos().stream().map(Producto::getCategoria)
+                .filter(s -> s != null && !s.isBlank()).forEach(categorias::add);
+        categoria.getItems().setAll(categorias);
+        ValidationUtils.applyNumericMask(stock, 10);
+        ValidationUtils.applyNumericMask(minimo, 10);
+        costo.setTextFormatter(new TextFormatter<>(c ->
+                c.getControlNewText().matches("[0-9]{0,10}([\\.,][0-9]{0,2})?") ? c : null));
     }
 
-    public void configure(Producto p,Runnable d){
-        editando = p;
-        done = d;
-        titulo.setText(p == null ? "Nuevo producto" : "Editar producto");
-
-        if (p != null) {
-            nombre.setText(p.getNombre());
-            categoria.setValue(p.getCategoria());
-            stock.setText(String.valueOf(p.getStock()));
-            minimo.setText(String.valueOf(p.getMinimo()));
-            costo.setText(String.valueOf(p.getCosto()));
-            proveedor.setText(p.getProveedor() == null ? "" : p.getProveedor());
+    public void configure(Producto producto, Runnable done) {
+        this.editando = producto;
+        this.alGuardar = done;
+        titulo.setText(producto == null ? "Nuevo producto" : "Editar producto");
+        if (producto != null) {
+            nombre.setText(producto.getNombre());
+            if (producto.getCategoria() != null && !categoria.getItems().contains(producto.getCategoria()))
+                categoria.getItems().add(producto.getCategoria());
+            categoria.setValue(producto.getCategoria());
+            stock.setText(String.valueOf(producto.getStock()));
+            minimo.setText(String.valueOf(producto.getMinimo()));
+            costo.setText(producto.getCosto() == null ? "" : producto.getCosto().toPlainString());
+            proveedor.setText(producto.getProveedor() == null ? "" : producto.getProveedor());
         }
     }
 
-    @FXML private void guardar(){
+    @FXML private void guardar() {
         try {
-            if (nombre.getText().isBlank() || categoria.getValue() == null) {
-                throw new IllegalArgumentException("Completa los campos obligatorios.");
-            }
+            String nombreLimpio = nombre.getText() == null ? "" : nombre.getText().strip();
+            if (nombreLimpio.isEmpty() || categoria.getValue() == null || categoria.getValue().isBlank())
+                throw new IllegalArgumentException("Completa el nombre y la categoría del producto.");
+            if (nombreLimpio.length() > 120) throw new IllegalArgumentException("El nombre no puede superar 120 caracteres.");
+            if (categoria.getValue().length() > 60) throw new IllegalArgumentException("La categoría no puede superar 60 caracteres.");
+            if (proveedor.getText() != null && proveedor.getText().strip().length() > 120)
+                throw new IllegalArgumentException("El proveedor no puede superar 120 caracteres.");
 
-            int stockActual = Integer.parseInt(stock.getText().trim());
-            int stockMinimo = Integer.parseInt(minimo.getText().trim());
-            BigDecimal costoUnitario = new BigDecimal(costo.getText().trim().replace(",","."));
+            int stockActual = entero(stock.getText(), "Stock actual");
+            int minimoActual = entero(minimo.getText(), "Stock mínimo");
+            BigDecimal precio = decimal(costo.getText());
 
-            if (stockActual < 0 || stockMinimo < 0 || costoUnitario.signum() < 0) {
-                throw new IllegalArgumentException("Stock, mínimo y costo no pueden ser negativos.");
-            }
+            String normalizado = nombreLimpio.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+            boolean duplicado = productoService.listarProductos().stream().anyMatch(p ->
+                    (editando == null || !p.getIdProducto().equals(editando.getIdProducto()))
+                    && p.getNombre().strip().replaceAll("\\s+", " ")
+                            .toLowerCase(Locale.ROOT).equals(normalizado));
+            if (duplicado) throw new IllegalArgumentException("Ya existe un producto con ese nombre.");
 
-            Producto producto = editando == null ? new Producto() : editando;
-            producto.setNombre(nombre.getText().trim());
-            producto.setCategoria(categoria.getValue());
-            producto.setStock(stockActual);
-            producto.setMinimo(stockMinimo);
-            producto.setCosto(costoUnitario);
-            producto.setProveedor(proveedor.getText().isBlank() ? null : proveedor.getText().trim());
+            String accion = editando == null ? "registrar" : "guardar los cambios de";
+            if (!AlmacenAvisos.confirmar(stage, "Confirmar producto", "¿Deseas " + accion + " «" + nombreLimpio + "»?"))
+                return;
 
-            productoService.guardarProducto(producto);
-
-            if (done != null) {
-                done.run();
-            }
-
+            Producto p = editando == null ? new Producto() : editando;
+            p.setNombre(nombreLimpio);
+            p.setCategoria(categoria.getValue());
+            p.setStock(stockActual);
+            p.setMinimo(minimoActual);
+            p.setCosto(precio);
+            p.setProveedor(proveedor.getText() == null || proveedor.getText().isBlank()
+                    ? null : proveedor.getText().strip());
+            productoService.guardarProducto(p);
+            if (alGuardar != null) alGuardar.run();
             stage.close();
-        } catch (NumberFormatException e) {
-            mostrarError("Revisa los valores numéricos de stock, mínimo y costo.");
         } catch (IllegalArgumentException e) {
-            mostrarError(e.getMessage());
-        } catch (DataIntegrityViolationException e) {
-            mostrarError(
-                    "No se pudo guardar el producto. "
-                            + "Compruebe que su nombre no esté registrado."
-            );
-        } catch (Exception e) {
-            mostrarError("No se pudo guardar el producto.");
+            mostrarError(e.getMessage(), true);
+        } catch (RuntimeException e) {
+            mostrarError("No se pudo guardar el producto. Comprueba la conexión y vuelve a intentarlo.", false);
         }
     }
-
-    private void mostrarError(String mensaje) {
+    private int entero(String valor, String nombre) {
+        try {
+            int n = Integer.parseInt(valor.strip());
+            if (n < 0) throw new NumberFormatException();
+            return n;
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException(nombre + ": ingresa un entero mayor o igual a cero.");
+        }
+    }
+    private BigDecimal decimal(String valor) {
+        try {
+            BigDecimal n = new BigDecimal(valor.strip().replace(',', '.'));
+            if (n.signum() < 0 || n.scale() > 2 || n.precision() - n.scale() > 10)
+                throw new NumberFormatException();
+            return n;
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Costo: ingresa un importe válido no negativo.");
+        }
+    }
+    private void mostrarError(String mensaje, boolean advertencia) {
         error.setText(mensaje);
         Animator.shake(error);
+        if (advertencia) AlmacenAvisos.advertencia(stage, "Revisa los datos", mensaje);
+        else AlmacenAvisos.error(stage, "Error de inventario", mensaje);
     }
-
-    @FXML private void cancelar(){
-        stage.close();
-    }
-
-    public void setDialogStage(Stage s){
-        stage = s;
-    }
+    @FXML private void cancelar() { stage.close(); }
+    @Override public void setDialogStage(Stage stage) { this.stage = stage; }
 }
