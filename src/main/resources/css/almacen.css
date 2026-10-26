@@ -11,12 +11,12 @@
 }
 .almacen-table .table-row-cell:selected,
 .almacen-table:focused .table-row-cell:selected {
-    -fx-background-color: #e7f0fa;
+    -fx-background-color: #b8e3ff;
     -fx-background-insets: 0;
     -fx-table-cell-border-color: transparent;
 }
 .almacen-table .table-row-cell:selected .table-cell {
-    -fx-text-fill: #254569;
+    -fx-text-fill: #173954;
 }
 .almacen-table .table-row-cell:focused {
     -fx-background-insets: 0;
@@ -28,20 +28,11 @@
     -fx-max-height: 0;
 }
 
-
-/* PRODUCTO SELECCIONADO - CELESTE SUAVE */
-
-#tabla .table-row-cell:filled:selected {
-    -fx-background-color: #c4eaff;
-    -fx-background-insets: 0;
+/* Si la tabla pierde foco la selección sigue siendo visible. */
+.almacen-table .table-row-cell:filled:selected:inactive {
+    -fx-background-color: #d9f1ff;
 }
-
-#tabla .table-row-cell:filled:selected .table-cell {
+.almacen-table .table-row-cell:filled:selected .table-cell {
     -fx-background-color: transparent;
     -fx-text-fill: #173954;
-}
-
-/* Cuando la tabla pierde el foco */
-#tabla .table-row-cell:filled:selected:inactive {
-    -fx-background-color: #d9f1ff;
 }

@@ -3,7 +3,6 @@ package com.gatrix.sistemaGatrix.controller;
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.entity.TipoMovimiento;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
-import com.gatrix.sistemaGatrix.util.AlertManager;
 import com.gatrix.sistemaGatrix.util.Animator;
 import com.gatrix.sistemaGatrix.util.ValidationUtils;
 import javafx.fxml.FXML;
@@ -57,7 +56,7 @@ public class MovimientoInventarioController implements DialogController {
             if (motivo.getText() != null && motivo.getText().length() > 250)
                 throw new IllegalArgumentException("El motivo no puede superar 250 caracteres.");
 
-            if (!AlertManager.confirmar(stage, "Confirmar movimiento",
+            if (!AlmacenAvisos.confirmar(stage, "Confirmar movimiento",
                     "¿Registrar " + tipo.getValue() + " de " + unidades
                     + " unidades de «" + producto.getValue().getNombre() + "»?")) return;
             productoService.registrarMovimiento(producto.getValue(), tipo.getValue(), unidades,
@@ -67,11 +66,11 @@ public class MovimientoInventarioController implements DialogController {
         } catch (IllegalArgumentException e) {
             error.setText(e.getMessage());
             Animator.shake(error);
-            AlertManager.advertencia(stage, "Revisa el movimiento", e.getMessage());
+            AlmacenAvisos.advertencia(stage, "Revisa el movimiento", e.getMessage());
         } catch (RuntimeException e) {
             error.setText("No se pudo registrar el movimiento.");
             Animator.shake(error);
-            AlertManager.error(stage, "Error de inventario", "No se pudo registrar el movimiento.");
+            AlmacenAvisos.error(stage, "Error de inventario", "No se pudo registrar el movimiento.");
         }
     }
 

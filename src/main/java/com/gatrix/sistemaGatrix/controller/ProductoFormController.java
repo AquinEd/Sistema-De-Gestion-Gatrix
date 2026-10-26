@@ -2,7 +2,6 @@ package com.gatrix.sistemaGatrix.controller;
 
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
-import com.gatrix.sistemaGatrix.util.AlertManager;
 import com.gatrix.sistemaGatrix.util.Animator;
 import com.gatrix.sistemaGatrix.util.ValidationUtils;
 import javafx.fxml.FXML;
@@ -80,7 +79,7 @@ public class ProductoFormController implements DialogController {
             if (duplicado) throw new IllegalArgumentException("Ya existe un producto con ese nombre.");
 
             String accion = editando == null ? "registrar" : "guardar los cambios de";
-            if (!AlertManager.confirmar(stage, "Confirmar producto", "¿Deseas " + accion + " «" + nombreLimpio + "»?"))
+            if (!AlmacenAvisos.confirmar(stage, "Confirmar producto", "¿Deseas " + accion + " «" + nombreLimpio + "»?"))
                 return;
 
             Producto p = editando == null ? new Producto() : editando;
@@ -122,8 +121,8 @@ public class ProductoFormController implements DialogController {
     private void mostrarError(String mensaje, boolean advertencia) {
         error.setText(mensaje);
         Animator.shake(error);
-        if (advertencia) AlertManager.advertencia(stage, "Revisa los datos", mensaje);
-        else AlertManager.error(stage, "Error de inventario", mensaje);
+        if (advertencia) AlmacenAvisos.advertencia(stage, "Revisa los datos", mensaje);
+        else AlmacenAvisos.error(stage, "Error de inventario", mensaje);
     }
     @FXML private void cancelar() { stage.close(); }
     @Override public void setDialogStage(Stage stage) { this.stage = stage; }

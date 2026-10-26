@@ -2,6 +2,7 @@
 <?import javafx.scene.layout.*?>
 <?import java.net.URL?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
+
 <ScrollPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.gatrix.sistemaGatrix.controller.AlmacenController"
             fx:id="scrollAlmacen"
@@ -28,19 +29,16 @@
                     <Button text="Nuevo Producto" onAction="#nuevo" graphicTextGap="8"
                             minHeight="39" styleClass="primary-btn,success-btn"
                             style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-background-radius: 11; -fx-padding: 9 15; -fx-font-weight: bold;">
-                        <graphic>
-                            <FontIcon iconLiteral="fas-plus" iconColor="WHITE" iconSize="13"/>
-                        </graphic>
+                        <graphic><FontIcon iconLiteral="fas-plus" iconColor="WHITE" iconSize="13"/></graphic>
                     </Button>
                     <Button text="Registrar Movimiento" onAction="#movimiento" graphicTextGap="8"
                             minHeight="39" styleClass="secondary-btn"
                             style="-fx-background-color: white; -fx-text-fill: #3d5570; -fx-background-radius: 11; -fx-border-radius: 11; -fx-border-color: #e2e9f2; -fx-padding: 9 14; -fx-font-weight: bold;">
-                        <graphic>
-                            <FontIcon iconLiteral="fas-exchange-alt" iconColor="#16a34a" iconSize="12"/>
-                        </graphic>
+                        <graphic><FontIcon iconLiteral="fas-exchange-alt" iconColor="#16a34a" iconSize="12"/></graphic>
                     </Button>
                 </HBox>
             </FlowPane>
+
             <HBox alignment="CENTER_LEFT" spacing="9">
                 <HBox alignment="CENTER_LEFT" spacing="8" HBox.hgrow="ALWAYS"
                       minWidth="0" minHeight="40"
@@ -57,10 +55,12 @@
                         styleClass="secondary-btn"
                         style="-fx-background-color: white; -fx-text-fill: #3d5570; -fx-border-color: #e2e9f2; -fx-border-radius: 11; -fx-background-radius: 11; -fx-font-weight: bold; -fx-padding: 8 13;"/>
             </HBox>
+
             <!-- Se adapta al ancho disponible mediante el controlador. -->
             <FlowPane fx:id="contenidoAdaptable" orientation="HORIZONTAL"
                       alignment="TOP_LEFT" hgap="13" vgap="13"
                       prefWrapLength="1100" VBox.vgrow="ALWAYS">
+
                 <VBox fx:id="columnaIzquierda" minWidth="0" prefWidth="800" spacing="13">
                     <GridPane hgap="9">
                         <columnConstraints>
@@ -112,15 +112,8 @@
                         </HBox>
                         <TableView fx:id="tabla" minHeight="235" prefHeight="400" styleClass="almacen-table"
                                    fixedCellSize="41" VBox.vgrow="ALWAYS"
-                                   style="
--fx-selection-bar: #c4eaff;
--fx-selection-bar-non-focused: #d9f1ff;
--fx-text-background-color: #173954;
--fx-table-cell-border-color: #e8edf5;
--fx-table-header-border-color: #e8edf5;">
-                            <columnResizePolicy>
-                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
-                            </columnResizePolicy>
+                                   style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #e6ecf3; -fx-table-cell-border-color: transparent; -fx-font-size: 11px; -fx-selection-bar: #b8e3ff; -fx-selection-bar-non-focused: #d9f1ff; -fx-text-background-color: #173954; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-background-insets: 0;">
+                            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                             <columns>
                                 <TableColumn fx:id="colProducto" text="Producto" prefWidth="185" minWidth="110"/>
                                 <TableColumn fx:id="colCategoria" text="Categoría" prefWidth="120" minWidth="80"/>
@@ -142,6 +135,7 @@
                                style="-fx-font-size: 10px; -fx-text-fill: #91a2b6;"/>
                     </VBox>
                 </VBox>
+
                 <VBox fx:id="columnaDerecha" prefWidth="284" minWidth="0" spacing="12">
                     <VBox spacing="10" minWidth="0"
                           style="-fx-background-color: white; -fx-background-radius: 17; -fx-border-color: #e8edf5; -fx-border-radius: 17; -fx-padding: 13;">
@@ -150,13 +144,11 @@
                             <Region HBox.hgrow="ALWAYS"/>
                             <Label fx:id="cantidadAlertas" text="0" style="-fx-background-color: #fff3e2; -fx-background-radius: 20; -fx-padding: 4 10; -fx-text-fill: #d99519; -fx-font-weight: bold;"/>
                         </HBox>
-                        <!-- Solo este panel tiene scroll interno. -->
+                        <!-- Alertas: scroll vertical independiente. -->
                         <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
                                     minHeight="55" maxHeight="227" prefViewportHeight="180"
                                     style="-fx-background: white; -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;">
-                            <content>
-                                <VBox fx:id="listaAlertas" spacing="7" minWidth="0"/>
-                            </content>
+                            <content><VBox fx:id="listaAlertas" spacing="7" minWidth="0"/></content>
                         </ScrollPane>
                     </VBox>
                     <VBox spacing="11" minWidth="0"
@@ -166,7 +158,12 @@
                             <Region HBox.hgrow="ALWAYS"/>
                             <FontIcon iconLiteral="fas-history" iconColor="#819fc1" iconSize="13"/>
                         </HBox>
-                        <VBox fx:id="listaMovimientos" spacing="7" minWidth="0"/>
+                        <!-- Desplazamiento vertical independiente; nunca horizontal. -->
+                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                                    minHeight="70" maxHeight="190" prefViewportHeight="168"
+                                    style="-fx-background: transparent; -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;">
+                            <content><VBox fx:id="listaMovimientos" spacing="7" minWidth="0"/></content>
+                        </ScrollPane>
                     </VBox>
                     <VBox spacing="11" minWidth="0"
                           style="-fx-background-color: white; -fx-background-radius: 17; -fx-border-color: #e8edf5; -fx-border-radius: 17; -fx-padding: 13;">
@@ -184,10 +181,7 @@
                             </VBox>
                         </HBox>
                         <GridPane hgap="5" vgap="6">
-                            <columnConstraints>
-                                <ColumnConstraints percentWidth="46"/>
-                                <ColumnConstraints percentWidth="54"/>
-                            </columnConstraints>
+                            <columnConstraints><ColumnConstraints percentWidth="46"/><ColumnConstraints percentWidth="54"/></columnConstraints>
                             <Label text="Categoría" style="-fx-font-size: 10px; -fx-text-fill: #8b9aad;"/>
                             <Label fx:id="detalleCategoria" text="—" GridPane.columnIndex="1" style="-fx-font-size: 10px; -fx-text-fill: #34506e;"/>
                             <Label text="Proveedor" GridPane.rowIndex="1" style="-fx-font-size: 10px; -fx-text-fill: #8b9aad;"/>
