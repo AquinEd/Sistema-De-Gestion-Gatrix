@@ -1,0 +1,6 @@
+PEQUENA clientes/vehículos 12 órdenes 20 productos 9 pagos {'CONFIRMADO': 8, 'PENDIENTE': 2} comprobantes {'BOLETA': 6, 'FACTURA': 2}
+MEDIANA clientes/vehículos 120 órdenes 300 productos 45 pagos {'CONFIRMADO': 120, 'PENDIENTE': 30} comprobantes {'BOLETA': 80, 'FACTURA': 40}
+GRANDE clientes/vehículos 1000 órdenes 5000 productos 240 pagos {'CONFIRMADO': 2000, 'PENDIENTE': 500} comprobantes {'BOLETA': 1335, 'FACTURA': 665}
+OK: pglast v8.7; 24 SQL, 434 sentencias, 73 bloques PL/pgSQL analizados.
+OK: 12 entidades, 78 columnas mapeadas, tipos y obligatoriedad contrastados.
+LÍMITE: no ejecuta SQL; no prueba resolución real de objetos, triggers, locks, permisos, rollback ni Hibernate.
