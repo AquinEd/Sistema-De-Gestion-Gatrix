@@ -2,14 +2,124 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.NotificacionesController"
-           styleClass="dialog-overlay">
-    <VBox maxWidth="520" styleClass="dialog-card,dialog-card-padding" spacing="14">
-        <Label text="Notificaciones" styleClass="dialog-title"/>
-        <Label fx:id="mensaje" wrapText="true" styleClass="dialog-subtitle"/>
-        <HBox alignment="CENTER_RIGHT">
-            <Button text="Cerrar" onAction="#cerrar" styleClass="secondary-btn"/>
+<StackPane xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.gatrix.sistemaGatrix.controller.NotificacionesController"
+           stylesheets="@../css/dialogos-gatrix.css"
+           styleClass="dialog-overlay,gx-overlay">
+    <VBox prefWidth="620" maxWidth="660" prefHeight="615" maxHeight="660" spacing="0"
+          styleClass="gx-notifications-window">
+
+        <!-- Encabezado -->
+        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="gx-notification-header">
+            <StackPane styleClass="gx-notif-bell-badge">
+                <FontIcon iconLiteral="fas-bell" styleClass="gx-notif-bell" />
+            </StackPane>
+            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="Centro de notificaciones" styleClass="gx-notif-title" />
+                <Label text="Alertas y novedades importantes de Gatrix"
+                       styleClass="gx-notif-subtitle" />
+            </VBox>
+            <Button text="×" onAction="#cerrar" styleClass="gx-close-button" />
+        </HBox>
+
+        <!-- Resumen (valores de ejemplo en Scene Builder; controlador asigna los reales) -->
+        <HBox spacing="10" styleClass="gx-notification-stats">
+            <HBox spacing="7" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS" styleClass="gx-stat-card,gx-stat-total">
+                <Label fx:id="totalPendientes" text="03" styleClass="gx-stat-number,gx-stat-blue" />
+                <Label text="Pendientes" styleClass="gx-stat-caption" />
+            </HBox>
+            <HBox spacing="7" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS" styleClass="gx-stat-card,gx-stat-inventory">
+                <Label fx:id="totalInventario" text="02" styleClass="gx-stat-number,gx-stat-amber" />
+                <Label text="Inventario" styleClass="gx-stat-caption" />
+            </HBox>
+            <HBox spacing="7" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS" styleClass="gx-stat-card,gx-stat-attention">
+                <Label fx:id="totalAtencion" text="01" styleClass="gx-stat-number,gx-stat-violet" />
+                <Label text="Atención" styleClass="gx-stat-caption" />
+            </HBox>
+        </HBox>
+
+        <!-- Filtros. Marcar leídas requiere persistir ese estado, aún no implementado -->
+        <HBox alignment="CENTER_LEFT" spacing="8" styleClass="gx-notification-filters">
+            <Button fx:id="btnTodas" text="Todas" onAction="#mostrarTodas"
+                    styleClass="gx-filter-button,gx-filter-active" />
+            <Button fx:id="btnInventario" text="Inventario" onAction="#mostrarInventario"
+                    styleClass="gx-filter-button" />
+            <Button fx:id="btnAtencion" text="Atención" onAction="#mostrarAtencion"
+                    styleClass="gx-filter-button" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button text="Marcar leídas" disable="true" styleClass="gx-mark-read">
+                <tooltip>
+                    <Tooltip text="Disponible cuando las notificaciones se almacenen en la base de datos" />
+                </tooltip>
+            </Button>
+        </HBox>
+
+        <Separator />
+        <HBox alignment="CENTER_LEFT" styleClass="gx-notification-section">
+            <Label text="RECIENTES" styleClass="gx-notification-overline" />
+        </HBox>
+
+        <StackPane VBox.vgrow="ALWAYS" styleClass="gx-notification-center">
+            <ScrollPane fx:id="scrollNotificaciones" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                        styleClass="gx-notification-scroll">
+                <content>
+                    <!-- Contenido de ejemplo visible en Scene Builder. Se reemplaza por datos reales al ejecutar. -->
+                    <VBox fx:id="listaNotificaciones" spacing="9" styleClass="gx-notification-list">
+                        <HBox spacing="11" alignment="TOP_LEFT" styleClass="gx-alert-item,gx-alert-critical">
+                            <StackPane styleClass="gx-alert-icon-wrap,gx-alert-icon-critical">
+                                <FontIcon iconLiteral="fas-exclamation-triangle" styleClass="gx-alert-symbol-critical" />
+                            </StackPane>
+                            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                <Label text="Stock crítico: Shampoo automotriz" styleClass="gx-alert-title" />
+                                <Label text="Quedan 3 unidades · Mínimo recomendado: 5"
+                                       wrapText="true" styleClass="gx-alert-description" />
+                                <Label text="Almacén · Reposición requerida" styleClass="gx-alert-meta" />
+                            </VBox>
+                            <Label text="Reciente" styleClass="gx-alert-date" />
+                        </HBox>
+                        <HBox spacing="11" alignment="TOP_LEFT" styleClass="gx-alert-item,gx-alert-low">
+                            <StackPane styleClass="gx-alert-icon-wrap,gx-alert-icon-low">
+                                <FontIcon iconLiteral="fas-box-open" styleClass="gx-alert-symbol-low" />
+                            </StackPane>
+                            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                <Label text="Stock bajo: Cera líquida" styleClass="gx-alert-title" />
+                                <Label text="Quedan 4 unidades · Mínimo recomendado: 6"
+                                       wrapText="true" styleClass="gx-alert-description" />
+                                <Label text="Almacén · Reponer pronto" styleClass="gx-alert-meta" />
+                            </VBox>
+                        </HBox>
+                        <HBox spacing="11" alignment="TOP_LEFT" styleClass="gx-alert-item,gx-alert-scheduled">
+                            <StackPane styleClass="gx-alert-icon-wrap,gx-alert-icon-scheduled">
+                                <FontIcon iconLiteral="fas-calendar-alt" styleClass="gx-alert-symbol-scheduled" />
+                            </StackPane>
+                            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                <Label text="Atención programada para hoy" styleClass="gx-alert-title" />
+                                <Label text="Orden pendiente · 18:30 · Cliente registrado"
+                                       wrapText="true" styleClass="gx-alert-description" />
+                                <Label text="Atención · Orden registrada" styleClass="gx-alert-meta" />
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                </content>
+            </ScrollPane>
+            <VBox fx:id="estadoVacio" alignment="CENTER" spacing="11" visible="false" managed="false"
+                  styleClass="gx-empty-notifications">
+                <StackPane styleClass="gx-empty-icon-box">
+                    <FontIcon iconLiteral="fas-check-circle" styleClass="gx-empty-icon" />
+                </StackPane>
+                <Label text="¡Todo al día!" styleClass="gx-empty-title" />
+                <Label text="No hay alertas en esta categoría."
+                       styleClass="gx-empty-subtitle" />
+            </VBox>
+        </StackPane>
+
+        <HBox alignment="CENTER_RIGHT" spacing="10" styleClass="gx-notification-footer">
+            <Label text="Notificaciones basadas en los datos actuales de Gatrix"
+                   styleClass="gx-footer-note" HBox.hgrow="ALWAYS" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button text="Cerrar panel" onAction="#cerrar" styleClass="gx-notif-close-footer" />
         </HBox>
     </VBox>
 </StackPane>
