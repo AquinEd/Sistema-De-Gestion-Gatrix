@@ -45,9 +45,11 @@ class EstimacionAtencionServiceTest {
         detalles = mock(DetalleOrdenRepository.class);
         EmpleadoRepository empleados = mock(EmpleadoRepository.class);
         SesionManager sesion = mock(SesionManager.class);
-        operario = Empleado.builder().idEmpleado(3).build();
+        operario = Empleado.builder().idEmpleado(3).cargo(Cargo.OPERARIO).activo(true).build();
         when(empleados.findById(3)).thenReturn(Optional.of(operario));
-        when(sesion.getUsuarioActual()).thenReturn(Usuario.builder().empleado(operario).build());
+        var recepcionista = Empleado.builder().idEmpleado(4).cargo(Cargo.RECEPCIONISTA).activo(true).build();
+        when(empleados.findById(4)).thenReturn(Optional.of(recepcionista));
+        when(sesion.getUsuarioActual()).thenReturn(Usuario.builder().empleado(recepcionista).build());
         servicio = new AtencionService(ordenes, detalles, empleados, clientes, vehiculos,
                 catalogo, sesion, mock(PagoService.class), RELOJ);
         lavado = Servicio.builder().idServicio(1).nombre("Lavado básico").precioBase(new BigDecimal("20.00"))

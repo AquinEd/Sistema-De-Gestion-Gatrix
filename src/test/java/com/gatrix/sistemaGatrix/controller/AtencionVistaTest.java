@@ -311,7 +311,7 @@ class AtencionVistaTest {
         final AtencionService atencion = mock(AtencionService.class);
         final ServicioService catalogo = mock(ServicioService.class);
         final AlertManager alertas = mock(AlertManager.class);
-        final AtencionController controller = new AtencionController(atencion, alertas, catalogo, reloj);
+        final AtencionController controller = new AtencionController(mock(com.gatrix.sistemaGatrix.security.AccesoService.class), atencion, alertas, catalogo, reloj);
         final List<OrdenAtencion> ordenes = new ArrayList<>();
         final FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/modulos/atencion.fxml"));
         final Stage stage = new Stage();

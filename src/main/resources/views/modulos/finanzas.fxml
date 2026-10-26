@@ -1,64 +1,202 @@
-<?xml version="1.0" encoding="UTF-8"?>
-
+<?xml version='1.0' encoding='UTF-8'?>
+<?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
-
-<ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.FinanzasController"
-            fitToWidth="true" styleClass="page-scroll">
+<ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.FinanzasController" fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll,fin-scroll" stylesheets="@../../css/finanzas.css" fx:id="finScroll">
     <content>
-        <VBox styleClass="page">
-            <HBox alignment="CENTER_LEFT">
-                <VBox>
-                    <Label text="Módulo de Finanzas" styleClass="page-title"/>
-                    <Label text="Pagos, caja e ingresos del negocio" styleClass="page-subtitle"/>
+        <VBox spacing="14" styleClass="fin-page" fx:id="finPage">
+            <!-- Cabecera: las notificaciones y el perfil permanecen en Shell. -->
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="fin-heading">
+                <VBox spacing="3">
+                    <Label text="Módulo de Finanzas" styleClass="fin-page-title"/>
+                    <Label text="Pagos, caja e ingresos del negocio" styleClass="fin-page-subtitle"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Registrar Pago" onAction="#pago" styleClass="primary-btn"/>
-                <Region prefWidth="8"/>
-                <Button text="Cerrar Caja" onAction="#cierre" styleClass="secondary-btn"/>
+                <Button onAction="#pago" styleClass="fin-action-primary" text="Registrar Pago">
+                    <graphic>
+                        <ImageView fitWidth="15" fitHeight="15" preserveRatio="true">
+                            <image><Image url="@../../images/icons/gatrix/plus-white.png"/></image>
+                        </ImageView>
+                    </graphic>
+                </Button>
+                <Button fx:id="btnBoleta" onAction="#generarBoleta" text="Generar Boleta / Factura" styleClass="fin-action-outline"/>
+                <Button onAction="#cierre" styleClass="fin-action-outline" text="Cerrar Caja">
+                    <graphic>
+                        <ImageView fitWidth="15" fitHeight="15" preserveRatio="true">
+                            <image><Image url="@../../images/icons/gatrix/calculator-dark.png"/></image>
+                        </ImageView>
+                    </graphic>
+                </Button>
             </HBox>
-            <HBox spacing="9">
-                <Label text="Los filtros avanzados estarán disponibles junto a los reportes." styleClass="page-subtitle"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Filtros" onAction="#filtros" styleClass="secondary-btn"/>
-            </HBox>
-            <GridPane hgap="10">
-                <columnConstraints>
-                    <ColumnConstraints percentWidth="25"/>
-                    <ColumnConstraints percentWidth="25"/>
-                    <ColumnConstraints percentWidth="25"/>
-                    <ColumnConstraints percentWidth="25"/>
-                </columnConstraints>
-                <VBox styleClass="metric-card">
-                    <Label fx:id="mIngresos" text="S/ 0.00" styleClass="metric-value"/>
-                    <Label text="Ingresos" styleClass="metric-label"/>
-                </VBox>
-                <VBox GridPane.columnIndex="1" styleClass="metric-card">
-                    <Label fx:id="mPagos" text="0" styleClass="metric-value"/>
-                    <Label text="Pagos registrados" styleClass="metric-label"/>
-                </VBox>
-                <VBox GridPane.columnIndex="2" styleClass="metric-card">
-                    <Label fx:id="mEgresos" text="S/ 0.00" styleClass="metric-value"/>
-                    <Label text="Egresos" styleClass="metric-label"/>
-                </VBox>
-                <VBox GridPane.columnIndex="3" styleClass="metric-card">
-                    <Label fx:id="mCaja" text="S/ 0.00" styleClass="metric-value"/>
-                    <Label text="Caja actual" styleClass="metric-label"/>
-                </VBox>
-            </GridPane>
-            <VBox styleClass="card" spacing="10" minHeight="380">
-                <Label text="Movimientos recientes" styleClass="section-title"/>
-                <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
-                    <columns>
-                        <TableColumn fx:id="colFecha" text="Fecha" prefWidth="145"/>
-                        <TableColumn fx:id="colConcepto" text="Concepto" prefWidth="210"/>
-                        <TableColumn fx:id="colCliente" text="Cliente" prefWidth="160"/>
-                        <TableColumn fx:id="colMetodo" text="Método" prefWidth="120"/>
-                        <TableColumn fx:id="colMonto" text="Monto" prefWidth="110"/>
-                        <TableColumn fx:id="colEstado" text="Estado" prefWidth="120"/>
-                    </columns>
-                </TableView>
+
+            <!-- Filtros funcionales (sin abrir la ventana de filtros genérica). -->
+            <VBox spacing="8" styleClass="fin-filter-card">
+                <FlowPane alignment="CENTER_LEFT" hgap="10" vgap="9">
+                    <VBox spacing="4">
+                        <Label text="Desde" styleClass="fin-field-label"/>
+                        <DatePicker fx:id="fechaInicio" prefWidth="133" promptText="Fecha inicial" styleClass="fin-field"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Hasta" styleClass="fin-field-label"/>
+                        <DatePicker fx:id="fechaFin" prefWidth="133" promptText="Fecha final" styleClass="fin-field"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Tipo de pago" styleClass="fin-field-label"/>
+                        <ComboBox fx:id="metodoFiltro" prefWidth="149" styleClass="fin-field"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Estado" styleClass="fin-field-label"/>
+                        <ComboBox fx:id="estadoFiltro" prefWidth="134" styleClass="fin-field"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Buscar" styleClass="fin-field-label"/>
+                        <Button onAction="#aplicarFiltros" prefWidth="80" text="Filtrar" styleClass="fin-filter-btn"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Restablecer" styleClass="fin-field-label"/>
+                        <Button onAction="#limpiarFiltros" prefWidth="110" text="Limpiar filtros" styleClass="fin-clear-btn"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Actualizar" styleClass="fin-field-label"/>
+                        <Button onAction="#refrescar" prefWidth="36" text="⟳" styleClass="fin-refresh-btn"/>
+                    </VBox>
+                </FlowPane>
+                <Label fx:id="mensajeFiltro" managed="false" visible="false" styleClass="fin-filter-error"/>
             </VBox>
+
+            <!--Indicadores calculados exclusivamente con pagos reales registrados.-->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <VBox spacing="8" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="fin-metric-card">
+                    <HBox alignment="CENTER_LEFT" spacing="9">
+                        <StackPane styleClass="fin-icon-bg,fin-icon-blue">
+                            <ImageView fitWidth="23" fitHeight="23" preserveRatio="true">
+                                <image><Image url="@../../images/icons/gatrix/money-blue.png"/></image>
+                            </ImageView>
+                        </StackPane>
+                        <VBox spacing="3">
+                            <Label text="Ingresos de hoy" styleClass="fin-metric-label"/>
+                            <Label fx:id="mIngresos" text="S/ 0.00" styleClass="fin-metric-value"/>
+                        </VBox>
+                    </HBox>
+                    <Label text="Pagos confirmados hoy" styleClass="fin-metric-foot"/>
+                </VBox>
+                <VBox spacing="8" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="fin-metric-card">
+                    <HBox alignment="CENTER_LEFT" spacing="9">
+                        <StackPane styleClass="fin-icon-bg,fin-icon-slate">
+                            <ImageView fitWidth="23" fitHeight="23" preserveRatio="true">
+                                <image><Image url="@../../images/icons/gatrix/clipboard-blue.png"/></image>
+                            </ImageView>
+                        </StackPane>
+                        <VBox spacing="3">
+                            <Label text="Pagos registrados" styleClass="fin-metric-label"/>
+                            <Label fx:id="mPagos" text="0" styleClass="fin-metric-value"/>
+                        </VBox>
+                    </HBox>
+                    <Label text="Según filtros aplicados" styleClass="fin-metric-foot"/>
+                </VBox>
+                <VBox spacing="8" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="fin-metric-card">
+                    <HBox alignment="CENTER_LEFT" spacing="9">
+                        <StackPane styleClass="fin-icon-bg,fin-icon-blue">
+                            <ImageView fitWidth="23" fitHeight="23" preserveRatio="true">
+                                <image><Image url="@../../images/icons/gatrix/money-blue.png"/></image>
+                            </ImageView>
+                        </StackPane>
+                        <VBox spacing="3">
+                            <Label text="Ticket promedio" styleClass="fin-metric-label"/>
+                            <Label fx:id="mPromedio" text="S/ 0.00" styleClass="fin-metric-value"/>
+                        </VBox>
+                    </HBox>
+                    <Label text="Por pago confirmado" styleClass="fin-metric-foot"/>
+                </VBox>
+                <VBox spacing="8" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="fin-metric-card">
+                    <HBox alignment="CENTER_LEFT" spacing="9">
+                        <StackPane styleClass="fin-icon-bg,fin-icon-blue">
+                            <ImageView fitWidth="23" fitHeight="23" preserveRatio="true">
+                                <image><Image url="@../../images/icons/gatrix/calculator-dark.png"/></image>
+                            </ImageView>
+                        </StackPane>
+                        <VBox spacing="3">
+                            <Label text="Ingresos filtrados" styleClass="fin-metric-label"/>
+                            <Label fx:id="mCaja" text="S/ 0.00" styleClass="fin-metric-value"/>
+                        </VBox>
+                    </HBox>
+                    <Label text="Pagos confirmados del período" styleClass="fin-metric-foot"/>
+                </VBox>
+            </HBox>
+
+            <!-- Tabla a la izquierda, gráficos y tarjetas a la derecha. -->
+            <FlowPane alignment="TOP_LEFT" styleClass="fin-main-flow" fx:id="finMain" hgap="14" vgap="14">
+                <VBox spacing="11" styleClass="fin-panel,fin-movements-panel" fx:id="panelMovimientos" prefWidth="690">
+                    <HBox alignment="CENTER_LEFT" spacing="7">
+                        <Region styleClass="fin-section-dot"/>
+                        <Label text="Movimientos recientes" styleClass="fin-section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Ver todos →" onAction="#verTodos" styleClass="fin-link-btn"/>
+                    </HBox>
+                    <TableView fx:id="tabla" prefHeight="510" minHeight="320" maxHeight="Infinity" VBox.vgrow="ALWAYS" styleClass="fin-table">
+                        <columns>
+                            <TableColumn fx:id="colFecha" text="Fecha" prefWidth="81" minWidth="55"/>
+                            <TableColumn fx:id="colConcepto" text="Concepto" prefWidth="112" minWidth="65"/>
+                            <TableColumn fx:id="colCliente" text="Cliente" prefWidth="101" minWidth="50"/>
+                            <TableColumn fx:id="colMetodo" text="Método" prefWidth="84" minWidth="48"/>
+                            <TableColumn fx:id="colMonto" text="Monto" prefWidth="95" minWidth="74"/>
+                            <TableColumn fx:id="colEstado" text="Estado" prefWidth="94" minWidth="70"/>
+                        </columns>
+                        <placeholder>
+                            <Label text="No hay movimientos con los filtros actuales" styleClass="fin-table-empty"/>
+                        </placeholder>
+                    </TableView>
+                    <HBox alignment="CENTER_LEFT" spacing="7" styleClass="fin-pagination">
+                        <Label fx:id="lblResultado" text="Mostrando 0 movimientos" styleClass="fin-muted-small"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="btnAnterior" onAction="#anteriorPagina" text="‹" styleClass="fin-page-btn"/>
+                        <Label fx:id="lblPagina" text="Página 1 de 1" styleClass="fin-page-summary"/>
+                        <HBox fx:id="paginasNumeradas" alignment="CENTER" spacing="4"/>
+                        <Button fx:id="btnSiguiente" onAction="#siguientePagina" text="›" styleClass="fin-page-btn"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="11" styleClass="fin-aside" fx:id="panelDerecho" prefWidth="475">
+                    <VBox spacing="5" styleClass="fin-panel,fin-chart-panel">
+                        <HBox alignment="CENTER_LEFT" spacing="6">
+                            <Region styleClass="fin-section-dot"/>
+                            <Label text="Ingresos semanales" styleClass="fin-section-title"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <ComboBox fx:id="semanaFiltro" onAction="#cambiarSemana" prefWidth="112" styleClass="fin-week-select"/>
+                        </HBox>
+                        <Label fx:id="lblPeriodo" text="Ingresos confirmados de la semana" styleClass="fin-muted-small"/>
+                        <BarChart fx:id="graficoIngresos" prefHeight="315" minHeight="260" animated="false" legendVisible="false" categoryGap="9" verticalGridLinesVisible="false" horizontalGridLinesVisible="true" styleClass="fin-chart">
+                            <xAxis><CategoryAxis side="BOTTOM" tickLabelRotation="0"/></xAxis>
+                            <yAxis><NumberAxis side="LEFT" forceZeroInRange="true"/></yAxis>
+                        </BarChart>
+                        <Label fx:id="lblTotalSemana" text="Total de la semana: S/ 0.00" styleClass="fin-chart-total"/>
+                    </VBox>
+                    <TilePane alignment="TOP_LEFT" tileAlignment="TOP_LEFT" fx:id="panelTarjetas" prefColumns="2" hgap="12" vgap="12">
+                        <VBox spacing="10" styleClass="fin-panel,fin-mini-panel" fx:id="tarjetaBalance" minWidth="0" prefWidth="230">
+                            <HBox spacing="5" alignment="CENTER_LEFT">
+                                <Region styleClass="fin-section-dot"/>
+                                <Label text="Resumen de ingresos" styleClass="fin-section-title"/>
+                            </HBox>
+                            <VBox spacing="7">
+                                <Label text="Ingresos confirmados" styleClass="fin-muted-small"/>
+                                <Label fx:id="lblBalanceIngresos" text="S/ 0.00" styleClass="fin-balance-amount"/>
+                                <Region styleClass="fin-mini-divider"/>
+                                <Label text="Variación semanal" styleClass="fin-muted-small"/>
+                                <Label fx:id="lblVariacion" text="Sin comparativo" styleClass="fin-variation" wrapText="true"/>
+                            </VBox>
+                        </VBox>
+                        <VBox spacing="9" styleClass="fin-panel,fin-mini-panel" fx:id="tarjetaUltimos" minWidth="0" prefWidth="230">
+                            <HBox spacing="5" alignment="CENTER_LEFT">
+                                <Region styleClass="fin-section-dot"/>
+                                <Label text="Últimos movimientos" wrapText="true" styleClass="fin-section-title"/>
+                            </HBox>
+                            <VBox fx:id="listaUltimos" spacing="9" minHeight="136"/>
+                            <Button text="Ver movimientos →" onAction="#verMovimientos" styleClass="fin-link-btn" maxWidth="Infinity"/>
+                        </VBox>
+                    </TilePane>
+                </VBox>
+            </FlowPane>
         </VBox>
     </content>
 </ScrollPane>

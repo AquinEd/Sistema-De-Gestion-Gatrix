@@ -5,6 +5,7 @@ import com.gatrix.sistemaGatrix.model.entity.OrdenAtencion;
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.service.AtencionService;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
+import com.gatrix.sistemaGatrix.util.Navigator;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -33,7 +34,6 @@ public class NotificacionesController implements DialogController {
 
     private final ProductoService productoService;
     private final AtencionService atencionService;
-    private final ShellController shellController;
 
     @FXML private Label totalPendientes;
     @FXML private Label totalInventario;
@@ -240,7 +240,7 @@ public class NotificacionesController implements DialogController {
 
     private void abrirModulo(Categoria categoria) {
         stage.close();
-        shellController.showContent(categoria == Categoria.ATENCION
+        Navigator.showModule(categoria == Categoria.ATENCION
                 ? "/views/modulos/atencion.fxml"
                 : "/views/modulos/almacen.fxml");
     }

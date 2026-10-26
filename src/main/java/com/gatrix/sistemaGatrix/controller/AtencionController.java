@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.controller;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
+
 import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
 import com.gatrix.sistemaGatrix.model.entity.OrdenAtencion;
 import com.gatrix.sistemaGatrix.model.service.AtencionService;
@@ -56,6 +58,7 @@ public class AtencionController {
 
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM HH:mm");
 
+    private final AccesoService accesoService;
     private final AtencionService atencionService;
     private final AlertManager alertManager;
     private final ServicioService servicioService;
@@ -465,9 +468,9 @@ public class AtencionController {
         if (orden != null) {
             DialogManager.show("/views/formularios/atencion-form.fxml",
                     c -> {
-                AtencionFormController x = (AtencionFormController) c;
-                x.configure(orden, this::actualizar);
-            });
+                        AtencionFormController x = (AtencionFormController) c;
+                        x.configure(orden, this::actualizar);
+                    });
         }
     }
 
@@ -477,9 +480,9 @@ public class AtencionController {
         if (orden != null) {
             DialogManager.show("/views/finalizar-servicio.fxml",
                     c -> {
-                FinalizarServicioController x = (FinalizarServicioController) c;
-                x.configure(orden, this::actualizar);
-            });
+                        FinalizarServicioController x = (FinalizarServicioController) c;
+                        x.configure(orden, this::actualizar);
+                    });
         }
     }
 
@@ -492,6 +495,7 @@ public class AtencionController {
             return;
         }
         try {
+            accesoService.verificarAccesoModulo("/views/modulos/atencion.fxml");
             atencionService.entregarOrden(seleccionada);
         } catch (IllegalArgumentException e) {
             alertManager.advertencia(owner, "No se puede entregar el vehículo", e.getMessage());

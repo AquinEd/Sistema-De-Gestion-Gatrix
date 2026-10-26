@@ -4,7 +4,9 @@ import com.gatrix.sistemaGatrix.model.entity.Producto;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import java.util.Optional;
 import java.util.List;
 
 public interface ProductoRepository extends JpaRepository<Producto, Integer> {
@@ -27,5 +29,10 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     boolean existeNombreNormalizadoExcluyendo(
             @Param("nombre") String nombre,
             @Param("idExcluir") Integer idExcluir
+    );
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Producto p where p.idProducto = :idProducto")
+    Optional<Producto> findByIdParaMovimiento(
+            @Param("idProducto") Integer idProducto
     );
 }

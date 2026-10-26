@@ -96,6 +96,12 @@ public class PagoService {
         if (orden.getEstado() != EstadoOrden.FINALIZADA) {
             throw new IllegalArgumentException("Solo se puede pagar una orden finalizada.");
         }
+        if (orden.getTotal() == null
+                || orden.getTotal().signum() <= 0) {
+            throw new IllegalArgumentException(
+                    "La orden no tiene un total válido para registrar el pago."
+            );
+        }
         if (pagoRepository.existsByOrdenAtencion_IdOrden(orden.getIdOrden())) {
             throw new IllegalArgumentException("La orden ya tiene un pago registrado.");
         }

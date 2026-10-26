@@ -93,6 +93,21 @@ class EstimacionAtencionFormTest {
     }
 
     @Test
+    void edicionOptaPorAutomaticoYGuardaSumaTrasCambiarServicios() throws Exception {
+        enFx(f -> {
+            OrdenAtencion orden = f.orden(EstadoOrden.EN_PROCESO);
+            f.controller.configure(orden, null);
+            f.manual.setSelected(false);
+            f.servicios.getSelectionModel().select(1);
+            assertEquals(orden.getFechaHoraIngreso().withSecond(0).withNano(0).plusMinutes(90), f.estimada());
+            f.guardar.fire();
+            verify(f.atencion).guardarOrden(eq(orden), anyString(), any(), anyString(), anyString(), anyString(),
+                    anyString(), anyString(), anyString(), anyString(), anyString(), eq(orden.getFechaHoraIngreso()),
+                    any(), any(), argThat(lista -> lista.size() == 2), anyString(), eq(ModoEstimacion.AUTOMATICA));
+        });
+    }
+
+    @Test
     void editarConEstimacionNulaLaConservaSinRecalcular() throws Exception {
         enFx(f -> {
             OrdenAtencion orden = f.orden(EstadoOrden.REGISTRADA);
@@ -177,7 +192,7 @@ class EstimacionAtencionFormTest {
             var completo = Servicio.builder().idServicio(2).nombre("Lavado completo").activo(true)
                     .precioBase(new BigDecimal("35.00")).duracionEstimadaMinutos(60).build();
             when(catalogo.listarServiciosActivos()).thenReturn(List.of(lavado, completo));
-            controller = new AtencionFormController(catalogo, empleados, atencion, factory, alertas, RELOJ);
+            controller = new AtencionFormController(mock(com.gatrix.sistemaGatrix.security.AccesoService.class), catalogo, empleados, atencion, factory, alertas, RELOJ);
             var loader = new FXMLLoader(getClass().getResource("/views/formularios/atencion-form.fxml"));
             loader.setControllerFactory(tipo -> controller);
             Parent root = loader.load();
