@@ -28,7 +28,7 @@ public class ComprobanteService {
     public record DatosComprobante(Integer idPago, Integer idOrden, String numeroOperacion,
                                   String referenciaBancaria, String serieNumero,
                                   TipoComprobante tipo, java.time.LocalDateTime fecha,
-                                  String cliente, String documentoCliente, String metodo,
+                                  String cliente, String documentoCliente, String vehiculo, String placa, String metodo,
                                   List<ServicioLinea> servicios, BigDecimal subtotal,
                                   BigDecimal igv, BigDecimal total, boolean emitido) {}
 
@@ -79,6 +79,19 @@ public class ComprobanteService {
             throw new IllegalArgumentException("El pago no está confirmado o tiene datos incompletos.");
         }
         Cliente cliente = pago.getOrdenAtencion().getCliente();
+        Vehiculo vehiculo = pago.getOrdenAtencion().getVehiculo();
+        if (vehiculo == null || vehiculo.getPlaca() == null || vehiculo.getPlaca().isBlank()) {
+            throw new IllegalArgumentException("La orden no tiene un vehículo con placa registrada.");
+        }
+        // Recuperar la descripción desde la orden pagada, nunca del formulario actual.
+        String descripcionVehiculo = java.util.stream.Stream.of(
+                        vehiculo.getMarca(), vehiculo.getModelo())
+                .filter(texto -> texto != null && !texto.isBlank())
+                .map(String::trim)
+                .collect(java.util.stream.Collectors.joining(" "));
+        if (descripcionVehiculo.isBlank()) {
+            descripcionVehiculo = "Sin descripción";
+        }
         if (tipo == TipoComprobante.FACTURA && cliente.getTipoDocumento() != TipoDocumento.RUC) {
             throw new IllegalArgumentException("Para emitir una factura el cliente debe tener RUC.");
         }
@@ -115,6 +128,7 @@ public class ComprobanteService {
                 serieNumero, tipo,
                 comprobante == null ? pago.getFechaHora() : comprobante.getFechaEmision(),
                 cliente.getNombreRazon(), cliente.getTipoDocumento() + ": " + cliente.getNroDocumento(),
+                descripcionVehiculo, vehiculo.getPlaca().trim(),
                 pago.getMetodoPago().getNombre(), servicios, subtotal, igv, importe,
                 comprobante != null);
     }

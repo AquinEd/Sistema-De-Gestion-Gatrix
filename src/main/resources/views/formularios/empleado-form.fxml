@@ -30,10 +30,10 @@
                         <TextField fx:id="nombres" GridPane.rowIndex="3" promptText="Nombres del empleado"/>
                         <TextField fx:id="apellidos" GridPane.columnIndex="1" GridPane.rowIndex="3" promptText="Apellidos"/>
                     </GridPane>
-                    <CheckBox fx:id="activo" text="Empleado activo" selected="true"/>
+                    <CheckBox fx:id="activo" text="Empleado activo" selected="true" styleClass="form-label,emp-form-check"/>
                     <Separator/>
                     <Label text="Cuenta de acceso" styleClass="emp-form-section"/>
-                    <CheckBox fx:id="asociarCuenta" text="Asignar cuenta para iniciar sesión en Gatrix"/>
+                    <CheckBox fx:id="asociarCuenta" text="Asignar cuenta para iniciar sesión en Gatrix" styleClass="form-label,emp-form-check"/>
                     <GridPane hgap="12" vgap="8">
                         <columnConstraints>
                             <ColumnConstraints percentWidth="50"/>
@@ -44,7 +44,7 @@
                         <TextField fx:id="nombreUsuario" GridPane.rowIndex="1" promptText="usuario"/>
                         <PasswordField fx:id="clave" GridPane.columnIndex="1" GridPane.rowIndex="1" promptText="Mínimo 8 caracteres"/>
                     </GridPane>
-                    <CheckBox fx:id="cuentaActiva" text="Cuenta de acceso habilitada" selected="true"/>
+                    <CheckBox fx:id="cuentaActiva" text="Cuenta de acceso habilitada" selected="true" styleClass="form-label,emp-form-check"/>
                     <Label fx:id="ayudaCuenta" text="" wrapText="true" styleClass="emp-small-muted"/>
                     <Label fx:id="error" wrapText="true" styleClass="error-text"/>
                 </VBox>

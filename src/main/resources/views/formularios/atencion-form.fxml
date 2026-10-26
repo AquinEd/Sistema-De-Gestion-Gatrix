@@ -53,7 +53,7 @@
                     <Label styleClass="form-label" text="Operario *" GridPane.rowIndex="12" />
                     <Label styleClass="form-label" text="Fecha y Hora de Ingreso *" GridPane.columnIndex="1" GridPane.rowIndex="12" />
                     <ComboBox fx:id="operario" maxWidth="Infinity" GridPane.rowIndex="13" />
-                    <TextField fx:id="hora" editable="false" promptText="dd/MM/yyyy HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="13" />
+                    <TextField fx:id="hora" editable="true" promptText="dd/MM/yyyy HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="13" />
 
                     <Label styleClass="form-label" text="Fecha de entrega *" GridPane.rowIndex="14" />
                     <Label styleClass="form-label" text="Hora de entrega *" GridPane.columnIndex="1" GridPane.rowIndex="14" />

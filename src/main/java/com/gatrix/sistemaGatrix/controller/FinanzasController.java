@@ -111,6 +111,8 @@ public class FinanzasController {
     public void initialize() {
         configurarTabla();
         configurarGrafico();
+        // Etiqueta estable de la paginación que puede recibir el foco.
+        lblPagina.setFocusTraversable(true);
         finScroll.viewportBoundsProperty().addListener((observado, anterior, actual) ->
                 ajustarDiseno(actual.getWidth()));
         // La tabla crece hasta alcanzar la altura del gráfico y las tarjetas.
@@ -426,40 +428,85 @@ public class FinanzasController {
         btnSiguiente.setDisable(paginaActual >= paginas - 1);
     }
 
+    /**
+     * Conserva los botones de paginación que ya existen. Reconstruirlos en
+     * cada clic hacía perder el foco del botón seleccionado y podía provocar
+     * que el ScrollPane desplazara la vista hacia el gráfico.
+     */
     private void actualizarNumerosPagina(int paginas) {
-        paginasNumeradas.getChildren().clear();
         int inicio = Math.max(0, Math.min(paginaActual - 2, paginas - 5));
         int fin = Math.min(paginas, inicio + 5);
+        int cantidadVisible = fin - inicio;
 
-        for (int indice = inicio; indice < fin; indice++) {
-            int destino = indice;
-            Button boton = new Button(String.valueOf(indice + 1));
-            boton.getStyleClass().add(indice == paginaActual
-                    ? "fin-page-number-active" : "fin-page-number");
-            boton.setDisable(indice == paginaActual);
-            boton.setOnAction(evento -> {
-                paginaActual = destino;
-                actualizarPagina();
-                tabla.scrollTo(0);
-            });
-            paginasNumeradas.getChildren().add(boton);
+        while (paginasNumeradas.getChildren().size() < cantidadVisible) {
+            paginasNumeradas.getChildren().add(new Button());
         }
+        while (paginasNumeradas.getChildren().size() > cantidadVisible) {
+            paginasNumeradas.getChildren().remove(paginasNumeradas.getChildren().size() - 1);
+        }
+
+        for (int i = 0; i < cantidadVisible; i++) {
+            int destino = inicio + i;
+            Button boton = (Button) paginasNumeradas.getChildren().get(i);
+            boton.setText(String.valueOf(destino + 1));
+            boton.getStyleClass().removeAll("fin-page-number-active", "fin-page-number");
+            boton.getStyleClass().add(destino == paginaActual
+                    ? "fin-page-number-active" : "fin-page-number");
+            boton.setDisable(destino == paginaActual);
+            boton.setOnAction(evento -> navegarPagina(destino));
+        }
+    }
+
+    /**
+     * La paginación solo cambia las filas de la tabla: no debe desplazar
+     * el ScrollPane externo ni alterar la posición del gráfico.
+     */
+    private void navegarPagina(int destino) {
+        int paginas = Math.max(1,
+                (pagosFiltrados.size() + TAMANO_PAGINA - 1) / TAMANO_PAGINA);
+        if (destino < 0 || destino >= paginas || destino == paginaActual) {
+            return;
+        }
+
+        double altoDesplazableAnterior = Math.max(0,
+                finPage.getLayoutBounds().getHeight()
+                        - finScroll.getViewportBounds().getHeight());
+        double desplazamientoEnPixeles = finScroll.getVvalue() * altoDesplazableAnterior;
+
+        // El botón pulsado puede deshabilitarse al llegar a la nueva página.
+        // Mantener el foco en esta etiqueta, ubicada en la misma paginación,
+        // evita que JavaFX lo traslade a otro control más abajo.
+        lblPagina.requestFocus();
+
+        paginaActual = destino;
+        actualizarPagina();
+        tabla.getSelectionModel().clearSelection();
+        tabla.scrollTo(0); // Solo el scroll INTERNO de la tabla.
+
+        // Restaurar tras la actualización visual y el cálculo del layout.
+        Platform.runLater(() -> {
+            if (finScroll.getScene() == null) {
+                return;
+            }
+            double altoDesplazableActual = Math.max(0,
+                    finPage.getLayoutBounds().getHeight()
+                            - finScroll.getViewportBounds().getHeight());
+            if (altoDesplazableActual > 0) {
+                finScroll.setVvalue(Math.max(finScroll.getVmin(),
+                        Math.min(finScroll.getVmax(),
+                                desplazamientoEnPixeles / altoDesplazableActual)));
+            }
+        });
     }
 
     @FXML
     private void anteriorPagina() {
-        if (paginaActual > 0) {
-            paginaActual--;
-            actualizarPagina();
-        }
+        navegarPagina(paginaActual - 1);
     }
 
     @FXML
     private void siguientePagina() {
-        if ((paginaActual + 1) * TAMANO_PAGINA < pagosFiltrados.size()) {
-            paginaActual++;
-            actualizarPagina();
-        }
+        navegarPagina(paginaActual + 1);
     }
 
     private void actualizarResumen() {

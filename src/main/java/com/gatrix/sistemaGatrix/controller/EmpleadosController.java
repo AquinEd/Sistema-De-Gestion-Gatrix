@@ -4,6 +4,7 @@ import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService.AtencionVista;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService.EmpleadoVista;
 import com.gatrix.sistemaGatrix.util.DialogManager;
+import com.gatrix.sistemaGatrix.util.AlertManager;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -23,6 +24,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 
@@ -35,6 +38,7 @@ public class EmpleadosController {
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm", new Locale("es", "PE"));
 
     private final EmpleadoGestionService empleadoGestionService;
+    private final AlertManager alertManager;
 
     @FXML private TextField buscar;
     @FXML private ComboBox<String> filtroEstado;
@@ -52,6 +56,12 @@ public class EmpleadosController {
     private List<EmpleadoVista> filtrados = List.of();
     private int pagina = 0;
 
+    // Cada consulta de atenciones se reutiliza hasta que se refresquen los datos.
+    private final Map<Integer, List<AtencionVista>> cacheAtenciones = new HashMap<>();
+
+    // Evita que TableView haga consultas JPA al reconstruirse por búsqueda o paginación.
+    private boolean actualizandoTabla = false;
+
     @FXML
     public void initialize() {
         filtroEstado.getItems().setAll("Todos", "Activos", "Inactivos", "Con usuario", "Sin usuario");
@@ -66,7 +76,11 @@ public class EmpleadosController {
 
         crearCeldas();
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tabla.getSelectionModel().selectedItemProperty().addListener((o, anterior, actual) -> mostrarDetalle(actual));
+        tabla.getSelectionModel().selectedItemProperty().addListener((o, anterior, actual) -> {
+            if (!actualizandoTabla) {
+                mostrarDetalle(actual, true);
+            }
+        });
         buscar.textProperty().addListener((o, anterior, actual) -> aplicarFiltros());
         filtroEstado.valueProperty().addListener((o, anterior, actual) -> aplicarFiltros());
 
@@ -156,26 +170,36 @@ public class EmpleadosController {
     }
 
     public void actualizar() {
-        Integer seleccionado = tabla.getSelectionModel().getSelectedItem() == null ? null
-                : tabla.getSelectionModel().getSelectedItem().idEmpleado();
+        Integer idSeleccionado = tabla.getSelectionModel().getSelectedItem() == null
+                ? null : tabla.getSelectionModel().getSelectedItem().idEmpleado();
+
+        // Único refresco de la lista desde PostgreSQL, al abrir/guardar/cambiar estado.
         todos = empleadoGestionService.listarEmpleados();
+        cacheAtenciones.clear();
+
         mTotal.setText(String.valueOf(todos.size()));
         mActivos.setText(String.valueOf(todos.stream().filter(EmpleadoVista::activo).count()));
         mConCuenta.setText(String.valueOf(todos.stream().filter(EmpleadoVista::tieneCuenta).count()));
         mSinCuenta.setText(String.valueOf(todos.stream().filter(e -> !e.tieneCuenta()).count()));
+
         aplicarFiltros();
-        if (seleccionado != null) {
-            filtrados.stream().filter(e -> seleccionado.equals(e.idEmpleado())).findFirst()
-                    .ifPresent(e -> {
-                        int pos = filtrados.indexOf(e);
-                        pagina = pos / TAMANO_PAGINA;
-                        mostrarPagina();
-                        tabla.getSelectionModel().select(e);
-                    });
+
+        // Recupera la selección tras guardar sin consultar PostgreSQL por cada fila.
+        if (idSeleccionado != null) {
+            for (int i = 0; i < filtrados.size(); i++) {
+                if (idSeleccionado.equals(filtrados.get(i).idEmpleado())) {
+                    pagina = i / TAMANO_PAGINA;
+                    mostrarPagina();
+                    seleccionarSinConsulta(filtrados.get(i));
+                    break;
+                }
+            }
         }
         if (tabla.getSelectionModel().getSelectedItem() == null && !tabla.getItems().isEmpty()) {
-            tabla.getSelectionModel().selectFirst();
+            seleccionarSinConsulta(tabla.getItems().get(0));
         }
+        // Se consulta una vez para la ficha activa, no durante el filtrado.
+        mostrarDetalle(tabla.getSelectionModel().getSelectedItem(), true);
     }
 
     private void aplicarFiltros() {
@@ -205,16 +229,40 @@ public class EmpleadosController {
         pagina = Math.min(Math.max(0, pagina), paginas - 1);
         int desde = pagina * TAMANO_PAGINA;
         int hasta = Math.min(filtrados.size(), desde + TAMANO_PAGINA);
-        tabla.setItems(FXCollections.observableArrayList(filtrados.subList(desde, hasta)));
+
+        Integer idSeleccionado = tabla.getSelectionModel().getSelectedItem() == null
+                ? null : tabla.getSelectionModel().getSelectedItem().idEmpleado();
+        List<EmpleadoVista> itemsPagina = filtrados.subList(desde, hasta);
+
+        actualizandoTabla = true;
+        try {
+            tabla.setItems(FXCollections.observableArrayList(itemsPagina));
+            if (idSeleccionado != null) {
+                itemsPagina.stream()
+                        .filter(e -> idSeleccionado.equals(e.idEmpleado()))
+                        .findFirst()
+                        .ifPresent(e -> tabla.getSelectionModel().select(e));
+            }
+        } finally {
+            actualizandoTabla = false;
+        }
+
         lblPagina.setText((pagina + 1) + " / " + paginas);
         lblRango.setText(filtrados.isEmpty() ? "Sin empleados" :
                 "Mostrando " + (desde + 1) + "–" + hasta + " de " + filtrados.size() + " empleados");
         btnAnterior.setDisable(pagina == 0);
         btnSiguiente.setDisable(pagina >= paginas - 1);
-        if (tabla.getSelectionModel().getSelectedItem() == null && !tabla.getItems().isEmpty()) {
-            tabla.getSelectionModel().selectFirst();
-        } else if (tabla.getItems().isEmpty()) {
-            mostrarDetalle(null);
+
+        // Solo presenta los datos ya cargados; no llama al repositorio.
+        mostrarDetalle(tabla.getSelectionModel().getSelectedItem(), false);
+    }
+
+    private void seleccionarSinConsulta(EmpleadoVista empleado) {
+        actualizandoTabla = true;
+        try {
+            tabla.getSelectionModel().select(empleado);
+        } finally {
+            actualizandoTabla = false;
         }
     }
 
@@ -230,10 +278,6 @@ public class EmpleadosController {
             pagina++;
             mostrarPagina();
         }
-    }
-
-    @FXML private void filtrar() {
-        aplicarFiltros();
     }
 
     @FXML private void limpiar() {
@@ -260,13 +304,14 @@ public class EmpleadosController {
     }
 
     private void cambiarEstado(EmpleadoVista empleado) {
-        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmacion.setTitle("Cambiar estado");
-        confirmacion.setHeaderText((empleado.activo() ? "Desactivar" : "Activar") + " a " + empleado.nombreCompleto());
-        confirmacion.setContentText(empleado.activo()
+        String titulo = (empleado.activo() ? "Desactivar" : "Activar") + " empleado";
+        String mensaje = (empleado.activo() ? "Desactivar" : "Activar") + " a "
+                + empleado.nombreCompleto() + "?\n\n"
+                + (empleado.activo()
                 ? "Al desactivar a este empleado también se bloqueará su cuenta de acceso, si la tiene."
                 : "El empleado se activará. Una cuenta deshabilitada debe habilitarse por separado.");
-        if (confirmacion.showAndWait().filter(ButtonType.OK::equals).isEmpty()) {
+
+        if (!alertManager.confirmar(tabla.getScene().getWindow(), titulo, mensaje)) {
             return;
         }
         try {
@@ -277,7 +322,7 @@ public class EmpleadosController {
         }
     }
 
-    private void mostrarDetalle(EmpleadoVista empleado) {
+    private void mostrarDetalle(EmpleadoVista empleado, boolean permitirConsulta) {
         boolean vacio = empleado == null;
         btnEditarSeleccionado.setDisable(vacio);
         detalleNombre.setText(vacio ? "Selecciona un empleado" : empleado.nombreCompleto());
@@ -295,7 +340,16 @@ public class EmpleadosController {
             listaAtenciones.getChildren().add(etiquetaInfo("Selecciona un empleado para ver sus atenciones."));
             return;
         }
-        List<AtencionVista> atenciones = empleadoGestionService.ultimasAtenciones(empleado.idEmpleado());
+        List<AtencionVista> atenciones = cacheAtenciones.get(empleado.idEmpleado());
+        if (atenciones == null && permitirConsulta) {
+            atenciones = empleadoGestionService.ultimasAtenciones(empleado.idEmpleado());
+            cacheAtenciones.put(empleado.idEmpleado(), atenciones);
+        }
+        if (atenciones == null) {
+            listaAtenciones.getChildren().add(etiquetaInfo(
+                    "Selecciona este empleado para consultar sus atenciones."));
+            return;
+        }
         if (atenciones.isEmpty()) {
             listaAtenciones.getChildren().add(etiquetaInfo("No hay atenciones registradas."));
             return;
@@ -368,10 +422,6 @@ public class EmpleadosController {
     }
 
     private void mostrarAlerta(String titulo, String mensaje) {
-        Alert alerta = new Alert(Alert.AlertType.ERROR);
-        alerta.setTitle(titulo);
-        alerta.setHeaderText(titulo);
-        alerta.setContentText(mensaje);
-        alerta.showAndWait();
+        alertManager.error(tabla.getScene().getWindow(), titulo, mensaje);
     }
 }

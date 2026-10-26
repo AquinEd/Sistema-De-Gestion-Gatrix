@@ -31,21 +31,26 @@
                         <Label fx:id="nombreCliente" GridPane.columnIndex="1" GridPane.rowIndex="2" wrapText="true" styleClass="fin-receipt-val"/>
                         <Label text="Documento" GridPane.rowIndex="3" styleClass="fin-receipt-key"/>
                         <Label fx:id="documentoCliente" GridPane.columnIndex="1" GridPane.rowIndex="3" styleClass="fin-receipt-val"/>
-                        <Label text="Orden" GridPane.rowIndex="4" styleClass="fin-receipt-key"/>
-                        <Label fx:id="numeroOrden" GridPane.columnIndex="1" GridPane.rowIndex="4" styleClass="fin-receipt-val"/>
-                        <Label text="Método" GridPane.rowIndex="5" styleClass="fin-receipt-key"/>
-                        <Label fx:id="metodoPago" GridPane.columnIndex="1" GridPane.rowIndex="5" styleClass="fin-receipt-val"/>
-                        <Label text="N.º de operación interna" GridPane.rowIndex="6" styleClass="fin-receipt-key"/>
-                        <Label fx:id="numeroOperacion" GridPane.columnIndex="1" GridPane.rowIndex="6" styleClass="fin-receipt-val"/>
-                        <Label text="Referencia del medio de pago" GridPane.rowIndex="7" styleClass="fin-receipt-key"/>
-                        <Label fx:id="referenciaExterna" GridPane.columnIndex="1" GridPane.rowIndex="7" styleClass="fin-receipt-val"/>
+                        <Label text="Vehículo" GridPane.rowIndex="4" styleClass="fin-receipt-key"/>
+                        <Label fx:id="nombreVehiculo" GridPane.columnIndex="1" GridPane.rowIndex="4" wrapText="true" styleClass="fin-receipt-val"/>
+                        <Label text="Placa" GridPane.rowIndex="5" styleClass="fin-receipt-key"/>
+                        <Label fx:id="placaVehiculo" GridPane.columnIndex="1" GridPane.rowIndex="5" styleClass="fin-receipt-val"/>
+                        <Label text="Orden" GridPane.rowIndex="6" styleClass="fin-receipt-key"/>
+                        <Label fx:id="numeroOrden" GridPane.columnIndex="1" GridPane.rowIndex="6" styleClass="fin-receipt-val"/>
+                        <Label text="Método" GridPane.rowIndex="7" styleClass="fin-receipt-key"/>
+                        <Label fx:id="metodoPago" GridPane.columnIndex="1" GridPane.rowIndex="7" styleClass="fin-receipt-val"/>
+                        <Label text="N.º de operación interna" GridPane.rowIndex="8" styleClass="fin-receipt-key"/>
+                        <Label fx:id="numeroOperacion" GridPane.columnIndex="1" GridPane.rowIndex="8" styleClass="fin-receipt-val"/>
+                        <Label text="Referencia del medio de pago" GridPane.rowIndex="9" styleClass="fin-receipt-key"/>
+                        <Label fx:id="referenciaExterna" GridPane.columnIndex="1" GridPane.rowIndex="9" styleClass="fin-receipt-val"/>
                     </GridPane>
                     <Separator/>
                     <Label text="Servicios" styleClass="fin-receipt-title"/>
+                    <Label text="Precios de servicios con IGV incluido (18 %)." styleClass="fin-receipt-caption" wrapText="true"/>
                     <Label fx:id="servicios" wrapText="true" maxWidth="500" styleClass="fin-receipt-val"/>
                     <Separator/>
                     <GridPane hgap="15" vgap="9">
-                        <Label text="Subtotal (valor de venta)" styleClass="fin-receipt-key"/>
+                        <Label text="Valor de venta (sin IGV)" styleClass="fin-receipt-key"/>
                         <Label fx:id="subtotal" GridPane.columnIndex="1" styleClass="fin-receipt-val"/>
                         <Label text="IGV (18% incluido)" GridPane.rowIndex="1" styleClass="fin-receipt-key"/>
                         <Label fx:id="igv" GridPane.columnIndex="1" GridPane.rowIndex="1" styleClass="fin-receipt-val"/>

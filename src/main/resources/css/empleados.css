@@ -275,3 +275,31 @@
 .emp-client-state { -fx-text-fill: #2679c6; -fx-font-size: 9px; }
 .emp-full-button { -fx-alignment: CENTER; }
 .emp-form-section { -fx-text-fill: #213a5b; -fx-font-size: 15px; -fx-font-weight: bold; }
+
+/* Checkbox del formulario Empleados: texto legible y casilla contrastada. */
+.emp-form-check {
+    -fx-text-fill: #24374e;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-padding: 5 0 5 0;
+    -fx-cursor: hand;
+}
+.emp-form-check .box {
+    -fx-background-color: white;
+    -fx-border-color: #91a4bb;
+    -fx-border-width: 1.4px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-pref-width: 18px;
+    -fx-pref-height: 18px;
+}
+.emp-form-check:selected .box {
+    -fx-background-color: #1676e8;
+    -fx-border-color: #1676e8;
+}
+.emp-form-check:selected .mark {
+    -fx-background-color: white;
+}
+.emp-form-check:disabled {
+    -fx-opacity: 0.65;
+}

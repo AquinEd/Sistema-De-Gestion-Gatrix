@@ -31,8 +31,10 @@ public class ComprobanteWordExporter {
             escribir(documento, "Orden: #" + d.idOrden(), false);
             escribir(documento, "Cliente: " + d.cliente(), false);
             escribir(documento, "Documento: " + d.documentoCliente(), false);
+            escribir(documento, "Vehículo: " + d.vehiculo(), false);
+            escribir(documento, "Placa: " + d.placa(), false);
             escribir(documento, "Método de pago: " + d.metodo(), false);
-            escribir(documento, "Servicios", true);
+            escribir(documento, "Servicios (precios con IGV incluido)", true);
             XWPFTable tabla = documento.createTable();
             tabla.getRow(0).getCell(0).setText("Servicio");
             tabla.getRow(0).addNewTableCell().setText("Cantidad");
@@ -48,7 +50,7 @@ public class ComprobanteWordExporter {
                 fila.getCell(2).setText(moneda(servicio.precioUnitario()));
                 fila.getCell(3).setText(moneda(servicio.total()));
             }
-            escribir(documento, "Subtotal (valor de venta): " + moneda(d.subtotal()), false);
+            escribir(documento, "Valor de venta (sin IGV): " + moneda(d.subtotal()), false);
             escribir(documento, "IGV (18% incluido): " + moneda(d.igv()), false);
             escribir(documento, "TOTAL PAGADO: " + moneda(d.total()), true);
             escribir(documento, "Documento de control interno. No incluye firma digital, CDR ni envío a SUNAT.", false);

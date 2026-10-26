@@ -225,7 +225,7 @@ public class AtencionFormController implements DialogController {
             modelo.setText(valor(editando.getVehiculo().getModelo()));
             color.setText(valor(editando.getVehiculo().getColor()));
             tipoVehiculo.setText(valor(editando.getVehiculo().getTipoVehiculo()));
-            operario.setValue(editando.getOperario());
+            seleccionarOperarioHistorico(editando.getOperario());
             hora.setText(editando.getFechaHoraIngreso().format(ValidationUtils.FECHA_HORA_FORMATTER));
             cargarFechaHoraEntrega(editando.getFechaHoraEntregaEstimada());
             observaciones.setText(valor(editando.getObservaciones()));
@@ -234,6 +234,31 @@ public class AtencionFormController implements DialogController {
             hora.setText(LocalDateTime.now().plusMinutes(10).format(ValidationUtils.FECHA_HORA_FORMATTER));
             cargarFechaHoraEntrega(null);
         }
+    }
+
+    /**
+     * Conserva en la lista al operario originalmente asignado a la orden,
+     * aunque ahora tenga otro cargo o haya sido desactivado.
+     * Los operarios disponibles para asignaciones nuevas siguen viniendo
+     * de listarOperariosActivos().
+     */
+    private void seleccionarOperarioHistorico(Empleado asignado) {
+        if (asignado == null || asignado.getIdEmpleado() == null) {
+            operario.getSelectionModel().clearSelection();
+            return;
+        }
+
+        Empleado encontrado = operario.getItems().stream()
+                .filter(e -> Objects.equals(e.getIdEmpleado(), asignado.getIdEmpleado()))
+                .findFirst()
+                .orElse(null);
+
+        if (encontrado == null) {
+            operario.getItems().add(0, asignado);
+            encontrado = asignado;
+        }
+
+        operario.getSelectionModel().select(encontrado);
     }
 
     private void cargarFechaHoraEntrega(LocalDateTime entregaEstimada) {
@@ -348,7 +373,14 @@ public class AtencionFormController implements DialogController {
     }
 
     private String nombreEmpleado(Empleado empleado) {
-        return empleado.getNombres() + " " + empleado.getApellidos();
+        String nombre = empleado.getNombres() + " " + empleado.getApellidos();
+        if (editando != null && editando.getOperario() != null
+                && Objects.equals(empleado.getIdEmpleado(), editando.getOperario().getIdEmpleado())
+                && (empleado.getCargo() != Cargo.OPERARIO
+                || !Boolean.TRUE.equals(empleado.getActivo()))) {
+            return nombre + " (asignado originalmente)";
+        }
+        return nombre;
     }
 
     private String valor(String texto) {

@@ -37,7 +37,8 @@ public class BoletaInternaController implements DialogController {
     @FXML private ComboBox<TipoComprobante> tipoComprobante;
     @FXML private ScrollPane contenidoComprobante;
     @FXML private Label numeroComprobante, fechaPago, nombreCliente, documentoCliente;
-    @FXML private Label numeroOrden, metodoPago, numeroOperacion, referenciaExterna;
+    @FXML private Label numeroOrden, nombreVehiculo, placaVehiculo;
+    @FXML private Label metodoPago, numeroOperacion, referenciaExterna;
     @FXML private Label servicios, subtotal, igv, importe, mensajeImpresion;
 
     private Stage dialogStage;
@@ -80,6 +81,8 @@ public class BoletaInternaController implements DialogController {
         nombreCliente.setText(d.cliente());
         documentoCliente.setText(d.documentoCliente());
         numeroOrden.setText("Orden #" + d.idOrden());
+        nombreVehiculo.setText(d.vehiculo());
+        placaVehiculo.setText(d.placa());
         metodoPago.setText(d.metodo());
         numeroOperacion.setText(d.numeroOperacion());
         referenciaExterna.setText(d.referenciaBancaria());

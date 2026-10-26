@@ -239,10 +239,19 @@ public class AtencionService {
                         "El operario ya no existe."
                 ));
 
-        if (operarioGestionado.getCargo() != Cargo.OPERARIO
-                || !Boolean.TRUE.equals(
-                operarioGestionado.getActivo()
-        )) {
+        // Una orden en edición conserva a su operario histórico aunque su cargo
+        // haya cambiado o el empleado esté inactivo. Solo se exige cargo
+        // OPERARIO y estado activo al asignar un empleado diferente o nuevo.
+        boolean conservaOperarioHistorico = orden.getIdOrden() != null
+                && orden.getOperario() != null
+                && java.util.Objects.equals(
+                        orden.getOperario().getIdEmpleado(),
+                        operarioGestionado.getIdEmpleado()
+                );
+
+        if (!conservaOperarioHistorico
+                && (operarioGestionado.getCargo() != Cargo.OPERARIO
+                || !Boolean.TRUE.equals(operarioGestionado.getActivo()))) {
             throw new IllegalArgumentException(
                     "Selecciona un operario activo."
             );

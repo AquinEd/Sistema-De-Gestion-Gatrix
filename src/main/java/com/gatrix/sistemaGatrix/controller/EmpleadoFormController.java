@@ -3,19 +3,33 @@ package com.gatrix.sistemaGatrix.controller;
 import com.gatrix.sistemaGatrix.model.entity.Cargo;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService.EmpleadoVista;
+import com.gatrix.sistemaGatrix.util.AlertManager;
+import com.gatrix.sistemaGatrix.util.FormValidationSession;
+import com.gatrix.sistemaGatrix.util.FormValidationSessionFactory;
+import com.gatrix.sistemaGatrix.util.FormValidator;
+import com.gatrix.sistemaGatrix.util.ValidationUtils;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-import org.springframework.context.annotation.Scope;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
 public class EmpleadoFormController implements DialogController {
 
     private final EmpleadoGestionService empleadoGestionService;
+    private final FormValidationSessionFactory validationFactory;
+    private final AlertManager alertManager;
 
     @FXML private Label titulo, error, ayudaCuenta;
     @FXML private TextField dni, nombres, apellidos, nombreUsuario;
@@ -23,28 +37,80 @@ public class EmpleadoFormController implements DialogController {
     @FXML private ComboBox<Cargo> cargo;
     @FXML private CheckBox activo, asociarCuenta, cuentaActiva;
 
+    private FormValidationSession validation;
     private Stage stage;
     private EmpleadoVista editando;
     private Runnable despuesGuardar;
 
-    @FXML public void initialize() {
+    @FXML
+    public void initialize() {
+        validation = validationFactory.create();
+
         cargo.getItems().setAll(Cargo.values());
         cargo.setCellFactory(c -> new ListCell<>() {
-            @Override protected void updateItem(Cargo item, boolean empty) {
+            @Override
+            protected void updateItem(Cargo item, boolean empty) {
                 super.updateItem(item, empty);
                 setText(empty || item == null ? "" : nombreCargo(item));
             }
         });
         cargo.setButtonCell(new ListCell<>() {
-            @Override protected void updateItem(Cargo item, boolean empty) {
+            @Override
+            protected void updateItem(Cargo item, boolean empty) {
                 super.updateItem(item, empty);
                 setText(empty || item == null ? "" : nombreCargo(item));
             }
         });
+
         activo.setSelected(true);
         cuentaActiva.setSelected(true);
         asociarCuenta.selectedProperty().addListener((o, antes, ahora) -> actualizarCuenta());
+
+        configurarValidacion();
         actualizarCuenta();
+    }
+
+    private void configurarValidacion() {
+        // Todas estas comprobaciones son locales: no llaman repositorios ni servicios.
+        validation.validateOnBlur(dni, "DNI",
+                campo -> ValidationUtils.isValidDni(campo.getText().trim()),
+                "Ingresa exactamente 8 dígitos.");
+        validation.validateOnBlur(nombres, "Nombres",
+                campo -> ValidationUtils.notEmpty(campo.getText())
+                        && campo.getText().trim().length() <= 80,
+                "Ingresa nombres de hasta 80 caracteres.");
+        validation.validateOnBlur(apellidos, "Apellidos",
+                campo -> ValidationUtils.notEmpty(campo.getText())
+                        && campo.getText().trim().length() <= 80,
+                "Ingresa apellidos de hasta 80 caracteres.");
+        validation.validateOnSubmit(cargo, "Cargo", FormValidator.selected(),
+                "Selecciona el cargo del empleado.");
+
+        validation.validateOnSubmit(nombreUsuario, "Nombre de usuario",
+                campo -> !asociarCuenta.isSelected() || (
+                        campo.getText().trim().length() >= 4
+                                && campo.getText().trim().length() <= 30
+                                && campo.getText().trim().matches("[A-Za-z0-9._-]+")),
+                "Debe tener entre 4 y 30 caracteres y solo letras, números, punto, guion o guion bajo.");
+
+        validation.validateOnSubmit(clave, "Contraseña",
+                campo -> {
+                    if (!asociarCuenta.isSelected()) {
+                        return true;
+                    }
+                    String texto = campo.getText() == null ? "" : campo.getText();
+                    boolean cuentaNueva = editando == null || !editando.tieneCuenta();
+                    // Conserva la política acordada: los espacios cuentan como caracteres.
+                    // Campo vacío en una cuenta existente = conservar la contraseña anterior.
+                    return cuentaNueva ? texto.length() >= 8
+                            : texto.isEmpty() || texto.length() >= 8;
+                },
+                "Una cuenta nueva necesita 8 caracteres; en edición deja el campo vacío para conservar la clave.");
+
+        validation.neutralWhenValid(nombreUsuario, () -> !asociarCuenta.isSelected());
+        validation.neutralWhenValid(clave,
+                () -> !asociarCuenta.isSelected() ||
+                        (editando != null && editando.tieneCuenta() && clave.getText().isEmpty()));
     }
 
     public void configure(EmpleadoVista empleado, Runnable alGuardar) {
@@ -63,6 +129,7 @@ public class EmpleadoFormController implements DialogController {
             cuentaActiva.setSelected(empleado.usuarioActivo());
         }
         actualizarCuenta();
+        validation.clearStyles();
     }
 
     private void actualizarCuenta() {
@@ -73,32 +140,26 @@ public class EmpleadoFormController implements DialogController {
         ayudaCuenta.setText(editando != null && editando.tieneCuenta()
                 ? "Deja la contraseña vacía para conservar la actual."
                 : "Para crear una cuenta, define un usuario y una contraseña de 8 caracteres como mínimo.");
+        if (validation != null) {
+            validation.clearStyles();
+        }
     }
 
-    @FXML private void guardar() {
+    @FXML
+    private void guardar() {
         error.setText("");
-        if (!dni.getText().trim().matches("\\d{8}")
-                || nombres.getText().isBlank() || apellidos.getText().isBlank()
-                || cargo.getValue() == null) {
-            error.setText("Completa un DNI de 8 dígitos, nombres, apellidos y cargo.");
+
+        FormValidator.ValidationResult resultado = validation.validateAll();
+        if (!resultado.isValid()) {
+            resultado.showErrors();
+            error.setText("Revisa los campos señalados.");
+            alertManager.advertencia(stage, "Datos del empleado",
+                    String.join("\n", resultado.getErrorMessages()));
             return;
         }
-        if (asociarCuenta.isSelected()) {
-            String user = nombreUsuario.getText().trim();
-            String password = clave.getText();
-            boolean nuevaCuenta = editando == null || !editando.tieneCuenta();
-            if (user.length() < 4 || user.length() > 30
-                    || !user.matches("[A-Za-z0-9._-]+")) {
-                error.setText("El nombre de usuario debe tener entre 4 y 30 caracteres válidos.");
-                return;
-            }
-            if ((nuevaCuenta && (password.isBlank() || password.length() < 8))
-                    || (!password.isEmpty() && (password.isBlank() || password.length() < 8))) {
-                error.setText("La contraseña debe tener al menos 8 caracteres y no solo espacios.");
-                return;
-            }
-        }
+
         try {
+            // El servicio mantiene las validaciones de negocio y permisos.
             empleadoGestionService.guardarEmpleado(
                     editando == null ? null : editando.idEmpleado(),
                     dni.getText(), nombres.getText(), apellidos.getText(), cargo.getValue(),
@@ -111,17 +172,23 @@ public class EmpleadoFormController implements DialogController {
             stage.close();
         } catch (IllegalArgumentException | IllegalStateException ex) {
             error.setText(ex.getMessage());
+            alertManager.advertencia(stage, "No se pudo guardar el empleado", ex.getMessage());
         } catch (Exception ex) {
-            error.setText("No se pudo guardar el empleado. Comprueba los datos y vuelve a intentar.");
+            error.setText("No se pudo guardar el empleado.");
+            alertManager.error(stage, "Error al guardar",
+                    "No se pudo guardar el empleado. Comprueba los datos y vuelve a intentar.");
         }
     }
 
-    @FXML private void cancelar() {
+    @FXML
+    private void cancelar() {
         stage.close();
     }
 
-    @Override public void setDialogStage(Stage stage) {
+    @Override
+    public void setDialogStage(Stage stage) {
         this.stage = stage;
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> validation.close());
     }
 
     private String nombreCargo(Cargo cargo) {
