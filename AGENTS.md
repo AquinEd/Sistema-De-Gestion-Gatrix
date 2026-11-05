@@ -1,111 +1,74 @@
-# sistemaGatrix - Agent Instructions
+# sistemaGatrix — Guía para agentes
 
-## Stack and commands
-- Java 21, Spring Boot 4.1.1, JavaFX 21.0.6, PostgreSQL, Spring Data JPA and Lombok (see `pom.xml`).
-- Maven wrapper: `./mvnw` on Unix; `./mvnw.cmd` in PowerShell.
-- Compile: `./mvnw.cmd compile`
-- Run: `./mvnw.cmd spring-boot:run`
-- Test: `./mvnw.cmd test`
-- Single test: `./mvnw.cmd test '-Dtest=ClassName#methodName'`
-- Package without running tests: `./mvnw.cmd package -DskipTests` (not evidence that tests pass).
+## Entorno y comandos
 
-## Architecture
-Sources live in `src/main/java/com/gatrix/sistemaGatrix/`:
-- `controller/`: JavaFX FXML controllers; modal controllers implement `DialogController.setDialogStage(Stage)`.
-- `model/entity/`: JPA entities, commonly `@Getter`, `@Setter`, `@Builder` and constructors; do not assume all entities use `@Data`.
-- `model/repository/`: Spring Data JPA repositories and explicit queries.
-- `model/service/`: business rules and transactional writes, constructor injection with `@Service` and `@RequiredArgsConstructor`.
-- `config/ValidationConfig`: declares prototype-scoped `FormValidationSession` beans.
-- `config/ClockConfig`: provides `Clock.systemDefaultZone()` for delivery, order creation and the attention form; pure calculators receive explicit dates instead.
-- `util/FormValidationSession`: per-form validation state, listeners, debounce timers and cleanup.
-- `util/FormValidationSessionFactory`: creates sessions through `ObjectProvider<FormValidationSession>`.
-- `util/FormValidator`: reusable predicates, CSS constants, `FieldError` and `ValidationResult`; no global validation registry or static lifecycle API.
-- `util/ValidationUtils`: validators, formatters and input masks.
-- `util/EstimacionAtencionCalculator`, `ModoEstimacion`: pure duration-based estimate calculation and explicit automatic/manual/preserve modes.
-- `util/EntregaUrgenciaCalculator`, `EntregaUrgencia`: pure delivery urgency calculation used by the attention table.
-- `util/AlertManager`, `AlertMessages`: validation alerts and message aggregation.
-- `util/Navigator`, `DialogManager`, `StyleManager`: navigation, modal loading and styles.
-- `security/`: `SesionManager`, `SecurityConfig`.
-- `JavaFxApplication`: JavaFX entrypoint; `SistemaGatrixApplication`: Spring Boot configuration.
-- FXML lives in `src/main/resources/views/`, with `fx:controller` pointing to the matching controller. `DialogManager` uses Spring's controller factory when an application context is available.
-- Controllers use `@Component` and constructor injection where needed. `AtencionFormController` and `AtencionController` are prototype-scoped; do not assume every controller is a dialog or has this scope. The attention table updates urgency through an observable clock and stops its Timeline when detached or its window is hidden; preserve that lifecycle.
+Usa JDK 21 y el Maven Wrapper del repositorio. El POM declara Spring Boot 4.1.1, Spring Data JPA, el driver PostgreSQL, JavaFX Controls y FXML 21.0.6, Lombok, ControlsFX, Ikonli (JavaFX y FontAwesome 5), Spring Security Crypto y Spring Boot Starter Test. La exportación Word usa Apache POI OOXML 5.4.1.
 
-## Form validation and lifecycle
-Follow `AtencionFormController` for session-based forms:
-1. Inject `FormValidationSessionFactory`; create a fresh session with `validationFactory.create()` in `initialize()`.
-2. Register rules on that session, using predicates from `FormValidator` or custom predicates. Do not call nonexistent static `FormValidator.validateAll()` or `FormValidator.clear()`.
-3. Call `validation.validateAll()` in the save handler. Handle blocking errors and optional warnings through `FormValidator.ValidationResult` and `AlertManager`; warnings do not make `isValid()` false.
-4. Use `validation.observe(...)` for property listeners, `observeList(...)` for list listeners, and `validateFields(...)` for dependent-field revalidation. The session removes both listener types on close. It retains one registration per control; registering again replaces its rule/listeners.
-5. Close the session when the dialog is hidden, including cancellation (`WindowEvent.WINDOW_HIDDEN` in `setDialogStage`). `close()` stops timers, removes registered listeners, clears styles and registrations, and is idempotent. Spring does not manage prototype destruction for you.
-6. `clearStyles()` resets visual feedback only; it does not unregister rules or reopen a closed session. Create a fresh session for a new form lifecycle.
+| Operación | PowerShell |
+|---|---|
+| Verificar JDK y Maven efectivos | `./mvnw.cmd -v` |
+| Compilar | `./mvnw.cmd compile` |
+| Arrancar la aplicación | `./mvnw.cmd spring-boot:run` |
+| Suite por defecto | `./mvnw.cmd test` |
+| Prueba focalizada | `./mvnw.cmd test '-Dtest=ProductoServiceTest#editarTrasUnaSalidaConservaElStockVigente'` |
+| Empaquetar sin ejecutar pruebas | `./mvnw.cmd package '-DskipTests'` |
 
-| Behavior | Session method | Trigger / use |
-|----------|----------------|---------------|
-| ON_BLUR | `validateOnBlur()` | Focus lost; required simple fields |
-| REAL_TIME | `validateOnInput()` | Input changes, default debounce 300 ms; formats |
-| ON_SUBMIT | `validateOnSubmit()` | Explicit validation; complex/cross-field rules |
-| Optional flag on ON_SUBMIT | `validateOptional()` | Empty is valid and visually neutral; invalid nonempty values produce warnings |
+En Unix usa `./mvnw`. Comprueba el datasource antes de arrancar la aplicación o ejecutar pruebas que carguen el contexto.
 
-- `neutralWhenValid(...)` can keep valid, unfilled optional combinations visually neutral.
-- `FormValidator.documentoSegunTipo(combo)` remains a valid predicate, including for `ComboBox<TipoDocumento>`.
-- The plate mask uses `TextFormatter`. `ValidationUtils.applyPlacaMask(field, validation)` currently delegates to the one-argument overload; it does not use the session or install listeners requiring session cleanup.
-- Use `ValidationUtils.HORA_FORMATTER` (`HH:mm`) and `FECHA_HORA_FORMATTER` (`dd/MM/yyyy HH:mm`).
-- CSS lives in `src/main/resources/css/`: `general.css`, `forms.css`, `modules.css`, `login.css`, `alerts.css`. Validation uses `.field-error`, `.field-valid`, `.field-warning`; DatePicker styling is in `general.css`.
+## MVC y ubicación de los cambios
 
-## OrdenAtencion: four distinct timestamps
-All four properties are `LocalDateTime`; do not merge their meanings:
+El paquete raíz es `com.gatrix.sistemaGatrix`, bajo `src/main/java/com/gatrix/sistemaGatrix/`. Mantén los componentes que Spring debe descubrir bajo esa raíz. Consulta el [diagrama de paquetes](docs/arquitectura/mvc/README.md).
 
-| Property | Database column | Meaning |
-|----------|-----------------|---------|
-| `fechaHoraIngreso` | `fecha_hora_ingreso` | Required entry/scheduled entry time; defaults to now if absent |
-| `fechaHoraEntregaEstimada` | `fecha_hora_entrega_estimada` | Optional estimated delivery time entered on the form |
-| `fechaHoraFinalizacion` | `fecha_hora_finalizacion` | Actual service completion time, set by `AtencionService.finalizarOrden()` |
-| `fechaHoraEntregaReal` | `fecha_hora_entrega_real` | Actual delivery time; separate from completion and estimate |
+| Área | Responsabilidad actual |
+|---|---|
+| Model | `model.entity` contiene entidades JPA, identificadores y enumeraciones. `model.repository` declara repositorios Spring Data, consultas y bloqueos. `model.service` implementa los casos de uso, autorización de operaciones y límites transaccionales. |
+| View | En `src/main/resources/views/`, los FXML se agrupan en `global`, `modulos`, `formularios`, `dialogos` y `usuario`. Las hojas de estilo están en `src/main/resources/css/` y las imágenes en `src/main/resources/images/`. |
+| Controller | Bajo `controller`, los cinco subpaquetes homónimos reciben eventos, aplican validaciones de UI, llaman a servicios y presentan el resultado. `controller.AlmacenAvisos` permanece en el paquete padre y busca `util.alert.AlertManager` por nombre completo. |
+| Seguridad y configuración | `security` contiene sesión, autorización y configuración del codificador de contraseñas. `config.ClockConfig` provee el reloj de la aplicación y `config.ValidationConfig` crea sesiones de validación. |
+| Utilidades compartidas | `util.navigation` gestiona escenas y módulos, `util.dialog` reúne el cargador modal y su contrato. `util.alert`, `util.validation`, `util.animation`, `util.style` y `util.shortcuts` cubren alertas, reglas de formulario, animaciones, CSS y teclado. `WindowUtil` reside directamente en `util`. |
+| Atención y Finanzas | `atencion.presentation` filtra, ordena y pagina órdenes y calcula indicadores de la vista. `atencion.calculation` contiene estimación y urgencia con entradas temporales explícitas. `finanzas.export` convierte los datos de comprobante del servicio en un DOCX. |
 
-- `guardarOrden()` rejects estimates before entry; new orders are `REGISTRADA` for future entry, otherwise `EN_PROCESO`.
-- `finalizarOrden()` rejects completion before entry and already finalized/paid/delivered orders, records completion now and sets `FINALIZADA`. It does not record actual delivery.
-- `entregarOrden()` records actual delivery using the injected Clock, only for a persisted PAGADA order with no previous delivery and a non-null completion time. Actual delivery may equal completion but cannot precede it. Other timestamps remain unchanged.
-- `PagoService.validarPagoCompleto()` checks that the confirmed payment belongs to the order and its amount equals the persisted total using `BigDecimal.compareTo()`. Finance records one full confirmed payment and transitions FINALIZADA to PAGADA; no partial-payment workflow exists.
-- Delivery declares `@Transactional` and uses `findByIdParaEntrega()` with `PESSIMISTIC_WRITE`. Unit mocks do not verify PostgreSQL rollback or concurrent blocking; these remain integration checks, not established results.
+## JavaFX, Spring y ciclo de vida
 
-## Service duration and automatic estimates (V4.5)
-- `Servicio.duracionEstimadaMinutos` maps to `duracion_estimada_minutos INTEGER NOT NULL`. Selected services must have a positive duration; `guardarOrden()` validates durations from reloaded catalog entities before any writes.
-- `EstimacionAtencionCalculator.calcular(ingreso, duraciones)` receives explicit `LocalDateTime` and `List<Integer>`, sums with a long and adds minutes. It rejects null/missing inputs, nonpositive durations and date overflow. No Spring, JavaFX or current-time lookup belongs in this calculator.
-- Attention currently stores quantity 1 for each selected service; sum each selected duration once. Do not infer a quantity editor or parallel scheduling.
-- `guardarOrden()` requires an explicit `ModoEstimacion`: AUTOMATICA recomputes using persisted catalog durations; MANUAL requires a complete estimate at/after entry; CONSERVAR is only for existing orders and uses the persisted estimate, including null. A preserved non-null estimate must still not precede the supplied entry.
-- Only REGISTRADA and EN_PROCESO orders may be edited. Check the reloaded state and validate estimate/durations before saving client, vehicle or order. Do not recalculate completion/actual-delivery timestamps.
-- New forms start automatic; service selection and entry changes update the preview. The manual checkbox enables estimate editing and suspends automatic replacement; switching it off explicitly restores automatic calculation. This choice is form state, not a new persisted column.
-- Existing forms initially preserve the estimate. Initialization suppresses recalculation; untouched displayed dates retain the original seconds/nanoseconds when saved. A manual edit or an explicit switch to automatic opts into replacement. Entry is editable for open orders and required in the form; closed-order save/recalculation is disabled and rejected by the service.
-- Durations are administered through controlled SQL, with no service-maintenance UI. The supplied migration is actually at `scripts/V4_5_duracion_servicios.sql`, not `scripts/migraciones/`. The user reports it was applied in pgAdmin with `ck_servicio_duracion_positiva CHECK (duracion_estimada_minutos > 0)` and initial durations 30/60/45/40 minutes for IDs 1/2/3/4. This was not independently verified against PostgreSQL by the agent. Do not rerun or change the migration without authorization.
-- The initial SQL script still lacks this column. Do not change `ddl-auto=validate`, remove `fecha_hora_entrega` or assume the initial script alone provisions the current schema.
+- `SistemaGatrixApplication.main` lanza JavaFX. `JavaFxApplication.init` arranca Spring y `start` entrega el contexto a `Navigator` y `DialogManager`. Estos cargadores y `ShellController.showContent` usan `FXMLLoader` con la fábrica de controladores de Spring en la aplicación. `stop` cierra el contexto.
+- Para una vista nueva, elige el grupo según su uso, declara el FQCN en `fx:controller` y registra el controlador con `@Component`. Inyecta dependencias por constructor. Abre módulos a través de la Shell y diálogos mediante `DialogManager`. Si el controlador necesita la ventana, implementa `util.dialog.DialogController.setDialogStage(Stage)`. Comprueba también las rutas dinámicas de las pruebas.
+- Usa rutas de classpath como `/views/global/login.fxml`. Comprueba los enlaces relativos de CSS e imágenes desde el FXML y desde el JAR. Coloca las nuevas utilidades junto a la responsabilidad que comparten; conserva los cálculos de dominio y la exportación en sus paquetes específicos.
+- Los servicios usan el scope singleton por defecto. Tienen scope prototype los controladores de Login, Shell, Atención, Finanzas, Empleados, los formularios de Atención, Empleado y Producto, y Boleta interna. Los demás controladores usan el scope predeterminado. Para una nueva vista con estado por apertura, decide explícitamente cómo se aísla y libera ese estado.
+- Carga y manipula escenas, controles y ventanas en el JavaFX Application Thread. Devuelve a ese hilo los resultados de tareas en segundo plano. Libera listeners, temporizadores y atajos al cerrar. `AtencionController` detiene su Timeline al desacoplar la vista u ocultar la ventana.
+- En formularios con validación por sesión, sigue `AtencionFormController` y `EmpleadoFormController`: crea una sesión por apertura con `FormValidationSessionFactory.create()` (ObjectProvider de un bean prototype). Registra reglas con `FormValidator`, observa cambios con `observe` y `observeList`, y llama a `validateAll()` antes de guardar. Distingue errores bloqueantes y advertencias opcionales mediante `ValidationResult`. `AlertManager` expone métodos de instancia.
+- Cierra la sesión en `WINDOW_HIDDEN`, incluida la cancelación. `close()` es idempotente y libera registros, timers y estilos; `clearStyles()` solo limpia la presentación. Mantén el debounce en validación de entrada, la revalidación de campos dependientes y las máscaras de `ValidationUtils`. Usa los formatos compartidos `HH:mm` y `dd/MM/yyyy HH:mm`.
 
-## Database and normalized product uniqueness
-- `scripts/script-inicial-prueba.sql` is a manually applied initial script, not an authoritative up-to-date migration. No Flyway/Liquibase is configured; Hibernate uses `ddl-auto=validate`, not automatic schema updates.
-- Known drift: the script still declares `fecha_hora_entrega` and its old check instead of the entity's three separate estimate/completion/actual-delivery columns. Do not copy the old two-date model into new code or claim the initial script matches the entities.
-- Product identity for duplicate detection is `LOWER(TRIM(nombre))`: ignore case and leading/trailing spaces. This does not remove accents or collapse internal spaces.
-- `ProductoRepository.existeNombreNormalizado()` checks creation; `existeNombreNormalizadoExcluyendo()` excludes the current product on edit. `ProductoService.guardarProducto()` trims the stored name and uses `saveAndFlush()`.
-- Database policy: enforce this same expression with a PostgreSQL unique expression index on `producto (LOWER(TRIM(nombre)))`. A plain `UNIQUE(nombre)` does not enforce the normalized rule; application prechecks alone cannot prevent concurrent duplicates.
-- Current repository gap: neither that index nor an installation migration is declared in the checked-in SQL; `Producto` only declares `@Table(name = "producto")`. Do not claim the index exists in a deployed database without inspecting it. Future schema work must identify/resolve existing normalized duplicates before installing the index and verify the database constraint, including concurrent writes.
-- Changes to entities and constraints must keep Java mappings and explicit SQL installation steps consistent. Run compilation after Lombok/entity changes.
+## Reglas que deben preservar los cambios
 
-## Testing policy: authentic TDD
-For future functional changes and bug fixes:
-1. RED: write a focused behavioral test first, run it against the unchanged implementation, and observe the expected failure caused by the missing behavior or bug. A broken environment, dependency download, compilation error or unavailable database is not a behavioral RED.
-2. GREEN: implement the smallest production change that makes that test pass, then run the relevant tests.
-3. REFACTOR: improve structure while preserving behavior and rerun the affected checks.
-- Report the actual commands and observed RED/GREEN results. Never describe tests written after implementation as TDD or invent a failing run.
-- Assert observable business behavior and meaningful edge cases; avoid tests that only mirror implementation or mock away the rule under test. SQL uniqueness needs integration verification on PostgreSQL; a repository mock cannot prove an index works.
-- Documentation-only changes do not require artificial tests or production edits. Existing behavior can receive characterization tests, explicitly labeled as such.
-- Current tests include `AlertMessagesTest`, `EntregaUrgenciaCalculatorTest`, `EntregarOrdenTest`, `ClockConfigTest`, `EstimacionAtencionCalculatorTest`, `EstimacionAtencionServiceTest`, `FormValidationSessionListTest` and `EstimacionAtencionFormTest`, plus `SistemaGatrixApplicationTests.contextLoads()` (`@SpringBootTest`). Their presence does not prove earlier work followed TDD.
-- Calculator/session tests are unit tests. Service tests mock persistence. ClockConfigTest checks isolated Spring wiring. EstimacionAtencionFormTest loads the actual FXML on the JavaFX thread with mocked services and hidden stages; it needs a local graphical runtime and does not connect to PostgreSQL. Do not describe these as database integration tests.
-- Real phase logs, snapshots and diffs are under `docs/tdd/entrega-urgencia/`, `docs/tdd/entregar-orden/` and `docs/tdd/estimacion-atencion/`. Preserve historical outputs; log reruns separately and never expose connection credentials.
-- No H2 dependency or checked-in test-profile configuration currently exists. Do not assume `spring.profiles.active=test` supplies an in-memory database. Context/integration tests need a correctly configured database; unit tests should remain independent where possible.
+**Autorización.** La sesión identifica al actor. `AccesoService.cargoVigente()` vuelve a cargar usuario y empleado y comprueba que ambos estén activos. Los servicios sensibles verifican el permiso antes de acceder a los repositorios de negocio. Conserva además los controles de la interfaz. El recepcionista registrado en una orden y la asignación histórica de operario son datos de esa orden; la autoridad para modificarla procede del actor vigente.
 
-## Environment
-- `spring.profiles.active=dev` is set in `application.properties`.
-- Datasource configuration uses `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`; local overrides can use `application-dev.properties`, with `application-dev.properties.example` as the checked-in template.
-- Never commit local credentials or assume a configured database is disposable. Initial scripts must be applied deliberately to the intended database.
+| Cargo | Módulos permitidos |
+|---|---|
+| ADMINISTRADOR | Dashboard, Atención, Almacén, Finanzas y Empleados (gestión de empleados y usuarios). |
+| RECEPCIONISTA | Dashboard, Atención y Finanzas. |
+| OPERARIO | Dashboard y Almacén. |
 
-## Deferred UI error-handling debt
-- `mostrarError()` remains in AtencionFormController, PagoFormController, ProductoFormController and MovimientoInventarioController. Attention combines an inline label/animation with AlertManager; the other three use inline labels/animation. AtencionController also uses AlertManager for actual delivery. Standardizing these paths is future work, outside V4.5; do not claim all forms use alerts.
+**Atención.** Una orden nueva con ingreso futuro queda REGISTRADA; en otro caso, EN_PROCESO. Solo ambos estados permiten editar. Distingue los cuatro LocalDateTime: ingreso programado o efectivo, entrega estimada, finalización real del servicio y entrega real al cliente. Finalizar registra la finalización y pasa a FINALIZADA. El pago completo confirmado la pasa a PAGADA. La entrega recarga la fila mediante `findByIdParaEntrega()` con PESSIMISTIC_WRITE dentro de una transacción, exige pago de esa orden por el total persistido, finalización y ausencia de entrega previa. Registra una entrega igual o posterior a la finalización y pasa a ENTREGADA.
 
+**Estimaciones.** Valida las duraciones positivas del catálogo recargado antes de escribir. AUTOMATICA suma una duración por servicio seleccionado (cantidad 1). MANUAL exige fecha completa igual o posterior al ingreso. CONSERVAR es para edición y usa la estimación persistida, incluso nula. En órdenes existentes conserva la precisión de las fechas sin editar. Un cambio manual o el retorno explícito a automático autoriza el reemplazo. Los cálculos puros reciben fechas explícitas; en el servicio y formulario respeta el Clock inyectado.
+
+**Almacén.** Al editar catálogo, recarga el producto con el mismo bloqueo pesimista que los movimientos. Copia nombre, categoría, mínimo, costo y proveedor; conserva el stock de la fila bloqueada. Un alta con saldo positivo registra una ENTRADA de apertura. ENTRADA suma, SALIDA descuenta sin exceder las existencias y AJUSTE fija el saldo a la cantidad positiva indicada. Stock e historial se escriben en la misma transacción. Conserva las restricciones numéricas y el control de desbordamiento. El repositorio compara nombres con `LOWER(TRIM(nombre))` y excluye el ID actual al editar. El SQL V4.6 declara el índice único equivalente sobre `lower(btrim(nombre))`; verifica su instalación antes de atribuir esa garantía a una base concreta.
+
+**Finanzas.** Registra un pago completo sobre una orden FINALIZADA. La comprobación de importe usa `BigDecimal.compareTo`. `ComprobanteService` distingue vista previa y emisión o consulta del comprobante existente. `ComprobanteExportacionService` coordina emisión y escritura Word con rollback ante excepción. El DOCX es un comprobante de control interno; la emisión electrónica ante SUNAT queda fuera de este flujo.
+
+## Pruebas, base de datos y Git
+
+- Cambios de comportamiento: RED con fallo observable en la implementación original, GREEN con el cambio mínimo y REFACTOR con nueva ejecución. Registra comandos y resultados reales. Una avería de entorno o compilación requiere diagnóstico independiente. Etiqueta las pruebas de caracterización como tales.
+- Movimientos estructurales: compila con Java 21, ejecuta la regresión y carga los FXML afectados con la fábrica Spring. Si cambian rutas, verifica CSS, imágenes y carga desde el JAR. Los cambios documentales solo requieren comprobar contenido, rutas y diff.
+- Distingue unitarias con mocks, pruebas JavaFX con FXML real (requieren entorno gráfico), contexto Spring y PostgreSQL real. `SistemaGatrixApplicationTests.contextLoads()` requiere un datasource adecuado. `ProductoStockPostgresIT` prueba bloqueo y rollback con dos tablas sintéticas; se ejecuta explícitamente con `./mvnw.cmd test '-Dtest=ProductoStockPostgresIT'`, entorno aislado preparado y `GATRIX_STOCK_IT=aislado`. Consulta sus requisitos en `docs/tdd/stock-catalogo-v4.7/README.md`. Preserva evidencias históricas y separa los resultados de nuevas ejecuciones.
+- El perfil predeterminado es dev y Hibernate usa `ddl-auto=validate`. Usa exclusivamente bases de prueba aisladas y autorizadas para las pruebas con persistencia. `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` se proporcionan por entorno o configuración local; usa la plantilla `src/main/resources/application-dev.properties.example`. Mantén credenciales, datos personales y archivos de configuración local fuera de Git y de los logs.
+- Revisa los scripts versionados en `scripts/db/v4.6/` para el esquema y `scripts/V4_5_duracion_servicios.sql` para el antecedente de duración. El script inicial histórico por sí solo es insuficiente. Conserva la correspondencia entre mapeos y SQL; requiere autorización expresa antes de ejecutar scripts o migraciones.
+- Antes de editar, comprueba worktree, rama, HEAD y estado. Respeta cambios ajenos, evita reset, clean y sobrescrituras destructivas. Haz commit o push únicamente por indicación expresa.
+
+## Pendientes conocidos
+
+- Dashboard y Notificaciones pueden intentar abrir módulos restringidos mediante Navigator. La comprobación de acceso en Shell puede propagar IllegalStateException sin gestionar.
+- Las consultas compartidas de órdenes y productos alimentan avisos y agregados. Revisar si exponen detalles o avisos de otros módulos según el cargo.
+- Investigar la consulta o refresco de Almacén percibido mientras se muestra una alerta al guardar producto. El formulario consulta duplicados y el callback de guardado llama a actualizar; falta aislar qué provoca el síntoma durante la alerta.
+- El bloqueo conserva el stock ante ediciones de catálogo concurrentes con movimientos. Dos formularios con datos de catálogo antiguos todavía pueden sobrescribir los campos de catálogo entre sí.
+- Atención filtra por fecha de ingreso en Hoy, Semana y Mes. La consulta histórica o por rango personalizado queda pendiente.
