@@ -1,0 +1,346 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.gatrix:sistemaGatrix >----------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ sistemaGatrix ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 113 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ sistemaGatrix ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 88 source files with javac [debug parameters release 21] to target\classes
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix-integracion-final/target/1b-suite/src/main/java/com/gatrix/sistemaGatrix/controller/AlmacenController.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix-integracion-final/target/1b-suite/src/main/java/com/gatrix/sistemaGatrix/controller/AlmacenController.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix-integracion-final/target/1b-suite/src/main/java/com/gatrix/sistemaGatrix/controller/AlmacenController.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix-integracion-final/target/1b-suite/src/main/java/com/gatrix/sistemaGatrix/controller/AlmacenController.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ sistemaGatrix ---
+[INFO] skip non existing resourceDirectory C:\Users\Eduardo\GitHub-Proyectos\sistemaGatrix-integracion-final\target\1b-suite\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ sistemaGatrix ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 24 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix-integracion-final/target/1b-suite/src/test/java/com/gatrix/sistemaGatrix/model/service/ComprobanteExportacionTest.java: C:\Users\Eduardo\GitHub-Proyectos\sistemaGatrix-integracion-final\target\1b-suite\src\test\java\com\gatrix\sistemaGatrix\model\service\ComprobanteExportacionTest.java uses or overrides a deprecated API.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix-integracion-final/target/1b-suite/src/test/java/com/gatrix/sistemaGatrix/model/service/ComprobanteExportacionTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix-integracion-final/target/1b-suite/src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasFormRegressionTest.java: C:\Users\Eduardo\GitHub-Proyectos\sistemaGatrix-integracion-final\target\1b-suite\src\test\java\com\gatrix\sistemaGatrix\controller\FinanzasFormRegressionTest.java uses unchecked or unsafe operations.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix-integracion-final/target/1b-suite/src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasFormRegressionTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ sistemaGatrix ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.gatrix.sistemaGatrix.SistemaGatrixApplicationTests
+11:42:24.975 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.gatrix.sistemaGatrix.SistemaGatrixApplicationTests]: SistemaGatrixApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:42:25.048 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.gatrix.sistemaGatrix.SistemaGatrixApplication for test class com.gatrix.sistemaGatrix.SistemaGatrixApplicationTests
+11:42:25.103 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.gatrix.sistemaGatrix.SistemaGatrixApplicationTests]: SistemaGatrixApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:42:25.104 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.gatrix.sistemaGatrix.SistemaGatrixApplication for test class com.gatrix.sistemaGatrix.SistemaGatrixApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-11-05T11:42:25.338-05:00  INFO 34596 --- [sistemaGatrix] [           main] c.g.s.SistemaGatrixApplicationTests      : Starting SistemaGatrixApplicationTests using Java 21.0.12.1 with PID 34596 (started by Eduardo in C:\Users\Eduardo\GitHub-Proyectos\sistemaGatrix-integracion-final\target\1b-suite)
+2026-11-05T11:42:25.339-05:00 DEBUG 34596 --- [sistemaGatrix] [           main] c.g.s.SistemaGatrixApplicationTests      : Running with Spring Boot v4.1.1, Spring v7.0.9
+2026-11-05T11:42:25.340-05:00  INFO 34596 --- [sistemaGatrix] [           main] c.g.s.SistemaGatrixApplicationTests      : The following 1 profile is active: "stock-it"
+2026-11-05T11:42:25.691-05:00  INFO 34596 --- [sistemaGatrix] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-05T11:42:25.756-05:00  INFO 34596 --- [sistemaGatrix] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 58 ms. Found 12 JPA repository interfaces.
+2026-11-05T11:42:26.188-05:00  INFO 34596 --- [sistemaGatrix] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-05T11:42:26.235-05:00  INFO 34596 --- [sistemaGatrix] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-11-05T11:42:26.560-05:00  INFO 34596 --- [sistemaGatrix] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-05T11:42:26.587-05:00  INFO 34596 --- [sistemaGatrix] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-05T11:42:26.862-05:00  INFO 34596 --- [sistemaGatrix] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@5034681f
+2026-11-05T11:42:26.864-05:00  INFO 34596 --- [sistemaGatrix] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-05T11:42:26.918-05:00  INFO 34596 --- [sistemaGatrix] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:55471/stock_1b_suite]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.3
+	Default catalog/schema: stock_1b_suite/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-05T11:42:27.623-05:00  INFO 34596 --- [sistemaGatrix] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+Hibernate: 
+    set client_min_messages = WARNING
+Hibernate: 
+    alter table if exists comprobante 
+       drop constraint if exists fk_comprobante_pago
+Hibernate: 
+    alter table if exists detalle_orden 
+       drop constraint if exists fk_detalle_orden_orden
+Hibernate: 
+    alter table if exists detalle_orden 
+       drop constraint if exists fk_detalle_orden_servicio
+Hibernate: 
+    alter table if exists movimiento_inventario 
+       drop constraint if exists FKlkde1yc6teblf62ro9slw9qdw
+Hibernate: 
+    alter table if exists orden_atencion 
+       drop constraint if exists fk_orden_cliente
+Hibernate: 
+    alter table if exists orden_atencion 
+       drop constraint if exists fk_orden_operario
+Hibernate: 
+    alter table if exists orden_atencion 
+       drop constraint if exists fk_orden_recepcionista
+Hibernate: 
+    alter table if exists orden_atencion 
+       drop constraint if exists fk_orden_vehiculo
+Hibernate: 
+    alter table if exists pago 
+       drop constraint if exists fk_pago_metodo
+Hibernate: 
+    alter table if exists pago 
+       drop constraint if exists fk_pago_orden
+Hibernate: 
+    alter table if exists usuario 
+       drop constraint if exists fk_usuario_empleado
+Hibernate: 
+    alter table if exists vehiculo 
+       drop constraint if exists fk_vehiculo_cliente
+Hibernate: 
+    drop table if exists cliente cascade
+Hibernate: 
+    drop table if exists comprobante cascade
+Hibernate: 
+    drop table if exists detalle_orden cascade
+Hibernate: 
+    drop table if exists empleado cascade
+Hibernate: 
+    drop table if exists metodo_pago cascade
+Hibernate: 
+    drop table if exists movimiento_inventario cascade
+Hibernate: 
+    drop table if exists orden_atencion cascade
+Hibernate: 
+    drop table if exists pago cascade
+Hibernate: 
+    drop table if exists producto cascade
+Hibernate: 
+    drop table if exists servicio cascade
+Hibernate: 
+    drop table if exists usuario cascade
+Hibernate: 
+    drop table if exists vehiculo cascade
+Hibernate: 
+    create table cliente (
+        id_cliente integer generated by default as identity,
+        tipo_documento varchar(3) not null check ((tipo_documento in ('DNI','RUC','CE'))),
+        nro_documento varchar(15) not null,
+        telefono varchar(15) not null,
+        correo varchar(100),
+        nombre_razon varchar(150) not null,
+        primary key (id_cliente),
+        constraint uq_cliente_documento unique (tipo_documento, nro_documento)
+    )
+Hibernate: 
+    create table comprobante (
+        id_comprobante integer generated by default as identity,
+        id_pago integer not null unique,
+        monto_total numeric(10,2) not null,
+        numero integer not null,
+        serie varchar(4) not null,
+        tipo varchar(7) not null check ((tipo in ('BOLETA','FACTURA'))),
+        fecha_emision timestamp(6) not null,
+        primary key (id_comprobante),
+        constraint uq_comprobante_numero unique (tipo, serie, numero)
+    )
+Hibernate: 
+    create table detalle_orden (
+        cantidad smallint not null,
+        id_orden integer not null,
+        id_servicio integer not null,
+        precio_aplicado numeric(10,2) not null,
+        subtotal numeric(12,2),
+        primary key (id_orden, id_servicio)
+    )
+Hibernate: 
+    create table empleado (
+        activo boolean not null,
+        id_empleado integer generated by default as identity,
+        dni varchar(8) not null,
+        cargo varchar(20) not null check ((cargo in ('RECEPCIONISTA','OPERARIO','ADMINISTRADOR'))),
+        apellidos varchar(80) not null,
+        nombres varchar(80) not null,
+        primary key (id_empleado),
+        constraint uq_empleado_dni unique (dni)
+    )
+Hibernate: 
+    create table metodo_pago (
+        id_metodo integer generated by default as identity,
+        nombre varchar(20) not null,
+        primary key (id_metodo),
+        constraint uq_metodo_pago_nombre unique (nombre)
+    )
+Hibernate: 
+    create table movimiento_inventario (
+        cantidad integer not null,
+        id_movimiento integer generated by default as identity,
+        id_producto integer not null,
+        fecha_hora timestamp(6) not null,
+        tipo varchar(12) not null check ((tipo in ('ENTRADA','SALIDA','AJUSTE'))),
+        motivo varchar(250),
+        primary key (id_movimiento)
+    )
+Hibernate: 
+    create table orden_atencion (
+        id_cliente integer not null,
+        id_operario integer not null,
+        id_orden integer generated by default as identity,
+        id_recepcionista integer not null,
+        id_vehiculo integer not null,
+        total numeric(10,2) not null,
+        fecha_hora_entrega_estimada timestamp(6),
+        fecha_hora_entrega_real timestamp(6),
+        fecha_hora_finalizacion timestamp(6),
+        fecha_hora_ingreso timestamp(6) not null,
+        estado varchar(15) not null check ((estado in ('REGISTRADA','EN_PROCESO','FINALIZADA','PAGADA','ENTREGADA'))),
+        observaciones varchar(250),
+        primary key (id_orden)
+    )
+Hibernate: 
+    create table pago (
+        id_metodo integer not null,
+        id_orden integer not null unique,
+        id_pago integer generated by default as identity,
+        monto numeric(10,2) not null,
+        fecha_hora timestamp(6) not null,
+        estado_pago varchar(12) not null check ((estado_pago in ('PENDIENTE','CONFIRMADO','ANULADO'))),
+        nro_operacion varchar(30),
+        primary key (id_pago)
+    )
+Hibernate: 
+    create table producto (
+        costo numeric(12,2) not null,
+        id_producto integer generated by default as identity,
+        minimo integer not null,
+        stock integer not null,
+        categoria varchar(60) not null,
+        nombre varchar(120) not null,
+        proveedor varchar(120),
+        primary key (id_producto)
+    )
+Hibernate: 
+    create table servicio (
+        activo boolean not null,
+        duracion_estimada_minutos integer not null,
+        id_servicio integer generated by default as identity,
+        precio_base numeric(10,2) not null,
+        nombre varchar(80) not null,
+        descripcion varchar(250),
+        primary key (id_servicio),
+        constraint uq_servicio_nombre unique (nombre)
+    )
+Hibernate: 
+    create table usuario (
+        activo boolean not null,
+        id_empleado integer not null unique,
+        id_usuario integer generated by default as identity,
+        fecha_creacion timestamp(6) not null,
+        ultimo_acceso timestamp(6),
+        nombre_usuario varchar(30) not null,
+        clave_hash varchar(255) not null,
+        primary key (id_usuario),
+        constraint uq_usuario_nombre unique (nombre_usuario)
+    )
+Hibernate: 
+    create table vehiculo (
+        id_cliente integer not null,
+        id_vehiculo integer generated by default as identity,
+        placa varchar(10) not null,
+        color varchar(30),
+        tipo_vehiculo varchar(30),
+        marca varchar(50) not null,
+        modelo varchar(50),
+        primary key (id_vehiculo),
+        constraint uq_vehiculo_placa unique (placa)
+    )
+Hibernate: 
+    alter table if exists comprobante 
+       add constraint fk_comprobante_pago 
+       foreign key (id_pago) 
+       references pago
+Hibernate: 
+    alter table if exists detalle_orden 
+       add constraint fk_detalle_orden_orden 
+       foreign key (id_orden) 
+       references orden_atencion
+Hibernate: 
+    alter table if exists detalle_orden 
+       add constraint fk_detalle_orden_servicio 
+       foreign key (id_servicio) 
+       references servicio
+Hibernate: 
+    alter table if exists movimiento_inventario 
+       add constraint FKlkde1yc6teblf62ro9slw9qdw 
+       foreign key (id_producto) 
+       references producto
+Hibernate: 
+    alter table if exists orden_atencion 
+       add constraint fk_orden_cliente 
+       foreign key (id_cliente) 
+       references cliente
+Hibernate: 
+    alter table if exists orden_atencion 
+       add constraint fk_orden_operario 
+       foreign key (id_operario) 
+       references empleado
+Hibernate: 
+    alter table if exists orden_atencion 
+       add constraint fk_orden_recepcionista 
+       foreign key (id_recepcionista) 
+       references empleado
+Hibernate: 
+    alter table if exists orden_atencion 
+       add constraint fk_orden_vehiculo 
+       foreign key (id_vehiculo) 
+       references vehiculo
+Hibernate: 
+    alter table if exists pago 
+       add constraint fk_pago_metodo 
+       foreign key (id_metodo) 
+       references metodo_pago
+Hibernate: 
+    alter table if exists pago 
+       add constraint fk_pago_orden 
+       foreign key (id_orden) 
+       references orden_atencion
+Hibernate: 
+    alter table if exists usuario 
+       add constraint fk_usuario_empleado 
+       foreign key (id_empleado) 
+       references empleado
+Hibernate: 
+    alter table if exists vehiculo 
+       add constraint fk_vehiculo_cliente 
+       foreign key (id_cliente) 
+       references cliente
+2026-11-05T11:42:27.688-05:00  INFO 34596 --- [sistemaGatrix] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-05T11:42:27.754-05:00  INFO 34596 --- [sistemaGatrix] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-05T11:42:28.722-05:00  INFO 34596 --- [sistemaGatrix] [           main] c.g.s.SistemaGatrixApplicationTests      : Started SistemaGatrixApplicationTests in 3.577 seconds (process running for 4.353)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.062 s -- in com.gatrix.sistemaGatrix.SistemaGatrixApplicationTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  10.494 s
+[INFO] Finished at: 2026-11-05T11:42:28-05:00
+[INFO] ------------------------------------------------------------------------

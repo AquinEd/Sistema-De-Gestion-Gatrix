@@ -37,6 +37,45 @@ class ProductoServiceTest {
     }
 
     @Test
+    void editarTrasUnaSalidaConservaElStockVigente() {
+        shampoo.setStock(10);
+        Producto formulario = Producto.builder().idProducto(1).nombre("Nuevo nombre")
+                .categoria("Limpieza").minimo(5).costo(BigDecimal.TEN).stock(10).build();
+        when(productos.findByIdParaMovimiento(1)).thenReturn(Optional.of(shampoo));
+        when(productos.saveAndFlush(any())).thenAnswer(inv -> inv.getArgument(0));
+        servicio.registrarMovimiento(shampoo, TipoMovimiento.SALIDA, 4, "Uso");
+
+        Producto guardado = servicio.guardarProducto(formulario);
+
+        assertEquals(6, guardado.getStock());
+        assertEquals("Nuevo nombre", guardado.getNombre());
+        verify(productos, times(2)).findByIdParaMovimiento(1);
+        verify(movimientos, times(1)).save(any());
+    }
+
+    @Test
+    void ajusteGuardaLaCantidadAbsolutaEnElHistorial() {
+        when(productos.findByIdParaMovimiento(1)).thenReturn(Optional.of(shampoo));
+        servicio.registrarMovimiento(shampoo, TipoMovimiento.AJUSTE, 8, " Conteo ");
+        assertEquals(8, shampoo.getStock());
+        verify(movimientos).save(argThat(m -> m.getTipo() == TipoMovimiento.AJUSTE
+                && m.getCantidad() == 8 && m.getProducto() == shampoo && "Conteo".equals(m.getMotivo())));
+    }
+
+    @Test
+    void altaConExistenciasRegistraUnaEntradaInicial() {
+        shampoo.setIdProducto(null);
+        when(productos.saveAndFlush(shampoo)).thenAnswer(inv -> {
+            shampoo.setIdProducto(1);
+            return shampoo;
+        });
+        servicio.guardarProducto(shampoo);
+        verify(movimientos).save(argThat(m -> m.getTipo() == TipoMovimiento.ENTRADA
+                && m.getCantidad() == 20 && m.getProducto() == shampoo));
+        assertEquals(20, shampoo.getStock());
+    }
+
+    @Test
     void salidaValidaDescuentaStockYRegistraMovimiento() {
         when(productos.findByIdParaMovimiento(1)).thenReturn(Optional.of(shampoo));
 

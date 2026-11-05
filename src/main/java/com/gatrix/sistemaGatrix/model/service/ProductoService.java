@@ -54,7 +54,7 @@ public class ProductoService {
             );
         }
 
-        if (producto.getStock() == null || producto.getStock() < 0
+        if ((id == null && (producto.getStock() == null || producto.getStock() < 0))
                 || producto.getMinimo() == null || producto.getMinimo() < 0) {
             throw new IllegalArgumentException(
                     "El stock y el mínimo deben ser valores no negativos."
@@ -74,13 +74,17 @@ public class ProductoService {
                     "El proveedor no debe superar 120 caracteres."
             );
         }
-        producto.setNombre(nombre);
-        producto.setCategoria(producto.getCategoria().trim());
-
-        if (producto.getProveedor() != null) {
-            producto.setProveedor(producto.getProveedor().trim());
+        Producto destino = id == null ? producto : bloquearProducto(id);
+        destino.setNombre(nombre);
+        destino.setCategoria(producto.getCategoria().trim());
+        destino.setMinimo(producto.getMinimo());
+        destino.setCosto(producto.getCosto());
+        destino.setProveedor(producto.getProveedor() == null ? null : producto.getProveedor().trim());
+        Producto guardado = productoRepository.saveAndFlush(destino);
+        if (id == null && guardado.getStock() > 0) {
+            guardarMovimiento(guardado, TipoMovimiento.ENTRADA, guardado.getStock(), "Stock inicial");
         }
-        return productoRepository.saveAndFlush(producto);
+        return guardado;
     }
 
     public long contarProductosBajoStock() {
@@ -132,11 +136,7 @@ public class ProductoService {
             throw new IllegalArgumentException("La cantidad debe ser mayor a cero.");
         }
 
-        Producto productoGestionado = productoRepository
-                .findByIdParaMovimiento(producto.getIdProducto())
-                .orElseThrow(() ->
-                        new IllegalArgumentException("El producto ya no existe.")
-                );
+        Producto productoGestionado = bloquearProducto(producto.getIdProducto());
 
         int stockActual = productoGestionado.getStock();
 
@@ -166,8 +166,18 @@ public class ProductoService {
 
         productoGestionado.setStock(stockNuevo);
         productoRepository.save(productoGestionado);
+        return guardarMovimiento(productoGestionado, tipo, cantidad, motivo);
+    }
+
+    private Producto bloquearProducto(Integer id) {
+        return productoRepository.findByIdParaMovimiento(id)
+                .orElseThrow(() -> new IllegalArgumentException("El producto ya no existe."));
+    }
+
+    private MovimientoInventario guardarMovimiento(Producto producto, TipoMovimiento tipo,
+                                                   int cantidad, String motivo) {
         MovimientoInventario movimiento = MovimientoInventario.builder()
-                .producto(productoGestionado)
+                .producto(producto)
                 .tipo(tipo)
                 .cantidad(cantidad)
                 .motivo(motivo == null || motivo.isBlank() ? null : motivo.trim())

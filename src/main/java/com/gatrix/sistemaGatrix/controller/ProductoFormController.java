@@ -27,7 +27,7 @@ public class ProductoFormController implements DialogController {
     @FXML private ComboBox<String> categoria;
 
     private Stage stage;
-    private Producto editando;
+    private Integer idEditando;
     private Runnable alGuardar;
 
     @FXML
@@ -44,7 +44,9 @@ public class ProductoFormController implements DialogController {
     }
 
     public void configure(Producto producto, Runnable done) {
-        this.editando = producto;
+        this.idEditando = producto == null ? null : producto.getIdProducto();
+        stock.setEditable(producto == null);
+        stock.setTooltip(producto == null ? null : new Tooltip("Usa un movimiento para cambiar el stock."));
         this.alGuardar = done;
         titulo.setText(producto == null ? "Nuevo producto" : "Editar producto");
         if (producto != null) {
@@ -69,25 +71,26 @@ public class ProductoFormController implements DialogController {
             if (proveedor.getText() != null && proveedor.getText().strip().length() > 120)
                 throw new IllegalArgumentException("El proveedor no puede superar 120 caracteres.");
 
-            int stockActual = entero(stock.getText(), "Stock actual");
+            Integer stockInicial = idEditando == null ? entero(stock.getText(), "Stock inicial") : null;
             int minimoActual = entero(minimo.getText(), "Stock mínimo");
             BigDecimal precio = decimal(costo.getText());
 
             String normalizado = nombreLimpio.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
             boolean duplicado = productoService.listarProductos().stream().anyMatch(p ->
-                    (editando == null || !p.getIdProducto().equals(editando.getIdProducto()))
+                    !p.getIdProducto().equals(idEditando)
                     && p.getNombre().strip().replaceAll("\\s+", " ")
                             .toLowerCase(Locale.ROOT).equals(normalizado));
             if (duplicado) throw new IllegalArgumentException("Ya existe un producto con ese nombre.");
 
-            String accion = editando == null ? "registrar" : "guardar los cambios de";
+            String accion = idEditando == null ? "registrar" : "guardar los cambios de";
             if (!AlmacenAvisos.confirmar(stage, "Confirmar producto", "¿Deseas " + accion + " «" + nombreLimpio + "»?"))
                 return;
 
-            Producto p = editando == null ? new Producto() : editando;
+            Producto p = new Producto();
+            p.setIdProducto(idEditando);
             p.setNombre(nombreLimpio);
             p.setCategoria(categoria.getValue());
-            p.setStock(stockActual);
+            p.setStock(stockInicial);
             p.setMinimo(minimoActual);
             p.setCosto(precio);
             p.setProveedor(proveedor.getText() == null || proveedor.getText().isBlank()
