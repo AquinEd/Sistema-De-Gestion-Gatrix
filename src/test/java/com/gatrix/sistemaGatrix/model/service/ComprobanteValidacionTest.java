@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.model.service;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.repository.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -18,7 +19,7 @@ class ComprobanteValidacionTest {
         var pagos = mock(PagoRepository.class);
         var detalles = mock(DetalleOrdenRepository.class);
         var comprobantes = mock(ComprobanteRepository.class);
-        var service = new ComprobanteService(pagos, detalles, comprobantes);
+        var service = new ComprobanteService(pagos, detalles, comprobantes, mock(AccesoService.class));
         var cliente = Cliente.builder().tipoDocumento(TipoDocumento.RUC).nroDocumento(documento).build();
         var orden = OrdenAtencion.builder().idOrden(2).cliente(cliente)
                 .vehiculo(Vehiculo.builder().placa("ABC123").build()).build();

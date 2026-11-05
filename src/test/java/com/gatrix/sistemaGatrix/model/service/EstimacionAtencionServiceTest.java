@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.model.service;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.repository.*;
 import com.gatrix.sistemaGatrix.security.SesionManager;
@@ -51,7 +52,7 @@ class EstimacionAtencionServiceTest {
         when(empleados.findById(4)).thenReturn(Optional.of(recepcionista));
         when(sesion.getUsuarioActual()).thenReturn(Usuario.builder().empleado(recepcionista).build());
         servicio = new AtencionService(ordenes, detalles, empleados, clientes, vehiculos,
-                catalogo, sesion, mock(PagoService.class), RELOJ);
+                catalogo, sesion, mock(PagoService.class), RELOJ, mock(AccesoService.class));
         lavado = Servicio.builder().idServicio(1).nombre("Lavado básico").precioBase(new BigDecimal("20.00"))
                 .activo(true).duracionEstimadaMinutos(30).build();
         completo = Servicio.builder().idServicio(2).nombre("Lavado completo").precioBase(new BigDecimal("35.00"))

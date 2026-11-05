@@ -1,6 +1,8 @@
 
 package com.gatrix.sistemaGatrix.model.service;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
+import com.gatrix.sistemaGatrix.security.AccesoService.Modulo;
 import com.gatrix.sistemaGatrix.model.entity.Cargo;
 import com.gatrix.sistemaGatrix.model.entity.Cliente;
 import com.gatrix.sistemaGatrix.model.entity.DetalleOrden;
@@ -46,9 +48,11 @@ public class AtencionService {
     private final SesionManager sesionManager;
     private final PagoService pagoService;
     private final Clock clock;
+    private final AccesoService accesoService;
 
     @Transactional
     public void entregarOrden(OrdenAtencion ordenAtencion) {
+        accesoService.verificarAcceso(Modulo.ATENCION);
         if (ordenAtencion == null || ordenAtencion.getIdOrden() == null) {
             throw new IllegalArgumentException(
                     "Selecciona una orden válida."
@@ -99,6 +103,7 @@ public class AtencionService {
     }
 
     public List<OrdenAtencion> listarOrdenes() {
+        accesoService.verificarAcceso(Modulo.DASHBOARD);
         return ordenAtencionRepository.findAllConDetalle();
     }
 
@@ -185,6 +190,7 @@ public class AtencionService {
             String observaciones,
             ModoEstimacion modoEstimacion
     ) {
+        accesoService.verificarAcceso(Modulo.ATENCION);
         validarDatos(
                 nombreCliente,
                 tipoDocumento,
@@ -426,6 +432,7 @@ public class AtencionService {
 
     @Transactional
     public void finalizarOrden(OrdenAtencion ordenAtencion) {
+        accesoService.verificarAcceso(Modulo.ATENCION);
         if (ordenAtencion == null
                 || ordenAtencion.getIdOrden() == null) {
             throw new IllegalArgumentException(

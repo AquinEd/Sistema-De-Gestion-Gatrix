@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.model.service;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.entity.TipoMovimiento;
 import com.gatrix.sistemaGatrix.model.repository.MovimientoInventarioRepository;
@@ -23,6 +24,7 @@ class ProductoServiceTest {
 
     @Mock private ProductoRepository productos;
     @Mock private MovimientoInventarioRepository movimientos;
+    @Mock private AccesoService acceso;
     @InjectMocks private ProductoService servicio;
     private Producto shampoo;
 

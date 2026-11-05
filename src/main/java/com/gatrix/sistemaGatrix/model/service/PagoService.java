@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.model.service;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
+import com.gatrix.sistemaGatrix.security.AccesoService.Modulo;
 import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
 import com.gatrix.sistemaGatrix.model.entity.EstadoPago;
 import com.gatrix.sistemaGatrix.model.entity.MetodoPago;
@@ -22,12 +24,14 @@ public class PagoService {
     private final PagoRepository pagoRepository;
     private final MetodoPagoRepository metodoPagoRepository;
     private final OrdenAtencionRepository ordenAtencionRepository;
+    private final AccesoService accesoService;
 
     public List<Pago> listarPagos() {
+        accesoService.verificarAcceso(Modulo.FINANZAS);
         return pagoRepository.findAllConDetalle();
     }
 
-    public void validarPagoCompleto(OrdenAtencion orden) {
+    void validarPagoCompleto(OrdenAtencion orden) {
         if (orden == null || orden.getIdOrden() == null) {
             throw new IllegalArgumentException("Selecciona una orden válida.");
         }
@@ -47,10 +51,12 @@ public class PagoService {
     }
 
     public List<MetodoPago> listarMetodosPago() {
+        accesoService.verificarAcceso(Modulo.FINANZAS);
         return metodoPagoRepository.findAllByOrderByNombreAsc();
     }
 
     public List<OrdenAtencion> listarOrdenesPendientesPago() {
+        accesoService.verificarAcceso(Modulo.FINANZAS);
         return ordenAtencionRepository.findAllConDetalle().stream()
                 .filter(orden -> orden.getEstado() == EstadoOrden.FINALIZADA)
                 .filter(orden -> !pagoRepository.existsByOrdenAtencion_IdOrden(orden.getIdOrden()))
@@ -65,9 +71,10 @@ public class PagoService {
     }
 
     public BigDecimal totalIngresosHoy() {
+        accesoService.verificarAcceso(Modulo.DASHBOARD);
         LocalDate hoy = LocalDate.now();
 
-        return listarPagos().stream()
+        return pagoRepository.findAllConDetalle().stream()
                 .filter(PagoService::esPagoConfirmado)
                 .filter(pago -> pago.getFechaHora() != null && pago.getFechaHora().toLocalDate().equals(hoy))
                 .map(Pago::getMonto)
@@ -80,6 +87,7 @@ public class PagoService {
             MetodoPago metodoPago,
             String nroOperacion
     ) {
+        accesoService.verificarAcceso(Modulo.FINANZAS);
         if (ordenAtencion == null || ordenAtencion.getIdOrden() == null) {
             throw new IllegalArgumentException("Selecciona una orden válida.");
         }

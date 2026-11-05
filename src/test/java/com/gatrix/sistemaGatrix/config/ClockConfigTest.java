@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.config;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.model.repository.*;
 import com.gatrix.sistemaGatrix.model.service.AtencionService;
 import com.gatrix.sistemaGatrix.model.service.PagoService;
@@ -28,6 +29,7 @@ class ClockConfigTest {
             context.registerBean(VehiculoRepository.class, () -> mock(VehiculoRepository.class));
             context.registerBean(ServicioRepository.class, () -> mock(ServicioRepository.class));
             context.registerBean(SesionManager.class, () -> mock(SesionManager.class));
+            context.registerBean(AccesoService.class, () -> mock(AccesoService.class));
             context.refresh();
             assertNotNull(context.getBean(AtencionService.class));
             assertNotNull(context.getBean(PagoService.class));

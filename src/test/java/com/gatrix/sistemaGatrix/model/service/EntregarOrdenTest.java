@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.model.service;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.repository.*;
 import com.gatrix.sistemaGatrix.security.SesionManager;
@@ -32,11 +33,11 @@ class EntregarOrdenTest {
     void preparar() {
         ordenes = mock(OrdenAtencionRepository.class);
         pagos = mock(PagoRepository.class);
-        PagoService finanzas = new PagoService(pagos, mock(MetodoPagoRepository.class), ordenes);
+        PagoService finanzas = new PagoService(pagos, mock(MetodoPagoRepository.class), ordenes, mock(AccesoService.class));
         servicio = new AtencionService(ordenes, mock(DetalleOrdenRepository.class),
                 mock(EmpleadoRepository.class), mock(ClienteRepository.class),
                 mock(VehiculoRepository.class), mock(ServicioRepository.class),
-                mock(SesionManager.class), finanzas, RELOJ);
+                mock(SesionManager.class), finanzas, RELOJ, mock(AccesoService.class));
         orden = OrdenAtencion.builder().idOrden(7).estado(EstadoOrden.PAGADA)
                 .total(new BigDecimal("100.00")).fechaHoraIngreso(AHORA.minusHours(3))
                 .fechaHoraFinalizacion(AHORA.minusHours(1)).fechaHoraEntregaEstimada(AHORA.plusHours(1)).build();

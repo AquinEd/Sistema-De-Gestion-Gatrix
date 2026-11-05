@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.model.service;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.repository.*;
 import com.gatrix.sistemaGatrix.security.SesionManager;
@@ -27,7 +28,7 @@ class AtencionEdicionTest {
         ServicioRepository servicios = mock(ServicioRepository.class);
         PagoService pagos = mock(PagoService.class);
         AtencionService servicio = new AtencionService(ordenes, detalles, empleados, clientes,
-                vehiculos, servicios, mock(SesionManager.class), pagos, Clock.systemDefaultZone());
+                vehiculos, servicios, mock(SesionManager.class), pagos, Clock.systemDefaultZone(), mock(AccesoService.class));
 
         Cliente anterior = Cliente.builder().idCliente(1).nombreRazon("Cliente anterior")
                 .tipoDocumento(TipoDocumento.DNI).nroDocumento("11111111").build();

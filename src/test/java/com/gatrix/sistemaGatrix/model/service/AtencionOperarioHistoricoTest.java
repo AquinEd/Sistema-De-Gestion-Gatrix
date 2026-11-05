@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.model.service;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.repository.*;
 import com.gatrix.sistemaGatrix.security.SesionManager;
@@ -28,7 +29,7 @@ class AtencionOperarioHistoricoTest {
 
     private final AtencionService servicio = new AtencionService(
             ordenes, detalles, empleados, clientes, vehiculos, servicios,
-            sesion, pagos, Clock.systemDefaultZone()
+            sesion, pagos, Clock.systemDefaultZone(), mock(AccesoService.class)
     );
 
     @Test

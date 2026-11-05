@@ -38,21 +38,36 @@ public class AccesoService {
         }
     }
 
-    public void verificarAccesoModulo(String recurso) {
-        Cargo cargo = cargoVigente();
-        boolean dashboard = recurso.endsWith("/dashboard.fxml");
-        boolean atencion = recurso.endsWith("/atencion.fxml");
-        boolean finanzas = recurso.endsWith("/finanzas.fxml");
-        boolean almacen = recurso.endsWith("/almacen.fxml");
-        boolean empleados = recurso.endsWith("/empleados.fxml");
+    public enum Modulo {
+        DASHBOARD("dashboard", Cargo.values()),
+        ATENCION("atencion", Cargo.ADMINISTRADOR, Cargo.RECEPCIONISTA),
+        FINANZAS("finanzas", Cargo.ADMINISTRADOR, Cargo.RECEPCIONISTA),
+        ALMACEN("almacen", Cargo.ADMINISTRADOR, Cargo.OPERARIO),
+        EMPLEADOS("empleados", Cargo.ADMINISTRADOR);
 
-        boolean permitido = switch (cargo) {
-            case ADMINISTRADOR -> dashboard || atencion || finanzas || almacen || empleados;
-            case RECEPCIONISTA -> dashboard || atencion || finanzas;
-            case OPERARIO -> dashboard || almacen;
-        };
-        if (!permitido) {
-            throw new IllegalStateException("No tienes permisos para abrir este módulo.");
+        private final String recurso;
+        private final java.util.Set<Cargo> cargos;
+
+        Modulo(String vista, Cargo... cargos) {
+            this.recurso = "/" + vista + ".fxml";
+            this.cargos = java.util.Set.of(cargos);
         }
+    }
+
+    public void verificarAcceso(Modulo modulo) {
+        Cargo cargo = cargoVigente();
+        if (cargo == null || !modulo.cargos.contains(cargo)) {
+            throw new IllegalStateException("No tienes permisos para acceder a este módulo.");
+        }
+    }
+
+    public void verificarAccesoModulo(String recurso) {
+        for (Modulo modulo : Modulo.values()) {
+            if (recurso != null && recurso.endsWith(modulo.recurso)) {
+                verificarAcceso(modulo);
+                return;
+            }
+        }
+        throw new IllegalStateException("No tienes permisos para abrir este módulo.");
     }
 }

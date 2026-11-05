@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.model.service;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
+import com.gatrix.sistemaGatrix.security.AccesoService.Modulo;
 import com.gatrix.sistemaGatrix.model.entity.MovimientoInventario;
 import com.gatrix.sistemaGatrix.model.entity.TipoMovimiento;
 import com.gatrix.sistemaGatrix.model.entity.Producto;
@@ -17,13 +19,16 @@ import java.util.List;
 public class ProductoService {
     private final ProductoRepository productoRepository;
     private final MovimientoInventarioRepository movimientoInventarioRepository;
+    private final AccesoService accesoService;
 
     public List<Producto> listarProductos() {
+        accesoService.verificarAcceso(Modulo.DASHBOARD);
         return productoRepository.findAllByOrderByNombreAsc();
     }
 
     @Transactional
     public Producto guardarProducto(Producto producto) {
+        accesoService.verificarAcceso(Modulo.ALMACEN);
         if (producto == null || producto.getNombre() == null || producto.getNombre().isBlank()) {
             throw new IllegalArgumentException(
                     "El nombre del producto es obligatorio."
@@ -79,12 +84,14 @@ public class ProductoService {
     }
 
     public long contarProductosBajoStock() {
+        accesoService.verificarAcceso(Modulo.DASHBOARD);
         return productoRepository.findAll().stream()
                 .filter(producto -> producto.getStock() <= producto.getMinimo())
                 .count();
     }
 
     public long contarCategorias() {
+        accesoService.verificarAcceso(Modulo.ALMACEN);
         return productoRepository.findAll().stream()
                 .map(Producto::getCategoria)
                 .filter(categoria -> categoria != null && !categoria.isBlank())
@@ -93,10 +100,12 @@ public class ProductoService {
     }
 
     public long contarMovimientos() {
+        accesoService.verificarAcceso(Modulo.ALMACEN);
         return movimientoInventarioRepository.count();
     }
 
     public List<MovimientoInventario> listarMovimientos(Producto producto) {
+        accesoService.verificarAcceso(Modulo.ALMACEN);
         if (producto == null || producto.getIdProducto() == null) {
             return List.of();
         }
@@ -112,6 +121,7 @@ public class ProductoService {
             int cantidad,
             String motivo
     ) {
+        accesoService.verificarAcceso(Modulo.ALMACEN);
         if (producto == null || producto.getIdProducto() == null) {
             throw new IllegalArgumentException("Selecciona un producto válido.");
         }

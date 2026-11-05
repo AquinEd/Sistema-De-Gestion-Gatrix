@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.model.service;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
+import com.gatrix.sistemaGatrix.security.AccesoService.Modulo;
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.repository.ComprobanteRepository;
 import com.gatrix.sistemaGatrix.model.repository.DetalleOrdenRepository;
@@ -22,6 +24,7 @@ public class ComprobanteService {
     private final PagoRepository pagoRepository;
     private final DetalleOrdenRepository detalleOrdenRepository;
     private final ComprobanteRepository comprobanteRepository;
+    private final AccesoService accesoService;
 
     public record ServicioLinea(String nombre, int cantidad, BigDecimal precioUnitario,
                                 BigDecimal total) {}
@@ -35,6 +38,7 @@ public class ComprobanteService {
 
     @Transactional(readOnly = true)
     public DatosComprobante vistaPrevia(Integer idPago, TipoComprobante tipoDeseado) {
+        accesoService.verificarAcceso(Modulo.FINANZAS);
         Pago pago = pagoRepository.findById(idPago)
                 .orElseThrow(() -> new IllegalArgumentException("El pago ya no existe."));
         Comprobante actual = comprobanteRepository.findByPago_IdPago(idPago).orElse(null);
@@ -43,6 +47,7 @@ public class ComprobanteService {
 
     @Transactional
     public DatosComprobante emitirOConsultar(Integer idPago, TipoComprobante tipoDeseado) {
+        accesoService.verificarAcceso(Modulo.FINANZAS);
         if (tipoDeseado == null) {
             throw new IllegalArgumentException("Selecciona Boleta o Factura.");
         }
