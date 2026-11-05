@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.atencion.calculation;
 
 import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
 import java.time.LocalDateTime;

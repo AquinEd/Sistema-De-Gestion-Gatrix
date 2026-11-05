@@ -1,15 +1,15 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
-import com.gatrix.sistemaGatrix.controller.DialogController;
+import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 
 import com.gatrix.sistemaGatrix.model.entity.Cargo;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService.EmpleadoVista;
-import com.gatrix.sistemaGatrix.util.AlertManager;
-import com.gatrix.sistemaGatrix.util.FormValidationSession;
-import com.gatrix.sistemaGatrix.util.FormValidationSessionFactory;
-import com.gatrix.sistemaGatrix.util.FormValidator;
-import com.gatrix.sistemaGatrix.util.ValidationUtils;
+import com.gatrix.sistemaGatrix.util.alert.AlertManager;
+import com.gatrix.sistemaGatrix.util.validation.FormValidationSession;
+import com.gatrix.sistemaGatrix.util.validation.FormValidationSessionFactory;
+import com.gatrix.sistemaGatrix.util.validation.FormValidator;
+import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;

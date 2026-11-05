@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.util.animation;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;

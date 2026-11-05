@@ -2,7 +2,7 @@ package com.gatrix.sistemaGatrix.model.service;
 
 import com.gatrix.sistemaGatrix.model.entity.TipoComprobante;
 import com.gatrix.sistemaGatrix.model.service.ComprobanteService.DatosComprobante;
-import com.gatrix.sistemaGatrix.util.ComprobanteWordExporter;
+import com.gatrix.sistemaGatrix.finanzas.export.ComprobanteWordExporter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

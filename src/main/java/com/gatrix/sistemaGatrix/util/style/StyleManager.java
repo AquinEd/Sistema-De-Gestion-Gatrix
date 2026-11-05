@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.util.style;
 
 import javafx.scene.Scene;
 

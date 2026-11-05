@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.util.shortcuts;
 
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;

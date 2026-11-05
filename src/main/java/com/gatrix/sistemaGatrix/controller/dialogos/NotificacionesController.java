@@ -1,13 +1,13 @@
 package com.gatrix.sistemaGatrix.controller.dialogos;
 
-import com.gatrix.sistemaGatrix.controller.DialogController;
+import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 
 import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
 import com.gatrix.sistemaGatrix.model.entity.OrdenAtencion;
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.service.AtencionService;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
-import com.gatrix.sistemaGatrix.util.Navigator;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;

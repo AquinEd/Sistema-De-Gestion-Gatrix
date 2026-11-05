@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.util.validation;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;

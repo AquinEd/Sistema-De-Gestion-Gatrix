@@ -1,6 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.dialogos;
 
-import com.gatrix.sistemaGatrix.controller.DialogController;
+import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 
 import com.gatrix.sistemaGatrix.security.AccesoService;
 
@@ -9,7 +9,7 @@ import com.gatrix.sistemaGatrix.model.entity.TipoComprobante;
 import com.gatrix.sistemaGatrix.model.service.ComprobanteService;
 import com.gatrix.sistemaGatrix.model.service.ComprobanteService.DatosComprobante;
 import com.gatrix.sistemaGatrix.model.service.ComprobanteExportacionService;
-import com.gatrix.sistemaGatrix.util.AlertManager;
+import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;

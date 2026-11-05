@@ -1,11 +1,11 @@
 package com.gatrix.sistemaGatrix.controller.usuario;
 
-import com.gatrix.sistemaGatrix.controller.DialogController;
+import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 
 import com.gatrix.sistemaGatrix.model.entity.Empleado;
 import com.gatrix.sistemaGatrix.model.entity.Usuario;
 import com.gatrix.sistemaGatrix.security.SesionManager;
-import com.gatrix.sistemaGatrix.util.Navigator;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;

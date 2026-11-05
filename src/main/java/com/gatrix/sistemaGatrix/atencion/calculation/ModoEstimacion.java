@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.atencion.calculation;
 
 public enum ModoEstimacion {
     AUTOMATICA, MANUAL, CONSERVAR

@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.util.validation;
 
 import javafx.scene.control.*;
 import java.util.*;

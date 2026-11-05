@@ -94,7 +94,7 @@ class AtencionOperarioHistoricoTest {
         return this.servicio.guardarOrden(
                 editando, "Ana Mendoza", TipoDocumento.DNI, "12345678",
                 null, null, "ABC123", "Toyota", null, null, null,
-                LocalDateTime.now(), null, operario, List.of(servicio), null, com.gatrix.sistemaGatrix.util.ModoEstimacion.CONSERVAR
+                LocalDateTime.now(), null, operario, List.of(servicio), null, com.gatrix.sistemaGatrix.atencion.calculation.ModoEstimacion.CONSERVAR
         );
     }
 

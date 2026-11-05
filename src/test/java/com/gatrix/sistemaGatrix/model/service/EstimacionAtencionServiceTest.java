@@ -4,7 +4,7 @@ import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.repository.*;
 import com.gatrix.sistemaGatrix.security.SesionManager;
-import com.gatrix.sistemaGatrix.util.ModoEstimacion;
+import com.gatrix.sistemaGatrix.atencion.calculation.ModoEstimacion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

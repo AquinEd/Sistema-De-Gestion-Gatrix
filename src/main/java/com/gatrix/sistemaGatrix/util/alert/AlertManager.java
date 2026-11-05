@@ -1,4 +1,6 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.util.alert;
+
+import com.gatrix.sistemaGatrix.util.validation.FormValidator;
 
 import javafx.geometry.Insets;
 import javafx.scene.Node;

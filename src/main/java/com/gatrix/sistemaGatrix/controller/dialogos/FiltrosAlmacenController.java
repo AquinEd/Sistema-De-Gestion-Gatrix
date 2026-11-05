@@ -1,10 +1,10 @@
 package com.gatrix.sistemaGatrix.controller.dialogos;
 
-import com.gatrix.sistemaGatrix.controller.DialogController;
+import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 
 import com.gatrix.sistemaGatrix.model.entity.Producto;
-import com.gatrix.sistemaGatrix.util.Animator;
-import com.gatrix.sistemaGatrix.util.ValidationUtils;
+import com.gatrix.sistemaGatrix.util.animation.Animator;
+import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;

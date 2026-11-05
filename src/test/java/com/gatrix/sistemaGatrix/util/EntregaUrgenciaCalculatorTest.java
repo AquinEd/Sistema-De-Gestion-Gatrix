@@ -1,5 +1,8 @@
 package com.gatrix.sistemaGatrix.util;
 
+import com.gatrix.sistemaGatrix.atencion.calculation.EntregaUrgencia;
+import com.gatrix.sistemaGatrix.atencion.calculation.EntregaUrgenciaCalculator;
+
 import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;

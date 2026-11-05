@@ -1,12 +1,21 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
-import com.gatrix.sistemaGatrix.controller.DialogController;
+import com.gatrix.sistemaGatrix.atencion.calculation.EstimacionAtencionCalculator;
+import com.gatrix.sistemaGatrix.atencion.calculation.ModoEstimacion;
+import com.gatrix.sistemaGatrix.util.alert.AlertManager;
+import com.gatrix.sistemaGatrix.util.animation.Animator;
+import com.gatrix.sistemaGatrix.util.shortcuts.ShortcutUtils;
+import com.gatrix.sistemaGatrix.util.validation.FormValidationSession;
+import com.gatrix.sistemaGatrix.util.validation.FormValidationSessionFactory;
+import com.gatrix.sistemaGatrix.util.validation.FormValidator;
+import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
+
+import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 
 import com.gatrix.sistemaGatrix.security.AccesoService;
 
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.service.*;
-import com.gatrix.sistemaGatrix.util.*;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.SelectionMode;

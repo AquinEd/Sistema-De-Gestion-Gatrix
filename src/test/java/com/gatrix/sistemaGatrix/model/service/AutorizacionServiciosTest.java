@@ -4,7 +4,7 @@ import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.repository.*;
 import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.security.SesionManager;
-import com.gatrix.sistemaGatrix.util.ModoEstimacion;
+import com.gatrix.sistemaGatrix.atencion.calculation.ModoEstimacion;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.function.Executable;
@@ -14,7 +14,7 @@ import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 
 import java.math.BigDecimal;
 import com.gatrix.sistemaGatrix.controller.modulos.AtencionController;
-import com.gatrix.sistemaGatrix.util.AlertManager;
+import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.ComboBox;

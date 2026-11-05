@@ -12,7 +12,7 @@ import java.time.*;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static com.gatrix.sistemaGatrix.util.AtencionPresentacion.*;
+import static com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.*;
 
 class AtencionPresentacionTest {
     private static final LocalDate HOY = LocalDate.of(2026, 10, 25);

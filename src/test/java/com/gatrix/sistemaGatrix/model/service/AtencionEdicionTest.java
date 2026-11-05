@@ -62,7 +62,7 @@ class AtencionEdicionTest {
 
         servicio.guardarOrden(orden, "Cliente nuevo", TipoDocumento.DNI, "22222222",
                 null, null, "NEW123", "Marca nueva", null, null, null,
-                LocalDateTime.now(), null, operario, List.of(lavado), null, com.gatrix.sistemaGatrix.util.ModoEstimacion.CONSERVAR);
+                LocalDateTime.now(), null, operario, List.of(lavado), null, com.gatrix.sistemaGatrix.atencion.calculation.ModoEstimacion.CONSERVAR);
 
         assertAll(
                 () -> assertEquals("11111111", anterior.getNroDocumento()),

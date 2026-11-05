@@ -3,7 +3,7 @@ package com.gatrix.sistemaGatrix.controller.modulos;
 import com.gatrix.sistemaGatrix.model.service.AtencionService;
 import com.gatrix.sistemaGatrix.model.service.PagoService;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
-import com.gatrix.sistemaGatrix.util.Navigator;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import lombok.RequiredArgsConstructor;

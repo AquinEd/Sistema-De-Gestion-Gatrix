@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.finanzas.export;
 
 import com.gatrix.sistemaGatrix.model.service.ComprobanteService.DatosComprobante;
 import com.gatrix.sistemaGatrix.model.service.ComprobanteService.ServicioLinea;

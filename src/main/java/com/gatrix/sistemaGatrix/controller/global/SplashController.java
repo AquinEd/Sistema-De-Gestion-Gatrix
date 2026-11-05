@@ -1,6 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.global;
 
-import com.gatrix.sistemaGatrix.util.Navigator;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import javafx.animation.*;
 import javafx.fxml.FXML;
 import javafx.scene.Node;

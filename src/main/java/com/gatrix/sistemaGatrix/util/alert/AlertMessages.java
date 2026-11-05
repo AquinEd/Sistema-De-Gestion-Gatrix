@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.util.alert;
 
 import java.util.ArrayList;
 import java.util.List;

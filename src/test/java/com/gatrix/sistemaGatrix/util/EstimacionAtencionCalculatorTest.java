@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.util;
 
+import com.gatrix.sistemaGatrix.atencion.calculation.EstimacionAtencionCalculator;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;

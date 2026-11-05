@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.util.validation;
 
 import javafx.animation.PauseTransition;
 import javafx.beans.value.ChangeListener;

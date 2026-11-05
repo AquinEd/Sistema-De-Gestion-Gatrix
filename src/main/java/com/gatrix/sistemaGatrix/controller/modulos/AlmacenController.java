@@ -7,7 +7,7 @@ import com.gatrix.sistemaGatrix.controller.formularios.ProductoFormController;
 
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
-import com.gatrix.sistemaGatrix.util.DialogManager;
+import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleIntegerProperty;

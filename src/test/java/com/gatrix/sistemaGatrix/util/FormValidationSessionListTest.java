@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.util;
 
+import com.gatrix.sistemaGatrix.util.validation.FormValidationSession;
+
 import javafx.collections.FXCollections;
 import org.junit.jupiter.api.Test;
 import java.util.concurrent.atomic.AtomicInteger;

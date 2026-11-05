@@ -4,7 +4,7 @@ import com.gatrix.sistemaGatrix.controller.modulos.AtencionController;
 
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.service.*;
-import com.gatrix.sistemaGatrix.util.AlertManager;
+import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import javafx.animation.Animation;
 import javafx.animation.Timeline;
 import javafx.application.Platform;

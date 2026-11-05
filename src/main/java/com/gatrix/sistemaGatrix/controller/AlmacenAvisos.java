@@ -18,7 +18,7 @@ import java.util.Optional;
  */
 public final class AlmacenAvisos {
 
-    private static final String CLASE = "com.gatrix.sistemaGatrix.util.AlertManager";
+    private static final String CLASE = "com.gatrix.sistemaGatrix.util.alert.AlertManager";
 
     private AlmacenAvisos() { }
 

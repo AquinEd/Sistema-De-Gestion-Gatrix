@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.atencion.presentation;
 
 import com.gatrix.sistemaGatrix.model.entity.*;
 import java.math.BigDecimal;

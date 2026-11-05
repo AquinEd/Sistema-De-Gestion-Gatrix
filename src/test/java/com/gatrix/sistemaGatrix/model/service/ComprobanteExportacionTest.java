@@ -1,7 +1,7 @@
 package com.gatrix.sistemaGatrix.model.service;
 
 import com.gatrix.sistemaGatrix.model.entity.TipoComprobante;
-import com.gatrix.sistemaGatrix.util.ComprobanteWordExporter;
+import com.gatrix.sistemaGatrix.finanzas.export.ComprobanteWordExporter;
 import org.junit.jupiter.api.Test;
 import org.springframework.aop.framework.ProxyFactory;
 import org.springframework.transaction.PlatformTransactionManager;

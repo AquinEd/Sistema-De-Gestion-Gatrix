@@ -1,13 +1,13 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
-import com.gatrix.sistemaGatrix.controller.DialogController;
+import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 
 import com.gatrix.sistemaGatrix.security.AccesoService;
 
 import com.gatrix.sistemaGatrix.model.entity.MetodoPago;
 import com.gatrix.sistemaGatrix.model.entity.OrdenAtencion;
 import com.gatrix.sistemaGatrix.model.service.PagoService;
-import com.gatrix.sistemaGatrix.util.Animator;
+import com.gatrix.sistemaGatrix.util.animation.Animator;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;

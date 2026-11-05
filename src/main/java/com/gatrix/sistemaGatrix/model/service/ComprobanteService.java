@@ -6,7 +6,7 @@ import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.repository.ComprobanteRepository;
 import com.gatrix.sistemaGatrix.model.repository.DetalleOrdenRepository;
 import com.gatrix.sistemaGatrix.model.repository.PagoRepository;
-import com.gatrix.sistemaGatrix.util.ValidationUtils;
+import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,7 +1,7 @@
 package com.gatrix.sistemaGatrix;
 
-import com.gatrix.sistemaGatrix.util.DialogManager;
-import com.gatrix.sistemaGatrix.util.Navigator;
+import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.stage.Stage;

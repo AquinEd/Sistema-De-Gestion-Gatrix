@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.util;
 
+import com.gatrix.sistemaGatrix.finanzas.export.ComprobanteWordExporter;
+
 import com.gatrix.sistemaGatrix.model.entity.TipoComprobante;
 import com.gatrix.sistemaGatrix.model.service.ComprobanteService.DatosComprobante;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;

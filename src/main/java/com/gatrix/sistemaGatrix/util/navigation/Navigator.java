@@ -1,4 +1,6 @@
-package com.gatrix.sistemaGatrix.util;
+package com.gatrix.sistemaGatrix.util.navigation;
+
+import com.gatrix.sistemaGatrix.util.style.StyleManager;
 
 import com.gatrix.sistemaGatrix.controller.global.ShellController;
 import javafx.fxml.FXMLLoader;
