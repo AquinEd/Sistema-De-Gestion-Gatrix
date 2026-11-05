@@ -1,0 +1,44 @@
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.gatrix.sistemaGatrix.controller.dialogos.HistorialProductoController"
+           styleClass="dialog-overlay">
+    <VBox prefWidth="780" maxWidth="780" prefHeight="510" maxHeight="570" spacing="14"
+          style="-fx-background-color: white; -fx-background-radius: 19; -fx-border-radius: 19; -fx-border-color: #e3eaf4; -fx-padding: 23; -fx-effect: dropshadow(gaussian,rgba(21,43,73,0.20),24,0,0,8);">
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <StackPane minWidth="42" minHeight="42" maxWidth="42" maxHeight="42"
+                       style="-fx-background-color: #edf3fd; -fx-background-radius: 12;">
+                <FontIcon iconLiteral="fas-history" iconColor="#4e86c7" iconSize="18"/>
+            </StackPane>
+            <VBox spacing="4">
+                <Label fx:id="titulo" text="Historial del producto"
+                       style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #18314e;"/>
+                <Label text="Registro cronológico de las operaciones de inventario"
+                       style="-fx-font-size: 11px; -fx-text-fill: #8798ae;"/>
+            </VBox>
+        </HBox>
+        <Separator/>
+        <TableView fx:id="tabla" VBox.vgrow="ALWAYS" fixedCellSize="40"
+                   style="-fx-background-color: white; -fx-table-cell-border-color: transparent; -fx-border-color: #e5ebf3; -fx-background-radius: 10; -fx-border-radius: 10; -fx-font-size: 12px; -fx-selection-bar: #dce7f2; -fx-selection-bar-non-focused: #e8edf4;">
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="colFecha" text="Fecha y hora" prefWidth="170"/>
+                <TableColumn fx:id="colTipo" text="Movimiento" prefWidth="130"/>
+                <TableColumn fx:id="colCantidad" text="Cantidad" prefWidth="115"/>
+                <TableColumn fx:id="colMotivo" text="Motivo" prefWidth="330"/>
+            </columns>
+            <placeholder>
+                <VBox alignment="CENTER" spacing="8">
+                    <FontIcon iconLiteral="fas-clipboard-list" iconColor="#a7b8ca" iconSize="26"/>
+                    <Label text="Este producto todavía no tiene movimientos" style="-fx-text-fill: #8293a7;"/>
+                </VBox>
+            </placeholder>
+        </TableView>
+        <HBox alignment="CENTER_RIGHT">
+            <Button text="Cerrar" onAction="#cerrar" minHeight="39" styleClass="secondary-btn"
+                    style="-fx-padding: 10 18; -fx-background-radius: 10;"/>
+        </HBox>
+    </VBox>
+</StackPane>

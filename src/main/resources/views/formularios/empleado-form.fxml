@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.gatrix.sistemaGatrix.controller.formularios.EmpleadoFormController"
+           styleClass="dialog-overlay" stylesheets="@../../css/empleados.css">
+    <VBox maxWidth="680" styleClass="dialog-card">
+        <VBox spacing="5" styleClass="dialog-header">
+            <Label fx:id="titulo" text="Registrar empleado" styleClass="dialog-title"/>
+            <Label text="Completa los datos y configura el acceso al sistema si corresponde."
+                   styleClass="dialog-subtitle" wrapText="true"/>
+        </VBox>
+        <Separator/>
+        <ScrollPane maxHeight="480" fitToWidth="true" hbarPolicy="NEVER">
+            <content>
+                <VBox spacing="14" styleClass="dialog-body">
+                    <GridPane hgap="12" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+                        <Label text="DNI *" styleClass="form-label"/>
+                        <Label text="Cargo *" GridPane.columnIndex="1" styleClass="form-label"/>
+                        <TextField fx:id="dni" GridPane.rowIndex="1" promptText="12345678"/>
+                        <ComboBox fx:id="cargo" GridPane.columnIndex="1" GridPane.rowIndex="1" maxWidth="Infinity"/>
+                        <Label text="Nombres *" GridPane.rowIndex="2" styleClass="form-label"/>
+                        <Label text="Apellidos *" GridPane.columnIndex="1" GridPane.rowIndex="2" styleClass="form-label"/>
+                        <TextField fx:id="nombres" GridPane.rowIndex="3" promptText="Nombres del empleado"/>
+                        <TextField fx:id="apellidos" GridPane.columnIndex="1" GridPane.rowIndex="3" promptText="Apellidos"/>
+                    </GridPane>
+                    <CheckBox fx:id="activo" text="Empleado activo" selected="true" styleClass="form-label,emp-form-check"/>
+                    <Separator/>
+                    <Label text="Cuenta de acceso" styleClass="emp-form-section"/>
+                    <CheckBox fx:id="asociarCuenta" text="Asignar cuenta para iniciar sesión en Gatrix" styleClass="form-label,emp-form-check"/>
+                    <GridPane hgap="12" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+                        <Label text="Nombre de usuario" styleClass="form-label"/>
+                        <Label text="Contraseña inicial / nueva" GridPane.columnIndex="1" styleClass="form-label"/>
+                        <TextField fx:id="nombreUsuario" GridPane.rowIndex="1" promptText="usuario"/>
+                        <PasswordField fx:id="clave" GridPane.columnIndex="1" GridPane.rowIndex="1" promptText="Mínimo 8 caracteres"/>
+                    </GridPane>
+                    <CheckBox fx:id="cuentaActiva" text="Cuenta de acceso habilitada" selected="true" styleClass="form-label,emp-form-check"/>
+                    <Label fx:id="ayudaCuenta" text="" wrapText="true" styleClass="emp-small-muted"/>
+                    <Label fx:id="error" wrapText="true" styleClass="error-text"/>
+                </VBox>
+            </content>
+        </ScrollPane>
+        <Separator/>
+        <HBox alignment="CENTER_RIGHT" spacing="9" styleClass="dialog-footer">
+            <Button onAction="#cancelar" text="Cancelar" styleClass="secondary-btn"/>
+            <Button onAction="#guardar" text="Guardar empleado" styleClass="primary-btn"/>
+        </HBox>
+    </VBox>
+</StackPane>

@@ -1,0 +1,52 @@
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.gatrix.sistemaGatrix.controller.formularios.MovimientoInventarioController"
+           styleClass="dialog-overlay">
+    <VBox prefWidth="590" maxWidth="590" spacing="16"
+          style="-fx-background-color: white; -fx-background-radius: 19; -fx-border-radius: 19; -fx-border-color: #e3eaf4; -fx-padding: 24; -fx-effect: dropshadow(gaussian,rgba(21,43,73,0.20),24,0,0,8);">
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <StackPane minWidth="42" minHeight="42" maxWidth="42" maxHeight="42"
+                       style="-fx-background-color: #eaf3ff; -fx-background-radius: 12;">
+                <FontIcon iconLiteral="fas-exchange-alt" iconColor="#3686dc" iconSize="18"/>
+            </StackPane>
+            <VBox spacing="4">
+                <Label text="Registrar movimiento"
+                       style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #18314e;"/>
+                <Label text="Registra entradas, salidas y ajustes del inventario"
+                       style="-fx-font-size: 11px; -fx-text-fill: #8798ae;"/>
+            </VBox>
+        </HBox>
+        <Separator/>
+        <GridPane hgap="14" vgap="9">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50"/>
+                <ColumnConstraints percentWidth="50"/>
+            </columnConstraints>
+            <Label text="Tipo de movimiento *" styleClass="form-label"/>
+            <Label text="Cantidad *" GridPane.columnIndex="1" styleClass="form-label"/>
+            <ComboBox fx:id="tipo" promptText="Seleccionar tipo" maxWidth="Infinity" prefHeight="39" GridPane.rowIndex="1"/>
+            <TextField fx:id="cantidad" promptText="Unidades" prefHeight="39"
+                       GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+            <Label text="Producto *" GridPane.rowIndex="2" GridPane.columnSpan="2" styleClass="form-label"/>
+            <ComboBox fx:id="producto" promptText="Seleccionar producto" prefHeight="39"
+                      maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnSpan="2"/>
+            <Label text="Motivo u observación" GridPane.rowIndex="4" GridPane.columnSpan="2" styleClass="form-label"/>
+            <TextArea fx:id="motivo" promptText="Describe el motivo del movimiento (opcional)"
+                      prefRowCount="3" wrapText="true" GridPane.rowIndex="5" GridPane.columnSpan="2"/>
+            <Label fx:id="error" wrapText="true" GridPane.rowIndex="6" GridPane.columnSpan="2"
+                   style="-fx-text-fill: #d94351; -fx-font-size: 11px;"/>
+        </GridPane>
+        <HBox alignment="CENTER_RIGHT" spacing="10">
+            <Button text="Cancelar" onAction="#cancelar" minHeight="40" styleClass="secondary-btn"
+                    style="-fx-padding: 10 17; -fx-background-radius: 10;"/>
+            <Button text="Registrar movimiento" onAction="#guardar" minHeight="40" graphicTextGap="9"
+                    styleClass="primary-btn,success-btn"
+                    style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-background-radius: 10; -fx-padding: 10 18; -fx-font-weight: bold;">
+                <graphic><FontIcon iconLiteral="fas-check" iconColor="WHITE" iconSize="13"/></graphic>
+            </Button>
+        </HBox>
+    </VBox>
+</StackPane>

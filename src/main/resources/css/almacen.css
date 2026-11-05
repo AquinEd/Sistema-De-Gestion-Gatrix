@@ -1,0 +1,38 @@
+/* Estilos propios de Almacén: no afectan Atención ni Finanzas. */
+.almacen-table,
+.almacen-table:focused {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+.almacen-table .table-row-cell {
+    -fx-background-insets: 0;
+}
+.almacen-table .table-row-cell:selected,
+.almacen-table:focused .table-row-cell:selected {
+    -fx-background-color: #b8e3ff;
+    -fx-background-insets: 0;
+    -fx-table-cell-border-color: transparent;
+}
+.almacen-table .table-row-cell:selected .table-cell {
+    -fx-text-fill: #173954;
+}
+.almacen-table .table-row-cell:focused {
+    -fx-background-insets: 0;
+}
+.almacen-table .scroll-bar:horizontal {
+    -fx-opacity: 0;
+    -fx-pref-height: 0;
+    -fx-min-height: 0;
+    -fx-max-height: 0;
+}
+
+/* Si la tabla pierde foco la selección sigue siendo visible. */
+.almacen-table .table-row-cell:filled:selected:inactive {
+    -fx-background-color: #d9f1ff;
+}
+.almacen-table .table-row-cell:filled:selected .table-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #173954;
+}

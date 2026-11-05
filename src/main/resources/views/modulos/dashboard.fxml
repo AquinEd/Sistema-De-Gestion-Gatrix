@@ -4,7 +4,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.image.*?>
 
-<ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.DashboardController"
+<ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.modulos.DashboardController"
             fitToWidth="true" styleClass="page-scroll">
     <content>
         <VBox styleClass="page">

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.global.SplashController"
+           styleClass="app-bg">
+    <VBox alignment="CENTER" spacing="12">
+        <StackPane prefWidth="230" prefHeight="230">
+            <Circle fx:id="ring1" radius="80" styleClass="splash-ring-primary"/>
+            <Circle fx:id="ring2" radius="90" styleClass="splash-ring-secondary"/>
+            <StackPane fx:id="logoWrap" prefWidth="160" prefHeight="160" styleClass="logo-frame,logo-frame-splash">
+                <Circle radius="72" styleClass="splash-logo-circle"/>
+                <ImageView fitWidth="132" fitHeight="132" preserveRatio="false" smooth="true">
+                    <image>
+                        <Image url="@../../images/negocio/logo.jpeg"/>
+                    </image>
+                    <clip>
+                        <Circle centerX="66" centerY="66" radius="66"/>
+                    </clip>
+                </ImageView>
+            </StackPane>
+        </StackPane>
+        <VBox fx:id="textos" alignment="CENTER" spacing="4">
+            <Label text="Entrando al sistema" styleClass="splash-caption"/>
+            <Label text="Preparando Gatrix..." styleClass="splash-subtitle"/>
+        </VBox>
+    </VBox>
+</StackPane>

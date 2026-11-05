@@ -1,0 +1,52 @@
+diff --git a/docs/tdd/atencion-ui-v4.5.1/02-green/AtencionPresentacion.java.txt b/docs/tdd/atencion-ui-v4.5.1/03-refactor/AtencionPresentacion.java.txt
+index 6240745..722ec7d 100644
+--- a/docs/tdd/atencion-ui-v4.5.1/02-green/AtencionPresentacion.java.txt
++++ b/docs/tdd/atencion-ui-v4.5.1/03-refactor/AtencionPresentacion.java.txt
+@@ -58,10 +58,11 @@ public final class AtencionPresentacion {
+         Comparator<OrdenAtencion> comparador = Comparator.comparing(OrdenAtencion::getFechaHoraIngreso)
+                 .thenComparing(OrdenAtencion::getIdOrden, Comparator.nullsLast(Comparator.naturalOrder()));
+         var ordenadas = actuales.stream().sorted(ascendente ? comparador : comparador.reversed()).toList();
+-        var indicadores = new Indicadores(new Medida(actuales.size(), anteriores.size()),
+-                new Medida(clientes(actuales), clientes(anteriores)),
+-                new Medida(enProceso(actuales), enProceso(anteriores)),
+-                new Medida(finalizadas(actuales), finalizadas(anteriores)));
++        var a = contar(actuales);
++        var b = contar(anteriores);
++        var indicadores = new Indicadores(new Medida(a.atenciones(), b.atenciones()),
++                new Medida(a.clientes(), b.clientes()), new Medida(a.enProceso(), b.enProceso()),
++                new Medida(a.finalizadas(), b.finalizadas()));
+         return new Resultado(ordenadas, indicadores);
+     }
+ 
+@@ -82,16 +83,21 @@ public final class AtencionPresentacion {
+         return valor(valor).toLowerCase(Locale.ROOT).contains(texto);
+     }
+     private static String valor(String valor) { return valor == null ? "" : valor; }
+-    private static long clientes(List<OrdenAtencion> ordenes) {
+-        return ordenes.stream().map(OrdenAtencion::getCliente).filter(Objects::nonNull)
+-                .map(Cliente::getIdCliente).filter(Objects::nonNull).distinct().count();
+-    }
+-    private static long enProceso(List<OrdenAtencion> ordenes) {
+-        return ordenes.stream().filter(o -> o.getEstado() == EstadoOrden.EN_PROCESO).count();
+-    }
+-    private static long finalizadas(List<OrdenAtencion> ordenes) {
+-        return ordenes.stream().filter(o -> o.getEstado() == EstadoOrden.FINALIZADA
+-                || o.getEstado() == EstadoOrden.PAGADA || o.getEstado() == EstadoOrden.ENTREGADA).count();
++    private record Conteo(long atenciones, long clientes, long enProceso, long finalizadas) {}
++
++    private static Conteo contar(List<OrdenAtencion> ordenes) {
++        Set<Integer> clientes = new HashSet<>();
++        long enProceso = 0;
++        long finalizadas = 0;
++        for (OrdenAtencion orden : ordenes) {
++            if (orden.getCliente() != null && orden.getCliente().getIdCliente() != null) {
++                clientes.add(orden.getCliente().getIdCliente());
++            }
++            if (orden.getEstado() == EstadoOrden.EN_PROCESO) enProceso++;
++            if (orden.getEstado() == EstadoOrden.FINALIZADA || orden.getEstado() == EstadoOrden.PAGADA
++                    || orden.getEstado() == EstadoOrden.ENTREGADA) finalizadas++;
++        }
++        return new Conteo(ordenes.size(), clientes.size(), enProceso, finalizadas);
+     }
+ 
+     public static Pagina paginar(List<OrdenAtencion> datos, int indice, int tamano) {

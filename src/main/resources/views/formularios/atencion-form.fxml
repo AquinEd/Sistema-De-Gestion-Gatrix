@@ -2,10 +2,9 @@
 
 <?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.effect.*?>
 <?import javafx.scene.layout.*?>
 
-<StackPane styleClass="dialog-overlay" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gatrix.sistemaGatrix.controller.AtencionFormController">
+<StackPane styleClass="dialog-overlay" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController">
     <VBox maxHeight="700" maxWidth="760" styleClass="dialog-card">
         <HBox alignment="CENTER_LEFT" styleClass="dialog-header">
             <VBox>
@@ -23,7 +22,7 @@
                     </columnConstraints>
 
                     <Label styleClass="form-label" text="Cliente *" />
-                    <Label styleClass="form-label" text="Teléfono" GridPane.columnIndex="1" />
+                    <Label styleClass="form-label" text="Teléfono *" GridPane.columnIndex="1" />
                     <TextField fx:id="cliente" GridPane.rowIndex="1" />
                     <TextField fx:id="telefono" promptText="e.j 987652324" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
@@ -53,14 +52,17 @@
                     <Label styleClass="form-label" text="Operario *" GridPane.rowIndex="12" />
                     <Label styleClass="form-label" text="Fecha y Hora de Ingreso *" GridPane.columnIndex="1" GridPane.rowIndex="12" />
                     <ComboBox fx:id="operario" maxWidth="Infinity" GridPane.rowIndex="13" />
-                    <TextField fx:id="hora" editable="false" promptText="dd/MM/yyyy HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="13" />
+                    <TextField fx:id="hora" editable="true" promptText="dd/MM/yyyy HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="13" />
 
-                    <Label styleClass="form-label" text="Fecha de entrega *" GridPane.rowIndex="14" />
-                    <Label styleClass="form-label" text="Hora de entrega *" GridPane.columnIndex="1" GridPane.rowIndex="14" />
+                    <Label styleClass="form-label" text="Fecha de entrega estimada" GridPane.rowIndex="14" />
+                    <Label styleClass="form-label" text="Hora de entrega estimada" GridPane.columnIndex="1" GridPane.rowIndex="14" />
                     <DatePicker fx:id="fechaEntrega" GridPane.rowIndex="15" />
                     <TextField fx:id="horaEntrega" promptText="HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="15" />
 
-                    <Separator prefWidth="200.0" GridPane.columnSpan="2" GridPane.rowIndex="16" />
+                    <VBox spacing="6" GridPane.columnSpan="2" GridPane.rowIndex="16">
+                        <CheckBox fx:id="ajusteManual" styleClass="form-label" text="Ajustar manualmente la entrega estimada" />
+                        <Separator prefWidth="200.0" />
+                    </VBox>
 
                     <Label styleClass="form-label" text="Servicios * (Ctrl + clic para seleccionar varios)" GridPane.columnSpan="2" GridPane.rowIndex="17" />
                     <ListView fx:id="servicios" styleClass="service-list" GridPane.columnSpan="2" GridPane.rowIndex="18">
@@ -78,7 +80,7 @@
         <Separator />
         <HBox alignment="CENTER_RIGHT" spacing="9" styleClass="dialog-footer">
             <Button onAction="#cancelar" styleClass="secondary-btn" text="Cancelar" />
-            <Button onAction="#guardar" styleClass="primary-btn" text="Guardar" />
+            <Button fx:id="btnGuardar" onAction="#guardar" styleClass="primary-btn" text="Guardar" />
         </HBox>
     </VBox>
 </StackPane>

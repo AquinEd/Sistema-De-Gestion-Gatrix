@@ -1,0 +1,17 @@
+diff --git a/docs/tdd/entrega-urgencia/01-red-calculator.java.txt b/docs/tdd/entrega-urgencia/02-green-calculator.java.txt
+index ed0d866..50fedfd 100644
+--- a/docs/tdd/entrega-urgencia/01-red-calculator.java.txt
++++ b/docs/tdd/entrega-urgencia/02-green-calculator.java.txt
+@@ -7,6 +7,11 @@ public final class EntregaUrgenciaCalculator {
+     private EntregaUrgenciaCalculator() {}
+ 
+     public static EntregaUrgencia calcular(EstadoOrden estado, LocalDateTime estimada, LocalDateTime ahora) {
+-        return null;
++        if (estado == EstadoOrden.ENTREGADA) return EntregaUrgencia.ENTREGADA;
++        if (estimada == null) return EntregaUrgencia.SIN_ESTIMACION;
++        if (estimada.isBefore(ahora)) return EntregaUrgencia.RETRASADA;
++        if (!estimada.isAfter(ahora.plusMinutes(30))) return EntregaUrgencia.POR_VENCER;
++        return EntregaUrgencia.A_TIEMPO;
+     }
+ }
++

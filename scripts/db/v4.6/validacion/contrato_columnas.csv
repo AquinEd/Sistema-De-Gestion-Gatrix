@@ -1,0 +1,79 @@
+tabla,columna,tipo_pg,obligatoria
+cliente,id_cliente,integer,True
+cliente,nombre_razon,character varying(150),True
+cliente,tipo_documento,character varying(3),True
+cliente,nro_documento,character varying(15),True
+cliente,telefono,character varying(15),True
+cliente,correo,character varying(100),False
+vehiculo,id_vehiculo,integer,True
+vehiculo,id_cliente,integer,True
+vehiculo,placa,character varying(10),True
+vehiculo,marca,character varying(50),True
+vehiculo,modelo,character varying(50),False
+vehiculo,color,character varying(30),False
+vehiculo,tipo_vehiculo,character varying(30),False
+empleado,id_empleado,integer,True
+empleado,dni,character varying(8),True
+empleado,nombres,character varying(80),True
+empleado,apellidos,character varying(80),True
+empleado,cargo,character varying(20),True
+empleado,activo,boolean,True
+usuario,id_usuario,integer,True
+usuario,id_empleado,integer,True
+usuario,nombre_usuario,character varying(30),True
+usuario,clave_hash,character varying(255),True
+usuario,activo,boolean,True
+usuario,fecha_creacion,timestamp without time zone,True
+usuario,ultimo_acceso,timestamp without time zone,False
+servicio,id_servicio,integer,True
+servicio,nombre,character varying(80),True
+servicio,descripcion,character varying(250),False
+servicio,precio_base,"numeric(10,2)",True
+servicio,duracion_estimada_minutos,integer,True
+servicio,activo,boolean,True
+metodo_pago,id_metodo,integer,True
+metodo_pago,nombre,character varying(20),True
+orden_atencion,id_orden,integer,True
+orden_atencion,id_cliente,integer,True
+orden_atencion,id_vehiculo,integer,True
+orden_atencion,id_recepcionista,integer,True
+orden_atencion,id_operario,integer,True
+orden_atencion,fecha_hora_ingreso,timestamp without time zone,True
+orden_atencion,fecha_hora_entrega_estimada,timestamp without time zone,False
+orden_atencion,fecha_hora_finalizacion,timestamp without time zone,False
+orden_atencion,fecha_hora_entrega_real,timestamp without time zone,False
+orden_atencion,estado,character varying(15),True
+orden_atencion,observaciones,character varying(250),False
+orden_atencion,total,"numeric(10,2)",True
+detalle_orden,id_orden,integer,True
+detalle_orden,id_servicio,integer,True
+detalle_orden,cantidad,smallint,True
+detalle_orden,precio_aplicado,"numeric(10,2)",True
+detalle_orden,subtotal,"numeric(12,2)",False
+pago,id_pago,integer,True
+pago,id_orden,integer,True
+pago,id_metodo,integer,True
+pago,fecha_hora,timestamp without time zone,True
+pago,monto,"numeric(10,2)",True
+pago,estado_pago,character varying(12),True
+pago,nro_operacion,character varying(30),False
+comprobante,id_comprobante,integer,True
+comprobante,id_pago,integer,True
+comprobante,tipo,character varying(7),True
+comprobante,serie,character varying(4),True
+comprobante,numero,integer,True
+comprobante,fecha_emision,timestamp without time zone,True
+comprobante,monto_total,"numeric(10,2)",True
+producto,id_producto,integer,True
+producto,nombre,character varying(120),True
+producto,categoria,character varying(60),True
+producto,stock,integer,True
+producto,minimo,integer,True
+producto,costo,"numeric(12,2)",True
+producto,proveedor,character varying(120),False
+movimiento_inventario,id_movimiento,integer,True
+movimiento_inventario,id_producto,integer,True
+movimiento_inventario,tipo,character varying(12),True
+movimiento_inventario,cantidad,integer,True
+movimiento_inventario,motivo,character varying(250),False
+movimiento_inventario,fecha_hora,timestamp without time zone,True

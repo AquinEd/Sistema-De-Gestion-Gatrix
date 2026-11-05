@@ -161,3 +161,51 @@
     -fx-background-radius: 40;
     -fx-padding: 12;
 }
+
+/* ---- Tabla de atenciones: selección y cursor ---- */
+.atencion-table .table-row-cell:filled {
+    -fx-cursor: hand;
+}
+
+.atencion-table .table-row-cell:filled:hover {
+    -fx-background-color: #f0f6ff;
+}
+
+.atencion-table .table-row-cell:filled:selected,
+.atencion-table .table-row-cell:filled:selected:focused {
+    -fx-background-color: #eaf3ff;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+}
+
+.atencion-table .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #12223a;
+    -fx-background-color: transparent;
+}
+
+.atencion-table .table-row-cell:filled:selected:hover {
+    -fx-background-color: #dcecff;
+}
+/* Urgencia de entrega: el color pertenece únicamente a la etiqueta. */
+.atencion-table .entrega-etiqueta {
+    -fx-padding: 4 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 11px;
+}
+.atencion-table .entrega-entregada,
+.atencion-table .entrega-sin_estimacion {
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #374151;
+}
+.atencion-table .entrega-retrasada {
+    -fx-background-color: #fee2e2;
+    -fx-text-fill: #991b1b;
+}
+.atencion-table .entrega-por_vencer {
+    -fx-background-color: #fef3c7;
+    -fx-text-fill: #854d0e;
+}
+.atencion-table .entrega-a_tiempo {
+    -fx-background-color: #dcfce7;
+    -fx-text-fill: #166534;
+}

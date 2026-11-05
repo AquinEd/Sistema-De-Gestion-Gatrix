@@ -1,0 +1,4 @@
+Rama de trabajo:
+feature/alertas-v4
+HEAD de referencia (sin commits durante esta tarea):
+a76c5e58f7d6d544d6c5610b0e06264780371191

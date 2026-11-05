@@ -1,0 +1,32 @@
+.gatrix-alert.dialog-pane {
+    -fx-background-color: #f5f7fb;
+    -fx-font-family: "Inter", "Segoe UI", "Arial";
+    -fx-font-size: 14px;
+    -fx-border-color: #d8e0eb;
+    -fx-border-width: 1;
+}
+.gatrix-alert > .header-panel {
+    -fx-background-color: #071e44;
+    -fx-padding: 14px 16px;
+}
+.gatrix-alert > .header-panel > .label {
+    -fx-text-fill: #f5f7fb;
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+}
+.gatrix-alert > .content { -fx-padding: 16px 18px 10px 18px; }
+.gatrix-alert-message { -fx-background-color: transparent; }
+.gatrix-alert-message .text { -fx-fill: #172a45; -fx-font-size: 14px; }
+.gatrix-alert-scroll { -fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent; }
+.gatrix-alert-scroll > .viewport { -fx-background-color: transparent; }
+.gatrix-alert > .button-bar { -fx-padding: 8px 16px 14px 16px; }
+.gatrix-alert-button {
+    -fx-background-color: #e7ecf4;
+    -fx-text-fill: #172a45;
+    -fx-background-radius: 8;
+    -fx-padding: 8px 19px;
+    -fx-cursor: hand;
+}
+.gatrix-alert-button:hover { -fx-background-color: #d8e2f0; }
+.gatrix-alert-button-primary { -fx-background-color: #1676e8; -fx-text-fill: white; }
+.gatrix-alert-button-primary:hover { -fx-background-color: #0f68d5; }

@@ -1,0 +1,150 @@
+diff --git a/docs/tdd/estimacion-atencion/01-red/AtencionService.java.txt b/docs/tdd/estimacion-atencion/02-green/AtencionService.java.txt
+index f1b2c53..5ca4edc 100644
+--- a/docs/tdd/estimacion-atencion/01-red/AtencionService.java.txt
++++ b/docs/tdd/estimacion-atencion/02-green/AtencionService.java.txt
+@@ -18,6 +18,7 @@ import com.gatrix.sistemaGatrix.model.repository.VehiculoRepository;
+ import com.gatrix.sistemaGatrix.security.SesionManager;
+ import com.gatrix.sistemaGatrix.util.ValidationUtils;
+ import com.gatrix.sistemaGatrix.util.ModoEstimacion;
++import com.gatrix.sistemaGatrix.util.EstimacionAtencionCalculator;
+ import jakarta.transaction.Transactional;
+ import lombok.RequiredArgsConstructor;
+ import org.springframework.stereotype.Service;
+@@ -162,31 +163,17 @@ public class AtencionService {
+                     .orElseThrow(() -> new IllegalArgumentException("La orden ya no existe."));
+         }
+ 
+-        Cliente cliente = resolverCliente(
+-                orden,
+-                nombreCliente.trim(),
+-                tipoDocumento,
+-                nroDocumento.trim(),
+-                telefono == null ? null : telefono.trim(),
+-                correo == null ? null : correo.trim()
+-        );
+-
+-        Vehiculo vehiculo = resolverVehiculo(
+-                orden,
+-                cliente,
+-                placa.trim().toUpperCase(),
+-                descripcionVehiculo.trim(),
+-                modelo == null ? null : modelo.trim(),
+-                color == null ? null : color.trim(),
+-                tipoVehiculo == null ? null : tipoVehiculo.trim()
+-        );
+-
+-        if (orden.getIdOrden() != null && (
+-                orden.getEstado() == EstadoOrden.FINALIZADA
+-                        || orden.getEstado() == EstadoOrden.PAGADA
+-                        || orden.getEstado() == EstadoOrden.ENTREGADA)) {
++        if (orden.getIdOrden() != null
++                && orden.getEstado() != EstadoOrden.REGISTRADA
++                && orden.getEstado() != EstadoOrden.EN_PROCESO) {
+             throw new IllegalStateException("No se puede editar una orden ya finalizada.");
+         }
++        if (modoEstimacion == null) {
++            throw new IllegalArgumentException("Selecciona el modo de estimación.");
++        }
++        if (modoEstimacion == ModoEstimacion.CONSERVAR && orden.getIdOrden() == null) {
++            throw new IllegalArgumentException("Solo se puede conservar la estimación de una orden existente.");
++        }
+ 
+         Empleado recepcionista = resolverRecepcionista(orden);
+         Empleado operarioGestionado = empleadoRepository.findById(operario.getIdEmpleado())
+@@ -197,19 +184,30 @@ public class AtencionService {
+                         .orElseThrow(() -> new IllegalArgumentException("Uno de los servicios ya no existe.")))
+                 .toList();
+ 
++        if (serviciosGestionados.stream().anyMatch(servicio -> servicio.getDuracionEstimadaMinutos() == null
++                || servicio.getDuracionEstimadaMinutos() <= 0)) {
++            throw new IllegalArgumentException("Todos los servicios deben tener duración positiva en minutos.");
++        }
++
+         BigDecimal total = serviciosGestionados.stream()
+                 .map(Servicio::getPrecioBase)
+                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+ 
+-        orden.setCliente(cliente);
+-        orden.setVehiculo(vehiculo);
+-        orden.setRecepcionista(recepcionista);
+-        orden.setOperario(operarioGestionado);
++        LocalDateTime ahora = LocalDateTime.now(clock);
+         LocalDateTime fechaIngreso =
+                 fechaHora == null
+-                        ? LocalDateTime.now()
++                        ? ahora
+                         : fechaHora;
+ 
++        if (modoEstimacion == ModoEstimacion.AUTOMATICA) {
++            fechaHoraEntregaEstimada = EstimacionAtencionCalculator.calcular(fechaIngreso,
++                    serviciosGestionados.stream().map(Servicio::getDuracionEstimadaMinutos).toList());
++        } else if (modoEstimacion == ModoEstimacion.CONSERVAR) {
++            fechaHoraEntregaEstimada = orden.getFechaHoraEntregaEstimada();
++        } else if (fechaHoraEntregaEstimada == null) {
++            throw new IllegalArgumentException("Completa la fecha y hora de la estimación manual.");
++        }
++
+         if (fechaHoraEntregaEstimada != null
+                 && fechaHoraEntregaEstimada.isBefore(fechaIngreso)) {
+             throw new IllegalArgumentException(
+@@ -217,6 +215,18 @@ public class AtencionService {
+             );
+         }
+ 
++        Cliente cliente = resolverCliente(
++                orden, nombreCliente.trim(), tipoDocumento, nroDocumento.trim(),
++                telefono == null ? null : telefono.trim(), correo == null ? null : correo.trim());
++        Vehiculo vehiculo = resolverVehiculo(
++                orden, cliente, placa.trim().toUpperCase(), descripcionVehiculo.trim(),
++                modelo == null ? null : modelo.trim(), color == null ? null : color.trim(),
++                tipoVehiculo == null ? null : tipoVehiculo.trim());
++        orden.setCliente(cliente);
++        orden.setVehiculo(vehiculo);
++        orden.setRecepcionista(recepcionista);
++        orden.setOperario(operarioGestionado);
++
+         orden.setFechaHoraIngreso(fechaIngreso);
+         orden.setFechaHoraEntregaEstimada(fechaHoraEntregaEstimada);
+         orden.setObservaciones(
+@@ -228,7 +238,7 @@ public class AtencionService {
+ 
+         if (orden.getIdOrden() == null) {
+             orden.setEstado(
+-                    fechaIngreso.isAfter(LocalDateTime.now())
++                    fechaIngreso.isAfter(ahora)
+                             ? EstadoOrden.REGISTRADA
+                             : EstadoOrden.EN_PROCESO
+             );
+diff --git a/docs/tdd/estimacion-atencion/01-red/EstimacionAtencionCalculator.java.txt b/docs/tdd/estimacion-atencion/02-green/EstimacionAtencionCalculator.java.txt
+index 311d684..7247a8c 100644
+--- a/docs/tdd/estimacion-atencion/01-red/EstimacionAtencionCalculator.java.txt
++++ b/docs/tdd/estimacion-atencion/02-green/EstimacionAtencionCalculator.java.txt
+@@ -1,12 +1,27 @@
+ package com.gatrix.sistemaGatrix.util;
+ 
+ import java.time.LocalDateTime;
++import java.time.DateTimeException;
+ import java.util.List;
+ 
+ public final class EstimacionAtencionCalculator {
+     private EstimacionAtencionCalculator() {}
+ 
+     public static LocalDateTime calcular(LocalDateTime ingreso, List<Integer> duraciones) {
+-        return null;
++        if (ingreso == null || duraciones == null || duraciones.isEmpty()) {
++            throw new IllegalArgumentException("Indica el ingreso y al menos una duración.");
++        }
++        long minutos = 0;
++        for (Integer duracion : duraciones) {
++            if (duracion == null || duracion <= 0) {
++                throw new IllegalArgumentException("Cada duración debe ser un entero positivo en minutos.");
++            }
++            minutos += duracion;
++        }
++        try {
++            return ingreso.plusMinutes(minutos);
++        } catch (DateTimeException | ArithmeticException e) {
++            throw new IllegalArgumentException("La estimación excede el rango de fechas admitido.", e);
++        }
+     }
+ }

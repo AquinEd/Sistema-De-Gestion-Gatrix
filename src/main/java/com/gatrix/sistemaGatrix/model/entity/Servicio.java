@@ -36,6 +36,9 @@ public class Servicio {
     @Column(name = "precio_base", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioBase;
 
+    @Column(name = "duracion_estimada_minutos", nullable = false)
+    private Integer duracionEstimadaMinutos;
+
     @Column(name = "activo", nullable = false)
     private Boolean activo;
 }

@@ -1,0 +1,78 @@
+diff --git a/docs/tdd/entregar-orden/02-green/AtencionService.java.txt b/docs/tdd/entregar-orden/03-refactor/AtencionService.java.txt
+index 8345fbd..a1ce70c 100644
+--- a/docs/tdd/entregar-orden/02-green/AtencionService.java.txt
++++ b/docs/tdd/entregar-orden/03-refactor/AtencionService.java.txt
+@@ -48,6 +48,18 @@ public class AtencionService {
+         }
+         OrdenAtencion orden = ordenAtencionRepository.findByIdParaEntrega(ordenAtencion.getIdOrden())
+                 .orElseThrow(() -> new IllegalArgumentException("La orden ya no existe."));
++        validarOrdenParaEntrega(orden);
++        pagoService.validarPagoCompleto(orden);
++        LocalDateTime entrega = LocalDateTime.now(clock);
++        if (entrega.isBefore(orden.getFechaHoraFinalizacion())) {
++            throw new IllegalArgumentException("La entrega real no puede ser anterior a la finalización.");
++        }
++        orden.setFechaHoraEntregaReal(entrega);
++        orden.setEstado(EstadoOrden.ENTREGADA);
++        ordenAtencionRepository.saveAndFlush(orden);
++    }
++
++    private void validarOrdenParaEntrega(OrdenAtencion orden) {
+         if (orden.getEstado() != EstadoOrden.PAGADA) {
+             throw new IllegalArgumentException("Solo se puede entregar una orden pagada.");
+         }
+@@ -57,14 +69,6 @@ public class AtencionService {
+         if (orden.getFechaHoraFinalizacion() == null) {
+             throw new IllegalArgumentException("La orden no tiene fecha de finalización.");
+         }
+-        pagoService.validarPagoCompleto(orden);
+-        LocalDateTime entrega = LocalDateTime.now(clock);
+-        if (entrega.isBefore(orden.getFechaHoraFinalizacion())) {
+-            throw new IllegalArgumentException("La entrega real no puede ser anterior a la finalización.");
+-        }
+-        orden.setFechaHoraEntregaReal(entrega);
+-        orden.setEstado(EstadoOrden.ENTREGADA);
+-        ordenAtencionRepository.saveAndFlush(orden);
+     }
+ 
+     public List<OrdenAtencion> listarOrdenes() {
+diff --git a/docs/tdd/entregar-orden/02-green/PagoService.java.txt b/docs/tdd/entregar-orden/03-refactor/PagoService.java.txt
+index 4f33241..7ae6910 100644
+--- a/docs/tdd/entregar-orden/02-green/PagoService.java.txt
++++ b/docs/tdd/entregar-orden/03-refactor/PagoService.java.txt
+@@ -37,7 +37,7 @@ public class PagoService {
+                 || !orden.getIdOrden().equals(pago.getOrdenAtencion().getIdOrden())) {
+             throw new IllegalArgumentException("El pago no corresponde a la orden.");
+         }
+-        if (pago.getEstadoPago() != EstadoPago.CONFIRMADO) {
++        if (!esPagoConfirmado(pago)) {
+             throw new IllegalArgumentException("El pago de la orden no está confirmado.");
+         }
+         if (orden.getTotal() == null || pago.getMonto() == null
+@@ -59,7 +59,7 @@ public class PagoService {
+ 
+     public BigDecimal totalIngresos() {
+         return listarPagos().stream()
+-                .filter(pago -> pago.getEstadoPago() == EstadoPago.CONFIRMADO)
++                .filter(PagoService::esPagoConfirmado)
+                 .map(Pago::getMonto)
+                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+     }
+@@ -68,7 +68,7 @@ public class PagoService {
+         LocalDate hoy = LocalDate.now();
+ 
+         return listarPagos().stream()
+-                .filter(pago -> pago.getEstadoPago() == EstadoPago.CONFIRMADO)
++                .filter(PagoService::esPagoConfirmado)
+                 .filter(pago -> pago.getFechaHora() != null && pago.getFechaHora().toLocalDate().equals(hoy))
+                 .map(Pago::getMonto)
+                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+@@ -117,4 +117,8 @@ public class PagoService {
+ 
+         return guardado;
+     }
++
++    private static boolean esPagoConfirmado(Pago pago) {
++        return pago.getEstadoPago() == EstadoPago.CONFIRMADO;
++    }
+ }

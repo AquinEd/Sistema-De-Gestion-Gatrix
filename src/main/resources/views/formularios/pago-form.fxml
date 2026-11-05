@@ -4,7 +4,7 @@
 <?import javafx.scene.layout.*?>
 
 <StackPane xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="com.gatrix.sistemaGatrix.controller.PagoFormController"
+           fx:controller="com.gatrix.sistemaGatrix.controller.formularios.PagoFormController"
            styleClass="dialog-overlay">
     <VBox maxWidth="650" styleClass="dialog-card">
         <VBox spacing="4" styleClass="dialog-header">

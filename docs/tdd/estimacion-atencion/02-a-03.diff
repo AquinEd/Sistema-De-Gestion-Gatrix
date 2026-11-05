@@ -1,0 +1,44 @@
+diff --git a/docs/tdd/estimacion-atencion/02-green/AtencionService.java.txt b/docs/tdd/estimacion-atencion/03-refactor/AtencionService.java.txt
+index 5ca4edc..a9f90f1 100644
+--- a/docs/tdd/estimacion-atencion/02-green/AtencionService.java.txt
++++ b/docs/tdd/estimacion-atencion/03-refactor/AtencionService.java.txt
+@@ -199,14 +199,8 @@ public class AtencionService {
+                         ? ahora
+                         : fechaHora;
+ 
+-        if (modoEstimacion == ModoEstimacion.AUTOMATICA) {
+-            fechaHoraEntregaEstimada = EstimacionAtencionCalculator.calcular(fechaIngreso,
+-                    serviciosGestionados.stream().map(Servicio::getDuracionEstimadaMinutos).toList());
+-        } else if (modoEstimacion == ModoEstimacion.CONSERVAR) {
+-            fechaHoraEntregaEstimada = orden.getFechaHoraEntregaEstimada();
+-        } else if (fechaHoraEntregaEstimada == null) {
+-            throw new IllegalArgumentException("Completa la fecha y hora de la estimación manual.");
+-        }
++        fechaHoraEntregaEstimada = resolverEstimacion(orden, fechaIngreso,
++                fechaHoraEntregaEstimada, serviciosGestionados, modoEstimacion);
+ 
+         if (fechaHoraEntregaEstimada != null
+                 && fechaHoraEntregaEstimada.isBefore(fechaIngreso)) {
+@@ -271,6 +265,22 @@ public class AtencionService {
+         return ordenGuardada;
+     }
+ 
++    private LocalDateTime resolverEstimacion(OrdenAtencion orden, LocalDateTime ingreso,
++                                            LocalDateTime manual, List<Servicio> servicios,
++                                            ModoEstimacion modo) {
++        return switch (modo) {
++            case AUTOMATICA -> EstimacionAtencionCalculator.calcular(ingreso,
++                    servicios.stream().map(Servicio::getDuracionEstimadaMinutos).toList());
++            case CONSERVAR -> orden.getFechaHoraEntregaEstimada();
++            case MANUAL -> {
++                if (manual == null) {
++                    throw new IllegalArgumentException("Completa la fecha y hora de la estimación manual.");
++                }
++                yield manual;
++            }
++        };
++    }
++
+     @Transactional
+     public void finalizarOrden(OrdenAtencion ordenAtencion) {
+         if (ordenAtencion == null || ordenAtencion.getIdOrden() == null) {

@@ -21,8 +21,12 @@ public class AuthService {
         Usuario usuario = usuarioRepository.findByNombreUsuario(nombreUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario o contraseña incorrectos"));
 
-        if (Boolean.FALSE.equals(usuario.getActivo())){
-            throw new RuntimeException("El Usuario se encuentra inactivo. Contacte al administrador.");
+        if (!Boolean.TRUE.equals(usuario.getActivo())
+                || usuario.getEmpleado() == null
+                || !Boolean.TRUE.equals(usuario.getEmpleado().getActivo())) {
+            throw new IllegalStateException(
+                    "La cuenta o el empleado está inactivo. Contacta al administrador."
+            );
         }
 
         boolean passwordMatches = passwordEncoder.matches(clave, usuario.getClaveHash());

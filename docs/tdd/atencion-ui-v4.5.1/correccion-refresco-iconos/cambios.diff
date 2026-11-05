@@ -1,0 +1,667 @@
+diff --git a/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/AtencionController.java.txt b/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/AtencionController.java.txt
+index db978d7..3578333 100644
+--- a/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/AtencionController.java.txt
++++ b/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/AtencionController.java.txt
+@@ -17,6 +17,7 @@ import javafx.beans.property.ObjectProperty;
+ import javafx.beans.property.SimpleObjectProperty;
+ import javafx.beans.value.ChangeListener;
+ import javafx.scene.Scene;
++import javafx.scene.image.ImageView;
+ import javafx.scene.control.TableCell;
+ import javafx.stage.Window;
+ import javafx.util.Duration;
+@@ -70,6 +71,7 @@ public class AtencionController {
+     @FXML private ComboBox<EstadoOpcion> estadoFiltro;
+     @FXML private ComboBox<ServicioOpcion> servicioFiltro;
+     @FXML private Button btnOrden, btnAnterior, btnSiguiente;
++    @FXML private ImageView iconoOrden;
+     @FXML private Label vAtenciones, vClientes, vProceso, vFinalizadas, rango, pagina, tituloTabla;
+     @FXML private Label detalleVacio, detalleId, detalleCliente, detalleDocumento, detalleContacto;
+     @FXML private Label detalleVehiculo, detallePlaca, detalleAtributos, detalleObservaciones, detalleFechas, detalleUrgencia;
+@@ -214,8 +216,10 @@ public class AtencionController {
+         indicador(mProceso, vProceso, m.enProceso());
+         indicador(mCompletados, vFinalizadas, m.finalizadas());
+         tituloTabla.setText("Atenciones · " + periodo.getValue());
+-        btnOrden.setText(ascendente ? "↑" : "↓");
+-        btnOrden.setTooltip(new Tooltip(ascendente ? "Ingreso: más antiguas primero" : "Ingreso: más recientes primero"));
++        iconoOrden.setRotate(ascendente ? 270 : 90);
++        String accionOrden = ascendente ? "Ordenar por ingreso: más recientes primero" : "Ordenar por ingreso: más antiguas primero";
++        btnOrden.setTooltip(new Tooltip(accionOrden));
++        btnOrden.setAccessibleText(accionOrden);
+         mostrarPagina(reiniciarPagina ? 0 : paginaActual, id);
+     }
+ 
+@@ -273,11 +277,27 @@ public class AtencionController {
+         servicioService.listarServiciosActivos().forEach(s -> opciones.put(s.getIdServicio(), new ServicioOpcion(s.getIdServicio(), s.getNombre())));
+         datos.forEach(o -> o.getDetalles().forEach(d -> opciones.putIfAbsent(d.getServicio().getIdServicio(),
+                 new ServicioOpcion(d.getServicio().getIdServicio(), d.getServicio().getNombre()))));
+-        servicioFiltro.getItems().setAll(new ServicioOpcion(null, "Todos los servicios"));
+-        servicioFiltro.getItems().addAll(opciones.values().stream().sorted(Comparator.comparing(ServicioOpcion::nombre,
++        List<ServicioOpcion> nuevas = new ArrayList<>();
++        nuevas.add(new ServicioOpcion(null, "Todos los servicios"));
++        nuevas.addAll(opciones.values().stream().sorted(Comparator.comparing(ServicioOpcion::nombre,
+                 String.CASE_INSENSITIVE_ORDER).thenComparing(ServicioOpcion::id)).toList());
+-        servicioFiltro.setValue(servicioFiltro.getItems().stream().filter(s -> Objects.equals(previo, s.id()))
+-                .findFirst().orElse(servicioFiltro.getItems().getFirst()));
++        restaurarServicio(nuevas, previo);
++    }
++
++    private void restaurarServicio(List<ServicioOpcion> nuevas, Integer previo) {
++        // Equal records can retain value while losing the visual selection after setAll.
++        // Reset both properties and select an actual member of the replacement list by ID.
++        servicioFiltro.getSelectionModel().clearSelection();
++        servicioFiltro.setValue(null);
++        servicioFiltro.getItems().setAll(nuevas);
++        int indice = 0;
++        for (int i = 1; i < nuevas.size(); i++) {
++            if (Objects.equals(previo, nuevas.get(i).id())) {
++                indice = i;
++                break;
++            }
++        }
++        servicioFiltro.getSelectionModel().select(indice);
+     }
+ 
+     public void actualizar(){
+diff --git a/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/AtencionVistaTest.java.txt b/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/AtencionVistaTest.java.txt
+index 6bd5902..9cab81c 100644
+--- a/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/AtencionVistaTest.java.txt
++++ b/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/AtencionVistaTest.java.txt
+@@ -29,6 +29,87 @@ import static org.mockito.Mockito.*;
+ 
+ /** Real local FXML and JavaFX; mocked services. No PostgreSQL or business-rule assertions. */
+ class AtencionVistaTest {
++    @Test
++    void iconosLocalesCambianConElOrdenYRefrescoConservaAcciones() throws Exception {
++        enFx(f -> {
++            var ordenar = f.boton("btnOrden");
++            var refrescar = f.boton("btnRefrescar");
++            var icono = (javafx.scene.image.ImageView)ordenar.getGraphic();
++            assertFalse(icono.getImage().isError());
++            assertTrue(icono.getImage().getUrl().endsWith("/images/icons/gatrix/arrow-right-gray.png"));
++            assertEquals(90, icono.getRotate());
++            assertTrue(ordenar.getTooltip().getText().contains("más antiguas"));
++            ordenar.fire();
++            assertEquals(270, icono.getRotate());
++            assertEquals(1, f.tabla.getItems().getFirst().getIdOrden());
++            assertTrue(ordenar.getTooltip().getText().contains("más recientes"));
++            assertEquals(ordenar.getTooltip().getText(), ordenar.getAccessibleText());
++            var imagenRefresco = (javafx.scene.image.ImageView)refrescar.getGraphic();
++            assertFalse(imagenRefresco.getImage().isError());
++            assertNotNull(refrescar.getTooltip());
++            clearInvocations(f.atencion, f.catalogo);
++            refrescar.fire();
++            verify(f.atencion).listarOrdenes();
++            verify(f.catalogo).listarServiciosActivos();
++            assertEquals(270, icono.getRotate());
++            assertTrue(f.root.lookupAll(".ikonli-font-icon").isEmpty());
++        });
++    }
++    @Test
++    void refrescoConservaValorSeleccionYTextoDelServicioConFiltrosCombinados() throws Exception {
++        enFx(f -> {
++            f.seleccionar("estadoFiltro", "Pagada");
++            f.seleccionar("servicioFiltro", "Lavado básico");
++            ((TextField)f.nodo("buscar")).setText("12345678");
++            f.tabla.getSelectionModel().selectFirst();
++            var combo = (ComboBox<?>)f.nodo("servicioFiltro");
++            for (int i = 0; i < 3; i++) {
++                f.controller.actualizar();
++                f.layout();
++                assertEquals("Lavado básico", combo.getValue().toString());
++                assertTrue(combo.getSelectionModel().getSelectedIndex() >= 0,
++                        "El value conservado también debe estar seleccionado visualmente");
++                assertSame(combo.getItems().get(combo.getSelectionModel().getSelectedIndex()), combo.getValue());
++                assertSame(combo.getValue(), combo.getSelectionModel().getSelectedItem());
++                assertEquals(1, f.tabla.getItems().size());
++                assertEquals(7, f.tabla.getSelectionModel().getSelectedItem().getIdOrden());
++                assertTrue(combo.lookupAll(".list-cell").stream().filter(ListCell.class::isInstance)
++                        .map(ListCell.class::cast).anyMatch(c -> "Lavado básico".equals(c.getText())),
++                        "El botón visible del ComboBox debe mostrar el servicio");
++            }
++        });
++    }
++
++    @Test
++    void refrescoAdoptaNombreNuevoDelCatalogoManteniendoElId() throws Exception {
++        enFx(f -> {
++            f.seleccionar("servicioFiltro", "Lavado básico");
++            var renombrado = Servicio.builder().idServicio(7).nombre("Lavado renovado").activo(true).build();
++            when(f.catalogo.listarServiciosActivos()).thenReturn(List.of(renombrado, f.encerado));
++            f.controller.actualizar();
++            var combo = (ComboBox<?>)f.nodo("servicioFiltro");
++            assertEquals("Lavado renovado", combo.getValue().toString());
++            assertSame(combo.getValue(), combo.getSelectionModel().getSelectedItem());
++            assertEquals(4, f.tabla.getItems().size());
++        });
++    }
++
++    @Test
++    void servicioDesaparecidoDelCatalogoYDeOrdenesVuelveATodos() throws Exception {
++        enFx(f -> {
++            f.seleccionar("servicioFiltro", "Lavado básico");
++            f.tabla.getSelectionModel().selectFirst();
++            when(f.catalogo.listarServiciosActivos()).thenReturn(List.of(f.encerado));
++            f.ordenes.removeIf(o -> o.getDetalles().stream().anyMatch(d -> d.getServicio().getIdServicio() == 7));
++            f.controller.actualizar();
++            var combo = (ComboBox<?>)f.nodo("servicioFiltro");
++            assertEquals("Todos los servicios", combo.getValue().toString());
++            assertEquals(0, combo.getSelectionModel().getSelectedIndex());
++            assertSame(combo.getValue(), combo.getSelectionModel().getSelectedItem());
++            assertEquals(4, f.tabla.getItems().size());
++            f.sinSeleccion();
++        });
++    }
+     @BeforeAll
+     static void iniciarFx() throws Exception {
+         var listo = new CountDownLatch(1);
+@@ -306,7 +387,7 @@ class AtencionVistaTest {
+             for (int y=0; y<salida.getHeight(); y++) for (int x=0; x<salida.getWidth(); x++) {
+                 salida.setRGB(x,y,img.getPixelReader().getArgb(x,y));
+             }
+-            Path path = Path.of("docs/tdd/atencion-ui-v4.5.1/visuals", nombre);
++            Path path = Path.of("docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/visuals", nombre);
+             Files.createDirectories(path.getParent());
+             ImageIO.write(salida,"png",path.toFile());
+         }
+diff --git a/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/atencion.css.txt b/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/atencion.css.txt
+index 6cb3d80..aa27c09 100644
+--- a/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/atencion.css.txt
++++ b/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/atencion.css.txt
+@@ -1,64 +1,369 @@
+-.atencion-vista, .atencion-vista > .viewport { -fx-background-color: #f5f8fd; -fx-border-width: 0; }
+-.atencion-page { -fx-padding: 20; -fx-font-family: 'Segoe UI'; }
+-.atencion-page .at-titulo { -fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #102544; }
+-.atencion-page .at-subtitulo { -fx-font-size: 12px; -fx-text-fill: #78879b; }
+-.atencion-page .at-filtros { -fx-background-color: white; -fx-padding: 12; -fx-background-radius: 14; -fx-border-color: #e9eef5; -fx-border-radius: 14; }
+-.atencion-page .at-filtros .combo-box, .atencion-page .at-busqueda { -fx-background-color: #f8fafc; -fx-background-radius: 9; -fx-border-color: #e6ecf3; -fx-border-radius: 9; -fx-font-size: 11px; -fx-pref-height: 34; }
+-.atencion-page .at-tarjeta { -fx-background-color: white; -fx-background-radius: 14; -fx-border-color: #e6ecf4; -fx-border-radius: 14; -fx-padding: 14 12; -fx-min-height: 100; -fx-effect: dropshadow(gaussian, rgba(31,63,113,0.05), 8, 0, 0, 3); }
+-.atencion-page .at-icono-fondo { -fx-min-width: 36; -fx-min-height: 42; -fx-background-radius: 11; }
+-.atencion-page .at-icono-azul { -fx-background-color: #eef5ff; }
+-.atencion-page .at-icono-verde { -fx-background-color: #edfbf3; }
+-.atencion-page .at-icono-violeta { -fx-background-color: #f5efff; }
+-.atencion-page .at-icono-naranja { -fx-background-color: #fff6e7; }
+-.atencion-page .at-numero { -fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #102544; }
+-.atencion-page .at-metrica-nombre { -fx-font-size: 11px; -fx-text-fill: #718099; }
+-.atencion-page .at-variacion { -fx-font-size: 10px; -fx-text-fill: #8190a5; }
+-.atencion-page .at-variacion-positiva { -fx-text-fill: #16875b; }
+-.atencion-page .at-variacion-negativa { -fx-text-fill: #bd4759; }
+-.atencion-page .at-panel { -fx-padding: 16; -fx-background-color: white; -fx-background-radius: 15; -fx-border-color: #e5ecf5; -fx-border-radius: 15; -fx-effect: dropshadow(gaussian, rgba(31,63,113,0.04), 8, 0, 0, 3); }
+-.atencion-page .at-panel-titulo { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1a2c48; }
+-.atencion-page .at-nota { -fx-font-size: 10px; -fx-text-fill: #7d8ba0; }
+-.atencion-page .at-id { -fx-background-color: #f0f3f8; -fx-padding: 4 7; -fx-background-radius: 9; -fx-font-size: 10px; -fx-text-fill: #60718b; }
+-.atencion-page .at-vacio { -fx-padding: 35 10; -fx-font-size: 13px; -fx-text-fill: #8290a5; }
+-.atencion-page .at-seccion { -fx-padding: 2 0 11 0; -fx-border-color: transparent transparent #edf1f6 transparent; }
+-.atencion-page .at-seccion-titulo { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #344761; }
+-.atencion-page .at-detalle-nombre { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #263b59; }
+-.atencion-page .at-detalle-secundario { -fx-font-size: 11px; -fx-text-fill: #697a90; }
+-.atencion-page .at-placa { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #2567ae; }
+-.atencion-page .at-observaciones { -fx-padding: 9; -fx-background-color: #f8fafd; -fx-background-radius: 8; -fx-font-size: 11px; -fx-text-fill: #65758c; }
+-.atencion-page .at-servicios-scroll, .atencion-page .at-servicios-scroll > .viewport { -fx-background-color: transparent; -fx-border-width: 0; }
+-.atencion-page .at-servicio-item { -fx-background-color: #f7faff; -fx-background-radius: 8; -fx-padding: 8; }
+-.atencion-page .at-boton-principal, .atencion-page .at-boton-finalizar, .atencion-page .at-boton-secundario { -fx-background-radius: 9; -fx-padding: 9 13; -fx-font-size: 11px; -fx-font-weight: bold; -fx-cursor: hand; }
+-.atencion-page .at-boton-principal { -fx-background-color: #1b73ed; -fx-text-fill: white; }
+-.atencion-page .at-boton-principal:hover { -fx-background-color: #0f60d3; }
+-.atencion-page .at-boton-finalizar { -fx-background-color: #1ab570; -fx-text-fill: white; }
+-.atencion-page .at-boton-finalizar:hover { -fx-background-color: #13945c; }
+-.atencion-page .at-boton-secundario { -fx-background-color: white; -fx-border-color: #dfe7f1; -fx-border-radius: 9; -fx-text-fill: #536981; }
+-.atencion-page .at-boton-icono { -fx-background-color: #edf4fe; -fx-background-radius: 9; -fx-font-size: 19px; -fx-text-fill: #2877d7; -fx-pref-width: 34; -fx-pref-height: 34; -fx-padding: 0; -fx-cursor: hand; }
+-.atencion-page .at-pagina-boton, .atencion-page .at-pagina-activa { -fx-background-color: #f6f8fc; -fx-background-radius: 14; -fx-min-width: 28; -fx-pref-height: 28; -fx-text-fill: #59718d; -fx-cursor: hand; }
+-.atencion-page .at-pagina-activa, .atencion-page .at-pagina-activa:disabled { -fx-background-color: #0864cb; -fx-text-fill: white; -fx-opacity: 1; }
+-.atencion-page .atencion-table { -fx-background-color: white; -fx-border-color: #edf1f6; -fx-border-radius: 9; -fx-font-size: 11px; }
+-.atencion-page .atencion-table .column-header-background, .atencion-page .atencion-table .column-header { -fx-background-color: #f7faff; }
+-.atencion-page .atencion-table .column-header .label { -fx-font-size: 10px; -fx-text-fill: #6e8099; -fx-alignment: CENTER_LEFT; }
+-.atencion-page .atencion-table .table-cell { -fx-border-color: transparent; -fx-alignment: CENTER_LEFT; -fx-padding: 5 6; }
+-.atencion-page .atencion-table .table-row-cell { -fx-background-color: white; -fx-border-color: transparent transparent #f0f3f8 transparent; }
+-.atencion-page .at-estado { -fx-padding: 4 6; -fx-background-radius: 7; -fx-font-size: 10px; -fx-font-weight: bold; }
+-.atencion-page .at-estado-registrada { -fx-background-color: #f3ebff; -fx-text-fill: #8753c6; }
+-.atencion-page .at-estado-proceso { -fx-background-color: #eaf2ff; -fx-text-fill: #2866be; }
+-.atencion-page .at-estado-finalizada { -fx-background-color: #e8f9ef; -fx-text-fill: #168352; }
+-.atencion-page .at-estado-pagada { -fx-background-color: #fff4dc; -fx-text-fill: #a47516; }
+-.atencion-page .at-estado-entregada { -fx-background-color: #eaf1f5; -fx-text-fill: #526b7a; }
++.atencion-vista,
++.atencion-vista > .viewport {
++    -fx-background-color: #f5f8fd;
++    -fx-border-width: 0;
++}
++
++.atencion-page {
++    -fx-padding: 20;
++    -fx-font-family: 'Segoe UI';
++}
++
++.atencion-page .at-titulo {
++    -fx-font-size: 25px;
++    -fx-font-weight: bold;
++    -fx-text-fill: #102544;
++}
++
++.atencion-page .at-subtitulo {
++    -fx-font-size: 12px;
++    -fx-text-fill: #78879b;
++}
++
++.atencion-page .at-filtros {
++    -fx-background-color: white;
++    -fx-padding: 12;
++    -fx-background-radius: 14;
++    -fx-border-color: #e9eef5;
++    -fx-border-radius: 14;
++}
++
++.atencion-page .at-filtros .combo-box,
++.atencion-page .at-busqueda {
++    -fx-background-color: #f8fafc;
++    -fx-background-radius: 9;
++    -fx-border-color: #e6ecf3;
++    -fx-border-radius: 9;
++    -fx-font-size: 11px;
++    -fx-pref-height: 34;
++}
++
++.atencion-page .at-tarjeta {
++    -fx-background-color: white;
++    -fx-background-radius: 14;
++    -fx-border-color: #e6ecf4;
++    -fx-border-radius: 14;
++    -fx-padding: 14 12;
++    -fx-min-height: 100;
++    -fx-effect: dropshadow(gaussian, rgba(31,63,113,0.05), 8, 0, 0, 3);
++}
++
++.atencion-page .at-icono-fondo {
++    -fx-min-width: 36;
++    -fx-min-height: 42;
++    -fx-background-radius: 11;
++}
++
++.atencion-page .at-icono-azul {
++    -fx-background-color: #eef5ff;
++}
++
++.atencion-page .at-icono-verde {
++    -fx-background-color: #edfbf3;
++}
++
++.atencion-page .at-icono-violeta {
++    -fx-background-color: #f5efff;
++}
++
++.atencion-page .at-icono-naranja {
++    -fx-background-color: #fff6e7;
++}
++
++.atencion-page .at-numero {
++    -fx-font-size: 27px;
++    -fx-font-weight: bold;
++    -fx-text-fill: #102544;
++}
++
++.atencion-page .at-metrica-nombre {
++    -fx-font-size: 11px;
++    -fx-text-fill: #718099;
++}
++
++.atencion-page .at-variacion {
++    -fx-font-size: 10px;
++    -fx-text-fill: #8190a5;
++}
++
++.atencion-page .at-variacion-positiva {
++    -fx-text-fill: #16875b;
++}
++
++.atencion-page .at-variacion-negativa {
++    -fx-text-fill: #bd4759;
++}
++
++.atencion-page .at-panel {
++    -fx-padding: 16;
++    -fx-background-color: white;
++    -fx-background-radius: 15;
++    -fx-border-color: #e5ecf5;
++    -fx-border-radius: 15;
++    -fx-effect: dropshadow(gaussian, rgba(31,63,113,0.04), 8, 0, 0, 3);
++}
++
++.atencion-page .at-panel-titulo {
++    -fx-font-size: 15px;
++    -fx-font-weight: bold;
++    -fx-text-fill: #1a2c48;
++}
++
++.atencion-page .at-nota {
++    -fx-font-size: 10px;
++    -fx-text-fill: #7d8ba0;
++}
++
++.atencion-page .at-id {
++    -fx-background-color: #f0f3f8;
++    -fx-padding: 4 7;
++    -fx-background-radius: 9;
++    -fx-font-size: 10px;
++    -fx-text-fill: #60718b;
++}
++
++.atencion-page .at-vacio {
++    -fx-padding: 35 10;
++    -fx-font-size: 13px;
++    -fx-text-fill: #8290a5;
++}
++
++.atencion-page .at-seccion {
++    -fx-padding: 2 0 11 0;
++    -fx-border-color: transparent transparent #edf1f6 transparent;
++}
++
++.atencion-page .at-seccion-titulo {
++    -fx-font-size: 11px;
++    -fx-font-weight: bold;
++    -fx-text-fill: #344761;
++}
++
++.atencion-page .at-detalle-nombre {
++    -fx-font-size: 12px;
++    -fx-font-weight: bold;
++    -fx-text-fill: #263b59;
++}
++
++.atencion-page .at-detalle-secundario {
++    -fx-font-size: 11px;
++    -fx-text-fill: #697a90;
++}
++
++.atencion-page .at-placa {
++    -fx-font-size: 13px;
++    -fx-font-weight: bold;
++    -fx-text-fill: #2567ae;
++}
++
++.atencion-page .at-observaciones {
++    -fx-padding: 9;
++    -fx-background-color: #f8fafd;
++    -fx-background-radius: 8;
++    -fx-font-size: 11px;
++    -fx-text-fill: #65758c;
++}
++
++.atencion-page .at-servicios-scroll,
++.atencion-page .at-servicios-scroll > .viewport {
++    -fx-background-color: transparent;
++    -fx-border-width: 0;
++}
++
++.atencion-page .at-servicio-item {
++    -fx-background-color: #f7faff;
++    -fx-background-radius: 8;
++    -fx-padding: 8;
++}
++
++.atencion-page .at-boton-principal,
++.atencion-page .at-boton-finalizar,
++.atencion-page .at-boton-secundario {
++    -fx-background-radius: 9;
++    -fx-padding: 9 13;
++    -fx-font-size: 11px;
++    -fx-font-weight: bold;
++    -fx-cursor: hand;
++}
++
++.atencion-page .at-boton-principal {
++    -fx-background-color: #1b73ed;
++    -fx-text-fill: white;
++}
++
++.atencion-page .at-boton-principal:hover {
++    -fx-background-color: #0f60d3;
++}
++
++.atencion-page .at-boton-finalizar {
++    -fx-background-color: #1ab570;
++    -fx-text-fill: white;
++}
++
++.atencion-page .at-boton-finalizar:hover {
++    -fx-background-color: #13945c;
++}
++
++.atencion-page .at-boton-secundario {
++    -fx-background-color: white;
++    -fx-border-color: #dfe7f1;
++    -fx-border-radius: 9;
++    -fx-text-fill: #536981;
++}
++
++.atencion-page .at-boton-icono {
++    -fx-background-color: #edf4fe;
++    -fx-background-radius: 9;
++    -fx-font-size: 19px;
++    -fx-text-fill: #2877d7;
++    -fx-pref-width: 34;
++    -fx-pref-height: 34;
++    -fx-padding: 0;
++    -fx-cursor: hand;
++}
++
++.atencion-page .at-pagina-boton,
++.atencion-page .at-pagina-activa {
++    -fx-background-color: #f6f8fc;
++    -fx-background-radius: 14;
++    -fx-min-width: 28;
++    -fx-pref-height: 28;
++    -fx-text-fill: #59718d;
++    -fx-cursor: hand;
++}
++
++.atencion-page .at-pagina-activa,
++.atencion-page .at-pagina-activa:disabled {
++    -fx-background-color: #0864cb;
++    -fx-text-fill: white;
++    -fx-opacity: 1;
++}
++
++.atencion-page .atencion-table {
++    -fx-background-color: white;
++    -fx-border-color: #edf1f6;
++    -fx-border-radius: 9;
++    -fx-font-size: 11px;
++}
++
++.atencion-page .atencion-table .column-header-background,
++.atencion-page .atencion-table .column-header {
++    -fx-background-color: #f7faff;
++}
++
++.atencion-page .atencion-table .column-header .label {
++    -fx-font-size: 10px;
++    -fx-text-fill: #6e8099;
++    -fx-alignment: CENTER_LEFT;
++}
++
++.atencion-page .atencion-table .table-cell {
++    -fx-border-color: transparent;
++    -fx-alignment: CENTER_LEFT;
++    -fx-padding: 5 6;
++}
++
++.atencion-page .atencion-table .table-row-cell {
++    -fx-background-color: white;
++    -fx-border-color: transparent transparent #f0f3f8 transparent;
++}
++
++.atencion-page .at-estado {
++    -fx-padding: 4 6;
++    -fx-background-radius: 7;
++    -fx-font-size: 10px;
++    -fx-font-weight: bold;
++}
++
++.atencion-page .at-estado-registrada {
++    -fx-background-color: #f3ebff;
++    -fx-text-fill: #8753c6;
++}
++
++.atencion-page .at-estado-proceso {
++    -fx-background-color: #eaf2ff;
++    -fx-text-fill: #2866be;
++}
++
++.atencion-page .at-estado-finalizada {
++    -fx-background-color: #e8f9ef;
++    -fx-text-fill: #168352;
++}
++
++.atencion-page .at-estado-pagada {
++    -fx-background-color: #fff4dc;
++    -fx-text-fill: #a47516;
++}
++
++.atencion-page .at-estado-entregada {
++    -fx-background-color: #eaf1f5;
++    -fx-text-fill: #526b7a;
++}
++
+ /* Same urgency palette in both the cell and the details panel. */
+-.atencion-page .entrega-etiqueta { -fx-padding: 4 6; -fx-background-radius: 7; -fx-font-size: 10px; }
+-.atencion-page .entrega-entregada, .atencion-page .entrega-sin_estimacion { -fx-background-color: #e5e7eb; -fx-text-fill: #374151; }
+-.atencion-page .entrega-retrasada { -fx-background-color: #fee2e2; -fx-text-fill: #991b1b; }
+-.atencion-page .entrega-por_vencer { -fx-background-color: #fef3c7; -fx-text-fill: #854d0e; }
+-.atencion-page .entrega-a_tiempo { -fx-background-color: #dcfce7; -fx-text-fill: #166534; }
+-.atencion-page .at-detalle-scroll, .atencion-page .at-detalle-scroll > .viewport { -fx-background-color: transparent; -fx-border-width: 0; }
+-.atencion-page .at-detalle-scroll > .viewport { -fx-padding: 0 8 0 0; }
+-.atencion-page .at-celda-texto { -fx-font-size: 11px; -fx-text-fill: #314761; }
++.atencion-page .entrega-etiqueta {
++    -fx-padding: 4 6;
++    -fx-background-radius: 7;
++    -fx-font-size: 10px;
++}
++
++.atencion-page .entrega-entregada,
++.atencion-page .entrega-sin_estimacion {
++    -fx-background-color: #e5e7eb;
++    -fx-text-fill: #374151;
++}
++
++.atencion-page .entrega-retrasada {
++    -fx-background-color: #fee2e2;
++    -fx-text-fill: #991b1b;
++}
++
++.atencion-page .entrega-por_vencer {
++    -fx-background-color: #fef3c7;
++    -fx-text-fill: #854d0e;
++}
++
++.atencion-page .entrega-a_tiempo {
++    -fx-background-color: #dcfce7;
++    -fx-text-fill: #166534;
++}
++
++.atencion-page .at-detalle-scroll,
++.atencion-page .at-detalle-scroll > .viewport {
++    -fx-background-color: transparent;
++    -fx-border-width: 0;
++}
++
++.atencion-page .at-detalle-scroll > .viewport {
++    -fx-padding: 0 8 0 0;
++}
++
++.atencion-page .at-celda-texto {
++    -fx-font-size: 11px;
++    -fx-text-fill: #314761;
++}
++
+ .atencion-page .atencion-table .table-row-cell:filled:selected,
+ .atencion-page .atencion-table .table-row-cell:filled:selected:focused {
+-    -fx-background-color: #eaf3ff; -fx-background-insets: 0; -fx-border-width: 0;
++    -fx-background-color: #eaf3ff;
++    -fx-background-insets: 0;
++    -fx-border-width: 0;
++}
++
++.atencion-page .atencion-table .table-row-cell:filled:selected .table-cell {
++    -fx-background-color: transparent;
++}
++
++
++.atencion-page .at-boton-icono:hover {
++    -fx-background-color: #dae9fd;
++    -fx-cursor: hand;
++}
++
++.atencion-page .at-boton-icono:pressed {
++    -fx-background-color: #c6ddfa;
++}
++
++.atencion-page .at-boton-icono:disabled {
++    -fx-opacity: 0.5;
+ }
+-.atencion-page .atencion-table .table-row-cell:filled:selected .table-cell { -fx-background-color: transparent; }
+diff --git a/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/atencion.fxml.txt b/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/atencion.fxml.txt
+index 5e93233..dc08ebd 100644
+--- a/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/atencion.fxml.txt
++++ b/docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/atencion.fxml.txt
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <?import javafx.scene.control.*?>
+ <?import javafx.scene.layout.*?>
+-<?import org.kordamp.ikonli.javafx.FontIcon?>
++<?import javafx.scene.image.*?>
+ <ScrollPane fx:id="vista" fitToWidth="true" hbarPolicy="NEVER" styleClass="atencion-vista"
+             stylesheets="@../../css/atencion.css" xmlns:fx="http://javafx.com/fxml/1"
+             fx:controller="com.gatrix.sistemaGatrix.controller.AtencionController">
+@@ -13,7 +13,7 @@
+                     <Label text="Gestión de clientes, vehículos y órdenes de servicio" wrapText="true" styleClass="at-subtitulo"/>
+                 </VBox>
+                 <Button text="Nueva Atención" onAction="#nuevaAtencion" styleClass="at-boton-principal">
+-                    <graphic><FontIcon iconLiteral="fas-user-plus" iconSize="16" iconColor="WHITE"/></graphic>
++                    <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/plus-white.png"/></image></ImageView></graphic>
+                 </Button>
+             </HBox>
+             <FlowPane hgap="10" vgap="10" alignment="CENTER_LEFT" styleClass="at-filtros">
+@@ -21,26 +21,37 @@
+                 <ComboBox fx:id="periodo" prefWidth="100" accessibleText="Período por fecha de ingreso"/>
+                 <ComboBox fx:id="estadoFiltro" prefWidth="165" accessibleText="Filtrar por estado"/>
+                 <ComboBox fx:id="servicioFiltro" prefWidth="180" accessibleText="Filtrar por servicio"/>
+-                <Button fx:id="btnOrden" text="↓" onAction="#ordenar" accessibleText="Alternar orden por ingreso" styleClass="at-boton-icono"/>
+-                <Button text="↻" onAction="#refrescar" accessibleText="Actualizar datos" styleClass="at-boton-icono">
+-                    <tooltip><Tooltip text="Volver a cargar órdenes y catálogo"/></tooltip>
++                <Button fx:id="btnOrden" onAction="#ordenar" accessibleText="Alternar orden por ingreso" styleClass="at-boton-icono">
++                    <graphic>
++                        <ImageView fx:id="iconoOrden" fitWidth="18" fitHeight="18" preserveRatio="true" rotate="90">
++                            <image><Image url="@../../images/icons/gatrix/arrow-right-gray.png"/></image>
++                        </ImageView>
++                    </graphic>
++                </Button>
++                <Button fx:id="btnRefrescar" onAction="#refrescar" accessibleText="Actualizar datos" styleClass="at-boton-icono">
++                    <graphic>
++                        <ImageView fitWidth="18" fitHeight="18" preserveRatio="true">
++                            <image><Image url="@../../images/icons/gatrix/refresh-purple.png"/></image>
++                        </ImageView>
++                    </graphic>
++                    <tooltip><Tooltip text="Actualizar órdenes y servicios conservando los filtros disponibles"/></tooltip>
+                 </Button>
+             </FlowPane>
+             <FlowPane fx:id="tarjetas" hgap="12" vgap="12">
+                 <HBox spacing="12" alignment="CENTER_LEFT" styleClass="at-tarjeta">
+-                    <StackPane styleClass="at-icono-fondo,at-icono-azul"><FontIcon iconLiteral="far-calendar-alt" iconColor="#2275e8" iconSize="23"/></StackPane>
++                    <StackPane styleClass="at-icono-fondo,at-icono-azul"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/calendar-blue.png"/></image></ImageView></StackPane>
+                     <VBox spacing="3"><Label fx:id="mProgramadas" text="0" styleClass="at-numero"/><Label text="Atenciones del período" wrapText="true" styleClass="at-metrica-nombre"/><Label fx:id="vAtenciones" text="Sin comparación" styleClass="at-variacion"/></VBox>
+                 </HBox>
+                 <HBox spacing="12" alignment="CENTER_LEFT" styleClass="at-tarjeta">
+-                    <StackPane styleClass="at-icono-fondo,at-icono-verde"><FontIcon iconLiteral="fas-users" iconColor="#18a96a" iconSize="22"/></StackPane>
++                    <StackPane styleClass="at-icono-fondo,at-icono-verde"><ImageView fitWidth="22" fitHeight="22" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/users-green.png"/></image></ImageView></StackPane>
+                     <VBox spacing="3"><Label fx:id="mClientes" text="0" styleClass="at-numero"/><Label text="Clientes del período" wrapText="true" styleClass="at-metrica-nombre"/><Label fx:id="vClientes" text="Sin comparación" styleClass="at-variacion"/></VBox>
+                 </HBox>
+                 <HBox spacing="12" alignment="CENTER_LEFT" styleClass="at-tarjeta">
+-                    <StackPane styleClass="at-icono-fondo,at-icono-violeta"><FontIcon iconLiteral="fas-sync-alt" iconColor="#9b6bdf" iconSize="22"/></StackPane>
++                    <StackPane styleClass="at-icono-fondo,at-icono-violeta"><ImageView fitWidth="22" fitHeight="22" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/refresh-purple.png"/></image></ImageView></StackPane>
+                     <VBox spacing="3"><Label fx:id="mProceso" text="0" styleClass="at-numero"/><Label text="Atenciones en proceso" wrapText="true" styleClass="at-metrica-nombre"/><Label fx:id="vProceso" text="Sin comparación" styleClass="at-variacion"/></VBox>
+                 </HBox>
+                 <HBox spacing="12" alignment="CENTER_LEFT" styleClass="at-tarjeta">
+-                    <StackPane styleClass="at-icono-fondo,at-icono-naranja"><FontIcon iconLiteral="far-check-circle" iconColor="#ed990c" iconSize="23"/></StackPane>
++                    <StackPane styleClass="at-icono-fondo,at-icono-naranja"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/check-orange.png"/></image></ImageView></StackPane>
+                     <VBox spacing="3"><Label fx:id="mCompletados" text="0" styleClass="at-numero"/><Label text="Atenciones finalizadas" wrapText="true" styleClass="at-metrica-nombre"/><Label fx:id="vFinalizadas" text="Sin comparación" styleClass="at-variacion"/></VBox>
+                 </HBox>
+             </FlowPane>

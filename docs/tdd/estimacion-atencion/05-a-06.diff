@@ -1,0 +1,45 @@
+diff --git a/docs/tdd/estimacion-atencion/05-form-green/AtencionFormController.java.txt b/docs/tdd/estimacion-atencion/06-form-refactor/AtencionFormController.java.txt
+index 6583411..34213fc 100644
+--- a/docs/tdd/estimacion-atencion/05-form-green/AtencionFormController.java.txt
++++ b/docs/tdd/estimacion-atencion/06-form-refactor/AtencionFormController.java.txt
+@@ -50,17 +50,6 @@ public class AtencionFormController implements DialogController {
+         validation = validationFactory.create();
+         tipoDocumento.getItems().setAll(TipoDocumento.values());
+         servicios.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+-        servicios.setCellFactory(param -> new ListCell<>() {
+-            @Override
+-            protected void updateItem(Servicio item, boolean empty) {
+-                super.updateItem(item, empty);
+-                if (empty || item == null) {
+-                    setText("");
+-                } else {
+-                    setText(item.getNombre() + "  ·  S/ " + item.getPrecioBase());
+-                }
+-            }
+-        });
+         cargarServicios();
+         cargarOperarios();
+         setupValidation();
+diff --git a/docs/tdd/estimacion-atencion/05-form-green/FormValidationSession.java.txt b/docs/tdd/estimacion-atencion/06-form-refactor/FormValidationSession.java.txt
+index 3fe851c..59ae046 100644
+--- a/docs/tdd/estimacion-atencion/05-form-green/FormValidationSession.java.txt
++++ b/docs/tdd/estimacion-atencion/06-form-refactor/FormValidationSession.java.txt
+@@ -3,6 +3,8 @@ package com.gatrix.sistemaGatrix.util;
+ import javafx.animation.PauseTransition;
+ import javafx.beans.value.ChangeListener;
+ import javafx.beans.value.ObservableValue;
++import javafx.collections.ListChangeListener;
++import javafx.collections.ObservableList;
+ import javafx.scene.control.*;
+ import javafx.util.Duration;
+ 
+@@ -78,8 +80,7 @@ public final class FormValidationSession implements AutoCloseable {
+         extraCleanup.add(() -> property.removeListener(listener));
+     }
+ 
+-    public <T> void observeList(javafx.collections.ObservableList<T> items,
+-                                javafx.collections.ListChangeListener<? super T> listener) {
++    public <T> void observeList(ObservableList<T> items, ListChangeListener<? super T> listener) {
+         requireOpen();
+         items.addListener(listener);
+         extraCleanup.add(() -> items.removeListener(listener));

@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.model.service;
 
+import com.gatrix.sistemaGatrix.security.AccesoService;
+import com.gatrix.sistemaGatrix.security.AccesoService.Modulo;
 import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
 import com.gatrix.sistemaGatrix.model.entity.EstadoPago;
 import com.gatrix.sistemaGatrix.model.entity.MetodoPago;
@@ -22,16 +24,39 @@ public class PagoService {
     private final PagoRepository pagoRepository;
     private final MetodoPagoRepository metodoPagoRepository;
     private final OrdenAtencionRepository ordenAtencionRepository;
+    private final AccesoService accesoService;
 
     public List<Pago> listarPagos() {
+        accesoService.verificarAcceso(Modulo.FINANZAS);
         return pagoRepository.findAllConDetalle();
     }
 
+    void validarPagoCompleto(OrdenAtencion orden) {
+        if (orden == null || orden.getIdOrden() == null) {
+            throw new IllegalArgumentException("Selecciona una orden válida.");
+        }
+        Pago pago = pagoRepository.findByOrdenAtencion_IdOrden(orden.getIdOrden())
+                .orElseThrow(() -> new IllegalArgumentException("La orden no tiene un pago registrado."));
+        if (pago.getOrdenAtencion() == null
+                || !orden.getIdOrden().equals(pago.getOrdenAtencion().getIdOrden())) {
+            throw new IllegalArgumentException("El pago no corresponde a la orden.");
+        }
+        if (!esPagoConfirmado(pago)) {
+            throw new IllegalArgumentException("El pago de la orden no está confirmado.");
+        }
+        if (orden.getTotal() == null || pago.getMonto() == null
+                || pago.getMonto().compareTo(orden.getTotal()) != 0) {
+            throw new IllegalArgumentException("El importe confirmado no coincide con el total de la orden.");
+        }
+    }
+
     public List<MetodoPago> listarMetodosPago() {
+        accesoService.verificarAcceso(Modulo.FINANZAS);
         return metodoPagoRepository.findAllByOrderByNombreAsc();
     }
 
     public List<OrdenAtencion> listarOrdenesPendientesPago() {
+        accesoService.verificarAcceso(Modulo.FINANZAS);
         return ordenAtencionRepository.findAllConDetalle().stream()
                 .filter(orden -> orden.getEstado() == EstadoOrden.FINALIZADA)
                 .filter(orden -> !pagoRepository.existsByOrdenAtencion_IdOrden(orden.getIdOrden()))
@@ -40,16 +65,17 @@ public class PagoService {
 
     public BigDecimal totalIngresos() {
         return listarPagos().stream()
-                .filter(pago -> pago.getEstadoPago() == EstadoPago.CONFIRMADO)
+                .filter(PagoService::esPagoConfirmado)
                 .map(Pago::getMonto)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public BigDecimal totalIngresosHoy() {
+        accesoService.verificarAcceso(Modulo.DASHBOARD);
         LocalDate hoy = LocalDate.now();
 
-        return listarPagos().stream()
-                .filter(pago -> pago.getEstadoPago() == EstadoPago.CONFIRMADO)
+        return pagoRepository.findAllConDetalle().stream()
+                .filter(PagoService::esPagoConfirmado)
                 .filter(pago -> pago.getFechaHora() != null && pago.getFechaHora().toLocalDate().equals(hoy))
                 .map(Pago::getMonto)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -61,6 +87,7 @@ public class PagoService {
             MetodoPago metodoPago,
             String nroOperacion
     ) {
+        accesoService.verificarAcceso(Modulo.FINANZAS);
         if (ordenAtencion == null || ordenAtencion.getIdOrden() == null) {
             throw new IllegalArgumentException("Selecciona una orden válida.");
         }
@@ -76,6 +103,12 @@ public class PagoService {
 
         if (orden.getEstado() != EstadoOrden.FINALIZADA) {
             throw new IllegalArgumentException("Solo se puede pagar una orden finalizada.");
+        }
+        if (orden.getTotal() == null
+                || orden.getTotal().signum() <= 0) {
+            throw new IllegalArgumentException(
+                    "La orden no tiene un total válido para registrar el pago."
+            );
         }
         if (pagoRepository.existsByOrdenAtencion_IdOrden(orden.getIdOrden())) {
             throw new IllegalArgumentException("La orden ya tiene un pago registrado.");
@@ -97,5 +130,9 @@ public class PagoService {
         ordenAtencionRepository.save(orden);
 
         return guardado;
+    }
+
+    private static boolean esPagoConfirmado(Pago pago) {
+        return pago.getEstadoPago() == EstadoPago.CONFIRMADO;
     }
 }

@@ -1,0 +1,92 @@
+diff --git a/src/main/java/com/gatrix/sistemaGatrix/controller/AtencionController.java b/src/main/java/com/gatrix/sistemaGatrix/controller/AtencionController.java
+index 58e7149..16a8b13 100644
+--- a/src/main/java/com/gatrix/sistemaGatrix/controller/AtencionController.java
++++ b/src/main/java/com/gatrix/sistemaGatrix/controller/AtencionController.java
+@@ -4,6 +4,7 @@ import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
+ import com.gatrix.sistemaGatrix.model.entity.OrdenAtencion;
+ import com.gatrix.sistemaGatrix.model.service.AtencionService;
+ import com.gatrix.sistemaGatrix.util.DialogManager;
++import com.gatrix.sistemaGatrix.util.AlertManager;
+ import com.gatrix.sistemaGatrix.util.EntregaUrgencia;
+ import com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculator;
+ import javafx.animation.KeyFrame;
+@@ -44,13 +45,14 @@ public class AtencionController {
+     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM HH:mm");
+ 
+     private final AtencionService atencionService;
++    private final AlertManager alertManager;
+ 
+     @FXML private TextField buscar;
+     @FXML private TableView<OrdenAtencion> tabla;
+     @FXML private TableColumn<OrdenAtencion,String> colCliente,colVehiculo,colServicio,colHora,colEstado;
+     @FXML private TableColumn<OrdenAtencion, EntregaUrgencia> colEntrega;
+     @FXML private Label mProgramadas,mClientes,mProceso,mCompletados;
+-    @FXML private Button btnEditar,btnFinalizar;
++    @FXML private Button btnEditar,btnFinalizar,btnEntregar;
+ 
+     private final ObservableList<OrdenAtencion> datos = FXCollections.observableArrayList();
+     private FilteredList<OrdenAtencion> filtrada;
+@@ -219,6 +221,41 @@ public class AtencionController {
+                 c -> ((FiltrosController) c).configure("Atención"));
+     }
+ 
++    @FXML private void entregar() {
++        OrdenAtencion seleccionada = tabla.getSelectionModel().getSelectedItem();
++        if (seleccionada == null) return;
++        Window owner = tabla.getScene().getWindow();
++        if (!alertManager.confirmar(owner, "Entregar vehículo",
++                "¿Registrar la entrega real del vehículo de la orden #" + seleccionada.getIdOrden() + "?")) {
++            return;
++        }
++        try {
++            atencionService.entregarOrden(seleccionada);
++        } catch (IllegalArgumentException e) {
++            alertManager.advertencia(owner, "No se puede entregar el vehículo", e.getMessage());
++            return;
++        } catch (Exception e) {
++            alertManager.error(owner, "No se pudo registrar la entrega",
++                    "No se pudo confirmar la operación. Vuelve a cargar la orden antes de reintentar.");
++            return;
++        }
++        try {
++            OrdenAtencion actualizada = atencionService.listarOrdenes().stream()
++                    .filter(orden -> seleccionada.getIdOrden().equals(orden.getIdOrden()))
++                    .findFirst().orElseThrow();
++            int indice = datos.indexOf(seleccionada);
++            if (indice >= 0) datos.set(indice, actualizada);
++            tabla.getSelectionModel().select(actualizada);
++            actualizarAcciones(actualizada);
++        } catch (Exception e) {
++            btnEntregar.setDisable(true);
++            alertManager.advertencia(owner, "Entrega registrada",
++                    "La entrega se registró, pero no se pudo actualizar la vista. Vuelve a abrir Atención.");
++            return;
++        }
++        alertManager.informacion(owner, "Entrega registrada", "La entrega real del vehículo fue registrada.");
++    }
++
+     private void actualizarAcciones(OrdenAtencion orden) {
+         boolean sinSeleccion = orden == null;
+         boolean cerrada = !sinSeleccion && (
+@@ -229,6 +266,8 @@ public class AtencionController {
+ 
+         btnEditar.setDisable(sinSeleccion || cerrada);
+         btnFinalizar.setDisable(sinSeleccion || cerrada);
++        btnEntregar.setDisable(sinSeleccion || orden.getEstado() != EstadoOrden.PAGADA
++                || orden.getFechaHoraEntregaReal() != null);
+     }
+ 
+     private String formatearEstado(EstadoOrden estado) {
+diff --git a/src/main/resources/views/modulos/atencion.fxml b/src/main/resources/views/modulos/atencion.fxml
+index d8a7af0..1fef73a 100644
+--- a/src/main/resources/views/modulos/atencion.fxml
++++ b/src/main/resources/views/modulos/atencion.fxml
+@@ -52,6 +52,8 @@
+                     <Button fx:id="btnEditar" disable="true" onAction="#editar" styleClass="secondary-btn" text="Editar" />
+                     <Region prefWidth="7" />
+                     <Button fx:id="btnFinalizar" disable="true" onAction="#finalizar" styleClass="primary-btn,success-btn" text="Finalizar servicio" />
++                    <Region prefWidth="7" />
++                    <Button fx:id="btnEntregar" disable="true" onAction="#entregar" styleClass="primary-btn,success-btn" text="Entregar" />
+                 </HBox>
+                 <TableView fx:id="tabla" VBox.vgrow="ALWAYS" styleClass="atencion-table">
+                     <columns>

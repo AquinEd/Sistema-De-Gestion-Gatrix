@@ -1,0 +1,60 @@
+@startuml
+title sistemaGatrix · MVC de escritorio (V4.7)
+top to bottom direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultTextAlignment center
+
+package "View · recursos del classpath" as view #EAF4FC {
+  folder "views/\nglobal · modulos · formularios\ndialogos · usuario" as fxml
+  folder "css/ e images/" as assets
+}
+package "Controller · controller" as controllers #FFF2D8 {
+  rectangle "global · modulos · formularios\ndialogos · usuario" as ui
+}
+package "Utilidades compartidas · util" as util #F4F0FA {
+  rectangle "navigation · dialog" as loaders
+  rectangle "alert · validation\nanimation · style · shortcuts" as helpers
+}
+package "config" as config
+package "security" as security
+package "atencion.presentation" as presentation
+package "atencion.calculation" as calculation
+package "finanzas.export" as export
+package "Model · model" as model #E8F4EA {
+  package "service" as services
+  package "repository" as repos
+  package "entity" as entities
+}
+
+component "Contexto Spring" as spring
+component "Spring Data JPA\nHibernate" as jpa
+database "PostgreSQL" as pg
+
+fxml ..> ui : fx:controller
+fxml ..> assets : referencias
+ui --> loaders : navega y abre diálogos
+loaders ..> fxml : FXMLLoader
+loaders --> spring : getBean
+ui --> helpers
+config --> helpers : crea sesiones de validación
+ui --> services : casos de uso
+ui --> security : sesión y acceso
+ui --> presentation : filtra y pagina
+ui --> calculation : estima y clasifica urgencia
+services --> calculation
+services --> export : genera DOCX
+export --> services : tipos de datos del comprobante
+services --> security : revalida al actor
+security --> repos : consulta usuario y empleado
+services --> repos
+services --> entities
+repos --> entities
+repos --> jpa : JpaRepository
+jpa ..> pg : persistencia por JDBC
+
+legend bottom
+  Flecha continua: dependencia Java de al menos un miembro del grupo.
+  Flecha discontinua: enlace FXML, recurso o relación de ejecución.
+endlegend
+@enduml

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.dialogos.CierreCajaController"
+           styleClass="dialog-overlay" alignment="CENTER">
+    <VBox maxWidth="520" styleClass="dialog-card,dialog-card-padding" spacing="12">
+        <Label text="Cerrar caja" styleClass="dialog-title"/>
+        <Label text="Saldo actual" styleClass="dialog-subtitle"/>
+        <Label fx:id="saldo" text="S/ 0.00" styleClass="dialog-balance"/>
+        <Label text="El saldo se calcula con los pagos confirmados registrados en el sistema." wrapText="true" styleClass="muted"/>
+        <HBox alignment="CENTER_RIGHT" spacing="9">
+            <Button text="Cancelar" onAction="#cancelar" styleClass="secondary-btn"/>
+            <Button text="Cerrar caja" onAction="#cerrarCaja" styleClass="primary-btn,purple-btn"/>
+        </HBox>
+    </VBox>
+</StackPane>

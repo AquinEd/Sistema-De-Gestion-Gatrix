@@ -1,0 +1,63 @@
+diff --git a/docs/tdd/entregar-orden/01-red/AtencionService.java.txt b/docs/tdd/entregar-orden/02-green/AtencionService.java.txt
+index bcbceae..8345fbd 100644
+--- a/docs/tdd/entregar-orden/01-red/AtencionService.java.txt
++++ b/docs/tdd/entregar-orden/02-green/AtencionService.java.txt
+@@ -43,6 +43,28 @@ public class AtencionService {
+ 
+     @Transactional
+     public void entregarOrden(OrdenAtencion ordenAtencion) {
++        if (ordenAtencion == null || ordenAtencion.getIdOrden() == null) {
++            throw new IllegalArgumentException("Selecciona una orden válida.");
++        }
++        OrdenAtencion orden = ordenAtencionRepository.findByIdParaEntrega(ordenAtencion.getIdOrden())
++                .orElseThrow(() -> new IllegalArgumentException("La orden ya no existe."));
++        if (orden.getEstado() != EstadoOrden.PAGADA) {
++            throw new IllegalArgumentException("Solo se puede entregar una orden pagada.");
++        }
++        if (orden.getFechaHoraEntregaReal() != null) {
++            throw new IllegalArgumentException("La entrega de la orden ya fue registrada.");
++        }
++        if (orden.getFechaHoraFinalizacion() == null) {
++            throw new IllegalArgumentException("La orden no tiene fecha de finalización.");
++        }
++        pagoService.validarPagoCompleto(orden);
++        LocalDateTime entrega = LocalDateTime.now(clock);
++        if (entrega.isBefore(orden.getFechaHoraFinalizacion())) {
++            throw new IllegalArgumentException("La entrega real no puede ser anterior a la finalización.");
++        }
++        orden.setFechaHoraEntregaReal(entrega);
++        orden.setEstado(EstadoOrden.ENTREGADA);
++        ordenAtencionRepository.saveAndFlush(orden);
+     }
+ 
+     public List<OrdenAtencion> listarOrdenes() {
+diff --git a/docs/tdd/entregar-orden/01-red/PagoService.java.txt b/docs/tdd/entregar-orden/02-green/PagoService.java.txt
+index be028d3..4f33241 100644
+--- a/docs/tdd/entregar-orden/01-red/PagoService.java.txt
++++ b/docs/tdd/entregar-orden/02-green/PagoService.java.txt
+@@ -27,6 +27,25 @@ public class PagoService {
+         return pagoRepository.findAllConDetalle();
+     }
+ 
++    public void validarPagoCompleto(OrdenAtencion orden) {
++        if (orden == null || orden.getIdOrden() == null) {
++            throw new IllegalArgumentException("Selecciona una orden válida.");
++        }
++        Pago pago = pagoRepository.findByOrdenAtencion_IdOrden(orden.getIdOrden())
++                .orElseThrow(() -> new IllegalArgumentException("La orden no tiene un pago registrado."));
++        if (pago.getOrdenAtencion() == null
++                || !orden.getIdOrden().equals(pago.getOrdenAtencion().getIdOrden())) {
++            throw new IllegalArgumentException("El pago no corresponde a la orden.");
++        }
++        if (pago.getEstadoPago() != EstadoPago.CONFIRMADO) {
++            throw new IllegalArgumentException("El pago de la orden no está confirmado.");
++        }
++        if (orden.getTotal() == null || pago.getMonto() == null
++                || pago.getMonto().compareTo(orden.getTotal()) != 0) {
++            throw new IllegalArgumentException("El importe confirmado no coincide con el total de la orden.");
++        }
++    }
++
+     public List<MetodoPago> listarMetodosPago() {
+         return metodoPagoRepository.findAllByOrderByNombreAsc();
+     }
