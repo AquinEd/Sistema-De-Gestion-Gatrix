@@ -171,12 +171,12 @@ public class ShellController {
 
     @FXML
     private void notificaciones() {
-        DialogManager.show("/views/notificaciones.fxml", null);
+        DialogManager.show("/views/dialogos/notificaciones.fxml", null);
     }
 
     @FXML
     private void perfil() {
-        DialogManager.show("/views/perfil.fxml", null);
+        DialogManager.show("/views/usuario/perfil.fxml", null);
     }
 
     @FXML

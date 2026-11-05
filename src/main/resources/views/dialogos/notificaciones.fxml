@@ -6,7 +6,7 @@
 
 <StackPane xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController"
-           stylesheets="@../css/dialogos-gatrix.css"
+           stylesheets="@../../css/dialogos-gatrix.css"
            styleClass="dialog-overlay,gx-overlay">
     <VBox prefWidth="620" maxWidth="660" prefHeight="615" maxHeight="660" spacing="0"
           styleClass="gx-notifications-window">

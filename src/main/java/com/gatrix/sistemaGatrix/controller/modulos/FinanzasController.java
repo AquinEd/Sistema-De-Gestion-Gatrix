@@ -405,7 +405,7 @@ public class FinanzasController {
             return;
         }
         try {
-            DialogManager.show("/views/boleta-interna.fxml",
+            DialogManager.show("/views/dialogos/boleta-interna.fxml",
                     c -> ((BoletaInternaController) c).configure(seleccionado));
         } catch (RuntimeException e) {
             alertManager.error(finScroll.getScene().getWindow(),
@@ -629,7 +629,7 @@ public class FinanzasController {
 
     @FXML
     private void cierre() {
-        DialogManager.show("/views/cierre-caja.fxml",
+        DialogManager.show("/views/dialogos/cierre-caja.fxml",
                 c -> ((CierreCajaController) c).configure(pagoService.totalIngresos()));
     }
 

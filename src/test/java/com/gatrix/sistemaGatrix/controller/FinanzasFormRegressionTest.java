@@ -68,7 +68,7 @@ class FinanzasFormRegressionTest {
             var exporter = mock(ComprobanteExportacionService.class);
             var alertas = mock(AlertManager.class);
             var controller = new BoletaInternaController(mock(AccesoService.class), service, exporter, alertas);
-            var loader = new FXMLLoader(getClass().getResource("/views/boleta-interna.fxml"));
+            var loader = new FXMLLoader(getClass().getResource("/views/dialogos/boleta-interna.fxml"));
             loader.setControllerFactory(tipo -> controller);
             loader.load();
             when(service.vistaPrevia(anyInt(), any())).thenThrow(new IllegalArgumentException("RUC inválido"));
@@ -94,7 +94,7 @@ class FinanzasFormRegressionTest {
             when(productos.listarProductos()).thenReturn(java.util.List.of(
                     Producto.builder().nombre("Champú").stock(0).minimo(2).build()));
             var controller = new NotificacionesController(productos, mock(AtencionService.class));
-            var loader = new FXMLLoader(getClass().getResource("/views/notificaciones.fxml"));
+            var loader = new FXMLLoader(getClass().getResource("/views/dialogos/notificaciones.fxml"));
             loader.setControllerFactory(tipo -> controller);
             javafx.scene.Parent root = loader.load();
             Stage stage = new Stage();
@@ -115,10 +115,10 @@ class FinanzasFormRegressionTest {
             Stage stage = new Stage();
             Navigator.init(stage);
             try {
-                for (String vista : new String[]{"shell", "login", "perfil", "notificaciones",
+                for (String vista : new String[]{"global/shell", "global/login", "usuario/perfil", "dialogos/notificaciones",
                         "modulos/finanzas", "modulos/empleados", "modulos/almacen",
-                        "formularios/producto-form", "formularios/pago-form", "finalizar-servicio",
-                        "movimiento-inventario", "historial-producto", "filtros-almacen"}) {
+                        "formularios/producto-form", "formularios/pago-form", "dialogos/finalizar-servicio",
+                        "formularios/movimiento-inventario", "dialogos/historial-producto", "dialogos/filtros-almacen"}) {
                     var loader = new FXMLLoader(getClass().getResource("/views/" + vista + ".fxml"));
                     loader.setControllerFactory(tipo -> {
                         try {

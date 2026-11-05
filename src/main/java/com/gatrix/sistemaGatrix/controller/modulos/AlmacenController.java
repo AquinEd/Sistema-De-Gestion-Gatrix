@@ -308,16 +308,16 @@ public class AlmacenController {
                 ((ProductoFormController) c).configure(p, this::actualizar));
     }
     @FXML private void movimiento() {
-        DialogManager.show("/views/movimiento-inventario.fxml", c ->
+        DialogManager.show("/views/formularios/movimiento-inventario.fxml", c ->
                 ((MovimientoInventarioController) c).configure(this::actualizar));
     }
     @FXML private void historial() {
         Producto p = tabla.getSelectionModel().getSelectedItem();
-        if (p != null) DialogManager.show("/views/historial-producto.fxml", c ->
+        if (p != null) DialogManager.show("/views/dialogos/historial-producto.fxml", c ->
                 ((HistorialProductoController) c).configure(p));
     }
     @FXML private void filtros() {
-        DialogManager.show("/views/filtros-almacen.fxml", c ->
+        DialogManager.show("/views/dialogos/filtros-almacen.fxml", c ->
                 ((FiltrosAlmacenController) c).configure(datos, criterios, nuevos -> {
                     criterios = nuevos;
                     filtroAvanzado.setPredicate(criterios::acepta);

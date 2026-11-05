@@ -15,7 +15,7 @@
                 <Circle radius="72" styleClass="splash-logo-circle"/>
                 <ImageView fitWidth="132" fitHeight="132" preserveRatio="false" smooth="true">
                     <image>
-                        <Image url="@../images/negocio/logo.jpeg"/>
+                        <Image url="@../../images/negocio/logo.jpeg"/>
                     </image>
                     <clip>
                         <Circle centerX="66" centerY="66" radius="66"/>

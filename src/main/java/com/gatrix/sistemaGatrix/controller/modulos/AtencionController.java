@@ -481,7 +481,7 @@ public class AtencionController {
         OrdenAtencion orden = seleccionActual();
 
         if (orden != null) {
-            DialogManager.show("/views/finalizar-servicio.fxml",
+            DialogManager.show("/views/dialogos/finalizar-servicio.fxml",
                     c -> {
                         FinalizarServicioController x = (FinalizarServicioController) c;
                         x.configure(orden, this::actualizar);

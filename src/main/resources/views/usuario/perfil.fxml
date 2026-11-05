@@ -7,7 +7,7 @@
 
 <StackPane xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.gatrix.sistemaGatrix.controller.usuario.PerfilController"
-           stylesheets="@../css/dialogos-gatrix.css"
+           stylesheets="@../../css/dialogos-gatrix.css"
            styleClass="dialog-overlay,gx-overlay">
     <VBox prefWidth="980" maxWidth="1030" maxHeight="705" spacing="0"
           styleClass="gx-profile-window">

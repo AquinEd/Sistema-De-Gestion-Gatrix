@@ -4,7 +4,7 @@
 <StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="com.gatrix.sistemaGatrix.controller.dialogos.BoletaInternaController"
            alignment="CENTER" styleClass="fin-dialog-overlay"
-           stylesheets="@../css/finanzas.css">
+           stylesheets="@../../css/finanzas.css">
     <VBox alignment="TOP_CENTER" spacing="12" maxWidth="610" maxHeight="-Infinity" styleClass="fin-receipt-dialog">
         <ScrollPane fx:id="contenidoComprobante" fitToWidth="true" hbarPolicy="NEVER"
                     prefHeight="480" minHeight="300" maxHeight="610">

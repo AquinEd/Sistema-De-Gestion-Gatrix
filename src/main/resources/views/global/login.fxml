@@ -20,7 +20,7 @@
                     <Circle radius="59" styleClass="logo-circle-white"/>
                     <ImageView fitWidth="110" fitHeight="110" preserveRatio="false" smooth="true">
                         <image>
-                            <Image url="@../images/negocio/logo.jpeg"/>
+                            <Image url="@../../images/negocio/logo.jpeg"/>
                         </image>
                         <clip>
                             <Circle centerX="55" centerY="55" radius="55"/>
@@ -42,7 +42,7 @@
                     <HBox styleClass="input-wrap" prefHeight="47">
                         <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
                             <image>
-                                <Image url="@../images/icons/gatrix/user-gray.png"/>
+                                <Image url="@../../images/icons/gatrix/user-gray.png"/>
                             </image>
                         </ImageView>
                         <TextField fx:id="txtUsuario" promptText="Ingresa tu usuario" styleClass="inner-field" HBox.hgrow="ALWAYS"/>
@@ -52,7 +52,7 @@
                     <HBox styleClass="input-wrap" prefHeight="47">
                         <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
                             <image>
-                                <Image url="@../images/icons/gatrix/lock-gray.png"/>
+                                <Image url="@../../images/icons/gatrix/lock-gray.png"/>
                             </image>
                         </ImageView>
                         <StackPane HBox.hgrow="ALWAYS">
@@ -62,7 +62,7 @@
                                 <graphic>
                                     <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
                                         <image>
-                                            <Image url="@../images/icons/gatrix/eye-closed-gray.png"/>
+                                            <Image url="@../../images/icons/gatrix/eye-closed-gray.png"/>
                                         </image>
                                     </ImageView>
                                 </graphic>
