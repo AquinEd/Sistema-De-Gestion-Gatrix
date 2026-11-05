@@ -1,6 +1,6 @@
 package com.gatrix.sistemaGatrix.util;
 
-import com.gatrix.sistemaGatrix.controller.ShellController;
+import com.gatrix.sistemaGatrix.controller.global.ShellController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;

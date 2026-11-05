@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.controller;
+package com.gatrix.sistemaGatrix.controller.modulos;
 
 import com.gatrix.sistemaGatrix.model.service.AtencionService;
 import com.gatrix.sistemaGatrix.model.service.PagoService;

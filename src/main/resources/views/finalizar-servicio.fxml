@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.FinalizarServicioController"
+<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.dialogos.FinalizarServicioController"
            styleClass="dialog-overlay">
     <VBox maxWidth="520" styleClass="dialog-card,dialog-card-padding" spacing="14">
         <Label text="Finalizar servicio" styleClass="dialog-title"/>

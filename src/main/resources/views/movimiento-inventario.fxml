@@ -3,7 +3,7 @@
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <StackPane xmlns:fx="http://javafx.com/fxml"
-           fx:controller="com.gatrix.sistemaGatrix.controller.MovimientoInventarioController"
+           fx:controller="com.gatrix.sistemaGatrix.controller.formularios.MovimientoInventarioController"
            styleClass="dialog-overlay">
     <VBox prefWidth="590" maxWidth="590" spacing="16"
           style="-fx-background-color: white; -fx-background-radius: 19; -fx-border-radius: 19; -fx-border-color: #e3eaf4; -fx-padding: 24; -fx-effect: dropshadow(gaussian,rgba(21,43,73,0.20),24,0,0,8);">

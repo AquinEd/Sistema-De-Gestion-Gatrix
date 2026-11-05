@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.controller;
 
+import com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController;
+
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.service.*;
 import com.gatrix.sistemaGatrix.util.*;

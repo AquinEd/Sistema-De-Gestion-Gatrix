@@ -1,4 +1,4 @@
-package com.gatrix.sistemaGatrix.controller;
+package com.gatrix.sistemaGatrix.controller.global;
 
 import com.gatrix.sistemaGatrix.util.Navigator;
 import javafx.animation.*;

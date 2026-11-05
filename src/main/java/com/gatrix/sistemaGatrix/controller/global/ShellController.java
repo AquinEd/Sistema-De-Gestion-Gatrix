@@ -1,5 +1,5 @@
 
-package com.gatrix.sistemaGatrix.controller;
+package com.gatrix.sistemaGatrix.controller.global;
 
 import com.gatrix.sistemaGatrix.model.entity.Cargo;
 import com.gatrix.sistemaGatrix.model.entity.Usuario;

@@ -1,5 +1,5 @@
 
-package com.gatrix.sistemaGatrix.controller;
+package com.gatrix.sistemaGatrix.controller.global;
 
 import com.gatrix.sistemaGatrix.model.entity.Usuario;
 import com.gatrix.sistemaGatrix.model.service.AuthService;

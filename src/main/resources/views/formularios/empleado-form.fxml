@@ -4,7 +4,7 @@
 <?import javafx.scene.layout.*?>
 
 <StackPane xmlns:fx="http://javafx.com/fxml"
-           fx:controller="com.gatrix.sistemaGatrix.controller.EmpleadoFormController"
+           fx:controller="com.gatrix.sistemaGatrix.controller.formularios.EmpleadoFormController"
            styleClass="dialog-overlay" stylesheets="@../../css/empleados.css">
     <VBox maxWidth="680" styleClass="dialog-card">
         <VBox spacing="5" styleClass="dialog-header">

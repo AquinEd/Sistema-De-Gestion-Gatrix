@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.*?>
 
-<BorderPane styleClass="app-bg" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/17.0.12" fx:controller="com.gatrix.sistemaGatrix.controller.ShellController">
+<BorderPane styleClass="app-bg" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/17.0.12" fx:controller="com.gatrix.sistemaGatrix.controller.global.ShellController">
     <top>
         <HBox fx:id="titleBar" alignment="CENTER_LEFT" styleClass="titlebar">
             <Label styleClass="titlebar-text" text="Gatrix Desktop  •  Sistema de Gestión Interna" />

@@ -1,4 +1,6 @@
-package com.gatrix.sistemaGatrix.controller;
+package com.gatrix.sistemaGatrix.controller.dialogos;
+
+import com.gatrix.sistemaGatrix.controller.DialogController;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;

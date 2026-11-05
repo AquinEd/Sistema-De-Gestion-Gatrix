@@ -1,4 +1,6 @@
-package com.gatrix.sistemaGatrix.controller;
+package com.gatrix.sistemaGatrix.controller.dialogos;
+
+import com.gatrix.sistemaGatrix.controller.DialogController;
 
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.util.Animator;

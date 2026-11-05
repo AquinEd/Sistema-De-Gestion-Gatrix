@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 
 import java.math.BigDecimal;
-import com.gatrix.sistemaGatrix.controller.AtencionController;
+import com.gatrix.sistemaGatrix.controller.modulos.AtencionController;
 import com.gatrix.sistemaGatrix.util.AlertManager;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;

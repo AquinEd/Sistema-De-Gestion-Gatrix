@@ -1,5 +1,9 @@
 package com.gatrix.sistemaGatrix.controller;
 
+import com.gatrix.sistemaGatrix.controller.dialogos.BoletaInternaController;
+import com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController;
+import com.gatrix.sistemaGatrix.controller.formularios.EmpleadoFormController;
+
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.service.*;
 import com.gatrix.sistemaGatrix.security.AccesoService;

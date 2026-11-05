@@ -1,4 +1,9 @@
-package com.gatrix.sistemaGatrix.controller;
+package com.gatrix.sistemaGatrix.controller.modulos;
+
+import com.gatrix.sistemaGatrix.controller.dialogos.FiltrosAlmacenController;
+import com.gatrix.sistemaGatrix.controller.dialogos.HistorialProductoController;
+import com.gatrix.sistemaGatrix.controller.formularios.MovimientoInventarioController;
+import com.gatrix.sistemaGatrix.controller.formularios.ProductoFormController;
 
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;

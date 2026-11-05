@@ -4,7 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<StackPane styleClass="dialog-overlay" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gatrix.sistemaGatrix.controller.AtencionFormController">
+<StackPane styleClass="dialog-overlay" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController">
     <VBox maxHeight="700" maxWidth="760" styleClass="dialog-card">
         <HBox alignment="CENTER_LEFT" styleClass="dialog-header">
             <VBox>

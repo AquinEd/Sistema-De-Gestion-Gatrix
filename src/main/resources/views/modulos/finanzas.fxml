@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
-<ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.FinanzasController" fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll,fin-scroll" stylesheets="@../../css/finanzas.css" fx:id="finScroll">
+<ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.modulos.FinanzasController" fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll,fin-scroll" stylesheets="@../../css/finanzas.css" fx:id="finScroll">
     <content>
         <VBox spacing="14" styleClass="fin-page" fx:id="finPage">
             <!-- Cabecera: las notificaciones y el perfil permanecen en Shell. -->

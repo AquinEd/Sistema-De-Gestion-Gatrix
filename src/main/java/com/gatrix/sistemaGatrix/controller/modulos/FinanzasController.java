@@ -1,4 +1,8 @@
-package com.gatrix.sistemaGatrix.controller;
+package com.gatrix.sistemaGatrix.controller.modulos;
+
+import com.gatrix.sistemaGatrix.controller.dialogos.BoletaInternaController;
+import com.gatrix.sistemaGatrix.controller.dialogos.CierreCajaController;
+import com.gatrix.sistemaGatrix.controller.formularios.PagoFormController;
 
 import com.gatrix.sistemaGatrix.model.entity.EstadoPago;
 import com.gatrix.sistemaGatrix.model.entity.MetodoPago;

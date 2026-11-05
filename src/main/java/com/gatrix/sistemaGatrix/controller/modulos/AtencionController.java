@@ -1,4 +1,7 @@
-package com.gatrix.sistemaGatrix.controller;
+package com.gatrix.sistemaGatrix.controller.modulos;
+
+import com.gatrix.sistemaGatrix.controller.dialogos.FinalizarServicioController;
+import com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController;
 
 import com.gatrix.sistemaGatrix.security.AccesoService;
 

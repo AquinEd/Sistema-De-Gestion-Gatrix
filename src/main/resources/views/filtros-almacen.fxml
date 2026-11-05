@@ -3,7 +3,7 @@
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <StackPane xmlns:fx="http://javafx.com/fxml"
-           fx:controller="com.gatrix.sistemaGatrix.controller.FiltrosAlmacenController"
+           fx:controller="com.gatrix.sistemaGatrix.controller.dialogos.FiltrosAlmacenController"
            alignment="CENTER" styleClass="dialog-overlay">
     <VBox prefWidth="580" maxWidth="580" spacing="14"
           style="-fx-background-color: white; -fx-background-radius: 19; -fx-border-radius: 19; -fx-border-color: #e1e8f1; -fx-padding: 23; -fx-font-family: 'Segoe UI'; -fx-effect: dropshadow(gaussian, rgba(20,36,56,0.20), 20, 0, 0, 9);">

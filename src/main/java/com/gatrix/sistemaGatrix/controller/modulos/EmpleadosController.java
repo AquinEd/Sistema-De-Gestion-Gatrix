@@ -1,4 +1,6 @@
-package com.gatrix.sistemaGatrix.controller;
+package com.gatrix.sistemaGatrix.controller.modulos;
+
+import com.gatrix.sistemaGatrix.controller.formularios.EmpleadoFormController;
 
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService.AtencionVista;

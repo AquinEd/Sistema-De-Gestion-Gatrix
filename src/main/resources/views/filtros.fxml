@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.FiltrosController"
+<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.dialogos.FiltrosController"
            styleClass="dialog-overlay">
     <VBox maxWidth="500" styleClass="dialog-card,dialog-card-padding" spacing="12">
         <Label fx:id="titulo" text="Filtros" styleClass="dialog-title"/>

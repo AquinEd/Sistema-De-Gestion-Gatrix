@@ -3,7 +3,7 @@
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <StackPane xmlns:fx="http://javafx.com/fxml"
-           fx:controller="com.gatrix.sistemaGatrix.controller.HistorialProductoController"
+           fx:controller="com.gatrix.sistemaGatrix.controller.dialogos.HistorialProductoController"
            styleClass="dialog-overlay">
     <VBox prefWidth="780" maxWidth="780" prefHeight="510" maxHeight="570" spacing="14"
           style="-fx-background-color: white; -fx-background-radius: 19; -fx-border-radius: 19; -fx-border-color: #e3eaf4; -fx-padding: 23; -fx-effect: dropshadow(gaussian,rgba(21,43,73,0.20),24,0,0,8);">

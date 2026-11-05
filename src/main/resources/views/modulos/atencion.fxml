@@ -4,7 +4,7 @@
 <?import javafx.scene.image.*?>
 <ScrollPane fx:id="vista" fitToWidth="true" hbarPolicy="NEVER" styleClass="atencion-vista"
             stylesheets="@../../css/atencion.css" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.gatrix.sistemaGatrix.controller.AtencionController">
+            fx:controller="com.gatrix.sistemaGatrix.controller.modulos.AtencionController">
     <content>
         <VBox spacing="16" styleClass="atencion-page">
             <HBox alignment="CENTER_LEFT" spacing="12">

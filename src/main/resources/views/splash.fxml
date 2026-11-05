@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.*?>
 
-<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.SplashController"
+<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.global.SplashController"
            styleClass="app-bg">
     <VBox alignment="CENTER" spacing="12">
         <StackPane prefWidth="230" prefHeight="230">

@@ -3,7 +3,7 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.*?>
-<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.LoginController"
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.global.LoginController"
             styleClass="app-bg">
     <top>
         <HBox fx:id="titleBar" styleClass="titlebar" alignment="CENTER_LEFT">

@@ -16,13 +16,13 @@ import java.util.Optional;
  * error (Stage o Window, dos o tres argumentos); de lo contrario utiliza
  * diálogos estándares de JavaFX. Evita exigir nuevos métodos compartidos.
  */
-final class AlmacenAvisos {
+public final class AlmacenAvisos {
 
     private static final String CLASE = "com.gatrix.sistemaGatrix.util.AlertManager";
 
     private AlmacenAvisos() { }
 
-    static boolean confirmar(Stage ventana, String titulo, String mensaje) {
+    public static boolean confirmar(Stage ventana, String titulo, String mensaje) {
         Object r = usarAlertManager("confirmar", ventana, titulo, mensaje);
         if (r instanceof Boolean confirmado) return confirmado;
         if (r instanceof Optional<?> opcion) {
@@ -32,13 +32,13 @@ final class AlmacenAvisos {
                 .showAndWait().filter(ButtonType.OK::equals).isPresent();
     }
 
-    static void advertencia(Stage ventana, String titulo, String mensaje) {
+    public static void advertencia(Stage ventana, String titulo, String mensaje) {
         if (usarAlertManager("advertencia", ventana, titulo, mensaje) == NO_ENCONTRADO) {
             dialogo(ventana, Alert.AlertType.WARNING, titulo, mensaje).showAndWait();
         }
     }
 
-    static void error(Stage ventana, String titulo, String mensaje) {
+    public static void error(Stage ventana, String titulo, String mensaje) {
         if (usarAlertManager("error", ventana, titulo, mensaje) == NO_ENCONTRADO) {
             dialogo(ventana, Alert.AlertType.ERROR, titulo, mensaje).showAndWait();
         }
