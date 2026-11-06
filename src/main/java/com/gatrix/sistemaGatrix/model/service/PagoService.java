@@ -74,11 +74,8 @@ public class PagoService {
         accesoService.verificarAcceso(Modulo.DASHBOARD);
         LocalDate hoy = LocalDate.now();
 
-        return pagoRepository.findAllConDetalle().stream()
-                .filter(PagoService::esPagoConfirmado)
-                .filter(pago -> pago.getFechaHora() != null && pago.getFechaHora().toLocalDate().equals(hoy))
-                .map(Pago::getMonto)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return pagoRepository.sumarEnPeriodo(EstadoPago.CONFIRMADO,
+                hoy.atStartOfDay(), hoy.plusDays(1).atStartOfDay());
     }
 
     @Transactional

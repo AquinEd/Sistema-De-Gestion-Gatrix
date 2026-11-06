@@ -12,6 +12,7 @@ import com.gatrix.sistemaGatrix.model.service.ServicioService;
 import com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion;
 import com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.*;
 import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import com.gatrix.sistemaGatrix.atencion.calculation.EntregaUrgencia;
 import com.gatrix.sistemaGatrix.atencion.calculation.EntregaUrgenciaCalculator;
@@ -504,6 +505,7 @@ public class AtencionController {
             alertManager.advertencia(owner, "No se puede entregar el vehículo", e.getMessage());
             return;
         } catch (Exception e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             alertManager.error(owner, "No se pudo registrar la entrega",
                     "No se pudo confirmar la operación. Vuelve a cargar la orden antes de reintentar.");
             return;
@@ -516,6 +518,7 @@ public class AtencionController {
             if (indice >= 0) datos.set(indice, actualizada);
             aplicarFiltros(false);
         } catch (Exception e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             btnEntregar.setDisable(true);
             alertManager.advertencia(owner, "Entrega registrada",
                     "La entrega se registró, pero no se pudo actualizar la vista. Vuelve a abrir Atención.");

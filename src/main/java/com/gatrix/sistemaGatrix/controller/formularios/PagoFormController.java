@@ -1,6 +1,7 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 
 import com.gatrix.sistemaGatrix.security.AccesoService;
 
@@ -65,8 +66,10 @@ public class PagoFormController implements DialogController {
 
             stage.close();
         } catch (IllegalArgumentException | IllegalStateException e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             mostrarError(e.getMessage());
         } catch (Exception e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             mostrarError("No se pudo registrar el pago.");
         }
     }

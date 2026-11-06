@@ -2,6 +2,7 @@ package com.gatrix.sistemaGatrix.controller.formularios;
 
 import com.gatrix.sistemaGatrix.controller.AlmacenAvisos;
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
@@ -104,6 +105,7 @@ public class ProductoFormController implements DialogController {
         } catch (IllegalArgumentException e) {
             mostrarError(e.getMessage(), true);
         } catch (RuntimeException e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             mostrarError("No se pudo guardar el producto. Comprueba la conexión y vuelve a intentarlo.", false);
         }
     }

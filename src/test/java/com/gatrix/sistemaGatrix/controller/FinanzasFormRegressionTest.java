@@ -93,7 +93,14 @@ class FinanzasFormRegressionTest {
             var productos = mock(ProductoService.class);
             when(productos.listarProductos()).thenReturn(java.util.List.of(
                     Producto.builder().nombre("Champú").stock(0).minimo(2).build()));
-            var controller = new NotificacionesController(productos, mock(AtencionService.class));
+            var notificaciones = mock(NotificacionesService.class);
+            var stock = mock(com.gatrix.sistemaGatrix.model.repository.ProductoRepository.AvisoStock.class);
+            when(stock.getNombre()).thenReturn("Producto sintético");
+            when(stock.getStock()).thenReturn(0);
+            when(stock.getMinimo()).thenReturn(2);
+            when(notificaciones.consultar()).thenReturn(new NotificacionesService.Resumen(java.util.List.of(stock),
+                    java.util.List.of(), java.util.Set.of(AccesoService.Modulo.ALMACEN), java.time.LocalDate.now()));
+            var controller = new NotificacionesController(notificaciones, mock(AlertManager.class));
             var loader = new FXMLLoader(getClass().getResource("/views/dialogos/notificaciones.fxml"));
             loader.setControllerFactory(tipo -> controller);
             javafx.scene.Parent root = loader.load();

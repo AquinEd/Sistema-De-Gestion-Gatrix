@@ -2,6 +2,7 @@ package com.gatrix.sistemaGatrix;
 
 import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
+import com.gatrix.sistemaGatrix.util.navigation.AutorizacionUi;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.stage.Stage;
@@ -30,6 +31,7 @@ public class JavaFxApplication extends Application {
         Navigator.init(stage);
         Navigator.setApplicationContext(applicationContext);
         DialogManager.setApplicationContext(applicationContext);
+        applicationContext.getBean(AutorizacionUi.class).instalarEnHiloFx();
 
         Navigator.showLogin();
 

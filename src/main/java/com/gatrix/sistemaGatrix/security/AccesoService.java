@@ -6,6 +6,9 @@ import com.gatrix.sistemaGatrix.model.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -20,14 +23,14 @@ public class AccesoService {
     public Cargo cargoVigente() {
         Usuario sesion = sesionManager.getUsuarioActual();
         if (sesion == null || sesion.getIdUsuario() == null) {
-            throw new AccesoDenegadoException("Debes iniciar sesión.");
+            throw new SesionInvalidaException("Debes iniciar sesión.");
         }
         Usuario actual = usuarioRepository.findActualConEmpleado(sesion.getIdUsuario())
-                .orElseThrow(() -> new AccesoDenegadoException("La cuenta ya no existe."));
+                .orElseThrow(() -> new SesionInvalidaException("La cuenta ya no existe."));
         if (!Boolean.TRUE.equals(actual.getActivo())
                 || actual.getEmpleado() == null
                 || !Boolean.TRUE.equals(actual.getEmpleado().getActivo())) {
-            throw new AccesoDenegadoException("La cuenta o el empleado ya no está activo.");
+            throw new SesionInvalidaException("La cuenta o el empleado ya no está activo.");
         }
         return actual.getEmpleado().getCargo();
     }
@@ -46,19 +49,34 @@ public class AccesoService {
         EMPLEADOS("empleados", Cargo.ADMINISTRADOR);
 
         private final String recurso;
-        private final java.util.Set<Cargo> cargos;
+        private final Set<Cargo> cargos;
 
         Modulo(String vista, Cargo... cargos) {
             this.recurso = "/" + vista + ".fxml";
-            this.cargos = java.util.Set.of(cargos);
+            this.cargos = Set.of(cargos);
+        }
+
+        private boolean permite(Cargo cargo) {
+            return cargo != null && cargos.contains(cargo);
         }
     }
 
     public void verificarAcceso(Modulo modulo) {
         Cargo cargo = cargoVigente();
-        if (cargo == null || !modulo.cargos.contains(cargo)) {
+        if (!modulo.permite(cargo)) {
             throw new AccesoDenegadoException("No tienes permisos para acceder a este módulo.");
         }
+    }
+
+    /** Instantánea para una operación de lectura; nunca se conserva entre operaciones. */
+    public Set<Modulo> modulosPermitidos() {
+        Cargo cargo = cargoVigente();
+        if (cargo == null) {
+            throw new SesionInvalidaException("La cuenta no tiene un cargo válido.");
+        }
+        return Arrays.stream(Modulo.values())
+                .filter(modulo -> modulo.permite(cargo))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     public void verificarAccesoModulo(String recurso) {

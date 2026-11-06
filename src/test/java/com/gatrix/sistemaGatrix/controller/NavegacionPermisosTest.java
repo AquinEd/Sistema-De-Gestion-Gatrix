@@ -2,6 +2,7 @@ package com.gatrix.sistemaGatrix.controller;
 
 import com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController;
 import com.gatrix.sistemaGatrix.controller.global.ShellController;
+import com.gatrix.sistemaGatrix.controller.global.LoginController;
 import com.gatrix.sistemaGatrix.controller.modulos.AlmacenController;
 import com.gatrix.sistemaGatrix.controller.modulos.DashboardController;
 import com.gatrix.sistemaGatrix.model.entity.*;
@@ -134,7 +135,9 @@ class NavegacionPermisosTest {
             try (var f = new Vista(Cargo.ADMINISTRADOR)) {
                 f.usuario.setActivo(false);
                 assertDoesNotThrow(() -> Navigator.showModule(ruta("dashboard")));
-                f.comprobarDenegacion();
+                assertFalse(f.contexto.getBean(SesionManager.class).haySesionActiva());
+                assertNotNull(f.stage.getScene().lookup("#txtUsuario"));
+                verify(f.alertas).advertencia(eq(f.stage), anyString(), contains("Se cerrará la sesión"));
             }
         });
     }
@@ -172,6 +175,7 @@ class NavegacionPermisosTest {
         final UsuarioRepository usuarios = mock(UsuarioRepository.class);
         final AtencionService atencion = mock(AtencionService.class);
         final ProductoService productos = mock(ProductoService.class);
+        final NotificacionesService notificaciones = mock(NotificacionesService.class);
         final AnnotationConfigApplicationContext contexto = spy(new AnnotationConfigApplicationContext());
         final Usuario usuario;
         final ShellController shell;
@@ -193,10 +197,12 @@ class NavegacionPermisosTest {
             contexto.getBeanFactory().registerSingleton("sesion", sesion);
             contexto.getBeanFactory().registerSingleton("acceso", acceso);
             contexto.getBeanFactory().registerSingleton("alertas", alertas);
-            contexto.getBeanFactory().registerSingleton("dashboard", new DashboardController(atencion, productos, mock(PagoService.class)));
-            contexto.getBeanFactory().registerSingleton("notificaciones", new NotificacionesController(productos, atencion));
+            contexto.getBeanFactory().registerSingleton("auth", mock(AuthService.class));
+            contexto.getBeanFactory().registerSingleton("dashboard", new DashboardController(atencion, productos, mock(PagoService.class), alertas));
+            contexto.getBeanFactory().registerSingleton("notificaciones", new NotificacionesController(notificaciones, alertas));
             contexto.getBeanFactory().registerSingleton("almacen", new AlmacenController(productos, mock(JdbcTemplate.class)));
-            contexto.register(ShellController.class);
+            contexto.register(ShellController.class, LoginController.class);
+            contexto.scan("com.gatrix.sistemaGatrix.util.navigation");
             contexto.refresh();
             assertTrue(contexto.isPrototype("shellController"));
             Navigator.init(stage);
@@ -214,6 +220,16 @@ class NavegacionPermisosTest {
         }
 
         Parent notificaciones() throws Exception {
+            // Avisos antiguos de administrador: 3A debe seguir rechazando el destino tras cambiar el cargo.
+            var stock = mock(com.gatrix.sistemaGatrix.model.repository.ProductoRepository.AvisoStock.class);
+            when(stock.getNombre()).thenReturn("Producto sintético");
+            when(stock.getStock()).thenReturn(0);
+            when(stock.getMinimo()).thenReturn(1);
+            var orden = mock(com.gatrix.sistemaGatrix.model.repository.OrdenAtencionRepository.AvisoProgramado.class);
+            when(orden.getIdOrden()).thenReturn(1);
+            when(orden.getFechaHoraIngreso()).thenReturn(LocalDateTime.now());
+            when(notificaciones.consultar()).thenReturn(new NotificacionesService.Resumen(List.of(stock), List.of(orden),
+                    java.util.Set.of(AccesoService.Modulo.ALMACEN, AccesoService.Modulo.ATENCION), java.time.LocalDate.now()));
             when(productos.listarProductos()).thenReturn(List.of(
                     Producto.builder().nombre("Producto sintético").stock(0).minimo(1).build()));
             when(atencion.listarOrdenes()).thenReturn(List.of(OrdenAtencion.builder().idOrden(1)
@@ -243,7 +259,9 @@ class NavegacionPermisosTest {
             comprobarVistaIntacta();
             verify(alertas).advertencia(eq(stage), anyString(), anyString());
             verify(alertas, never()).error(any(), anyString(), anyString());
-            verifyNoInteractions(contexto); // Ningún controlador del destino debe construirse/inicializarse.
+            verify(contexto, never()).getBean(AlmacenController.class);
+            verify(contexto, never()).getBean(com.gatrix.sistemaGatrix.controller.modulos.AtencionController.class);
+            verify(contexto, never()).getBean(com.gatrix.sistemaGatrix.controller.modulos.FinanzasController.class);
         }
 
         @Override public void close() throws Exception {

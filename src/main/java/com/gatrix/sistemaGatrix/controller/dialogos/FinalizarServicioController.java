@@ -1,6 +1,7 @@
 package com.gatrix.sistemaGatrix.controller.dialogos;
 
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 
 import com.gatrix.sistemaGatrix.security.AccesoService;
 
@@ -48,6 +49,7 @@ public class FinalizarServicioController implements DialogController {
 
             stage.close();
         } catch (IllegalArgumentException | IllegalStateException e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             descripcion.setText(e.getMessage());
             Animator.shake(descripcion);
         }

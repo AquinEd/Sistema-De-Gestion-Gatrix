@@ -1,0 +1,13 @@
+Comando: ./mvnw.cmd -B -Dstyle.color=never -Dtest=LecturasVisibilidadTest,NotificacionesVisibilidadTest,NotificacionesServiceTest,ConsultasCompartidasHqlTest,AccesoServiceTest,NavegacionPermisosTest,AutorizacionServiciosTest test
+2026-11-05T22:49:39.3788021-05:00
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.094 s -- in com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.513 s -- in com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.372 s -- in com.gatrix.sistemaGatrix.model.service.AutorizacionServiciosTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.693 s -- in com.gatrix.sistemaGatrix.model.service.ConsultasCompartidasHqlTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.gatrix.sistemaGatrix.model.service.LecturasVisibilidadTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.gatrix.sistemaGatrix.model.service.NotificacionesServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.gatrix.sistemaGatrix.security.AccesoServiceTest
+[INFO] Tests run: 63, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-11-05T22:49:55-05:00
+EXIT_CODE=0
