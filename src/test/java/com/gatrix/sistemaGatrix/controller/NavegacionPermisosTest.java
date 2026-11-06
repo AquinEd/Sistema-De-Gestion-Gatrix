@@ -1,0 +1,270 @@
+package com.gatrix.sistemaGatrix.controller;
+
+import com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController;
+import com.gatrix.sistemaGatrix.controller.global.ShellController;
+import com.gatrix.sistemaGatrix.controller.modulos.AlmacenController;
+import com.gatrix.sistemaGatrix.controller.modulos.DashboardController;
+import com.gatrix.sistemaGatrix.model.entity.*;
+import com.gatrix.sistemaGatrix.model.repository.UsuarioRepository;
+import com.gatrix.sistemaGatrix.model.service.*;
+import com.gatrix.sistemaGatrix.security.*;
+import com.gatrix.sistemaGatrix.util.alert.AlertManager;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.lang.reflect.Field;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.concurrent.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+/** FXML real, fábrica de Spring y autorización real; repositorios y servicios de datos simulados. */
+class NavegacionPermisosTest {
+    @BeforeAll
+    static void iniciarJavaFx() throws Exception {
+        var listo = new CountDownLatch(1);
+        Runnable inicio = () -> { Platform.setImplicitExit(false); listo.countDown(); };
+        try { Platform.startup(inicio); }
+        catch (IllegalStateException ex) { Platform.runLater(inicio); }
+        assertTrue(listo.await(20, TimeUnit.SECONDS));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"RECEPCIONISTA,almacen", "OPERARIO,atencion", "OPERARIO,finanzas"})
+    void shellDeniegaSinCargarNiAlterarContenidoOSeleccion(Cargo cargo, String modulo) throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(cargo)) {
+                assertDoesNotThrow(() -> f.shell.showContent(ruta(modulo)));
+                f.comprobarDenegacion();
+            }
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"RECEPCIONISTA,1", "OPERARIO,0", "OPERARIO,2"})
+    void dashboardGestionaDestinoRestringido(Cargo cargo, int indice) throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(cargo)) {
+                // Recorrer el FXML por sus tarjetas sin depender del skin de ScrollPane.
+                var scroll = (javafx.scene.control.ScrollPane) f.contenido;
+                var pagina = (javafx.scene.layout.VBox) scroll.getContent();
+                var tarjetas = (javafx.scene.layout.GridPane) pagina.getChildren().get(2);
+                var tarjeta = (javafx.scene.layout.VBox) tarjetas.getChildren().get(indice);
+                Button abrir = (Button) tarjeta.getChildren().getLast();
+                assertDoesNotThrow(abrir::fire);
+                f.comprobarDenegacion();
+            }
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"RECEPCIONISTA,Ver producto", "OPERARIO,Ver atención"})
+    void notificacionDenegadaConservaDialogoYModulo(Cargo cargo, String texto) throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(cargo)) {
+                Parent root = f.notificaciones();
+                assertDoesNotThrow(() -> boton(root, texto).fire());
+                assertTrue(f.dialogo.isShowing(), "La denegación no debe cerrar Notificaciones");
+                f.comprobarDenegacion();
+            }
+        });
+    }
+
+    @Test
+    void notificacionAutorizadaAbreFxmlYDespuesCierraDialogo() throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(Cargo.ADMINISTRADOR)) {
+                Parent root = f.notificaciones();
+                boton(root, "Ver producto").fire();
+                assertFalse(f.dialogo.isShowing());
+                assertNotSame(f.contenido, f.host.getChildren().getFirst());
+                assertTrue(f.botonShell("btnAlmacen").getStyleClass().contains("nav-active"));
+                assertFalse(f.botonShell("btnDashboard").getStyleClass().contains("nav-active"));
+                verify(f.contexto).getBean(AlmacenController.class);
+                verifyNoInteractions(f.alertas);
+            }
+        });
+    }
+
+    @Test
+    void falloTecnicoDeAutorizacionNoSeDisfrazaDePermiso() throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(Cargo.RECEPCIONISTA)) {
+                when(f.usuarios.findActualConEmpleado(1)).thenThrow(new IllegalStateException("Fallo técnico simulado"));
+                assertDoesNotThrow(() -> Navigator.showModule(ruta("almacen")));
+                f.comprobarVistaIntacta();
+                verify(f.alertas).error(eq(f.stage), anyString(), anyString());
+                verify(f.alertas, never()).advertencia(any(), anyString(), anyString());
+            }
+        });
+    }
+
+    @Test
+    void falloDeInicializacionConservaVistaYDialogoYSeInformaComoError() throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(Cargo.ADMINISTRADOR)) {
+                Parent root = f.notificaciones();
+                when(f.productos.listarProductos()).thenThrow(new IllegalStateException("Inicialización simulada"));
+                assertDoesNotThrow(() -> boton(root, "Ver producto").fire());
+                assertTrue(f.dialogo.isShowing());
+                f.comprobarVistaIntacta();
+                verify(f.alertas).error(eq(f.stage), anyString(), anyString());
+                verify(f.alertas, never()).advertencia(any(), anyString(), anyString());
+            }
+        });
+    }
+
+    @Test
+    void cuentaRevocadaSeDeniegaSinPropagarExcepcion() throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(Cargo.ADMINISTRADOR)) {
+                f.usuario.setActivo(false);
+                assertDoesNotThrow(() -> Navigator.showModule(ruta("dashboard")));
+                f.comprobarDenegacion();
+            }
+        });
+    }
+
+    @Test
+    void primeraNavegacionDenegadaNoReemplazaEscena() throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(Cargo.RECEPCIONISTA)) {
+                campoNavigator("shell").set(null, null);
+                Scene anterior = f.stage.getScene();
+                assertDoesNotThrow(() -> Navigator.showModule(ruta("almacen")));
+                assertSame(anterior, f.stage.getScene());
+                verify(f.alertas).advertencia(eq(f.stage), anyString(), anyString());
+            }
+        });
+    }
+
+    private static String ruta(String modulo) { return "/views/modulos/" + modulo + ".fxml"; }
+
+    private static Button boton(Parent root, String texto) {
+        return root.lookupAll(".gx-alert-link").stream().map(Button.class::cast)
+                .filter(b -> b.getText().equals(texto)).findFirst().orElseThrow();
+    }
+
+    private static Field campoNavigator(String nombre) throws Exception {
+        Field campo = Navigator.class.getDeclaredField(nombre);
+        campo.setAccessible(true);
+        return campo;
+    }
+
+    private static final class Vista implements AutoCloseable {
+        final Stage stage = new Stage();
+        final Stage dialogo = new Stage();
+        final AlertManager alertas = mock(AlertManager.class);
+        final UsuarioRepository usuarios = mock(UsuarioRepository.class);
+        final AtencionService atencion = mock(AtencionService.class);
+        final ProductoService productos = mock(ProductoService.class);
+        final AnnotationConfigApplicationContext contexto = spy(new AnnotationConfigApplicationContext());
+        final Usuario usuario;
+        final ShellController shell;
+        final FXMLLoader loader;
+        final StackPane host;
+        final Parent contenido;
+        final Object shellAnterior;
+        final Stage stageAnterior = Navigator.stage();
+        final org.springframework.context.ApplicationContext contextoAnterior = Navigator.getApplicationContext();
+
+        Vista(Cargo cargo) throws Exception {
+            shellAnterior = campoNavigator("shell").get(null);
+            var sesion = new SesionManager();
+            usuario = Usuario.builder().idUsuario(1).activo(true)
+                    .empleado(Empleado.builder().activo(true).cargo(cargo).build()).build();
+            sesion.setUsuarioActual(usuario);
+            when(usuarios.findActualConEmpleado(1)).thenReturn(Optional.of(usuario));
+            var acceso = new AccesoService(sesion, usuarios);
+            contexto.getBeanFactory().registerSingleton("sesion", sesion);
+            contexto.getBeanFactory().registerSingleton("acceso", acceso);
+            contexto.getBeanFactory().registerSingleton("alertas", alertas);
+            contexto.getBeanFactory().registerSingleton("dashboard", new DashboardController(atencion, productos, mock(PagoService.class)));
+            contexto.getBeanFactory().registerSingleton("notificaciones", new NotificacionesController(productos, atencion));
+            contexto.getBeanFactory().registerSingleton("almacen", new AlmacenController(productos, mock(JdbcTemplate.class)));
+            contexto.register(ShellController.class);
+            contexto.refresh();
+            assertTrue(contexto.isPrototype("shellController"));
+            Navigator.init(stage);
+            Navigator.setApplicationContext(contexto);
+            loader = new FXMLLoader(getClass().getResource("/views/global/shell.fxml"));
+            loader.setControllerFactory(contexto::getBean);
+            Parent root = loader.load();
+            shell = loader.getController();
+            campoNavigator("shell").set(null, shell);
+            stage.setScene(new Scene(root));
+            shell.showContent(ruta("dashboard"));
+            host = (StackPane) loader.getNamespace().get("contentHost");
+            contenido = (Parent) host.getChildren().getFirst();
+            clearInvocations(contexto, alertas);
+        }
+
+        Parent notificaciones() throws Exception {
+            when(productos.listarProductos()).thenReturn(List.of(
+                    Producto.builder().nombre("Producto sintético").stock(0).minimo(1).build()));
+            when(atencion.listarOrdenes()).thenReturn(List.of(OrdenAtencion.builder().idOrden(1)
+                    .estado(EstadoOrden.REGISTRADA).fechaHoraIngreso(LocalDateTime.now()).build()));
+            var notificaciones = new FXMLLoader(getClass().getResource("/views/dialogos/notificaciones.fxml"));
+            notificaciones.setControllerFactory(contexto::getBean);
+            Parent root = notificaciones.load();
+            ((NotificacionesController) notificaciones.getController()).setDialogStage(dialogo);
+            dialogo.setScene(new Scene(root));
+            dialogo.setOpacity(0);
+            dialogo.show();
+            clearInvocations(contexto);
+            return root;
+        }
+
+        Button botonShell(String id) { return (Button) loader.getNamespace().get(id); }
+
+        void comprobarVistaIntacta() {
+            assertEquals(List.of(contenido), host.getChildren());
+            assertTrue(botonShell("btnDashboard").getStyleClass().contains("nav-active"));
+            for (String id : List.of("btnAtencion", "btnAlmacen", "btnFinanzas", "btnEmpleados")) {
+                assertFalse(botonShell(id).getStyleClass().contains("nav-active"));
+            }
+        }
+
+        void comprobarDenegacion() {
+            comprobarVistaIntacta();
+            verify(alertas).advertencia(eq(stage), anyString(), anyString());
+            verify(alertas, never()).error(any(), anyString(), anyString());
+            verifyNoInteractions(contexto); // Ningún controlador del destino debe construirse/inicializarse.
+        }
+
+        @Override public void close() throws Exception {
+            dialogo.close();
+            stage.close();
+            campoNavigator("shell").set(null, shellAnterior);
+            Navigator.init(stageAnterior);
+            Navigator.setApplicationContext(contextoAnterior);
+            contexto.close();
+        }
+    }
+
+    private static void enFx(Accion accion) throws Exception {
+        var tarea = new FutureTask<Void>(() -> { accion.run(); return null; });
+        Platform.runLater(tarea);
+        try { tarea.get(30, TimeUnit.SECONDS); }
+        catch (ExecutionException ex) {
+            if (ex.getCause() instanceof AssertionError fallo) throw fallo;
+            throw ex;
+        }
+    }
+
+    interface Accion { void run() throws Exception; }
+}

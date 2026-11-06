@@ -1,6 +1,7 @@
 package com.gatrix.sistemaGatrix.util.navigation;
 
 import com.gatrix.sistemaGatrix.util.style.StyleManager;
+import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 
 import com.gatrix.sistemaGatrix.controller.global.ShellController;
 import javafx.fxml.FXMLLoader;
@@ -9,8 +10,10 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationContext;
 
+@Slf4j
 public final class Navigator {
     private static Stage stage;
     private static ShellController shell;
@@ -41,7 +44,7 @@ public final class Navigator {
         );
     }
 
-    public static void showShell(String initial){
+    public static boolean showShell(String initial){
         try{
             FXMLLoader loader = new FXMLLoader(Navigator.class.getResource("/views/global/shell.fxml"));
 
@@ -50,20 +53,25 @@ public final class Navigator {
             }
 
             Parent root = loader.load();
-            shell = loader.getController();
-            shell.setInitialView(initial);
+            ShellController nuevaShell = loader.getController();
+            if (!nuevaShell.setInitialView(initial)) return false;
 
             Scene scene = new Scene(root, Math.max(stage.getWidth(),1080), Math.max(stage.getHeight(),680));
             StyleManager.applyModules(scene);
             stage.setScene(scene);
+            shell = nuevaShell;
+            return true;
         } catch (Exception e) {
-            throw new RuntimeException("No se pudo cargar shell.fxml",e);
+            log.error("No se pudo cargar shell.fxml", e);
+            applicationContext.getBean(AlertManager.class).error(stage, "No se pudo abrir la ventana",
+                    "Ocurrió un problema al abrir la ventana principal. Inténtalo de nuevo.");
+            return false;
         }
     }
 
-    public static void showModule(String fxml){
-        if(shell==null) showShell(fxml);
-        else shell.showContent(fxml);
+    /** true únicamente cuando el destino se cargó y se convirtió en el contenido visible. */
+    public static boolean showModule(String fxml){
+        return shell == null ? showShell(fxml) : shell.showContent(fxml);
     }
 
     public static Parent load(String resource){

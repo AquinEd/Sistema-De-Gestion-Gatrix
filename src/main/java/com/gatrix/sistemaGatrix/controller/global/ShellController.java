@@ -5,6 +5,8 @@ import com.gatrix.sistemaGatrix.model.entity.Cargo;
 import com.gatrix.sistemaGatrix.model.entity.Usuario;
 import com.gatrix.sistemaGatrix.security.SesionManager;
 import com.gatrix.sistemaGatrix.security.AccesoService;
+import com.gatrix.sistemaGatrix.security.AccesoDenegadoException;
+import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import com.gatrix.sistemaGatrix.util.animation.Animator;
 import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
@@ -18,6 +20,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.context.annotation.Scope;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -25,10 +28,12 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
+@Slf4j
 public class ShellController {
 
     private final SesionManager sesionManager;
     private final AccesoService accesoService;
+    private final AlertManager alertManager;
 
     @FXML private StackPane contentHost;
     @FXML private HBox titleBar;
@@ -78,14 +83,14 @@ public class ShellController {
         }
     }
 
-    public void setInitialView(String resource) {
-        showContent(resource);
+    public boolean setInitialView(String resource) {
+        return showContent(resource);
     }
 
-    public void showContent(String resource) {
-        // Verificación central: ocultar un botón no sustituye los permisos.
-        accesoService.verificarAccesoModulo(resource);
+    public boolean showContent(String resource) {
         try {
+            // Autorizar antes de cargar/inicializar el destino o alterar la vista actual.
+            accesoService.verificarAccesoModulo(resource);
             java.net.URL ubicacion = getClass().getResource(resource);
 
             if (ubicacion == null) {
@@ -106,12 +111,16 @@ public class ShellController {
 
             mark(resource);
             Animator.pageIn(contenido);
+            return true;
 
+        } catch (AccesoDenegadoException e) {
+            alertManager.advertencia(Navigator.stage(), "Acceso restringido", e.getMessage());
         } catch (Exception e) {
-            throw new RuntimeException(
-                    "No se pudo cargar módulo " + resource, e
-            );
+            log.error("No se pudo cargar módulo {}", resource, e);
+            alertManager.error(Navigator.stage(), "No se pudo abrir el módulo",
+                    "Ocurrió un problema al abrir el módulo. Inténtalo de nuevo.");
         }
+        return false;
     }
 
     private void mark(String resource) {

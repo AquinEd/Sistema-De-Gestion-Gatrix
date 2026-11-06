@@ -241,10 +241,10 @@ public class NotificacionesController implements DialogController {
     }
 
     private void abrirModulo(Categoria categoria) {
-        stage.close();
-        Navigator.showModule(categoria == Categoria.ATENCION
+        boolean abierto = Navigator.showModule(categoria == Categoria.ATENCION
                 ? "/views/modulos/atencion.fxml"
                 : "/views/modulos/almacen.fxml");
+        if (abierto) stage.close();
     }
 
     @FXML
