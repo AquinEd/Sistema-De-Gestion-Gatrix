@@ -1,0 +1,8 @@
+Comando: ./mvnw.cmd -B -Dstyle.color=never -Dtest=LecturasVisibilidadTest,NotificacionesVisibilidadTest test
+2026-11-05T22:46:58.0254730-05:00
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.845 s -- in com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.gatrix.sistemaGatrix.model.service.LecturasVisibilidadTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-11-05T22:47:10-05:00
+EXIT_CODE=0

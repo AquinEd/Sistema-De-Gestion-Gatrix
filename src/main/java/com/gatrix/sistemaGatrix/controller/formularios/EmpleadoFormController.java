@@ -1,6 +1,7 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 
 import com.gatrix.sistemaGatrix.model.entity.Cargo;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService;
@@ -172,9 +173,11 @@ public class EmpleadoFormController implements DialogController {
             }
             stage.close();
         } catch (IllegalArgumentException | IllegalStateException ex) {
+            if (Navigator.tratarAutorizacion(ex)) return;
             error.setText(ex.getMessage());
             alertManager.advertencia(stage, "No se pudo guardar el empleado", ex.getMessage());
         } catch (Exception ex) {
+            if (Navigator.tratarAutorizacion(ex)) return;
             error.setText("No se pudo guardar el empleado.");
             alertManager.error(stage, "Error al guardar",
                     "No se pudo guardar el empleado. Comprueba los datos y vuelve a intentar.");

@@ -1,0 +1,12 @@
+Comando: ./mvnw.cmd -B -Dstyle.color=never -Dtest=SesionInvalidadaUiTest,NavegacionPermisosTest,NotificacionesVisibilidadTest,NotificacionesServiceTest,AccesoServiceTest,AutorizacionServiciosTest test
+2026-11-06T11:05:10.4924676-05:00
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.562 s -- in com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.403 s -- in com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.648 s -- in com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.219 s -- in com.gatrix.sistemaGatrix.model.service.AutorizacionServiciosTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.gatrix.sistemaGatrix.model.service.NotificacionesServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.gatrix.sistemaGatrix.security.AccesoServiceTest
+[INFO] Tests run: 78, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-11-06T11:05:22-05:00
+EXIT_CODE=0

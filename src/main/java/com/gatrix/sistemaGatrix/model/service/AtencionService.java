@@ -103,21 +103,15 @@ public class AtencionService {
     }
 
     public List<OrdenAtencion> listarOrdenes() {
-        accesoService.verificarAcceso(Modulo.DASHBOARD);
+        accesoService.verificarAcceso(Modulo.ATENCION);
         return ordenAtencionRepository.findAllConDetalle();
     }
 
     public long contarOrdenesProgramadasHoy() {
+        accesoService.verificarAcceso(Modulo.DASHBOARD);
         LocalDate hoy = LocalDate.now(clock);
-
-        return listarOrdenes().stream()
-                .filter(orden ->
-                        orden.getEstado() == EstadoOrden.REGISTRADA
-                )
-                .filter(orden ->
-                        esDeHoy(orden.getFechaHoraIngreso(), hoy)
-                )
-                .count();
+        return ordenAtencionRepository.contarEstadoEnPeriodo(EstadoOrden.REGISTRADA,
+                hoy.atStartOfDay(), hoy.plusDays(1).atStartOfDay());
     }
 
     public long contarServiciosEnProceso() {
@@ -161,13 +155,10 @@ public class AtencionService {
     }
 
     public long contarServiciosHoy() {
+        accesoService.verificarAcceso(Modulo.DASHBOARD);
         LocalDate hoy = LocalDate.now(clock);
-
-        return listarOrdenes().stream()
-                .filter(orden ->
-                        esDeHoy(orden.getFechaHoraIngreso(), hoy)
-                )
-                .count();
+        return ordenAtencionRepository.contarIngresosEnPeriodo(
+                hoy.atStartOfDay(), hoy.plusDays(1).atStartOfDay());
     }
 
     @Transactional

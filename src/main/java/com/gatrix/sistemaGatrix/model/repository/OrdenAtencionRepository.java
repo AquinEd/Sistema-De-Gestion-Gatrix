@@ -2,6 +2,7 @@
 package com.gatrix.sistemaGatrix.model.repository;
 
 import com.gatrix.sistemaGatrix.model.entity.OrdenAtencion;
+import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -11,8 +12,41 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 public interface OrdenAtencionRepository extends JpaRepository<OrdenAtencion, Integer> {
+    interface AvisoProgramado {
+        Integer getIdOrden();
+        LocalDateTime getFechaHoraIngreso();
+        String getNombreCliente();
+    }
+
+    @Query("""
+            select count(o) from OrdenAtencion o
+            where o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta
+            """)
+    long contarIngresosEnPeriodo(@Param("desde") LocalDateTime desde,
+                                @Param("hasta") LocalDateTime hasta);
+
+    @Query("""
+            select count(o) from OrdenAtencion o where o.estado = :estado
+            and o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta
+            """)
+    long contarEstadoEnPeriodo(@Param("estado") EstadoOrden estado,
+                              @Param("desde") LocalDateTime desde,
+                              @Param("hasta") LocalDateTime hasta);
+
+    @Query("""
+            select o.idOrden as idOrden, o.fechaHoraIngreso as fechaHoraIngreso,
+                   c.nombreRazon as nombreCliente
+            from OrdenAtencion o left join o.cliente c
+            where o.estado = :estado and o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta
+            order by o.fechaHoraIngreso asc
+            """)
+    List<AvisoProgramado> findAvisosProgramados(
+            @Param("estado") EstadoOrden estado,
+            @Param("desde") LocalDateTime desde,
+            @Param("hasta") LocalDateTime hasta);
 
     @EntityGraph(attributePaths = {
             "cliente",

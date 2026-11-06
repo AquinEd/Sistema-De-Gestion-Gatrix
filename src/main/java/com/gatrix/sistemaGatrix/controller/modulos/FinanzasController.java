@@ -9,6 +9,7 @@ import com.gatrix.sistemaGatrix.model.entity.MetodoPago;
 import com.gatrix.sistemaGatrix.model.entity.Pago;
 import com.gatrix.sistemaGatrix.model.service.PagoService;
 import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
@@ -408,6 +409,7 @@ public class FinanzasController {
             DialogManager.show("/views/dialogos/boleta-interna.fxml",
                     c -> ((BoletaInternaController) c).configure(seleccionado));
         } catch (RuntimeException e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             alertManager.error(finScroll.getScene().getWindow(),
                     "No se pudo abrir el comprobante",
                     "Revisa los datos del pago y el registro de errores. Detalle: "

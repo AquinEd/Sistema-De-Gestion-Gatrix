@@ -2,6 +2,7 @@ package com.gatrix.sistemaGatrix.controller.formularios;
 
 import com.gatrix.sistemaGatrix.controller.AlmacenAvisos;
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.entity.TipoMovimiento;
@@ -71,6 +72,7 @@ public class MovimientoInventarioController implements DialogController {
             Animator.shake(error);
             AlmacenAvisos.advertencia(stage, "Revisa el movimiento", e.getMessage());
         } catch (RuntimeException e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             error.setText("No se pudo registrar el movimiento.");
             Animator.shake(error);
             AlmacenAvisos.error(stage, "Error de inventario", "No se pudo registrar el movimiento.");

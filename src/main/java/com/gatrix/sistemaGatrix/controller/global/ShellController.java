@@ -88,6 +88,8 @@ public class ShellController {
     }
 
     public boolean showContent(String resource) {
+        if (Navigator.bloqueaCargas()) return false;
+        long version = Navigator.versionVista();
         try {
             // Autorizar antes de cargar/inicializar el destino o alterar la vista actual.
             accesoService.verificarAccesoModulo(resource);
@@ -106,6 +108,7 @@ public class ShellController {
             );
 
             Parent contenido = loader.load();
+            if (version != Navigator.versionVista() || Navigator.bloqueaCargas()) return false;
 
             contentHost.getChildren().setAll(contenido);
 
@@ -114,8 +117,10 @@ public class ShellController {
             return true;
 
         } catch (AccesoDenegadoException e) {
+            if (Navigator.tratarAutorizacion(e)) return false;
             alertManager.advertencia(Navigator.stage(), "Acceso restringido", e.getMessage());
         } catch (Exception e) {
+            if (Navigator.tratarAutorizacion(e)) return false;
             log.error("No se pudo cargar módulo {}", resource, e);
             alertManager.error(Navigator.stage(), "No se pudo abrir el módulo",
                     "Ocurrió un problema al abrir el módulo. Inténtalo de nuevo.");

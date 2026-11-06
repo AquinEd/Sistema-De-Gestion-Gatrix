@@ -11,6 +11,8 @@ import com.gatrix.sistemaGatrix.util.validation.FormValidator;
 import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
 
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
+import com.gatrix.sistemaGatrix.util.navigation.AutorizacionUi;
 
 import com.gatrix.sistemaGatrix.security.AccesoService;
 
@@ -62,12 +64,17 @@ public class AtencionFormController implements DialogController {
 
     @FXML public void initialize() {
         validation = validationFactory.create();
-        tipoDocumento.getItems().setAll(TipoDocumento.values());
-        servicios.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
-        cargarServicios();
-        cargarOperarios();
-        setupValidation();
-        setupEstimacion();
+        try {
+            tipoDocumento.getItems().setAll(TipoDocumento.values());
+            servicios.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+            cargarServicios();
+            cargarOperarios();
+            setupValidation();
+            setupEstimacion();
+        } catch (RuntimeException e) {
+            validation.close();
+            throw e;
+        }
     }
 
     private void cargarServicios() {
@@ -87,6 +94,7 @@ public class AtencionFormController implements DialogController {
                 }
             });
         } catch (Exception e) {
+            if (AutorizacionUi.esAutorizacion(e)) throw new IllegalStateException("Carga de formulario cancelada", e);
             error.setText("No se pudieron cargar los servicios.");
         }
     }
@@ -96,6 +104,7 @@ public class AtencionFormController implements DialogController {
             operario.getItems().setAll(empleadoService.listarOperariosActivos());
             configurarCeldaOperario(operario);
         } catch (Exception e) {
+            if (AutorizacionUi.esAutorizacion(e)) throw new IllegalStateException("Carga de formulario cancelada", e);
             error.setText("No se pudieron cargar los operarios.");
         }
     }
@@ -396,11 +405,13 @@ public class AtencionFormController implements DialogController {
 
             if (stage != null) stage.close();
         } catch (IllegalArgumentException | IllegalStateException e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             mostrarError(e.getMessage());
         } catch (DataIntegrityViolationException e) {
             String mensajeRaiz = extraerMensajeBaseDeDatos(e);
             mostrarError(mensajeRaiz);
         } catch (Exception e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             mostrarError("No se pudo guardar la atención. Revisa los datos ingresados.");
         }
     }

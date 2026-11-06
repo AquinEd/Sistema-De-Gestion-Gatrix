@@ -23,6 +23,9 @@ public final class DialogManager {
     private static ApplicationContext applicationContext;
 
     public static <T> T show(String resource, Consumer<T> configure) {
+        if (Navigator.bloqueaCargas()) return null;
+        long version = Navigator.versionVista();
+        Stage dialog = null;
         try {
             FXMLLoader loader = new FXMLLoader(DialogManager.class.getResource(resource));
 
@@ -31,10 +34,11 @@ public final class DialogManager {
             }
 
             Parent root = loader.load();
+            if (version != Navigator.versionVista() || Navigator.bloqueaCargas()) return null;
             T controller = loader.getController();
 
             Stage owner = Navigator.stage();
-            Stage dialog = new Stage(StageStyle.TRANSPARENT);
+            dialog = new Stage(StageStyle.TRANSPARENT);
             dialog.initOwner(owner);
             dialog.initModality(Modality.WINDOW_MODAL);
             dialog.setResizable(false);
@@ -43,6 +47,7 @@ public final class DialogManager {
             double height = Math.max(owner.getHeight(), 600);
 
             Scene scene = new Scene(root, width, height);
+            Navigator.proteger(scene);
             scene.setFill(Color.TRANSPARENT);
             StyleManager.applyForms(scene);
 
@@ -59,6 +64,10 @@ public final class DialogManager {
             if (configure != null) {
                 configure.accept(controller);
             }
+            if (version != Navigator.versionVista() || Navigator.bloqueaCargas()) {
+                dialog.close();
+                return null;
+            }
 
             dialog.show();
 
@@ -71,6 +80,8 @@ public final class DialogManager {
             return controller;
 
         } catch (Exception e) {
+            if (dialog != null) dialog.close();
+            if (Navigator.tratarAutorizacion(e)) return null;
             throw new RuntimeException("No se pudo abrir " + resource, e);
         }
     }

@@ -6,6 +6,7 @@ import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService.AtencionVista;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService.EmpleadoVista;
 import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
@@ -320,6 +321,7 @@ public class EmpleadosController {
             empleadoGestionService.cambiarEstado(empleado.idEmpleado());
             actualizar();
         } catch (RuntimeException ex) {
+            if (Navigator.tratarAutorizacion(ex)) return;
             mostrarAlerta("No se pudo cambiar el estado", ex.getMessage());
         }
     }

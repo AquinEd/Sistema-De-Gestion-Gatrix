@@ -227,8 +227,10 @@ class AutorizacionServiciosTest {
     void conservaOperacionesLegitimas(Cargo cargo) {
         identificar(cargo, null);
         assertDoesNotThrow(finanzas::totalIngresosHoy);
-        assertDoesNotThrow(atencion::listarOrdenes);
-        assertDoesNotThrow(almacen::listarProductos);
+        if (cargo == Cargo.OPERARIO) assertThrows(IllegalStateException.class, atencion::listarOrdenes);
+        else assertDoesNotThrow(atencion::listarOrdenes);
+        if (cargo == Cargo.RECEPCIONISTA) assertThrows(IllegalStateException.class, almacen::listarProductos);
+        else assertDoesNotThrow(almacen::listarProductos);
         if (cargo != Cargo.OPERARIO) {
             editar();
             assertEquals(88, orden.getRecepcionista().getIdEmpleado());

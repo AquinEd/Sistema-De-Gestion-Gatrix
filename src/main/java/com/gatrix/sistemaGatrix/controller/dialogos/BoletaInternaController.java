@@ -1,6 +1,7 @@
 package com.gatrix.sistemaGatrix.controller.dialogos;
 
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 
 import com.gatrix.sistemaGatrix.security.AccesoService;
 
@@ -109,6 +110,7 @@ public class BoletaInternaController implements DialogController {
             accesoService.verificarAccesoModulo("/views/modulos/finanzas.fxml");
             comprobanteService.vistaPrevia(idPago, tipoComprobante.getValue());
         } catch (IllegalArgumentException | IllegalStateException e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             mensajeImpresion.setText(e.getMessage());
             alertManager.advertencia(dialogStage, "No se puede exportar el comprobante", e.getMessage());
             return;
@@ -130,6 +132,7 @@ public class BoletaInternaController implements DialogController {
             tipoComprobante.setDisable(true);
             mensajeImpresion.setText("Archivo Word guardado. Ábrelo en Word para imprimirlo cuando desees.");
         } catch (Exception e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             mensajeImpresion.setText("No se pudo guardar: " + e.getMessage());
             alertManager.error(dialogStage, "No se pudo exportar", e.getMessage());
         }

@@ -22,7 +22,7 @@ public class ProductoService {
     private final AccesoService accesoService;
 
     public List<Producto> listarProductos() {
-        accesoService.verificarAcceso(Modulo.DASHBOARD);
+        accesoService.verificarAcceso(Modulo.ALMACEN);
         return productoRepository.findAllByOrderByNombreAsc();
     }
 
@@ -89,9 +89,7 @@ public class ProductoService {
 
     public long contarProductosBajoStock() {
         accesoService.verificarAcceso(Modulo.DASHBOARD);
-        return productoRepository.findAll().stream()
-                .filter(producto -> producto.getStock() <= producto.getMinimo())
-                .count();
+        return productoRepository.contarBajoStock();
     }
 
     public long contarCategorias() {

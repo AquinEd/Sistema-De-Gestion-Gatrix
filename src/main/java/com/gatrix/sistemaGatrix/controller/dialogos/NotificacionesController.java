@@ -2,11 +2,10 @@ package com.gatrix.sistemaGatrix.controller.dialogos;
 
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 
-import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
-import com.gatrix.sistemaGatrix.model.entity.OrdenAtencion;
-import com.gatrix.sistemaGatrix.model.entity.Producto;
-import com.gatrix.sistemaGatrix.model.service.AtencionService;
-import com.gatrix.sistemaGatrix.model.service.ProductoService;
+import com.gatrix.sistemaGatrix.model.service.NotificacionesService;
+import com.gatrix.sistemaGatrix.security.AccesoDenegadoException;
+import com.gatrix.sistemaGatrix.security.AccesoService.Modulo;
+import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -17,6 +16,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.springframework.stereotype.Component;
 
@@ -24,18 +24,19 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class NotificacionesController implements DialogController {
 
     private static final DateTimeFormatter FECHA_HORA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    private final ProductoService productoService;
-    private final AtencionService atencionService;
+    private final NotificacionesService notificacionesService;
+    private final AlertManager alertManager;
 
     @FXML private Label totalPendientes;
     @FXML private Label totalInventario;
@@ -50,6 +51,7 @@ public class NotificacionesController implements DialogController {
     private Stage stage;
     private final List<Alerta> alertas = new ArrayList<>();
     private Categoria filtro = null;
+    private Set<Modulo> modulos = Set.of();
 
     private enum Categoria {
         INVENTARIO,
@@ -68,18 +70,41 @@ public class NotificacionesController implements DialogController {
 
     @FXML
     public void initialize() {
-        cargarAlertas();
-        actualizarTotales();
-        mostrarTodas();
+        actualizar();
     }
 
-    private void cargarAlertas() {
-        alertas.clear();
+    public void actualizar() {
+        cargar(filtro);
+    }
 
-        productoService.listarProductos().stream()
-                .filter(producto -> producto.getStock() <= producto.getMinimo())
-                .sorted(Comparator.comparingInt(Producto::getStock))
-                .forEach(producto -> {
+    private boolean cargar(Categoria solicitada) {
+        alertas.clear();
+        modulos = Set.of();
+        try {
+            var resumen = notificacionesService.consultar();
+            modulos = resumen.modulos();
+            cargarAlertas(resumen);
+            filtro = solicitada != null && permite(solicitada) ? solicitada : null;
+            actualizarTotales();
+            configurarVisibilidad(true);
+            renderizar();
+            return true;
+        } catch (AccesoDenegadoException e) {
+            limpiarDatos();
+            if (Navigator.tratarAutorizacion(e)) return false;
+            alertManager.advertencia(Navigator.stage(), "Acceso restringido", e.getMessage());
+        } catch (RuntimeException e) {
+            limpiarDatos();
+            if (Navigator.tratarAutorizacion(e)) return false;
+            log.error("No se pudieron consultar las notificaciones", e);
+            alertManager.error(Navigator.stage(), "No se pudieron actualizar las notificaciones",
+                    "No fue posible consultar los avisos. Inténtalo de nuevo.");
+        }
+        return false;
+    }
+
+    private void cargarAlertas(NotificacionesService.Resumen resumen) {
+        resumen.inventario().forEach(producto -> {
                     boolean agotado = producto.getStock() <= 0;
                     alertas.add(new Alerta(
                             Categoria.INVENTARIO,
@@ -93,22 +118,13 @@ public class NotificacionesController implements DialogController {
                     ));
                 });
 
-        LocalDate hoy = LocalDate.now();
-        LocalDate ultimoDia = hoy.plusDays(7);
+        LocalDate hoy = resumen.hoy();
 
-        atencionService.listarOrdenes().stream()
-                .filter(orden -> orden.getEstado() == EstadoOrden.REGISTRADA)
-                .filter(orden -> orden.getFechaHoraIngreso() != null)
-                .filter(orden -> {
-                    LocalDate dia = orden.getFechaHoraIngreso().toLocalDate();
-                    return !dia.isBefore(hoy) && !dia.isAfter(ultimoDia);
-                })
-                .sorted(Comparator.comparing(OrdenAtencion::getFechaHoraIngreso))
-                .forEach(orden -> {
+        resumen.atencion().forEach(orden -> {
                     LocalDateTime fecha = orden.getFechaHoraIngreso();
-                    String cliente = orden.getCliente() == null
+                    String cliente = orden.getNombreCliente() == null
                             ? "Cliente sin nombre"
-                            : orden.getCliente().getNombreRazon();
+                            : orden.getNombreCliente();
                     String titulo = fecha.toLocalDate().equals(hoy)
                             ? "Atención programada para hoy"
                             : "Próxima atención programada";
@@ -142,19 +158,45 @@ public class NotificacionesController implements DialogController {
 
     @FXML
     private void mostrarTodas() {
-        filtro = null;
-        renderizar();
+        cargar(null);
     }
 
     @FXML
     private void mostrarInventario() {
-        filtro = Categoria.INVENTARIO;
-        renderizar();
+        cargar(Categoria.INVENTARIO);
     }
 
     @FXML
     private void mostrarAtencion() {
-        filtro = Categoria.ATENCION;
+        cargar(Categoria.ATENCION);
+    }
+
+    private boolean permite(Categoria categoria) {
+        return modulos.contains(categoria == Categoria.ATENCION ? Modulo.ATENCION : Modulo.ALMACEN);
+    }
+
+    private void configurarVisibilidad(boolean disponible) {
+        mostrar(btnTodas, disponible);
+        mostrar(totalPendientes.getParent(), disponible);
+        mostrar(btnInventario, disponible && permite(Categoria.INVENTARIO));
+        mostrar(totalInventario.getParent(), disponible && permite(Categoria.INVENTARIO));
+        mostrar(btnAtencion, disponible && permite(Categoria.ATENCION));
+        mostrar(totalAtencion.getParent(), disponible && permite(Categoria.ATENCION));
+    }
+
+    private void mostrar(javafx.scene.Node nodo, boolean visible) {
+        nodo.setVisible(visible);
+        nodo.setManaged(visible);
+    }
+
+    private void limpiarDatos() {
+        alertas.clear();
+        modulos = Set.of();
+        filtro = null;
+        totalPendientes.setText("—");
+        totalInventario.setText("—");
+        totalAtencion.setText("—");
+        configurarVisibilidad(false);
         renderizar();
     }
 
@@ -241,6 +283,12 @@ public class NotificacionesController implements DialogController {
     }
 
     private void abrirModulo(Categoria categoria) {
+        if (!cargar(filtro)) return;
+        if (!permite(categoria)) {
+            alertManager.advertencia(Navigator.stage(), "Acceso restringido",
+                    "Ya no tienes acceso a los avisos de este módulo.");
+            return;
+        }
         boolean abierto = Navigator.showModule(categoria == Categoria.ATENCION
                 ? "/views/modulos/atencion.fxml"
                 : "/views/modulos/almacen.fxml");

@@ -1,0 +1,202 @@
+package com.gatrix.sistemaGatrix.controller;
+
+import com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController;
+import com.gatrix.sistemaGatrix.controller.modulos.DashboardController;
+import com.gatrix.sistemaGatrix.model.entity.*;
+import com.gatrix.sistemaGatrix.model.repository.*;
+import com.gatrix.sistemaGatrix.model.service.*;
+import com.gatrix.sistemaGatrix.security.*;
+import com.gatrix.sistemaGatrix.util.alert.AlertManager;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
+
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.*;
+import java.util.concurrent.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+/** FXML y servicios reales; sin conexión a PostgreSQL. */
+class NotificacionesVisibilidadTest {
+    @BeforeAll static void iniciarFx() throws Exception {
+        var listo = new CountDownLatch(1);
+        Runnable inicio = () -> { Platform.setImplicitExit(false); listo.countDown(); };
+        try { Platform.startup(inicio); } catch (IllegalStateException ex) { Platform.runLater(inicio); }
+        assertTrue(listo.await(20, TimeUnit.SECONDS));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ADMINISTRADOR,2,1,1", "RECEPCIONISTA,1,0,1", "OPERARIO,1,1,0"})
+    void soloPresentaAvisosContadoresYCategoriasAutorizados(Cargo cargo, int total, int inventario, int atencion) throws Exception {
+        enFx(() -> {
+            var f = new Vista(cargo, "dialogos/notificaciones", NotificacionesController.class);
+            f.comprobar(total, inventario, atencion);
+            assertEquals(cargo != Cargo.RECEPCIONISTA, f.boton("btnInventario").isVisible());
+            assertEquals(cargo != Cargo.OPERARIO, f.boton("btnAtencion").isVisible());
+            if (cargo == Cargo.RECEPCIONISTA) verify(f.productos, never()).findAllByOrderByNombreAsc();
+            if (cargo == Cargo.OPERARIO) verify(f.ordenes, never()).findAllConDetalle();
+        });
+    }
+
+    @Test void cambiarCargoActualizaAvisosSinReutilizarPrivilegiosDeSesion() throws Exception {
+        enFx(() -> {
+            var f = new Vista(Cargo.ADMINISTRADOR, "dialogos/notificaciones", NotificacionesController.class);
+            f.comprobar(2, 1, 1);
+            f.vigente.getEmpleado().setCargo(Cargo.OPERARIO);
+            assertDoesNotThrow(() -> ((NotificacionesController) f.controlador).initialize());
+            f.comprobar(1, 1, 0);
+        });
+    }
+
+    @ParameterizedTest @CsvSource({"true", "false"})
+    void revocacionOSesionAusenteLimpiaAvisosSinExcepcionJavaFx(boolean desactivar) throws Exception {
+        enFx(() -> {
+            var f = new Vista(Cargo.ADMINISTRADOR, "dialogos/notificaciones", NotificacionesController.class);
+            if (desactivar) f.vigente.setActivo(false); else f.sesion.cerrarSesion();
+            assertDoesNotThrow(() -> ((NotificacionesController) f.controlador).initialize());
+            assertTrue(f.lista().getChildren().isEmpty());
+            verify(f.alertas).advertencia(any(), anyString(), anyString());
+        });
+    }
+
+    @Test void dashboardConservaAgregadosDelOperarioYNoExponeDatosTrasRevocacion() throws Exception {
+        enFx(() -> {
+            var f = new Vista(Cargo.OPERARIO, "modulos/dashboard", DashboardController.class);
+            assertTrue(f.etiqueta("ingresos").getText().contains("10"));
+            f.vigente.setActivo(false);
+            assertDoesNotThrow(() -> ((DashboardController) f.controlador).initialize());
+            for (String id : List.of("servicios", "productos", "ingresos", "programadas")) {
+                assertEquals("—", f.etiqueta(id).getText());
+            }
+            verify(f.alertas).advertencia(any(), anyString(), anyString());
+        });
+    }
+
+    @Test void filtrosRevalidanCargoYRestablecenCategoriaQueDejoDeEstarPermitida() throws Exception {
+        enFx(() -> {
+            var f = new Vista(Cargo.ADMINISTRADOR, "dialogos/notificaciones", NotificacionesController.class);
+            f.boton("btnAtencion").fire();
+            assertEquals(1, f.lista().getChildren().size());
+            f.vigente.getEmpleado().setCargo(Cargo.OPERARIO);
+            clearInvocations(f.ordenes);
+            f.boton("btnAtencion").fire();
+            f.comprobar(1, 1, 0);
+            assertFalse(f.boton("btnAtencion").isManaged());
+            assertTrue(f.boton("btnTodas").getStyleClass().contains("gx-filter-active"));
+            verifyNoInteractions(f.ordenes);
+        });
+    }
+
+    @Test void sinAvisosMuestraVacioSinInventarAlertasNiOcultarCategoriasPermitidas() throws Exception {
+        enFx(() -> {
+            var f = new Vista(Cargo.RECEPCIONISTA, "dialogos/notificaciones", NotificacionesController.class);
+            when(f.ordenes.findAvisosProgramados(any(), any(), any())).thenReturn(List.of());
+            ((NotificacionesController) f.controlador).actualizar();
+            f.comprobar(0, 0, 0);
+            assertTrue(((VBox) f.loader.getNamespace().get("estadoVacio")).isVisible());
+            assertFalse(((ScrollPane) f.loader.getNamespace().get("scrollNotificaciones")).isVisible());
+            assertTrue(f.boton("btnAtencion").isVisible());
+            assertFalse(f.etiqueta("totalInventario").getParent().isManaged());
+        });
+    }
+
+    @Test void falloTecnicoLimpiaAvisosYNoSePresentaComoDenegacion() throws Exception {
+        enFx(() -> {
+            var f = new Vista(Cargo.ADMINISTRADOR, "dialogos/notificaciones", NotificacionesController.class);
+            when(f.productos.findAvisosBajoStock()).thenThrow(new IllegalStateException("Fallo simulado"));
+            assertDoesNotThrow(() -> ((NotificacionesController) f.controlador).actualizar());
+            assertTrue(f.lista().getChildren().isEmpty());
+            verify(f.alertas).error(any(), anyString(), anyString());
+            verify(f.alertas, never()).advertencia(any(), anyString(), anyString());
+        });
+    }
+
+    static final class Vista {
+        final DefaultListableBeanFactory beans = new DefaultListableBeanFactory();
+        final SesionManager sesion = new SesionManager();
+        final UsuarioRepository usuarios = repo(UsuarioRepository.class);
+        final ProductoRepository productos = repo(ProductoRepository.class);
+        final OrdenAtencionRepository ordenes = repo(OrdenAtencionRepository.class);
+        final PagoRepository pagos = repo(PagoRepository.class);
+        final AlertManager alertas = mock(AlertManager.class);
+        final Usuario vigente;
+        final FXMLLoader loader;
+        final Object controlador;
+
+        Vista(Cargo cargo, String vista, Class<?> tipo) throws Exception {
+            vigente = Usuario.builder().idUsuario(1).activo(true)
+                    .empleado(Empleado.builder().activo(true).cargo(cargo).build()).build();
+            sesion.setUsuarioActual(Usuario.builder().idUsuario(1).build());
+            when(usuarios.findActualConEmpleado(1)).thenReturn(Optional.of(vigente));
+            beans.registerSingleton("sesion", sesion);
+            beans.registerSingleton("acceso", new AccesoService(sesion, usuarios));
+            beans.registerSingleton("alertas", alertas);
+            beans.registerSingleton("clock", Clock.systemDefaultZone());
+            for (Class<?> repositorio : List.of(DetalleOrdenRepository.class, EmpleadoRepository.class,
+                    ClienteRepository.class, VehiculoRepository.class, ServicioRepository.class,
+                    MetodoPagoRepository.class, MovimientoInventarioRepository.class)) repo(repositorio);
+            beans.registerSingleton("finanzas", crear(PagoService.class));
+            beans.registerSingleton("atencion", crear(AtencionService.class));
+            beans.registerSingleton("almacen", crear(ProductoService.class));
+            when(productos.findAllByOrderByNombreAsc()).thenReturn(List.of(
+                    Producto.builder().idProducto(1).nombre("Producto sintético").stock(0).minimo(2).build()));
+            when(ordenes.findAllConDetalle()).thenReturn(List.of(OrdenAtencion.builder().idOrden(1)
+                    .estado(EstadoOrden.REGISTRADA).fechaHoraIngreso(LocalDate.now().atTime(12, 0)).build()));
+            when(pagos.findAllConDetalle()).thenReturn(List.of(Pago.builder().monto(BigDecimal.TEN)
+                    .estadoPago(EstadoPago.CONFIRMADO).fechaHora(LocalDateTime.now()).build()));
+            var stock = mock(ProductoRepository.AvisoStock.class);
+            when(stock.getNombre()).thenReturn("Producto sintético");
+            when(stock.getStock()).thenReturn(0);
+            when(stock.getMinimo()).thenReturn(2);
+            when(productos.findAvisosBajoStock()).thenReturn(List.of(stock));
+            var programada = mock(OrdenAtencionRepository.AvisoProgramado.class);
+            when(programada.getIdOrden()).thenReturn(1);
+            when(programada.getFechaHoraIngreso()).thenReturn(LocalDate.now().atTime(12, 0));
+            when(ordenes.findAvisosProgramados(any(), any(), any())).thenReturn(List.of(programada));
+            when(pagos.sumarEnPeriodo(any(), any(), any())).thenReturn(BigDecimal.TEN);
+            beans.registerSingleton("notificaciones", crear(NotificacionesService.class));
+            controlador = crear(tipo);
+            loader = new FXMLLoader(getClass().getResource("/views/" + vista + ".fxml"));
+            loader.setControllerFactory(ignorado -> controlador);
+            loader.load();
+        }
+
+        <T> T repo(Class<T> tipo) {
+            T doble = mock(tipo);
+            beans.registerSingleton(tipo.getSimpleName(), doble);
+            return doble;
+        }
+        <T> T crear(Class<T> tipo) {
+            return tipo.cast(beans.autowire(tipo, DefaultListableBeanFactory.AUTOWIRE_CONSTRUCTOR, false));
+        }
+        Label etiqueta(String id) { return (Label) loader.getNamespace().get(id); }
+        Button boton(String id) { return (Button) loader.getNamespace().get(id); }
+        VBox lista() { return (VBox) loader.getNamespace().get("listaNotificaciones"); }
+        void comprobar(int total, int inventario, int atencion) {
+            assertEquals(String.format("%02d", total), etiqueta("totalPendientes").getText());
+            assertEquals(String.format("%02d", inventario), etiqueta("totalInventario").getText());
+            assertEquals(String.format("%02d", atencion), etiqueta("totalAtencion").getText());
+            assertEquals(total, lista().getChildren().size());
+        }
+    }
+
+    static void enFx(Accion accion) throws Exception {
+        var tarea = new FutureTask<Void>(() -> { accion.run(); return null; });
+        Platform.runLater(tarea);
+        try { tarea.get(30, TimeUnit.SECONDS); }
+        catch (ExecutionException ex) {
+            if (ex.getCause() instanceof AssertionError fallo) throw fallo;
+            throw ex;
+        }
+    }
+    interface Accion { void run() throws Exception; }
+}
