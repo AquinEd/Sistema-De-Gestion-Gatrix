@@ -20,21 +20,21 @@ public class AccesoService {
     public Cargo cargoVigente() {
         Usuario sesion = sesionManager.getUsuarioActual();
         if (sesion == null || sesion.getIdUsuario() == null) {
-            throw new IllegalStateException("Debes iniciar sesión.");
+            throw new AccesoDenegadoException("Debes iniciar sesión.");
         }
         Usuario actual = usuarioRepository.findActualConEmpleado(sesion.getIdUsuario())
-                .orElseThrow(() -> new IllegalStateException("La cuenta ya no existe."));
+                .orElseThrow(() -> new AccesoDenegadoException("La cuenta ya no existe."));
         if (!Boolean.TRUE.equals(actual.getActivo())
                 || actual.getEmpleado() == null
                 || !Boolean.TRUE.equals(actual.getEmpleado().getActivo())) {
-            throw new IllegalStateException("La cuenta o el empleado ya no está activo.");
+            throw new AccesoDenegadoException("La cuenta o el empleado ya no está activo.");
         }
         return actual.getEmpleado().getCargo();
     }
 
     public void verificarAdministrador() {
         if (cargoVigente() != Cargo.ADMINISTRADOR) {
-            throw new IllegalStateException("Solo los administradores pueden gestionar empleados.");
+            throw new AccesoDenegadoException("Solo los administradores pueden gestionar empleados.");
         }
     }
 
@@ -57,7 +57,7 @@ public class AccesoService {
     public void verificarAcceso(Modulo modulo) {
         Cargo cargo = cargoVigente();
         if (cargo == null || !modulo.cargos.contains(cargo)) {
-            throw new IllegalStateException("No tienes permisos para acceder a este módulo.");
+            throw new AccesoDenegadoException("No tienes permisos para acceder a este módulo.");
         }
     }
 
@@ -68,6 +68,6 @@ public class AccesoService {
                 return;
             }
         }
-        throw new IllegalStateException("No tienes permisos para abrir este módulo.");
+        throw new AccesoDenegadoException("No tienes permisos para abrir este módulo.");
     }
 }
