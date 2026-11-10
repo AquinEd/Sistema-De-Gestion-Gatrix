@@ -39,6 +39,7 @@ public class ComprobanteService {
     @Transactional(readOnly = true)
     public DatosComprobante vistaPrevia(Integer idPago, TipoComprobante tipoDeseado) {
         accesoService.verificarAcceso(Modulo.FINANZAS);
+        validarTipo(tipoDeseado);
         Pago pago = pagoRepository.findById(idPago)
                 .orElseThrow(() -> new IllegalArgumentException("El pago ya no existe."));
         Comprobante actual = comprobanteRepository.findByPago_IdPago(idPago).orElse(null);
@@ -48,9 +49,7 @@ public class ComprobanteService {
     @Transactional
     public DatosComprobante emitirOConsultar(Integer idPago, TipoComprobante tipoDeseado) {
         accesoService.verificarAcceso(Modulo.FINANZAS);
-        if (tipoDeseado == null) {
-            throw new IllegalArgumentException("Selecciona Boleta o Factura.");
-        }
+        validarTipo(tipoDeseado);
         Pago pago = pagoRepository.findById(idPago)
                 .orElseThrow(() -> new IllegalArgumentException("El pago ya no existe."));
         Comprobante actual = comprobanteRepository.findByPago_IdPago(idPago).orElse(null);
@@ -73,7 +72,19 @@ public class ComprobanteService {
                 .montoTotal(datos.total())
                 .build();
         comprobanteRepository.saveAndFlush(nuevo);
-        return armar(pago, nuevo, tipoDeseado);
+        // Reutilizar las líneas ya validadas: no consultar otra vez tras emitir.
+        return new DatosComprobante(datos.idPago(), datos.idOrden(), datos.numeroOperacion(),
+                datos.referenciaBancaria(), serieNumero(nuevo), tipoDeseado, nuevo.getFechaEmision(),
+                datos.cliente(), datos.documentoCliente(), datos.vehiculo(), datos.placa(), datos.metodo(),
+                datos.servicios(), datos.subtotal(), datos.igv(), datos.total(), true);
+    }
+
+    private static void validarTipo(TipoComprobante tipo) {
+        if (tipo == null) throw new IllegalArgumentException("Selecciona Boleta o Factura.");
+    }
+
+    private static String serieNumero(Comprobante comprobante) {
+        return comprobante.getSerie() + "-" + String.format(Locale.ROOT, "%08d", comprobante.getNumero());
     }
 
     private DatosComprobante armar(Pago pago, Comprobante comprobante, TipoComprobante tipo) {
@@ -120,6 +131,10 @@ public class ComprobanteService {
         BigDecimal totalLineas = servicios.stream().map(ServicioLinea::total)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal importe = pago.getMonto().setScale(2, RoundingMode.HALF_UP);
+        if (comprobante != null && (comprobante.getMontoTotal() == null
+                || comprobante.getMontoTotal().compareTo(importe) != 0)) {
+            throw new IllegalArgumentException("El importe actual difiere del comprobante original. Revisa el registro antes de reexportar.");
+        }
         if (totalLineas.setScale(2, RoundingMode.HALF_UP).compareTo(importe) != 0) {
             throw new IllegalArgumentException("Los servicios no coinciden con el pago; revisa la orden antes de emitir.");
         }
@@ -127,7 +142,7 @@ public class ComprobanteService {
         BigDecimal subtotal = importe.divide(FACTOR_IGV, 2, RoundingMode.HALF_UP);
         BigDecimal igv = importe.subtract(subtotal);
         String serieNumero = comprobante == null ? "Pendiente de generar"
-                : comprobante.getSerie() + "-" + String.format(Locale.ROOT, "%08d", comprobante.getNumero());
+                : serieNumero(comprobante);
         String referencia = pago.getNroOperacion() == null || pago.getNroOperacion().isBlank()
                 ? "Sin referencia externa" : pago.getNroOperacion();
         return new DatosComprobante(pago.getIdPago(), idOrden,

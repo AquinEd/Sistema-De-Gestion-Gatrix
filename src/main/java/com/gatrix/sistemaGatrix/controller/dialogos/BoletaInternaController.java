@@ -13,6 +13,7 @@ import com.gatrix.sistemaGatrix.model.service.ComprobanteExportacionService;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.stage.FileChooser;
@@ -41,6 +42,7 @@ public class BoletaInternaController implements DialogController {
 
     @FXML private ComboBox<TipoComprobante> tipoComprobante;
     @FXML private ScrollPane contenidoComprobante;
+    @FXML private Button btnGuardarWord;
     @FXML private Label numeroComprobante, fechaPago, nombreCliente, documentoCliente;
     @FXML private Label numeroOrden, nombreVehiculo, placaVehiculo;
     @FXML private Label metodoPago, numeroOperacion, referenciaExterna;
@@ -48,20 +50,17 @@ public class BoletaInternaController implements DialogController {
 
     private Stage dialogStage;
     private Integer idPago;
+    private boolean actualizandoTipo;
+    private boolean enOperacion;
+    private boolean vistaValida;
 
     @FXML
     public void initialize() {
         tipoComprobante.getItems().setAll(TipoComprobante.BOLETA, TipoComprobante.FACTURA);
         tipoComprobante.getSelectionModel().select(TipoComprobante.BOLETA);
+        btnGuardarWord.setDisable(true);
         tipoComprobante.valueProperty().addListener((observado, anterior, actual) -> {
-            if (idPago != null && actual != null) {
-                try {
-                    pintar(comprobanteService.vistaPrevia(idPago, actual));
-                    mensajeImpresion.setText("");
-                } catch (IllegalArgumentException e) {
-                    mensajeImpresion.setText(e.getMessage());
-                }
-            }
+            if (!actualizandoTipo && !enOperacion) actualizarVista(true);
         });
     }
 
@@ -70,13 +69,39 @@ public class BoletaInternaController implements DialogController {
             throw new IllegalArgumentException("Selecciona un pago registrado.");
         }
         idPago = pago.getIdPago();
+        actualizarVista(true);
+    }
+
+    /** Lectura autorizada y validación, sin emisión ni refresco del listado de Finanzas. */
+    private DatosComprobante actualizarVista(boolean notificarErrorTecnico) {
+        vistaValida = false;
+        btnGuardarWord.setDisable(true);
         try {
+            if (idPago == null) throw new IllegalArgumentException("Selecciona un pago válido.");
             DatosComprobante vista = comprobanteService.vistaPrevia(idPago, tipoComprobante.getValue());
-            tipoComprobante.setValue(vista.tipo());
-            tipoComprobante.setDisable(vista.emitido());
+            actualizandoTipo = true;
+            try {
+                tipoComprobante.setValue(vista.tipo());
+                tipoComprobante.setDisable(vista.emitido());
+            } finally {
+                actualizandoTipo = false;
+            }
             pintar(vista);
-        } catch (IllegalArgumentException e) {
-            mensajeImpresion.setText(e.getMessage());
+            mensajeImpresion.setText("");
+            vistaValida = true;
+            return vista;
+        } catch (RuntimeException e) {
+            // Al guardar, el manejador exterior clasifica el fallo y muestra un solo aviso.
+            if (!notificarErrorTecnico && !(e instanceof IllegalArgumentException)) throw e;
+            if (!Navigator.tratarAutorizacion(e)) {
+                mensajeImpresion.setText(e.getMessage());
+                if (!(e instanceof IllegalArgumentException)) {
+                    alertManager.error(dialogStage, "No se pudo consultar el comprobante", e.getMessage());
+                }
+            }
+            return null;
+        } finally {
+            btnGuardarWord.setDisable(enOperacion || !vistaValida);
         }
     }
 
@@ -101,41 +126,59 @@ public class BoletaInternaController implements DialogController {
 
     @FXML
     private void guardarWord() {
-        mensajeImpresion.setText("");
-        if (idPago == null) {
-            mensajeImpresion.setText("Selecciona un pago válido.");
-            return;
-        }
+        if (enOperacion) return;
+        enOperacion = true;
+        btnGuardarWord.setDisable(true);
         try {
+            mensajeImpresion.setText("");
             accesoService.verificarAccesoModulo("/views/modulos/finanzas.fxml");
-            comprobanteService.vistaPrevia(idPago, tipoComprobante.getValue());
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            if (Navigator.tratarAutorizacion(e)) return;
-            mensajeImpresion.setText(e.getMessage());
-            alertManager.advertencia(dialogStage, "No se puede exportar el comprobante", e.getMessage());
-            return;
-        }
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Guardar comprobante interno como Word");
-        chooser.setInitialFileName("Gatrix-" + tipoComprobante.getValue() + "-OP-"
-                + String.format(Locale.ROOT, "%08d", idPago) + ".docx");
-        chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Documento Word (*.docx)", "*.docx"));
-        File archivo = chooser.showSaveDialog(dialogStage);
-        if (archivo == null) {
-            return; // No crear registros si el usuario cancela el guardado.
-        }
-        try {
+            DatosComprobante vista = actualizarVista(false);
+            if (vista == null) {
+                if (!mensajeImpresion.getText().isBlank()) {
+                    alertManager.advertencia(dialogStage, "No se puede exportar el comprobante", mensajeImpresion.getText());
+                }
+                return;
+            }
+            if (!alertManager.confirmar(dialogStage, "Guardar comprobante interno",
+                    vista.emitido() ? "Se reexportará el comprobante existente. ¿Deseas continuar?"
+                            : "Se registrará el comprobante interno al guardar el Word. ¿Deseas continuar?")) return;
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Guardar comprobante interno como Word");
+            chooser.setInitialFileName("Gatrix-" + vista.tipo() + "-OP-"
+                    + String.format(Locale.ROOT, "%08d", idPago) + ".docx");
+            chooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("Documento Word (*.docx)", "*.docx"));
+            File archivo = chooser.showSaveDialog(dialogStage);
+            if (archivo == null) return;
             accesoService.verificarAccesoModulo("/views/modulos/finanzas.fxml");
-            DatosComprobante emitido = exportacionService.exportar(idPago, tipoComprobante.getValue(), archivo.toPath());
+            DatosComprobante emitido = exportacionService.exportar(idPago, vista.tipo(), archivo.toPath());
             pintar(emitido);
             tipoComprobante.setDisable(true);
             mensajeImpresion.setText("Archivo Word guardado. Ábrelo en Word para imprimirlo cuando desees.");
-        } catch (Exception e) {
+        } catch (java.io.IOException | SecurityException e) {
+            mostrarError("No se pudo guardar el archivo", "Revisa la carpeta, los permisos y si el documento está abierto. " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            vistaValida = false;
+            mensajeImpresion.setText(e.getMessage());
+            alertManager.advertencia(dialogStage, "No se puede exportar el comprobante", e.getMessage());
+        } catch (RuntimeException e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            mensajeImpresion.setText("No se pudo guardar: " + e.getMessage());
-            alertManager.error(dialogStage, "No se pudo exportar", e.getMessage());
+            if (e instanceof org.springframework.dao.DataAccessException
+                    || e instanceof org.springframework.transaction.TransactionException) {
+                mostrarError("No se pudo confirmar la emisión",
+                        "No se confirmó la operación. Si se creó un Word, no lo uses hasta verificar el comprobante registrado. " + e.getMessage());
+            } else {
+                mostrarError("No se pudo exportar", e.getMessage());
+            }
+        } finally {
+            enOperacion = false;
+            btnGuardarWord.setDisable(!vistaValida);
         }
+    }
+
+    private void mostrarError(String titulo, String detalle) {
+        mensajeImpresion.setText(titulo + ": " + detalle);
+        alertManager.error(dialogStage, titulo, detalle);
     }
 
     private String moneda(BigDecimal importe) {

@@ -17,6 +17,10 @@ public class ComprobanteExportacionService {
 
     @Transactional(rollbackFor = Exception.class)
     public DatosComprobante exportar(Integer idPago, TipoComprobante tipo, Path destino) throws IOException {
+        // La escritura falla antes del commit y provoca rollback. El movimiento atómico del
+        // archivo NO participa en PostgreSQL: un fallo de commit posterior requiere revisión.
+        // No borrar ni restaurar aquí el destino: podría ser un documento previo del usuario
+        // y el resultado de un commit con conexión perdida puede ser desconocido.
         DatosComprobante datos = comprobanteService.emitirOConsultar(idPago, tipo);
         wordExporter.guardar(destino, datos);
         return datos;
