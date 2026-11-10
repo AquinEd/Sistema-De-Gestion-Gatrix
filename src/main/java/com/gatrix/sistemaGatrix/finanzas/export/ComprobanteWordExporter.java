@@ -22,6 +22,25 @@ public class ComprobanteWordExporter {
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     public void guardar(Path destino, DatosComprobante d) throws IOException {
+        Path absoluto = destino.toAbsolutePath();
+        Path temporal = Files.createTempFile(absoluto.getParent(), ".gatrix-", ".docx.tmp");
+        try {
+            escribirTemporal(temporal, d);
+            // Publicar después de escribir Y cerrar POI y el stream correctamente.
+            // Sin fallback no atómico: un fallo conserva el destino previo.
+            Files.move(temporal, absoluto,
+                    StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException | RuntimeException | Error fallo) {
+            try {
+                Files.deleteIfExists(temporal);
+            } catch (IOException | RuntimeException limpieza) {
+                fallo.addSuppressed(limpieza);
+            }
+            throw fallo;
+        }
+    }
+
+    private void escribirTemporal(Path temporal, DatosComprobante d) throws IOException {
         try (XWPFDocument documento = new XWPFDocument()) {
             escribir(documento, "GATRIX - " + d.tipo().name(), true);
             escribir(documento, "COMPROBANTE INTERNO - NO VÁLIDO COMO COMPROBANTE ELECTRÓNICO SUNAT", true);
@@ -55,17 +74,8 @@ public class ComprobanteWordExporter {
             escribir(documento, "IGV (18% incluido): " + moneda(d.igv()), false);
             escribir(documento, "TOTAL PAGADO: " + moneda(d.total()), true);
             escribir(documento, "Documento de control interno. No incluye firma digital, CDR ni envío a SUNAT.", false);
-            // El usuario elige destino; no se envía nada a una impresora.
-            Path temporal = Files.createTempFile(destino.toAbsolutePath().getParent(), ".gatrix-", ".docx.tmp");
-            try {
-                try (OutputStream salida = Files.newOutputStream(temporal)) {
-                    documento.write(salida);
-                }
-                // Si el sistema de archivos no permite reemplazo atómico, fallar sin truncar el destino.
-                Files.move(temporal, destino.toAbsolutePath(),
-                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } finally {
-                Files.deleteIfExists(temporal);
+            try (OutputStream salida = Files.newOutputStream(temporal)) {
+                documento.write(salida);
             }
         }
     }

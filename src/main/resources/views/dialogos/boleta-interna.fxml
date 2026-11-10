@@ -65,7 +65,7 @@
         <Label fx:id="mensajeImpresion" wrapText="true" styleClass="fin-receipt-status"/>
         <HBox alignment="CENTER_RIGHT" spacing="12">
             <Button text="Cerrar" onAction="#cerrar" styleClass="fin-action-outline"/>
-            <Button text="Guardar Word (.docx)" onAction="#guardarWord" styleClass="fin-action-primary"/>
+            <Button fx:id="btnGuardarWord" disable="true" text="Guardar Word (.docx)" onAction="#guardarWord" styleClass="fin-action-primary"/>
         </HBox>
     </VBox>
 </StackPane>
