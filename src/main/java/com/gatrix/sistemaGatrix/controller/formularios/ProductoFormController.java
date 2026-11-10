@@ -8,9 +8,13 @@ import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
 import com.gatrix.sistemaGatrix.util.animation.Animator;
 import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
+import com.gatrix.sistemaGatrix.util.validation.FormValidationSession;
+import com.gatrix.sistemaGatrix.util.validation.FormValidationSessionFactory;
+import com.gatrix.sistemaGatrix.util.validation.FormValidator;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.context.annotation.Scope;
@@ -26,6 +30,7 @@ import java.util.TreeSet;
 @RequiredArgsConstructor
 public class ProductoFormController implements DialogController {
     private final ProductoService productoService;
+    private final FormValidationSessionFactory validationFactory;
     @FXML private Label titulo, error;
     @FXML private TextField nombre, stock, minimo, costo, proveedor;
     @FXML private ComboBox<String> categoria;
@@ -33,6 +38,7 @@ public class ProductoFormController implements DialogController {
     private Stage stage;
     private Integer idEditando;
     private Runnable alGuardar;
+    private FormValidationSession validation;
 
     @FXML
     public void initialize() {
@@ -45,6 +51,33 @@ public class ProductoFormController implements DialogController {
         ValidationUtils.applyNumericMask(minimo, 10);
         costo.setTextFormatter(new TextFormatter<>(c ->
                 c.getControlNewText().matches("[0-9]{0,10}([\\.,][0-9]{0,2})?") ? c : null));
+        configurarValidacion();
+    }
+
+    private void configurarValidacion() {
+        validation = validationFactory.create();
+        // Comprobaciones locales; los duplicados y las reglas de negocio siguen en guardar/servicio.
+        validation.validateOnInput(nombre, "Nombre", campo ->
+                        !campo.getText().strip().isEmpty() && campo.getText().strip().length() <= 120,
+                "El nombre no puede superar 120 caracteres.");
+        validation.validateOnInput(categoria, "Categoría", campo ->
+                        FormValidator.<String>selected().test(campo) && !campo.getValue().isBlank()
+                                && campo.getValue().length() <= 60,
+                "La categoría no puede superar 60 caracteres.");
+        // Opcional no significa advertencia: superar el límite continúa bloqueando el guardado.
+        validation.validateOnInput(proveedor, "Proveedor", campo ->
+                        campo.getText() == null || campo.getText().strip().length() <= 120,
+                "El proveedor no puede superar 120 caracteres.");
+        validation.neutralWhenValid(proveedor, () -> proveedor.getText() == null || proveedor.getText().isBlank());
+        validation.validateOnInput(stock, "Stock inicial", campo ->
+                        idEditando != null || ValidationUtils.isNonNegative(entero(campo.getText(), "Stock inicial")),
+                "Stock inicial: ingresa un entero mayor o igual a cero.");
+        validation.neutralWhenValid(stock, () -> idEditando != null);
+        validation.validateOnInput(minimo, "Stock mínimo", campo ->
+                        ValidationUtils.isNonNegative(entero(campo.getText(), "Stock mínimo")),
+                "Stock mínimo: ingresa un entero mayor o igual a cero.");
+        validation.validateOnInput(costo, "Costo", campo -> ValidationUtils.isNonNegative(decimal(campo.getText())),
+                "Costo: ingresa un importe válido no negativo.");
     }
 
     public void configure(Producto producto, Runnable done) {
@@ -63,17 +96,16 @@ public class ProductoFormController implements DialogController {
             costo.setText(producto.getCosto() == null ? "" : producto.getCosto().toPlainString());
             proveedor.setText(producto.getProveedor() == null ? "" : producto.getProveedor());
         }
+        validation.clearStyles();
     }
 
     @FXML private void guardar() {
         try {
+            FormValidator.ValidationResult resultado = validation.validateAll();
             String nombreLimpio = nombre.getText() == null ? "" : nombre.getText().strip();
             if (nombreLimpio.isEmpty() || categoria.getValue() == null || categoria.getValue().isBlank())
                 throw new IllegalArgumentException("Completa el nombre y la categoría del producto.");
-            if (nombreLimpio.length() > 120) throw new IllegalArgumentException("El nombre no puede superar 120 caracteres.");
-            if (categoria.getValue().length() > 60) throw new IllegalArgumentException("La categoría no puede superar 60 caracteres.");
-            if (proveedor.getText() != null && proveedor.getText().strip().length() > 120)
-                throw new IllegalArgumentException("El proveedor no puede superar 120 caracteres.");
+            if (!resultado.isValid()) throw new IllegalArgumentException(resultado.getErrors().getFirst().message());
 
             Integer stockInicial = idEditando == null ? entero(stock.getText(), "Stock inicial") : null;
             int minimoActual = entero(minimo.getText(), "Stock mínimo");
@@ -101,7 +133,7 @@ public class ProductoFormController implements DialogController {
                     ? null : proveedor.getText().strip());
             productoService.guardarProducto(p);
             if (alGuardar != null) alGuardar.run();
-            stage.close();
+            cerrar();
         } catch (IllegalArgumentException e) {
             mostrarError(e.getMessage(), true);
         } catch (RuntimeException e) {
@@ -134,6 +166,14 @@ public class ProductoFormController implements DialogController {
         if (advertencia) AlmacenAvisos.advertencia(stage, "Revisa los datos", mensaje);
         else AlmacenAvisos.error(stage, "Error de inventario", mensaje);
     }
-    @FXML private void cancelar() { stage.close(); }
-    @Override public void setDialogStage(Stage stage) { this.stage = stage; }
+    private void cerrar() {
+        validation.close();
+        stage.close();
+    }
+    @FXML private void cancelar() { cerrar(); }
+    @Override public void setDialogStage(Stage stage) {
+        this.stage = stage;
+        FormValidationSession sesion = validation;
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> sesion.close());
+    }
 }

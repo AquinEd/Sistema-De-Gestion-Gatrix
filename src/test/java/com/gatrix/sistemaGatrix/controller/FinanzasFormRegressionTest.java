@@ -131,7 +131,14 @@ class FinanzasFormRegressionTest {
                         try {
                             var constructor = tipo.getConstructors()[0];
                             Object[] args = java.util.Arrays.stream(constructor.getParameterTypes())
-                                    .map(dependencia -> (Object) mock(dependencia)).toArray();
+                                    .map(dependencia -> {
+                                        if (dependencia == FormValidationSessionFactory.class) {
+                                            var factory = mock(FormValidationSessionFactory.class);
+                                            when(factory.create()).thenAnswer(inv -> new FormValidationSession());
+                                            return (Object) factory;
+                                        }
+                                        return (Object) mock(dependencia);
+                                    }).toArray();
                             return constructor.newInstance(args);
                         } catch (ReflectiveOperationException ex) { throw new RuntimeException(ex); }
                     });

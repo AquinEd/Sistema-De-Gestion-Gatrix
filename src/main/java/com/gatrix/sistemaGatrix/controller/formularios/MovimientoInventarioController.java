@@ -9,16 +9,24 @@ import com.gatrix.sistemaGatrix.model.entity.TipoMovimiento;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
 import com.gatrix.sistemaGatrix.util.animation.Animator;
 import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
+import com.gatrix.sistemaGatrix.util.validation.FormValidationSession;
+import com.gatrix.sistemaGatrix.util.validation.FormValidationSessionFactory;
+import com.gatrix.sistemaGatrix.util.validation.FormValidator;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Scope;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 
 @Component
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
 public class MovimientoInventarioController implements DialogController {
     private final ProductoService productoService;
+    private final FormValidationSessionFactory validationFactory;
     @FXML private ComboBox<TipoMovimiento> tipo;
     @FXML private ComboBox<Producto> producto;
     @FXML private TextField cantidad;
@@ -27,6 +35,7 @@ public class MovimientoInventarioController implements DialogController {
 
     private Stage stage;
     private Runnable alGuardar;
+    private FormValidationSession validation;
 
     @FXML
     public void initialize() {
@@ -45,20 +54,40 @@ public class MovimientoInventarioController implements DialogController {
                 setText(empty || p == null ? "" : p.getNombre());
             }
         });
+        configurarValidacion();
+    }
+
+    private void configurarValidacion() {
+        validation = validationFactory.create();
+        validation.validateOnInput(tipo, "Tipo", FormValidator.selected(), "Selecciona el tipo de movimiento.");
+        validation.validateOnInput(producto, "Producto", FormValidator.selected(), "Selecciona un producto.");
+        validation.validateOnInput(cantidad, "Cantidad", campo -> ValidationUtils.isPositive(leerCantidad()),
+                "Ingresa una cantidad entera válida.");
+        validation.validateOnInput(motivo, "Motivo", campo -> campo.getText() == null || campo.getText().length() <= 250,
+                "El motivo no puede superar 250 caracteres.");
+        validation.neutralWhenValid(motivo, () -> motivo.getText() == null || motivo.getText().isBlank());
+    }
+
+    private int leerCantidad() {
+        int unidades;
+        try { unidades = Integer.parseInt(cantidad.getText().strip()); }
+        catch (RuntimeException e) { throw new IllegalArgumentException("Ingresa una cantidad entera válida."); }
+        if (!ValidationUtils.isPositive(unidades)) throw new IllegalArgumentException("La cantidad debe ser mayor que cero.");
+        return unidades;
     }
 
     public void configure(Runnable alGuardar) { this.alGuardar = alGuardar; }
 
     @FXML private void guardar() {
         try {
-            if (tipo.getValue() == null) throw new IllegalArgumentException("Selecciona el tipo de movimiento.");
-            if (producto.getValue() == null) throw new IllegalArgumentException("Selecciona un producto.");
-            int unidades;
-            try { unidades = Integer.parseInt(cantidad.getText().strip()); }
-            catch (RuntimeException e) { throw new IllegalArgumentException("Ingresa una cantidad entera válida."); }
-            if (unidades <= 0) throw new IllegalArgumentException("La cantidad debe ser mayor que cero.");
-            if (motivo.getText() != null && motivo.getText().length() > 250)
-                throw new IllegalArgumentException("El motivo no puede superar 250 caracteres.");
+            FormValidator.ValidationResult resultado = validation.validateAll();
+            if (!resultado.isValid()) {
+                FormValidator.FieldError primero = resultado.getErrors().getFirst();
+                // Conserva la distinción entre formato inválido y entero no positivo.
+                if (primero.control() == cantidad) leerCantidad();
+                throw new IllegalArgumentException(primero.message());
+            }
+            int unidades = leerCantidad();
 
             if (!AlmacenAvisos.confirmar(stage, "Confirmar movimiento",
                     "¿Registrar " + tipo.getValue() + " de " + unidades
@@ -66,7 +95,7 @@ public class MovimientoInventarioController implements DialogController {
             productoService.registrarMovimiento(producto.getValue(), tipo.getValue(), unidades,
                     motivo.getText() == null ? "" : motivo.getText().strip());
             if (alGuardar != null) alGuardar.run();
-            stage.close();
+            cerrar();
         } catch (IllegalArgumentException e) {
             error.setText(e.getMessage());
             Animator.shake(error);
@@ -79,6 +108,14 @@ public class MovimientoInventarioController implements DialogController {
         }
     }
 
-    @FXML private void cancelar() { stage.close(); }
-    @Override public void setDialogStage(Stage stage) { this.stage = stage; }
+    private void cerrar() {
+        validation.close();
+        stage.close();
+    }
+    @FXML private void cancelar() { cerrar(); }
+    @Override public void setDialogStage(Stage stage) {
+        this.stage = stage;
+        FormValidationSession sesion = validation;
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> sesion.close());
+    }
 }

@@ -14,6 +14,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.util.Optional;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -127,5 +130,35 @@ class ProductoServiceTest {
         shampoo.setStock(-1);
         assertThrows(IllegalArgumentException.class, () -> servicio.guardarProducto(shampoo));
         verify(productos, never()).saveAndFlush(any());
+    }
+
+    // Caracterización del límite de servicio: la validación visual no lo sustituye.
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "\t"})
+    void rechazaNombreVacioSinEscribir(String nombre) {
+        shampoo.setNombre(nombre);
+        assertEquals("El nombre del producto es obligatorio.",
+                assertThrows(IllegalArgumentException.class, () -> servicio.guardarProducto(shampoo)).getMessage());
+        verifyNoInteractions(productos, movimientos);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, Integer.MIN_VALUE})
+    void rechazaCantidadesNoPositivasSinEscribir(int cantidad) {
+        assertEquals("La cantidad debe ser mayor a cero.", assertThrows(IllegalArgumentException.class,
+                () -> servicio.registrarMovimiento(shampoo, TipoMovimiento.ENTRADA, cantidad, "")).getMessage());
+        verifyNoInteractions(productos, movimientos);
+    }
+
+    @Test void rechazaMinimoYCostoNegativosSinEscribir() {
+        shampoo.setMinimo(-1);
+        assertThrows(IllegalArgumentException.class, () -> servicio.guardarProducto(shampoo));
+        shampoo.setMinimo(0);
+        shampoo.setCosto(new BigDecimal("-0.01"));
+        assertThrows(IllegalArgumentException.class, () -> servicio.guardarProducto(shampoo));
+        verify(productos, never()).findByIdParaMovimiento(any());
+        verify(productos, never()).saveAndFlush(any());
+        verifyNoInteractions(movimientos);
     }
 }
