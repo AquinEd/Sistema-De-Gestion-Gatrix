@@ -6,6 +6,11 @@ import com.gatrix.sistemaGatrix.util.validation.FormValidationSession;
 import com.gatrix.sistemaGatrix.util.validation.FormValidationSessionFactory;
 
 import com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController;
+import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
+import com.gatrix.sistemaGatrix.util.navigation.AutorizacionUi;
+import com.gatrix.sistemaGatrix.security.AccesoDenegadoException;
+import com.gatrix.sistemaGatrix.security.SesionInvalidaException;
 
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.service.*;
@@ -15,9 +20,16 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import javafx.stage.Window;
+import javafx.event.Event;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import java.math.BigDecimal;
 import java.time.*;
@@ -45,6 +57,118 @@ class EstimacionAtencionFormTest {
             Platform.runLater(inicio);
         }
         assertTrue(listo.await(20, TimeUnit.SECONDS));
+    }
+
+    @Test
+    void dialogManagerReabrePrototypeSinAccionesTrasCerrar() throws Exception {
+        enFx(f -> {
+            var contextoAnterior = Navigator.getApplicationContext();
+            var stageAnterior = Navigator.stage();
+            var campo = DialogManager.class.getDeclaredField("applicationContext");
+            campo.setAccessible(true);
+            var dialogosAnterior = (org.springframework.context.ApplicationContext) campo.get(null);
+            when(f.context.getBean(FormValidationSessionFactory.class).create())
+                    .thenAnswer(invocacion -> new FormValidationSession());
+            Navigator.init(f.stage);
+            Navigator.setApplicationContext(f.context);
+            DialogManager.setApplicationContext(f.context);
+            try {
+                f.stage.show();
+                AtencionFormController anterior = null;
+                for (int i = 1; i <= 3; i++) {
+                    var controller = DialogManager.<AtencionFormController>show(
+                            "/views/formularios/atencion-form.fxml",
+                            c -> c.configure(f.orden(EstadoOrden.EN_PROCESO), null));
+                    assertNotNull(controller);
+                    assertNotSame(anterior, controller);
+                    anterior = controller;
+                    var dialogo = (Stage) Window.getWindows().stream()
+                            .filter(w -> w instanceof Stage s && s.getOwner() == f.stage).findFirst().orElseThrow();
+                    assertEquals(javafx.stage.Modality.WINDOW_MODAL, dialogo.getModality());
+                    var scene = dialogo.getScene();
+                    tecla(scene, KeyCode.ENTER);
+                    assertFalse(dialogo.isShowing());
+                    tecla(scene, KeyCode.ENTER);
+                    verify(f.atencion, times(i)).guardarOrden(any(), anyString(), any(), anyString(),
+                            anyString(), anyString(), anyString(), anyString(), anyString(), anyString(),
+                            anyString(), any(), any(), any(), anyList(), anyString(), any());
+                }
+            } finally {
+                for (var ventana : List.copyOf(Window.getWindows())) {
+                    if (ventana instanceof Stage s && s.getOwner() == f.stage) s.close();
+                }
+                Navigator.init(stageAnterior);
+                Navigator.setApplicationContext(contextoAnterior);
+                DialogManager.setApplicationContext(dialogosAnterior);
+            }
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void enterDelegaDenegacionOSesionInvalidaSinGuardar(boolean invalidada) throws Exception {
+        enFx(f -> {
+            var anterior = Navigator.getApplicationContext();
+            var ui = mock(AutorizacionUi.class);
+            when(ui.manejar(any())).thenReturn(true);
+            f.context.registerBean(AutorizacionUi.class, () -> ui);
+            var rechazo = invalidada ? new SesionInvalidaException("Sesión de prueba")
+                    : new AccesoDenegadoException("Permiso de prueba");
+            doThrow(rechazo).when(f.acceso).verificarAccesoModulo(anyString());
+            Navigator.setApplicationContext(f.context);
+            try {
+                f.controller.configure(f.orden(EstadoOrden.EN_PROCESO), null);
+                f.stage.show();
+                tecla(f.stage.getScene(), KeyCode.ENTER);
+                verify(ui).manejar(rechazo);
+                verifyNoInteractions(f.atencion);
+            } finally { Navigator.setApplicationContext(anterior); }
+        });
+    }
+
+    @Test
+    void caracterizacionAtajoEnterGuardaUnaVezConValidacionesYPermiso() throws Exception {
+        enFx(f -> {
+            f.controller.configure(f.orden(EstadoOrden.EN_PROCESO), null);
+            f.stage.show();
+            tecla(f.stage.getScene(), KeyCode.ENTER);
+            verify(f.acceso).verificarAccesoModulo("/views/modulos/atencion.fxml");
+            verify(f.atencion).guardarOrden(any(), anyString(), any(), anyString(), anyString(), anyString(),
+                    anyString(), anyString(), anyString(), anyString(), anyString(), any(), any(), any(),
+                    anyList(), anyString(), any());
+            assertFalse(f.stage.isShowing());
+            tecla(f.stage.getScene(), KeyCode.ENTER);
+            verifyNoMoreInteractions(f.atencion);
+        });
+    }
+
+    @Test
+    void caracterizacionAtajoNoOmiteValidacionNiEstadoCerrado() throws Exception {
+        enFx(f -> {
+            f.controller.configure(null, null);
+            f.stage.show();
+            tecla(f.stage.getScene(), KeyCode.ENTER);
+            verifyNoInteractions(f.atencion, f.acceso);
+            assertTrue(f.stage.isShowing());
+            f.controller.configure(f.orden(EstadoOrden.ENTREGADA), null);
+            tecla(f.stage.getScene(), KeyCode.ENTER);
+            verifyNoInteractions(f.atencion, f.acceso);
+        });
+    }
+
+    @Test
+    void caracterizacionEscapeCierraSinGuardar() throws Exception {
+        enFx(f -> {
+            f.controller.configure(null, null);
+            f.stage.show();
+            tecla(f.stage.getScene(), KeyCode.ESCAPE);
+            assertFalse(f.stage.isShowing());
+            verifyNoInteractions(f.atencion);
+        });
+    }
+
+    private static void tecla(Scene scene, KeyCode code) {
+        Event.fireEvent(scene, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false));
     }
 
     @Test
@@ -172,8 +296,10 @@ class EstimacionAtencionFormTest {
     interface Comprobacion { void ejecutar(Fixture fixture) throws Exception; }
 
     private static class Fixture implements AutoCloseable {
+        final AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
         final FormValidationSession session = new FormValidationSession();
         final AtencionService atencion = mock(AtencionService.class);
+        final com.gatrix.sistemaGatrix.security.AccesoService acceso = mock(com.gatrix.sistemaGatrix.security.AccesoService.class);
         final AtencionFormController controller;
         final Stage stage = new Stage();
         final ListView<Servicio> servicios;
@@ -198,10 +324,19 @@ class EstimacionAtencionFormTest {
             var completo = Servicio.builder().idServicio(2).nombre("Lavado completo").activo(true)
                     .precioBase(new BigDecimal("35.00")).duracionEstimadaMinutos(60).build();
             when(catalogo.listarServiciosActivos()).thenReturn(List.of(lavado, completo));
-            controller = new AtencionFormController(mock(com.gatrix.sistemaGatrix.security.AccesoService.class), catalogo, empleados, atencion, factory, alertas, RELOJ);
+            context.registerBean(com.gatrix.sistemaGatrix.security.AccesoService.class, () -> acceso);
+            context.registerBean(ServicioService.class, () -> catalogo);
+            context.registerBean(EmpleadoService.class, () -> empleados);
+            context.registerBean(AtencionService.class, () -> atencion);
+            context.registerBean(FormValidationSessionFactory.class, () -> factory);
+            context.registerBean(AlertManager.class, () -> alertas);
+            context.registerBean(Clock.class, () -> RELOJ);
+            context.register(AtencionFormController.class);
+            context.refresh();
             var loader = new FXMLLoader(getClass().getResource("/views/formularios/atencion-form.fxml"));
-            loader.setControllerFactory(tipo -> controller);
+            loader.setControllerFactory(context::getBean);
             Parent root = loader.load();
+            controller = loader.getController();
             stage.setScene(new Scene(root));
             controller.setDialogStage(stage);
             servicios = (ListView<Servicio>) loader.getNamespace().get("servicios");
@@ -231,6 +366,7 @@ class EstimacionAtencionFormTest {
         @Override public void close() {
             session.close();
             stage.close();
+            context.close();
         }
     }
 }
