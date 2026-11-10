@@ -103,3 +103,31 @@
 .dialog-table {
     -fx-min-height: 320;
 }
+
+/* Espacio reservado bajo el control; el texto acompaña el borde de error. */
+.contextual-validation .text-field,
+.contextual-validation .combo-box,
+.contextual-validation .text-area {
+    /* Igual grosor en estado neutro y validado: no cambia el tamaño al marcar. */
+    -fx-border-width: 2;
+}
+
+.contextual-validation .text-field,
+.contextual-validation .combo-box {
+    -fx-min-height: 39;
+    -fx-max-height: 39;
+}
+
+.contextual-validation .text-field {
+    -fx-padding: 7 12;
+}
+
+.contextual-validation .combo-box {
+    -fx-padding: 0 12;
+}
+
+.field-error-message {
+    -fx-text-fill: #b42332;
+    -fx-font-size: 11px;
+    -fx-alignment: top-left;
+}

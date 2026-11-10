@@ -1,0 +1,66 @@
+Evidencia depurada — Etapa 4B — 10/11/2026
+Rama: refactor/errores-validacion-campos
+HEAD inicial/final: 64ba40e72a75f46b48bda7dbaef052f541adf4b4
+Worktree inicial limpio. Sin commit ni push. Sin datasource ni scripts SQL.
+JAVA_HOME local al proceso: C:/Users/Eduardo/.jdks/temurin-21.0.12.1
+./mvnw.cmd -v => Maven 3.9.16; Java 21.0.12.1 (Eclipse Adoptium)
+
+Compilación inicial con los controladores y la opción de presentación
+./mvnw.cmd -B -o compile
+[INFO] BUILD SUCCESS
+[INFO] Total time: 13.663 s
+
+Primer intento focalizado en aislamiento Windows
+./mvnw.cmd -B -o test -Dtest=AlmacenFormValidationTest,ProductoServiceTest,FormValidationSessionListTest,FinanzasFormRegressionTest
+Bloqueado en attach de Mockito. Se identificaron Maven/Surefire/Attacher de esta ejecución
+y el java -version inicial; se detuvieron solo procesos con comandos verificados.
+No se contabiliza como fallo funcional ni RED.
+
+Primera ejecución focalizada fuera del aislamiento
+Mismo comando.
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time: 15.139 s
+
+Regresión visual de distribución
+./mvnw.cmd -B -o test -Dtest=AlmacenFormValidationTest#mensajesConCssRealNoDesplazanControlesNiDesbordanVentanaMinima
+Primer intento: 1 error de fixture (raíz ya asociada a otra Scene). Corregido el fixture.
+Segundo intento: 1 fallo, stockError cambió de Y=326 a Y=327 por el grosor del borde.
+Corrección: borde de grosor estable, limitado a los dos formularios.
+Intento posterior: la aserción comparaba el halo de foco (155 frente a 154.8),
+se cambió a layoutBounds para medir distribución y no efectos visuales.
+Resultado posterior: 1/1, BUILD SUCCESS (10.357 s).
+Se ajustaron padding/alturas de controles y separaciones; se comprobó también
+el margen completo de la tarjeta con StageStyle.TRANSPARENT, igual que DialogManager.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time: 10.466 s
+Las capturas detectaron texto de ComboBox recortado tras limitar la altura;
+se corrigió el padding y se inspeccionaron de nuevo ambas capturas finales.
+Estos fallos durante el desarrollo visual no se presentan como RED contra 4A.
+
+Focalizadas finales tras el ajuste visual
+./mvnw.cmd -B -o test -Dtest=AlmacenFormValidationTest,ProductoServiceTest,FormValidationSessionListTest,FinanzasFormRegressionTest
+[INFO] AlmacenFormValidationTest: 13; FinanzasFormRegressionTest: 4;
+[INFO] ProductoServiceTest: 16; FormValidationSessionListTest: 2
+[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time: 14.996 s
+Capturas regenerables inspeccionadas: target/producto-form-4b.png y target/movimiento-inventario-4b.png.
+Se usa CSS real y fábrica Spring limitada; no hay contexto completo ni persistencia.
+
+Regresión final sin datasource, fuera del aislamiento Windows
+./mvnw.cmd -B -o test -Dtest=*,!SistemaGatrixApplicationTests,!ProductoStockPostgresIT
+[INFO] Tests run: 297, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time: 29.119 s
+Exclusiones expresas: contexto con datasource y PostgreSQL IT.
+La selección contiene logs ERROR de Notificaciones (mock sin Resumen)
+y escenarios simulados de navegación; no son fallos de Surefire.
+No se modificaron esas pruebas ni controladores fuera del alcance.
+
+Compilación final
+./mvnw.cmd -B -o compile
+[INFO] BUILD SUCCESS
+
+git diff --check => código 0, sin errores de whitespace.

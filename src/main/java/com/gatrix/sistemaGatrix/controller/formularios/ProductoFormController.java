@@ -32,6 +32,7 @@ public class ProductoFormController implements DialogController {
     private final ProductoService productoService;
     private final FormValidationSessionFactory validationFactory;
     @FXML private Label titulo, error;
+    @FXML private Label nombreError, categoriaError, proveedorError, stockError, minimoError, costoError;
     @FXML private TextField nombre, stock, minimo, costo, proveedor;
     @FXML private ComboBox<String> categoria;
 
@@ -78,6 +79,14 @@ public class ProductoFormController implements DialogController {
                 "Stock mínimo: ingresa un entero mayor o igual a cero.");
         validation.validateOnInput(costo, "Costo", campo -> ValidationUtils.isNonNegative(decimal(campo.getText())),
                 "Costo: ingresa un importe válido no negativo.");
+        validation.showMessageBelow(nombre, nombreError, () -> nombre.getText().strip().isEmpty()
+                ? "Completa el nombre y la categoría del producto." : "El nombre no puede superar 120 caracteres.");
+        validation.showMessageBelow(categoria, categoriaError, () -> categoria.getValue() == null || categoria.getValue().isBlank()
+                ? "Completa el nombre y la categoría del producto." : "La categoría no puede superar 60 caracteres.");
+        validation.showMessageBelow(proveedor, proveedorError, () -> "El proveedor no puede superar 120 caracteres.");
+        validation.showMessageBelow(stock, stockError, () -> "Stock inicial: ingresa un entero mayor o igual a cero.");
+        validation.showMessageBelow(minimo, minimoError, () -> "Stock mínimo: ingresa un entero mayor o igual a cero.");
+        validation.showMessageBelow(costo, costoError, () -> "Costo: ingresa un importe válido no negativo.");
     }
 
     public void configure(Producto producto, Runnable done) {
@@ -100,12 +109,17 @@ public class ProductoFormController implements DialogController {
     }
 
     @FXML private void guardar() {
+        error.setText("");
         try {
             FormValidator.ValidationResult resultado = validation.validateAll();
             String nombreLimpio = nombre.getText() == null ? "" : nombre.getText().strip();
-            if (nombreLimpio.isEmpty() || categoria.getValue() == null || categoria.getValue().isBlank())
-                throw new IllegalArgumentException("Completa el nombre y la categoría del producto.");
-            if (!resultado.isValid()) throw new IllegalArgumentException(resultado.getErrors().getFirst().message());
+            if (!resultado.isValid()) {
+                // Conserva la prioridad conjunta de obligatorios anterior a las demás reglas.
+                if (nombreLimpio.isEmpty()) nombre.requestFocus();
+                else if (categoria.getValue() == null || categoria.getValue().isBlank()) categoria.requestFocus();
+                else resultado.getErrors().getFirst().control().requestFocus();
+                return;
+            }
 
             Integer stockInicial = idEditando == null ? entero(stock.getText(), "Stock inicial") : null;
             int minimoActual = entero(minimo.getText(), "Stock mínimo");
@@ -168,12 +182,16 @@ public class ProductoFormController implements DialogController {
     }
     private void cerrar() {
         validation.close();
+        error.setText("");
         stage.close();
     }
     @FXML private void cancelar() { cerrar(); }
     @Override public void setDialogStage(Stage stage) {
         this.stage = stage;
         FormValidationSession sesion = validation;
-        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> sesion.close());
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> {
+            sesion.close();
+            error.setText("");
+        });
     }
 }
