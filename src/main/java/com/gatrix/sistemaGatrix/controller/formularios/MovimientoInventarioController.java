@@ -32,6 +32,7 @@ public class MovimientoInventarioController implements DialogController {
     @FXML private TextField cantidad;
     @FXML private TextArea motivo;
     @FXML private Label error;
+    @FXML private Label tipoError, productoError, cantidadError, motivoError;
 
     private Stage stage;
     private Runnable alGuardar;
@@ -66,6 +67,13 @@ public class MovimientoInventarioController implements DialogController {
         validation.validateOnInput(motivo, "Motivo", campo -> campo.getText() == null || campo.getText().length() <= 250,
                 "El motivo no puede superar 250 caracteres.");
         validation.neutralWhenValid(motivo, () -> motivo.getText() == null || motivo.getText().isBlank());
+        validation.showMessageBelow(tipo, tipoError, () -> "Selecciona el tipo de movimiento.");
+        validation.showMessageBelow(producto, productoError, () -> "Selecciona un producto.");
+        validation.showMessageBelow(cantidad, cantidadError, () -> {
+            try { leerCantidad(); return ""; }
+            catch (IllegalArgumentException e) { return e.getMessage(); }
+        });
+        validation.showMessageBelow(motivo, motivoError, () -> "El motivo no puede superar 250 caracteres.");
     }
 
     private int leerCantidad() {
@@ -79,13 +87,12 @@ public class MovimientoInventarioController implements DialogController {
     public void configure(Runnable alGuardar) { this.alGuardar = alGuardar; }
 
     @FXML private void guardar() {
+        error.setText("");
         try {
             FormValidator.ValidationResult resultado = validation.validateAll();
             if (!resultado.isValid()) {
-                FormValidator.FieldError primero = resultado.getErrors().getFirst();
-                // Conserva la distinción entre formato inválido y entero no positivo.
-                if (primero.control() == cantidad) leerCantidad();
-                throw new IllegalArgumentException(primero.message());
+                resultado.getErrors().getFirst().control().requestFocus();
+                return;
             }
             int unidades = leerCantidad();
 
@@ -110,12 +117,16 @@ public class MovimientoInventarioController implements DialogController {
 
     private void cerrar() {
         validation.close();
+        error.setText("");
         stage.close();
     }
     @FXML private void cancelar() { cerrar(); }
     @Override public void setDialogStage(Stage stage) {
         this.stage = stage;
         FormValidationSession sesion = validation;
-        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> sesion.close());
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> {
+            sesion.close();
+            error.setText("");
+        });
     }
 }

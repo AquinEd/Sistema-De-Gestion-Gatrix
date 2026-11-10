@@ -11,6 +11,7 @@ import javafx.util.Duration;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public final class FormValidationSession implements AutoCloseable {
     public enum ValidationStrategy { ON_BLUR, REAL_TIME, ON_SUBMIT }
@@ -29,6 +30,9 @@ public final class FormValidationSession implements AutoCloseable {
     private final Map<Control, PauseTransition> debounceTimers = new HashMap<>();
     private final List<Runnable> extraCleanup = new ArrayList<>();
     private final Map<Control, BooleanSupplier> neutralWhenValid = new HashMap<>();
+    private record InlineMessage(Label label, Supplier<String> message) {}
+    private final Map<Control, InlineMessage> inlineMessages = new HashMap<>();
+    private final Set<Control> revealed = new HashSet<>();
     private boolean closed;
 
     public <T extends Control> void validateOnBlur(T control, String name, Predicate<T> predicate) {
@@ -64,6 +68,24 @@ public final class FormValidationSession implements AutoCloseable {
         requireOpen();
         if (!fieldRegistry.containsKey(control)) throw new IllegalArgumentException("Registra el control primero.");
         neutralWhenValid.put(control, Objects.requireNonNull(condition));
+    }
+
+    /** Opt-in presentation: reveal on blur/submit, then reuse the existing input debounce. */
+    public void showMessageBelow(Control control, Label label, Supplier<String> message) {
+        requireOpen();
+        Registration<?> registration = fieldRegistry.get(control);
+        if (registration == null) throw new IllegalArgumentException("Registra el control primero.");
+        inlineMessages.put(control, new InlineMessage(Objects.requireNonNull(label), Objects.requireNonNull(message)));
+        label.setLabelFor(control);
+        label.setText("");
+        label.setVisible(false); // Keep its managed space to avoid layout jumps.
+        observe(control.focusedProperty(), (obs, wasFocused, focused) -> {
+            if (!focused && wasFocused) {
+                PauseTransition timer = debounceTimers.get(control);
+                if (timer != null) timer.stop();
+                validateRegistration(registration);
+            }
+        });
     }
 
     private boolean isEmpty(Control control) {
@@ -113,7 +135,10 @@ public final class FormValidationSession implements AutoCloseable {
             }
             case REAL_TIME -> {
                 PauseTransition timer = new PauseTransition(Duration.millis(registration.rule.debounceMs()));
-                timer.setOnFinished(e -> { if (!closed) validateRegistration(registration); });
+                timer.setOnFinished(e -> {
+                    if (!closed && (!inlineMessages.containsKey(control) || revealed.contains(control)))
+                        validateRegistration(registration);
+                });
                 debounceTimers.put(control, timer);
                 if (control instanceof TextField tf) {
                     ChangeListener<String> listener = (obs, oldV, newV) -> timer.playFromStart();
@@ -139,12 +164,18 @@ public final class FormValidationSession implements AutoCloseable {
 
     private <T extends Control> boolean validateRegistration(Registration<T> r) {
         Control control = r.control;
+        revealed.add(control);
         boolean optionalEmpty = r.rule.optional() && isEmpty(control);
         boolean valid;
         if (optionalEmpty) valid = true;
         else {
             try { valid = r.rule.predicate().test(r.control); }
             catch (RuntimeException ex) { valid = false; }
+        }
+        InlineMessage inline = inlineMessages.get(control);
+        if (inline != null) {
+            inline.label().setText(valid ? "" : inline.message().get());
+            inline.label().setVisible(!valid);
         }
         control.getStyleClass().removeAll(FormValidator.ERROR_CLASS,
                 FormValidator.VALID_CLASS, FormValidator.WARNING_CLASS);
@@ -194,6 +225,15 @@ public final class FormValidationSession implements AutoCloseable {
 
     public boolean isRegistered(Control control) { return fieldRegistry.containsKey(control); }
     public void clearStyles() {
+        inlineMessages.keySet().forEach(control -> {
+            PauseTransition timer = debounceTimers.get(control);
+            if (timer != null) timer.stop();
+        });
+        revealed.clear();
+        inlineMessages.values().forEach(inline -> {
+            inline.label().setText("");
+            inline.label().setVisible(false);
+        });
         for (Control control : fieldRegistry.keySet()) {
             control.getStyleClass().removeAll(FormValidator.ERROR_CLASS,
                     FormValidator.VALID_CLASS, FormValidator.WARNING_CLASS);
@@ -213,6 +253,7 @@ public final class FormValidationSession implements AutoCloseable {
         clearStyles();
         fieldRegistry.clear();
         neutralWhenValid.clear();
+        inlineMessages.clear();
         for (Runnable cleanup : extraCleanup) cleanup.run();
         extraCleanup.clear();
     }
