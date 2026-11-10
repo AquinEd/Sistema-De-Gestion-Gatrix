@@ -1,0 +1,57 @@
+Evidencia depurada — Etapa 4A — 10/11/2026
+Rama: refactor/validaciones-formularios
+HEAD inicial: df4b86b6714b10f0f76fb09371697cfadd24918b
+Entorno: JAVA_HOME=C:/Users/Eduardo/.jdks/temurin-21.0.12.1
+./mvnw.cmd -v => Maven 3.9.16; Java 21.0.12.1 (Eclipse Adoptium)
+Las pruebas JavaFX se ejecutaron fuera del aislamiento Windows para permitir attach de Mockito.
+Sin datasource, scripts SQL, commit ni push.
+
+Caracterización original
+./mvnw.cmd -B -o test -Dtest=AlmacenFormValidationTest,ProductoServiceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  15.507 s
+
+RED: singleton compartido
+./mvnw.cmd -B -o test -Dtest=AlmacenFormValidationTest#dosAperturasDeMovimientoNoCompartenControladorNiVentana
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  13.906 s
+
+GREEN: solo scope prototype
+./mvnw.cmd -B -o test -Dtest=AlmacenFormValidationTest#dosAperturasDeMovimientoNoCompartenControladorNiVentana
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  19.596 s
+
+REFACTOR inicial
+./mvnw.cmd -B -o test -Dtest=AlmacenFormValidationTest,ProductoServiceTest,FinanzasFormRegressionTest,FormValidationSessionListTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  22.484 s
+
+Focalizadas finales
+./mvnw.cmd -B -o test -Dtest=AlmacenFormValidationTest,ProductoServiceTest,FinanzasFormRegressionTest,FormValidationSessionListTest
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  21.057 s
+
+Compilación final
+./mvnw.cmd -B -o compile
+[INFO] BUILD SUCCESS
+[INFO] Total time:  1.607 s
+
+Regresión sin datasource
+./mvnw.cmd -B -o test -Dtest=*,!SistemaGatrixApplicationTests,!ProductoStockPostgresIT
+[INFO] Tests run: 292, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  35.643 s
+
+RED: expected not same; ambas cargas FXML recibieron el mismo MovimientoInventarioController.
+git diff --check => código 0, sin salida.
+
+Regresión final tras conservar strip() en el nombre
+./mvnw.cmd -B -o test -Dtest=*,!SistemaGatrixApplicationTests,!ProductoStockPostgresIT
+[INFO] Tests run: 292, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  41.952 s

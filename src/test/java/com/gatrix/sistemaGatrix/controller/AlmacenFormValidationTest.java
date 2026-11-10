@@ -1,0 +1,306 @@
+package com.gatrix.sistemaGatrix.controller;
+
+import com.gatrix.sistemaGatrix.config.ValidationConfig;
+import com.gatrix.sistemaGatrix.controller.formularios.MovimientoInventarioController;
+import com.gatrix.sistemaGatrix.controller.formularios.ProductoFormController;
+import com.gatrix.sistemaGatrix.model.entity.Producto;
+import com.gatrix.sistemaGatrix.model.entity.TipoMovimiento;
+import com.gatrix.sistemaGatrix.model.service.ProductoService;
+import com.gatrix.sistemaGatrix.util.validation.FormValidationSessionFactory;
+import com.gatrix.sistemaGatrix.util.validation.FormValidationSession;
+import com.gatrix.sistemaGatrix.util.validation.FormValidator;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.stage.Stage;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.concurrent.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class AlmacenFormValidationTest {
+    @BeforeAll static void iniciarFx() throws Exception {
+        var latch = new CountDownLatch(1);
+        Runnable inicio = () -> { Platform.setImplicitExit(false); latch.countDown(); };
+        try { Platform.startup(inicio); } catch (IllegalStateException e) { Platform.runLater(inicio); }
+        assertTrue(latch.await(20, TimeUnit.SECONDS));
+    }
+
+    // Caracterización: FXML real y fábrica Spring; servicios y avisos aislados, sin datasource.
+    @Test void productoConservaObligatoriosLimitesYMensajes() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture()) {
+                var vista = f.producto();
+                comprobarErrorProducto(f, vista, "Completa el nombre y la categoría del producto.");
+                vista.texto("nombre").setText("   ");
+                comprobarErrorProducto(f, vista, "Completa el nombre y la categoría del producto.");
+                vista.texto("nombre").setText("n".repeat(121));
+                vista.combo("categoria").setValue("Químicos");
+                comprobarErrorProducto(f, vista, "El nombre no puede superar 120 caracteres.");
+                vista.texto("nombre").setText("n".repeat(120));
+                vista.combo("categoria").setValue("c".repeat(61));
+                comprobarErrorProducto(f, vista, "La categoría no puede superar 60 caracteres.");
+                vista.combo("categoria").setValue("c".repeat(60));
+                vista.texto("proveedor").setText("p".repeat(121));
+                comprobarErrorProducto(f, vista, "El proveedor no puede superar 120 caracteres.");
+                vista.texto("proveedor").setText("p".repeat(120));
+                vista.texto("stock").setText("2147483648");
+                comprobarErrorProducto(f, vista, "Stock inicial: ingresa un entero mayor o igual a cero.");
+                vista.texto("stock").setText("0");
+                vista.texto("minimo").setText("2147483648");
+                comprobarErrorProducto(f, vista, "Stock mínimo: ingresa un entero mayor o igual a cero.");
+                vista.texto("minimo").setText("0");
+                comprobarErrorProducto(f, vista, "Costo: ingresa un importe válido no negativo.");
+            }
+        });
+    }
+
+    @Test void productoValidoConservaDatosYCancelacionDeConfirmacion() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
+                var vista = f.producto();
+                vista.texto("nombre").setText(" Nuevo champú ");
+                vista.combo("categoria").setValue("Químicos");
+                vista.texto("stock").setText("2147483647");
+                vista.texto("minimo").setText("0");
+                vista.texto("costo").setText("12,30");
+                vista.texto("proveedor").setText(" Proveedor ");
+                vista.invocar("guardar"); // Confirmación cancelada: aún no escribe.
+                verify(f.servicio, never()).guardarProducto(any());
+                avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
+                vista.invocar("guardar");
+                verify(f.servicio).guardarProducto(argThat(p -> "Nuevo champú".equals(p.getNombre())
+                        && p.getStock() == Integer.MAX_VALUE && p.getMinimo() == 0
+                        && new BigDecimal("12.30").equals(p.getCosto()) && "Proveedor".equals(p.getProveedor())));
+            }
+        });
+    }
+
+    @Test void edicionNoReenviaStockYRechazaDuplicados() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
+                var vista = f.producto();
+                ((ProductoFormController) vista.controller()).configure(f.producto, null);
+                assertFalse(vista.texto("stock").isEditable());
+                vista.texto("stock").clear();
+                vista.texto("nombre").setText(" Otro ");
+                when(f.servicio.listarProductos()).thenReturn(List.of(f.producto,
+                        Producto.builder().idProducto(2).nombre("OTRO").build()));
+                vista.invocar("guardar");
+                assertEquals("Ya existe un producto con ese nombre.", vista.error());
+                verify(f.servicio, never()).guardarProducto(any());
+                vista.texto("nombre").setText("Champú");
+                avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
+                vista.invocar("guardar");
+                verify(f.servicio).guardarProducto(argThat(p -> p.getStock() == null && p.getIdProducto() == 1));
+            }
+        });
+    }
+
+    @Test void movimientoConservaMensajesYRangos() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
+                var vista = f.movimiento();
+                vista.invocar("guardar");
+                assertEquals("Selecciona el tipo de movimiento.", vista.error());
+                vista.combo("tipo").setValue(TipoMovimiento.ENTRADA);
+                vista.invocar("guardar");
+                assertEquals("Selecciona un producto.", vista.error());
+                vista.combo("producto").setValue(f.producto);
+                for (String cantidad : List.of("", "2147483648", "0")) {
+                    vista.texto("cantidad").setText(cantidad);
+                    vista.invocar("guardar");
+                    assertEquals(cantidad.equals("0") ? "La cantidad debe ser mayor que cero."
+                            : "Ingresa una cantidad entera válida.", vista.error());
+                }
+                vista.texto("cantidad").setText("1");
+                ((TextArea) vista.loader.getNamespace().get("motivo")).setText("m".repeat(251));
+                vista.invocar("guardar");
+                assertEquals("El motivo no puede superar 250 caracteres.", vista.error());
+                verify(f.servicio, never()).registrarMovimiento(any(), any(), anyInt(), any());
+            }
+        });
+    }
+
+    @Test void movimientoValidoPermiteNuevoIntentoTrasCancelarConfirmacion() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
+                var vista = f.movimiento();
+                vista.combo("tipo").setValue(TipoMovimiento.AJUSTE);
+                vista.combo("producto").setValue(f.producto);
+                vista.texto("cantidad").setText("2147483647");
+                ((TextArea) vista.loader.getNamespace().get("motivo")).setText("m".repeat(250));
+                vista.invocar("guardar");
+                verify(f.servicio, never()).registrarMovimiento(any(), any(), anyInt(), any());
+                avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
+                vista.invocar("guardar");
+                verify(f.servicio).registrarMovimiento(f.producto, TipoMovimiento.AJUSTE,
+                        Integer.MAX_VALUE, "m".repeat(250));
+            }
+        });
+    }
+
+    @Test void mascarasConservanPegadoCompletoYLimites() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture()) {
+                var p = f.producto();
+                p.texto("stock").replaceText(0, 0, "a12b");
+                assertEquals("12", p.texto("stock").getText());
+                p.texto("stock").setText("12345678901");
+                assertEquals("12", p.texto("stock").getText());
+                p.texto("costo").setText("1.234");
+                assertEquals("", p.texto("costo").getText());
+                var m = f.movimiento();
+                m.texto("cantidad").replaceText(0, 0, "a12b");
+                assertEquals("12", m.texto("cantidad").getText());
+            }
+        });
+    }
+
+    @Test void dosAperturasDeMovimientoNoCompartenControladorNiVentana() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture()) {
+                var primera = f.movimiento();
+                var segunda = f.movimiento();
+                assertNotSame(primera.controller(), segunda.controller(),
+                        "Cada FXML necesita su propio controlador con campos y ventana independientes");
+                primera.stage.show();
+                segunda.stage.show();
+                primera.invocar("cancelar");
+                assertFalse(primera.stage.isShowing());
+                assertTrue(segunda.stage.isShowing());
+                assertNull(segunda.combo("tipo").getValue());
+            }
+        });
+    }
+
+    @Test void correccionReactivaYCierreLiberanReglasYTemporizadoresEnAmbosFormularios() throws Exception {
+        Fixture f = enFxValor(Fixture::new);
+        try {
+            for (String formulario : List.of("producto-form", "movimiento-inventario")) {
+                for (int apertura = 0; apertura < 3; apertura++) {
+                    boolean cancelar = apertura != 1;
+                    Vista v = enFxValor(() -> f.cargar(formulario));
+                    TextField campo = enFxValor(() -> v.texto(formulario.equals("producto-form") ? "nombre" : "cantidad"));
+                    FormValidationSession sesion = enFxValor(v::sesion);
+                    enFx(() -> {
+                        v.stage.show();
+                        campo.setText(formulario.equals("producto-form") ? "   " : "0");
+                        sesion.validateAll();
+                        assertTrue(campo.getStyleClass().contains(FormValidator.ERROR_CLASS));
+                        campo.setText(formulario.equals("producto-form") ? "Producto válido" : "2");
+                    });
+                    esperarDebounce();
+                    enFx(() -> {
+                        assertFalse(campo.getStyleClass().contains(FormValidator.ERROR_CLASS));
+                        assertEquals(1, java.util.Collections.frequency(campo.getStyleClass(), FormValidator.VALID_CLASS));
+                        // Deja un timer pendiente al cerrar; tampoco debe resucitar estilos después.
+                        campo.setText("");
+                        if (cancelar) v.invocar("cancelar");
+                        else v.stage.close();
+                        assertFalse(sesion.isRegistered(campo));
+                        assertThrows(IllegalStateException.class, sesion::validateAll);
+                        campo.setText("9999999999");
+                    });
+                    esperarDebounce();
+                    enFx(() -> {
+                        assertFalse(campo.getStyleClass().contains(FormValidator.ERROR_CLASS));
+                        assertFalse(campo.getStyleClass().contains(FormValidator.VALID_CLASS));
+                    });
+                }
+            }
+            enFx(() -> verify(f.servicio, never()).guardarProducto(any()));
+            enFx(() -> verify(f.servicio, never()).registrarMovimiento(any(), any(), anyInt(), any()));
+        } finally { enFx(f::close); }
+    }
+
+    private static void esperarDebounce() throws Exception {
+        var latch = new CountDownLatch(1);
+        enFx(() -> {
+            var pausa = new PauseTransition(Duration.millis(450));
+            pausa.setOnFinished(e -> latch.countDown());
+            pausa.play();
+        });
+        assertTrue(latch.await(5, TimeUnit.SECONDS), "El hilo FX debe seguir procesando eventos");
+    }
+
+    private static void comprobarErrorProducto(Fixture f, Vista vista, String esperado) throws Exception {
+        try (var avisos = mockStatic(AlmacenAvisos.class)) {
+            vista.invocar("guardar");
+            assertEquals(esperado, vista.error());
+            verify(f.servicio, never()).guardarProducto(any());
+        }
+    }
+
+    private static class Fixture implements AutoCloseable {
+        final ProductoService servicio = mock(ProductoService.class);
+        final Producto producto = Producto.builder().idProducto(1).nombre("Champú").categoria("Químicos")
+                .stock(5).minimo(1).costo(BigDecimal.TEN).build();
+        final AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
+        final java.util.ArrayList<Stage> ventanas = new java.util.ArrayList<>();
+        Fixture() {
+            when(servicio.listarProductos()).thenReturn(List.of(producto));
+            context.registerBean(ProductoService.class, () -> servicio);
+            context.register(ValidationConfig.class, FormValidationSessionFactory.class,
+                    ProductoFormController.class, MovimientoInventarioController.class);
+            context.refresh();
+        }
+        Vista producto() throws Exception {
+            Vista v = cargar("producto-form");
+            ((ProductoFormController) v.controller()).configure(null, null);
+            return v;
+        }
+        Vista movimiento() throws Exception { return cargar("movimiento-inventario"); }
+        Vista cargar(String nombre) throws Exception {
+            var loader = new FXMLLoader(getClass().getResource("/views/formularios/" + nombre + ".fxml"));
+            loader.setControllerFactory(context::getBean);
+            Parent root = loader.load();
+            var stage = new Stage();
+            ventanas.add(stage);
+            stage.setScene(new Scene(root));
+            ((com.gatrix.sistemaGatrix.util.dialog.DialogController) loader.getController()).setDialogStage(stage);
+            return new Vista(loader, stage);
+        }
+        @Override public void close() { ventanas.forEach(Stage::close); context.close(); }
+    }
+    private record Vista(FXMLLoader loader, Stage stage) {
+        Object controller() { return loader.getController(); }
+        TextField texto(String id) { return (TextField) loader.getNamespace().get(id); }
+        @SuppressWarnings("unchecked") ComboBox<Object> combo(String id) {
+            return (ComboBox<Object>) loader.getNamespace().get(id);
+        }
+        String error() { return ((Label) loader.getNamespace().get("error")).getText(); }
+        FormValidationSession sesion() throws Exception {
+            var field = controller().getClass().getDeclaredField("validation");
+            field.setAccessible(true);
+            return (FormValidationSession) field.get(controller());
+        }
+        void invocar(String nombre) throws Exception {
+            var metodo = controller().getClass().getDeclaredMethod(nombre);
+            metodo.setAccessible(true);
+            metodo.invoke(controller());
+        }
+    }
+    private static void enFx(Accion accion) throws Exception {
+        enFxValor(() -> { accion.run(); return null; });
+    }
+    private static <T> T enFxValor(Callable<T> accion) throws Exception {
+        var task = new FutureTask<T>(accion);
+        Platform.runLater(task);
+        try { return task.get(30, TimeUnit.SECONDS); }
+        catch (ExecutionException e) {
+            if (e.getCause() instanceof AssertionError assertion) throw assertion;
+            throw e;
+        }
+    }
+    private interface Accion { void run() throws Exception; }
+}
