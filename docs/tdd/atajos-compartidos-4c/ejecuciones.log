@@ -1,0 +1,95 @@
+Etapa 4C — ejecuciones reales del 10/11/2026 (America/Lima)
+Salida depurada: se omiten rutas temporales, trazas repetidas y mensajes de compilación sin cambios.
+
+PRECONDICIONES
+Get-Location -> C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix
+ git worktree list -> worktree principal en refactor/atajos-compartidos
+ git branch --show-current -> refactor/atajos-compartidos
+ git rev-parse HEAD -> f4d09c0bd001d9f8bc1a5b25e9d479b0d9dd625a
+ git status --short -> vacío antes de editar
+AGENTS.md leído. No cambios ajenos pendientes.
+
+JDK/MAVEN
+Todas las ejecuciones de compilación y pruebas usan:
+$env:JAVA_HOME='C:/Users/Eduardo/.jdks/temurin-21.0.12.1'
+./mvnw.cmd -v
+Apache Maven 3.9.16, Java 21.0.12.1 Eclipse Adoptium, Windows amd64.
+JavaFX declarado y utilizado: 21.0.6. No nuevas dependencias.
+
+CARACTERIZACIÓN ANTES DE CAMBIAR REGISTROS
+./mvnw.cmd test '-Dtest=ShortcutUtilsTest#caracterizacion*'
+17:38:44 -> Tests run: 2, Failures: 0, Errors: 0, Skipped: 0. BUILD SUCCESS.
+Enter confirma, Escape cancela, TextArea conserva Enter; onEnter solo confirma Enter.
+
+./mvnw.cmd test '-Dtest=EstimacionAtencionFormTest#caracterizacion*'
+17:40:33 -> 3 errores Timeout. Diagnóstico ambiental: pipe de attach Mockito
+con acceso denegado dentro del aislamiento Windows. No se considera RED.
+
+Se usó el agente Mockito ya disponible en la caché, sin modificar POM:
+-DargLine=-javaagent:C:/Users/Eduardo/.m2/repository/org/mockito/mockito-core/5.23.0/mockito-core-5.23.0.jar
+./mvnw.cmd test '-Dtest=EstimacionAtencionFormTest#caracterizacion*' [argLine anterior]
+17:41:32 -> Tests run: 3, Failures: 0, Errors: 0, Skipped: 0. BUILD SUCCESS.
+Para este reintento se restauró temporalmente solo ShortcutUtils desde HEAD,
+conservando la implementación nueva en target; se repuso después de la ejecución.
+FXML real con servicios simulados: Enter guarda una vez, exige validación y permiso,
+no guarda orden cerrada; Escape cierra sin guardar.
+
+RED CON IMPLEMENTACIÓN ORIGINAL
+./mvnw.cmd test '-Dtest=ShortcutUtilsTest#reinstalarEnMismaVentanaEjecutaSoloLaAccionVigente+cambiarEscenaDesinstalaLaAnteriorYTrasladaElAtajo'
+17:38:56 -> Tests run: 2, Failures: 0, Errors: 2, Skipped: 0. BUILD FAILURE.
+Las aserciones se propagan como ExecutionException desde FutureTask de JavaFX:
+- reinstalarEnMismaVentanaEjecutaSoloLaAccionVigente:
+  Registro reemplazado todavía activo ==> expected: <0> but was: <1>
+- cambiarEscenaDesinstalaLaAnteriorYTrasladaElAtajo:
+  La escena abandonada todavía ejecuta acciones ==> expected: <0> but was: <1>
+No son errores de compilación, datasource ni entorno.
+
+GREEN
+./mvnw.cmd test '-Dtest=ShortcutUtilsTest'
+17:41:06 -> Tests run: 4, Failures: 0, Errors: 0, Skipped: 0. BUILD SUCCESS.
+
+REFACTOR / COBERTURA AMPLIADA
+./mvnw.cmd test '-Dtest=ShortcutUtilsTest,EstimacionAtencionFormTest' [argLine Mockito]
+17:43:09 -> 20 pruebas, 1 error en una prueba nueva: el harness enviaba a Scene
+un evento construido con un target distinto. Event.fireEvent retargetea al destino.
+Se corrigió la prueba para enviar Enter al control realmente desconectado.
+No se alteró producción para adaptar el resultado.
+17:43:45 -> Tests run: 20, Failures: 0, Errors: 0, Skipped: 0. BUILD SUCCESS.
+La fábrica FXML usa ahora un contexto Spring real con datos simulados.
+
+FOCALIZADOS FINALES
+./mvnw.cmd test '-Dtest=ShortcutUtilsTest,EstimacionAtencionFormTest' [argLine Mockito]
+17:44:44 -> Tests run: 23, Failures: 0, Errors: 0, Skipped: 0. BUILD SUCCESS.
+13 pruebas de Atención y 10 de utilidad. Incluye DialogManager real, tres
+instancias prototype, cinco reaperturas del Stage, cambio de Scene, cierre explícito,
+modal/owner, escritura, teclas de edición, Tab/Shift+Tab y autorizaciones.
+
+COMPILACIÓN
+./mvnw.cmd compile
+17:45:08 -> BUILD SUCCESS. Java 21; compilaciones anteriores indican release 21.
+
+REGRESIÓN SIN POSTGRESQL
+./mvnw.cmd test '-Dtest=*,!SistemaGatrixApplicationTests,!ProductoStockPostgresIT' [argLine Mockito]
+17:45:43 -> Tests run: 313, Failures: 0, Errors: 5, Skipped: 0. BUILD FAILURE.
+Los cinco errores son AccessDenied de movimiento de DOCX en el temporal del sandbox;
+no afectan a atajos. Se diagnostican sin cambiar el exportador ni sus pruebas.
+
+New-Item -ItemType Directory -Force target/4c-tmp
+Se añade al argLine de Surefire:
+-Djava.io.tmpdir=C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/target/4c-tmp
+./mvnw.cmd test '-Dtest=ComprobanteWordExporterTest' [argLine Mockito + tmpdir]
+17:46:05 -> Tests run: 9, Failures: 0, Errors: 0, Skipped: 0. BUILD SUCCESS.
+
+./mvnw.cmd test '-Dtest=*,!SistemaGatrixApplicationTests,!ProductoStockPostgresIT' [argLine Mockito + tmpdir]
+17:46:46 -> Tests run: 313, Failures: 0, Errors: 0, Skipped: 0. BUILD SUCCESS.
+Exclusiones explícitas: SistemaGatrixApplicationTests (contexto con datasource)
+y ProductoStockPostgresIT (requiere PostgreSQL aislado autorizado).
+No se ejecutaron migraciones, aplicación contra datos reales ni scripts SQL.
+La suite incluye las regresiones JavaFX de navegación, permisos y sesión invalidada.
+
+VERIFICACIÓN FINAL
+ git diff --check -> sin errores.
+Sin commit ni push. HEAD y rama iniciales conservados.
+Archivos de producción: AtencionFormController.java y ShortcutUtils.java.
+Pruebas: EstimacionAtencionFormTest.java y ShortcutUtilsTest.java (nuevo).
+Evidencia: README.md y este log en docs/tdd/atajos-compartidos-4c/.

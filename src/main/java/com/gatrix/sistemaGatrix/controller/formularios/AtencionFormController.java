@@ -57,6 +57,7 @@ public class AtencionFormController implements DialogController {
     @FXML private Button btnGuardar;
 
     private Stage stage;
+    private ShortcutUtils.Registro atajos;
     private OrdenAtencion editando;
     private Runnable onSaved;
     private boolean cargandoFormulario;
@@ -488,8 +489,9 @@ public class AtencionFormController implements DialogController {
     }
 
     public void setDialogStage(Stage s){
+        if (atajos != null) atajos.close();
         this.stage = s;
         s.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, e -> validation.close());
-        ShortcutUtils.configurarAtajosDialogo(s, this::guardar, this::cancelar);
+        atajos = ShortcutUtils.configurarAtajosDialogo(s, this::guardar, this::cancelar);
     }
 }
