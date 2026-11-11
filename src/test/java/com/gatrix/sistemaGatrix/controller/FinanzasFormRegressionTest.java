@@ -124,7 +124,7 @@ class FinanzasFormRegressionTest {
             try {
                 for (String vista : new String[]{"global/shell", "global/login", "usuario/perfil", "dialogos/notificaciones",
                         "modulos/finanzas", "modulos/empleados", "modulos/almacen",
-                        "formularios/producto-form", "formularios/pago-form", "dialogos/finalizar-servicio",
+                        "formularios/producto-form", "formularios/pago-form",
                         "formularios/movimiento-inventario", "dialogos/historial-producto", "dialogos/filtros-almacen"}) {
                     var loader = new FXMLLoader(getClass().getResource("/views/" + vista + ".fxml"));
                     loader.setControllerFactory(tipo -> {

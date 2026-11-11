@@ -5,6 +5,10 @@ import com.gatrix.sistemaGatrix.controller.modulos.AtencionController;
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.service.*;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
+import com.gatrix.sistemaGatrix.security.*;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
+import com.gatrix.sistemaGatrix.util.navigation.AutorizacionUi;
+import org.springframework.context.support.GenericApplicationContext;
 import javafx.animation.Animation;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -31,6 +35,161 @@ import static org.mockito.Mockito.*;
 
 /** Real local FXML and JavaFX; mocked services. No PostgreSQL or business-rule assertions. */
 class AtencionVistaTest {
+    @Test void cancelarFinalizacionNoConsultaNiGuardaYConservaSeleccion() throws Exception {
+        enFx(f -> {
+            f.tabla.getSelectionModel().selectFirst();
+            var orden = f.tabla.getSelectionModel().getSelectedItem();
+            when(f.alertas.confirmar(eq(f.stage), eq("Finalizar servicio"), anyString())).thenReturn(false);
+            clearInvocations(f.atencion, f.catalogo, f.acceso);
+            f.boton("btnFinalizar").fire();
+            verifyNoInteractions(f.atencion, f.catalogo, f.acceso);
+            assertSame(orden, f.tabla.getSelectionModel().getSelectedItem());
+            assertEquals(EstadoOrden.EN_PROCESO, orden.getEstado());
+            assertFalse(f.boton("btnFinalizar").isDisabled());
+            verify(f.alertas, never()).informacion(any(), anyString(), anyString());
+        });
+    }
+    @Test void finalizarConfirmaIdentidadGuardaUnaVezYActualizaIndicadoresYDetalle() throws Exception {
+        enFx(f -> {
+            f.tabla.getSelectionModel().selectFirst();
+            var orden = f.tabla.getSelectionModel().getSelectedItem();
+            int completados = Integer.parseInt(f.label("mCompletados").getText());
+            clearInvocations(f.atencion, f.catalogo, f.acceso, f.alertas);
+            when(f.alertas.confirmar(eq(f.stage), eq("Finalizar servicio"), anyString())).thenAnswer(inv -> {
+                verifyNoInteractions(f.atencion, f.catalogo, f.acceso);
+                String mensaje = inv.getArgument(2);
+                assertTrue(mensaje.contains(String.format("ATN-%05d", orden.getIdOrden())));
+                assertTrue(mensaje.contains(orden.getCliente().getNombreRazon()));
+                assertTrue(mensaje.contains(orden.getVehiculo().getPlaca()));
+                // El bucle modal no debe permitir reentrar al mismo guardado.
+                assertTrue(f.boton("btnFinalizar").isDisabled());
+                f.invocarFinalizar();
+                return true;
+            });
+            doAnswer(inv -> {
+                var actualizada = f.orden(orden.getIdOrden(), EstadoOrden.FINALIZADA);
+                f.ordenes.set(f.ordenes.indexOf(orden), actualizada);
+                return null;
+            }).when(f.atencion).finalizarOrden(orden);
+            f.boton("btnFinalizar").fire();
+            var secuencia = inOrder(f.alertas, f.acceso, f.atencion, f.catalogo);
+            secuencia.verify(f.alertas).confirmar(eq(f.stage), eq("Finalizar servicio"), anyString());
+            secuencia.verify(f.acceso).verificarAccesoModulo("/views/modulos/atencion.fxml");
+            secuencia.verify(f.atencion).finalizarOrden(orden);
+            secuencia.verify(f.atencion).listarOrdenes();
+            secuencia.verify(f.catalogo).listarServiciosActivos();
+            secuencia.verify(f.alertas).informacion(eq(f.stage), eq("Atención finalizada"), anyString());
+            assertEquals(completados + 1, Integer.parseInt(f.label("mCompletados").getText()));
+            assertEquals(orden.getIdOrden(), f.tabla.getSelectionModel().getSelectedItem().getIdOrden());
+            assertTrue(f.label("detalleFechas").getText().contains("Finalizada"));
+            assertTrue(f.boton("btnFinalizar").isDisabled());
+            f.invocarFinalizar();
+            verify(f.atencion, times(1)).finalizarOrden(any());
+        });
+    }
+    @Test void rechazoDeEstadoNoMuestraExitoNiRefresca() throws Exception {
+        enFx(f -> {
+            f.tabla.getSelectionModel().selectFirst();
+            clearInvocations(f.atencion, f.catalogo);
+            doThrow(new IllegalArgumentException("La orden ya fue finalizada.")).when(f.atencion).finalizarOrden(any());
+            assertDoesNotThrow(() -> f.boton("btnFinalizar").fire());
+            verify(f.alertas).advertencia(eq(f.stage), eq("No se puede finalizar la atención"), contains("ya fue finalizada"));
+            verify(f.atencion, never()).listarOrdenes(); verifyNoInteractions(f.catalogo);
+            verify(f.alertas, never()).informacion(any(), anyString(), anyString());
+        });
+    }
+    @Test void falloTecnicoNoEscapaDelEventoNiSeConfundeConPermisos() throws Exception {
+        enFx(f -> {
+            f.tabla.getSelectionModel().selectFirst();
+            var error = new org.springframework.dao.DataAccessResourceFailureException("Fallo simulado");
+            doThrow(error).when(f.atencion).finalizarOrden(any());
+            assertDoesNotThrow(() -> f.boton("btnFinalizar").fire());
+            verify(f.alertas).error(eq(f.stage), eq("No se pudo finalizar la atención"), contains("Vuelve a cargar"));
+            verify(f.alertas, never()).advertencia(any(), anyString(), anyString());
+            verify(f.alertas, never()).informacion(any(), anyString(), anyString());
+        });
+    }
+    @Test void falloDeRefrescoReconoceFinalizacionYBloqueaSegundoGuardado() throws Exception {
+        enFx(f -> {
+            f.tabla.getSelectionModel().selectFirst();
+            when(f.atencion.listarOrdenes()).thenThrow(new RuntimeException("Refresco simulado"));
+            assertDoesNotThrow(() -> f.boton("btnFinalizar").fire());
+            verify(f.alertas).advertencia(eq(f.stage), eq("Atención finalizada"), contains("no se pudo actualizar"));
+            verify(f.alertas, never()).error(any(), anyString(), anyString());
+            verify(f.alertas, never()).informacion(any(), anyString(), anyString());
+            assertTrue(f.boton("btnFinalizar").isDisabled());
+            f.invocarFinalizar();
+            verify(f.atencion, times(1)).finalizarOrden(any());
+        });
+    }
+    @Test void finalizadaPersistidaEnLaVistaNoPuedeVolverAFinalizarse() throws Exception {
+        enFx(f -> {
+            f.seleccionar("estadoFiltro", "Finalizada");
+            f.tabla.getSelectionModel().selectFirst();
+            clearInvocations(f.atencion);
+            assertTrue(f.boton("btnFinalizar").isDisabled());
+            f.invocarFinalizar();
+            verifyNoInteractions(f.atencion);
+            verify(f.alertas, never()).confirmar(any(), anyString(), anyString());
+        });
+    }
+    @Test void permisoRevocadoEnLaUiNoInvocaCasoDeUso() throws Exception {
+        enFx(f -> {
+            f.tabla.getSelectionModel().selectFirst();
+            var error = new AccesoDenegadoException("Sin permiso vigente");
+            doThrow(error).when(f.acceso).verificarAccesoModulo(anyString());
+            try (var navegador = mockStatic(Navigator.class)) {
+                navegador.when(() -> Navigator.tratarAutorizacion(error)).thenReturn(true);
+                clearInvocations(f.atencion);
+                f.boton("btnFinalizar").fire();
+                navegador.verify(() -> Navigator.tratarAutorizacion(error));
+                verifyNoInteractions(f.atencion);
+                verify(f.alertas, never()).informacion(any(), anyString(), anyString());
+            }
+        });
+    }
+    @Test void sesionRevocadaEnServicioUsaManejadorRealYLimpiaSesion() throws Exception {
+        enFx(f -> {
+            f.tabla.getSelectionModel().selectFirst();
+            var sesion = new SesionManager();
+            sesion.setUsuarioActual(Usuario.builder().idUsuario(7).build());
+            var manejador = new AutorizacionUi(sesion, f.alertas);
+            var error = new SesionInvalidaException("Cuenta desactivada");
+            doThrow(error).when(f.atencion).finalizarOrden(any());
+            try (var navegador = mockStatic(Navigator.class)) {
+                navegador.when(() -> Navigator.tratarAutorizacion(error))
+                        .thenAnswer(inv -> manejador.manejar(error));
+                f.boton("btnFinalizar").fire();
+                assertFalse(sesion.haySesionActiva());
+                navegador.verify(Navigator::showLogin);
+                verify(f.alertas).advertencia(any(), eq("Sesión no válida"), anyString());
+                verify(f.alertas, never()).informacion(any(), anyString(), anyString());
+                verify(f.alertas, never()).error(any(), anyString(), anyString());
+            }
+        });
+    }
+    @Test void permisoRevocadoEnServicioAdvierteSinCerrarSesion() throws Exception {
+        enFx(f -> {
+            f.tabla.getSelectionModel().selectFirst();
+            var sesion = new SesionManager();
+            sesion.setUsuarioActual(Usuario.builder().idUsuario(7).build());
+            var manejador = new AutorizacionUi(sesion, f.alertas);
+            var error = new AccesoDenegadoException("Sin permiso vigente");
+            doThrow(error).when(f.atencion).finalizarOrden(any());
+            clearInvocations(f.atencion);
+            try (var navegador = mockStatic(Navigator.class)) {
+                navegador.when(() -> Navigator.tratarAutorizacion(error))
+                        .thenAnswer(inv -> manejador.manejar(error));
+                assertDoesNotThrow(() -> f.boton("btnFinalizar").fire());
+                assertTrue(sesion.haySesionActiva());
+                navegador.verify(Navigator::showLogin, never());
+                verify(f.alertas).advertencia(any(), eq("Acceso restringido"), eq("Sin permiso vigente"));
+                verify(f.alertas, never()).informacion(any(), anyString(), anyString());
+                verify(f.alertas, never()).error(any(), anyString(), anyString());
+                verify(f.atencion, never()).listarOrdenes();
+            }
+        });
+    }
     @Test
     void iconosLocalesCambianConElOrdenYRefrescoConservaAcciones() throws Exception {
         enFx(f -> {
@@ -313,9 +472,12 @@ class AtencionVistaTest {
         final AtencionService atencion = mock(AtencionService.class);
         final ServicioService catalogo = mock(ServicioService.class);
         final AlertManager alertas = mock(AlertManager.class);
-        final AtencionController controller = new AtencionController(mock(com.gatrix.sistemaGatrix.security.AccesoService.class), atencion, alertas, catalogo, reloj);
+        final AccesoService acceso = mock(AccesoService.class);
+        final AtencionController controller = new AtencionController(acceso, atencion, alertas, catalogo, reloj);
         final List<OrdenAtencion> ordenes = new ArrayList<>();
         final FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/modulos/atencion.fxml"));
+        final GenericApplicationContext contexto =
+                new GenericApplicationContext();
         final Stage stage = new Stage();
         final Parent root;
         final TableView<OrdenAtencion> tabla;
@@ -336,7 +498,9 @@ class AtencionVistaTest {
             when(atencion.listarOrdenes()).thenAnswer(inv -> List.copyOf(ordenes));
             when(catalogo.listarServiciosActivos()).thenReturn(List.of(lavado, encerado));
             when(alertas.confirmar(any(), anyString(), anyString())).thenReturn(true);
-            loader.setControllerFactory(tipo -> controller);
+            contexto.registerBean(AtencionController.class, () -> controller);
+            contexto.refresh();
+            loader.setControllerFactory(contexto::getBean);
             root = loader.load();
             var scene = new Scene(root, 1440,900);
             scene.getStylesheets().add(getClass().getResource("/css/general.css").toExternalForm());
@@ -382,6 +546,10 @@ class AtencionVistaTest {
             return (Timeline)field.get(controller);
         }
         void tick() throws Exception { timeline().getKeyFrames().getFirst().getOnFinished().handle(new ActionEvent()); }
+        void invocarFinalizar() throws Exception {
+            var metodo = AtencionController.class.getDeclaredMethod("finalizar");
+            metodo.setAccessible(true); metodo.invoke(controller);
+        }
         void layout() { root.applyCss(); root.layout(); root.applyCss(); root.layout(); }
         void capturar(String nombre) throws Exception {
             WritableImage img = root.snapshot(null, null);
@@ -393,8 +561,6 @@ class AtencionVistaTest {
             Files.createDirectories(path.getParent());
             ImageIO.write(salida,"png",path.toFile());
         }
-        @Override public void close() { controller.cerrar(); stage.close(); }
+        @Override public void close() { controller.cerrar(); stage.close(); contexto.close(); }
     }
 }
-
-

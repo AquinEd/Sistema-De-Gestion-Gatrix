@@ -1,0 +1,22 @@
+git branch --show-current
+refactor/alertas-finalizacion
+git rev-parse HEAD
+da2d7935d8178ebbcabf88ceb03752033b31b3b9
+git diff --check
+OK diff sin errores
+Referencias antiguas en src:
+Ninguna
+PRESENTE views/modulos/atencion.fxml
+PRESENTE css/alerts.css
+PRESENTE images/icons/gatrix/info-blue.png
+PRESENTE images/icons/gatrix/alert-orange.png
+AUSENTES controlador y FXML retirados
+git status --short
+ D src/main/java/com/gatrix/sistemaGatrix/controller/dialogos/FinalizarServicioController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/AtencionController.java
+ D src/main/resources/views/dialogos/finalizar-servicio.fxml
+ M src/test/java/com/gatrix/sistemaGatrix/controller/AtencionVistaTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasFormRegressionTest.java
+?? docs/tdd/alertas-finalizacion-4d/
+?? src/test/java/com/gatrix/sistemaGatrix/controller/AlertManagerFinalizacionTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/model/service/FinalizarOrdenTest.java
