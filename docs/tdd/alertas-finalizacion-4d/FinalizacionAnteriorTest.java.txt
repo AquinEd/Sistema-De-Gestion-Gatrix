@@ -1,0 +1,78 @@
+package com.gatrix.sistemaGatrix.controller;
+
+import com.gatrix.sistemaGatrix.controller.dialogos.FinalizarServicioController;
+import com.gatrix.sistemaGatrix.model.entity.*;
+import com.gatrix.sistemaGatrix.model.service.AtencionService;
+import com.gatrix.sistemaGatrix.security.AccesoService;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.stage.Stage;
+import org.junit.jupiter.api.*;
+import java.util.concurrent.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+/** Caracterización del contrato original, sin PostgreSQL. */
+class FinalizacionAnteriorTest {
+    @Test void falloTecnicoNoEscapaDelEventoJavaFx() throws Exception { enFx(() -> {
+        var f = new Fixture();
+        doThrow(new org.springframework.dao.DataAccessResourceFailureException("Fallo simulado")).when(f.servicio).finalizarOrden(any());
+        assertDoesNotThrow(() -> f.boton("Finalizar").fire());
+        verifyNoInteractions(f.done);
+    }); }
+    @BeforeAll static void iniciar() throws Exception {
+        var latch = new CountDownLatch(1);
+        Runnable inicio = () -> { Platform.setImplicitExit(false); latch.countDown(); };
+        try { Platform.startup(inicio); } catch (IllegalStateException e) { Platform.runLater(inicio); }
+        assertTrue(latch.await(20, TimeUnit.SECONDS));
+    }
+    @Test void cancelarNoGuarda() throws Exception { enFx(() -> {
+        var f = new Fixture(); f.boton("Cancelar").fire();
+        verifyNoInteractions(f.servicio, f.acceso, f.done);
+    }); }
+    @Test void confirmarDelegaUnaVezYRefresca() throws Exception { enFx(() -> {
+        var f = new Fixture(); f.boton("Finalizar").fire();
+        var orden = inOrder(f.acceso, f.servicio, f.done);
+        orden.verify(f.acceso).verificarAccesoModulo("/views/modulos/atencion.fxml");
+        orden.verify(f.servicio).finalizarOrden(f.atencion);
+        orden.verify(f.done).run();
+        verifyNoMoreInteractions(f.servicio, f.done);
+    }); }
+    @Test void rechazoMuestraMensajeSinRefrescar() throws Exception { enFx(() -> {
+        var f = new Fixture();
+        doThrow(new IllegalArgumentException("La orden ya fue finalizada.")).when(f.servicio).finalizarOrden(any());
+        f.boton("Finalizar").fire();
+        assertEquals("La orden ya fue finalizada.", ((Label)f.loader.getNamespace().get("descripcion")).getText());
+        verifyNoInteractions(f.done);
+    }); }
+    @Test void descripcionPreservaClienteYPlacaSinPedirDatos() throws Exception { enFx(() -> {
+        var f = new Fixture();
+        assertEquals("¿Finalizar la orden de Cliente sintético · TEST-01?", ((Label)f.loader.getNamespace().get("descripcion")).getText());
+        assertEquals(2, f.root.lookupAll(".button").size());
+        assertTrue(f.root.lookupAll(".text-input").isEmpty());
+    }); }
+    private static class Fixture {
+        final AccesoService acceso = mock(AccesoService.class);
+        final AtencionService servicio = mock(AtencionService.class);
+        final Runnable done = mock(Runnable.class);
+        final OrdenAtencion atencion = OrdenAtencion.builder().idOrden(1)
+                .cliente(Cliente.builder().nombreRazon("Cliente sintético").build())
+                .vehiculo(Vehiculo.builder().placa("TEST-01").build()).build();
+        final FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/dialogos/finalizar-servicio.fxml"));
+        final Parent root;
+        Fixture() throws Exception {
+            var controller = new FinalizarServicioController(acceso, servicio);
+            loader.setControllerFactory(tipo -> controller);
+            root = loader.load(); controller.setDialogStage(new Stage()); controller.configure(atencion, done);
+        }
+        Button boton(String texto) { return root.lookupAll(".button").stream().map(Button.class::cast).filter(b -> texto.equals(b.getText())).findFirst().orElseThrow(); }
+    }
+    private static void enFx(Accion accion) throws Exception {
+        var tarea = new FutureTask<Void>(() -> { accion.run(); return null; }); Platform.runLater(tarea);
+        tarea.get(20, TimeUnit.SECONDS);
+    }
+    interface Accion { void run() throws Exception; }
+}

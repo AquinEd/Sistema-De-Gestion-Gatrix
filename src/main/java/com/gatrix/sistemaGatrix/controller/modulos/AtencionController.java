@@ -1,6 +1,5 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
-import com.gatrix.sistemaGatrix.controller.dialogos.FinalizarServicioController;
 import com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController;
 
 import com.gatrix.sistemaGatrix.security.AccesoService;
@@ -95,6 +94,9 @@ public class AtencionController {
     private boolean ascendente;
     private boolean cargando;
     private boolean cerrado;
+    private boolean finalizando;
+    // Impide reintentos sobre una selección antigua si el refresco posterior falla.
+    private final Set<Integer> finalizacionesConfirmadas = new HashSet<>();
     private static final int TAMANO_PAGINA = 5;
     private record EstadoOpcion(EstadoOrden estado, String nombre) {
         @Override public String toString() { return nombre; }
@@ -480,13 +482,48 @@ public class AtencionController {
 
     @FXML private void finalizar(){
         OrdenAtencion orden = seleccionActual();
-
-        if (orden != null) {
-            DialogManager.show("/views/dialogos/finalizar-servicio.fxml",
-                    c -> {
-                        FinalizarServicioController x = (FinalizarServicioController) c;
-                        x.configure(orden, this::actualizar);
-                    });
+        if (orden == null || finalizando || cerrado) return;
+        Window owner = tabla.getScene().getWindow();
+        if (finalizacionesConfirmadas.contains(orden.getIdOrden())
+                || orden.getEstado() == EstadoOrden.FINALIZADA
+                || orden.getEstado() == EstadoOrden.PAGADA
+                || orden.getEstado() == EstadoOrden.ENTREGADA) {
+            alertManager.advertencia(owner, "No se puede finalizar la atención", "La orden ya fue finalizada.");
+            return;
+        }
+        finalizando = true;
+        actualizarAcciones(orden);
+        try {
+            if (!alertManager.confirmar(owner, "Finalizar servicio",
+                    "¿Finalizar la atención ATN-" + String.format("%05d", orden.getIdOrden())
+                            + " de " + texto(orden.getCliente().getNombreRazon())
+                            + " · " + texto(orden.getVehiculo().getPlaca()) + "?")) return;
+            try {
+                accesoService.verificarAccesoModulo("/views/modulos/atencion.fxml");
+                atencionService.finalizarOrden(orden);
+            } catch (Exception e) {
+                if (Navigator.tratarAutorizacion(e)) return;
+                if (e instanceof IllegalArgumentException || e instanceof IllegalStateException) {
+                    alertManager.advertencia(owner, "No se puede finalizar la atención", e.getMessage());
+                } else {
+                    alertManager.error(owner, "No se pudo finalizar la atención",
+                            "No se pudo confirmar la operación. Vuelve a cargar la atención antes de reintentar.");
+                }
+                return;
+            }
+            finalizacionesConfirmadas.add(orden.getIdOrden());
+            try {
+                actualizar();
+            } catch (Exception e) {
+                if (Navigator.tratarAutorizacion(e)) return;
+                alertManager.advertencia(owner, "Atención finalizada",
+                        "La atención se finalizó, pero no se pudo actualizar la vista. Vuelve a abrir Atención.");
+                return;
+            }
+            alertManager.informacion(owner, "Atención finalizada", "El servicio se finalizó correctamente.");
+        } finally {
+            finalizando = false;
+            actualizarAcciones(seleccionActual());
         }
     }
 
@@ -536,7 +573,8 @@ public class AtencionController {
         );
 
         btnEditar.setDisable(sinSeleccion || cerrada);
-        btnFinalizar.setDisable(sinSeleccion || cerrada);
+        btnFinalizar.setDisable(sinSeleccion || cerrada || finalizando
+                || finalizacionesConfirmadas.contains(orden.getIdOrden()));
         btnEntregar.setDisable(sinSeleccion || orden.getEstado() != EstadoOrden.PAGADA
                 || orden.getFechaHoraEntregaReal() != null);
         btnEntregar.setVisible(!btnEntregar.isDisabled());
