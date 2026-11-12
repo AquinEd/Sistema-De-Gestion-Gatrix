@@ -9,7 +9,6 @@
         <HBox fx:id="titleBar" styleClass="titlebar" alignment="CENTER_LEFT">
             <Label text="Gatrix Desktop  •  Sistema de Gestión Interna" styleClass="titlebar-text"/>
             <Region HBox.hgrow="ALWAYS"/><Button text="—" onAction="#minimizar" styleClass="window-btn"/>
-            <Button text="□" onAction="#maximizar" styleClass="window-btn"/>
             <Button text="×" onAction="#cerrar" styleClass="window-btn,window-close"/>
         </HBox>
     </top>
@@ -71,7 +70,7 @@
                     </HBox>
                     <Label fx:id="errorPassword" styleClass="error-text" minHeight="18"/>
                     <CheckBox text="Recordarme" styleClass="remember-check"/>
-                    <Button text="Ingresar al sistema" onAction="#ingresar" styleClass="primary-btn,login-submit" maxWidth="Infinity" prefHeight="46"/>
+                    <Button fx:id="btnIngresar" text="Ingresar al sistema" onAction="#ingresar" defaultButton="true" styleClass="primary-btn,login-submit" maxWidth="Infinity" prefHeight="46"/>
                     <Label text="Acceso exclusivo para personal autorizado" styleClass="muted" alignment="CENTER" maxWidth="Infinity"/>
                     <Label fx:id="mensajeExito" styleClass="success-text" alignment="CENTER" maxWidth="Infinity" minHeight="22"/>
                 </VBox>

@@ -1,0 +1,21 @@
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] Compiling 38 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Running com.gatrix.sistemaGatrix.controller.AlertManagerFinalizacionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.830 s -- in com.gatrix.sistemaGatrix.controller.AlertManagerFinalizacionTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.LoginVentanasTest
+[ERROR] Tests run: 5, Failures: 0, Errors: 5, Skipped: 0, Time elapsed: 75.02 s <<< FAILURE! -- in com.gatrix.sistemaGatrix.controller.LoginVentanasTest
+java.util.concurrent.TimeoutException
+java.util.concurrent.TimeoutException
+java.util.concurrent.TimeoutException
+java.util.concurrent.TimeoutException
+java.util.concurrent.TimeoutException
+[ERROR]   LoginVentanasTest.caracterizacionVaciosValidanAmbosSinConsultarServicio:59->fx:33 � Timeout
+[ERROR]   LoginVentanasTest.falloNoRevelaExcepcionYRecuperaBoton:90->fx:33 � Timeout
+[ERROR]   LoginVentanasTest.logoutRestauraStageNormalDesdeMaximizadoYFullscreen:104->fx:33 � Timeout
+[ERROR]   LoginVentanasTest.reentradaDuranteAutenticacionNoDuplicaYBotonEstaDeshabilitado:72->fx:33 � Timeout
+[ERROR]   LoginVentanasTest.shakeTerminaEnSuPosicionOriginalInclusoAlRepetir:67->fx:33 � Timeout
+[ERROR] Tests run: 8, Failures: 0, Errors: 5, Skipped: 0
+[WARNING] Corrupted channel by directly writing to native stream in forked JVM 1. See FAQ web page and the dump file C:\Users\Eduardo\GitHub-Proyectos\sistemaGatrix\target\surefire-reports\2026-11-12T12-41-08_771-jvmRun1.dumpstream
+[INFO] BUILD FAILURE
+[INFO] Total time:  01:31 min
+[INFO] Finished at: 2026-11-12T12:42:27-05:00

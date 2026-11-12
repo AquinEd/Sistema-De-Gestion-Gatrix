@@ -2,6 +2,8 @@ package com.gatrix.sistemaGatrix.model.service;
 
 import com.gatrix.sistemaGatrix.model.entity.Usuario;
 import com.gatrix.sistemaGatrix.model.repository.UsuarioRepository;
+import com.gatrix.sistemaGatrix.security.CredencialesInvalidasException;
+import com.gatrix.sistemaGatrix.security.CuentaDeshabilitadaException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,19 +21,17 @@ public class AuthService {
     @Transactional
     public Usuario autenticar(String nombreUsuario, String clave) {
         Usuario usuario = usuarioRepository.findByNombreUsuario(nombreUsuario)
-                .orElseThrow(() -> new RuntimeException("Usuario o contraseña incorrectos"));
+                .orElseThrow(CredencialesInvalidasException::new);
+
+        // Verificar la contraseña antes de informar del estado de la cuenta.
+        if (!passwordEncoder.matches(clave, usuario.getClaveHash())) {
+            throw new CredencialesInvalidasException();
+        }
 
         if (!Boolean.TRUE.equals(usuario.getActivo())
                 || usuario.getEmpleado() == null
                 || !Boolean.TRUE.equals(usuario.getEmpleado().getActivo())) {
-            throw new IllegalStateException(
-                    "La cuenta o el empleado está inactivo. Contacta al administrador."
-            );
-        }
-
-        boolean passwordMatches = passwordEncoder.matches(clave, usuario.getClaveHash());
-        if (!passwordMatches) {
-            throw new RuntimeException("Usuario o contraseña incorrectos");
+            throw new CuentaDeshabilitadaException();
         }
 
         usuario.setUltimoAcceso(LocalDateTime.now());

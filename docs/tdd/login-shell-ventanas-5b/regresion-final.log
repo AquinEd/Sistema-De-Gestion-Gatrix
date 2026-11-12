@@ -1,0 +1,78 @@
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] Running com.gatrix.sistemaGatrix.config.ClockConfigTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.549 s -- in com.gatrix.sistemaGatrix.config.ClockConfigTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.AlertManagerFinalizacionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.989 s -- in com.gatrix.sistemaGatrix.controller.AlertManagerFinalizacionTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.AlmacenFormValidationTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.533 s -- in com.gatrix.sistemaGatrix.controller.AlmacenFormValidationTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.AtencionVistaTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.389 s -- in com.gatrix.sistemaGatrix.controller.AtencionVistaTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.CierreVentanasTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.17 s -- in com.gatrix.sistemaGatrix.controller.CierreVentanasTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.ComprobanteFlujoUiTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.139 s -- in com.gatrix.sistemaGatrix.controller.ComprobanteFlujoUiTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.EstimacionAtencionFormTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.528 s -- in com.gatrix.sistemaGatrix.controller.EstimacionAtencionFormTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.FinanzasFormRegressionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.367 s -- in com.gatrix.sistemaGatrix.controller.FinanzasFormRegressionTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.LoginVentanasTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.927 s -- in com.gatrix.sistemaGatrix.controller.LoginVentanasTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.711 s -- in com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.140 s -- in com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.797 s -- in com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.TablasSeleccionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.122 s -- in com.gatrix.sistemaGatrix.controller.TablasSeleccionTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AtencionEdicionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.gatrix.sistemaGatrix.model.service.AtencionEdicionTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AtencionOperarioHistoricoTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.gatrix.sistemaGatrix.model.service.AtencionOperarioHistoricoTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AuthServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.gatrix.sistemaGatrix.model.service.AuthServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AutorizacionServiciosTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.111 s -- in com.gatrix.sistemaGatrix.model.service.AutorizacionServiciosTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.ComprobanteExportacionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s -- in com.gatrix.sistemaGatrix.model.service.ComprobanteExportacionTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.ComprobanteValidacionTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.gatrix.sistemaGatrix.model.service.ComprobanteValidacionTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.ConsultasCompartidasHqlTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.092 s -- in com.gatrix.sistemaGatrix.model.service.ConsultasCompartidasHqlTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.EmpleadoClaveTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.gatrix.sistemaGatrix.model.service.EmpleadoClaveTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.EntregaContratoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.gatrix.sistemaGatrix.model.service.EntregaContratoTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.EntregarOrdenTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.gatrix.sistemaGatrix.model.service.EntregarOrdenTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.EstimacionAtencionServiceTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.gatrix.sistemaGatrix.model.service.EstimacionAtencionServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.FinalizarOrdenTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.gatrix.sistemaGatrix.model.service.FinalizarOrdenTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.LecturasVisibilidadTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.gatrix.sistemaGatrix.model.service.LecturasVisibilidadTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.NotificacionesServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.gatrix.sistemaGatrix.model.service.NotificacionesServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.ProductoServiceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.gatrix.sistemaGatrix.model.service.ProductoServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.security.AccesoServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.gatrix.sistemaGatrix.security.AccesoServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.util.AlertMessagesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.gatrix.sistemaGatrix.util.AlertMessagesTest
+[INFO] Running com.gatrix.sistemaGatrix.util.AtencionPresentacionTest
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.gatrix.sistemaGatrix.util.AtencionPresentacionTest
+[INFO] Running com.gatrix.sistemaGatrix.util.ComprobanteWordExporterTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.042 s -- in com.gatrix.sistemaGatrix.util.ComprobanteWordExporterTest
+[INFO] Running com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest
+[INFO] Running com.gatrix.sistemaGatrix.util.EstimacionAtencionCalculatorTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.gatrix.sistemaGatrix.util.EstimacionAtencionCalculatorTest
+[INFO] Running com.gatrix.sistemaGatrix.util.FormValidationSessionListTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.gatrix.sistemaGatrix.util.FormValidationSessionListTest
+[INFO] Running com.gatrix.sistemaGatrix.util.ShortcutUtilsTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.233 s -- in com.gatrix.sistemaGatrix.util.ShortcutUtilsTest
+[INFO] Tests run: 368, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  37.972 s
+[INFO] Finished at: 2026-11-12T12:52:29-05:00

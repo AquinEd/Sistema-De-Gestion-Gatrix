@@ -4,7 +4,6 @@ import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import com.gatrix.sistemaGatrix.util.navigation.AutorizacionUi;
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -41,7 +40,6 @@ public class JavaFxApplication extends Application {
 
     @Override
     public void stop() {
-        this.applicationContext.close();
-        Platform.exit();
+        if (applicationContext != null) this.applicationContext.close();
     }
 }

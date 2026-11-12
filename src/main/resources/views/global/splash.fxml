@@ -24,8 +24,8 @@
             </StackPane>
         </StackPane>
         <VBox fx:id="textos" alignment="CENTER" spacing="4">
-            <Label text="Entrando al sistema" styleClass="splash-caption"/>
-            <Label text="Preparando Gatrix..." styleClass="splash-subtitle"/>
+            <Label fx:id="titulo" text="Entrando al sistema" styleClass="splash-caption"/>
+            <Label fx:id="subtitulo" text="Preparando Gatrix..." styleClass="splash-subtitle"/>
         </VBox>
     </VBox>
 </StackPane>

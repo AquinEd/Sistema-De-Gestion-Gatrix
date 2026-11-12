@@ -8,6 +8,7 @@ import javafx.scene.Node;
 import javafx.util.Duration;
 
 public final class Animator {
+    private static final Object SHAKE = new Object();
     private Animator() {}
 
     public static void pageIn(Node node) {
@@ -50,11 +51,20 @@ public final class Animator {
     }
 
     public static void shake(Node node) {
+        stopShake(node);
         TranslateTransition t = new TranslateTransition(Duration.millis(55), node);
         t.setFromX(-5);
         t.setToX(5);
         t.setAutoReverse(true);
         t.setCycleCount(4);
+        node.getProperties().put(SHAKE, t);
+        t.setOnFinished(e -> stopShake(node));
         t.play();
     }
+
+    public static void stopShake(Node node) {
+        if (node.getProperties().remove(SHAKE) instanceof TranslateTransition anterior) anterior.stop();
+        node.setTranslateX(0);
+    }
+
 }
