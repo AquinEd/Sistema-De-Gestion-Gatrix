@@ -1,0 +1,8 @@
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] Compiling 39 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Running com.gatrix.sistemaGatrix.controller.CierreVentanasTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.67 s -- in com.gatrix.sistemaGatrix.controller.CierreVentanasTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  18.744 s
+[INFO] Finished at: 2026-11-12T13:37:53-05:00

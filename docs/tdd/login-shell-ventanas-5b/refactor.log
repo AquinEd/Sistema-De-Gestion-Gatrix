@@ -1,0 +1,18 @@
+[INFO] Compiling 91 source files with javac [debug parameters release 21] to target\classes
+[INFO] Compiling 39 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Running com.gatrix.sistemaGatrix.controller.AlertManagerFinalizacionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.179 s -- in com.gatrix.sistemaGatrix.controller.AlertManagerFinalizacionTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.CierreVentanasTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.85 s -- in com.gatrix.sistemaGatrix.controller.CierreVentanasTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.LoginVentanasTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.004 s -- in com.gatrix.sistemaGatrix.controller.LoginVentanasTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.673 s -- in com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.925 s -- in com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AuthServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in com.gatrix.sistemaGatrix.model.service.AuthServiceTest
+[INFO] Tests run: 67, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  32.358 s
+[INFO] Finished at: 2026-11-12T12:48:53-05:00

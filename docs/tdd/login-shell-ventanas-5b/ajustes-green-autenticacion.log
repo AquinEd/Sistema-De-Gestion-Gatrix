@@ -1,0 +1,10 @@
+[INFO] Compiling 93 source files with javac [debug parameters release 21] to target\classes
+[INFO] Compiling 39 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Running com.gatrix.sistemaGatrix.controller.LoginVentanasTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.599 s -- in com.gatrix.sistemaGatrix.controller.LoginVentanasTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AuthServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.gatrix.sistemaGatrix.model.service.AuthServiceTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  10.490 s
+[INFO] Finished at: 2026-11-12T13:28:59-05:00

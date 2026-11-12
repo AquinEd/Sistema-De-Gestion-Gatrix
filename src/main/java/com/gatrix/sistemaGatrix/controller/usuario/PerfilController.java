@@ -125,9 +125,7 @@ public class PerfilController implements DialogController {
 
     @FXML
     private void logout() {
-        sesionManager.cerrarSesion();
-        stage.close();
-        Navigator.showLogin();
+        Navigator.solicitarLogout(stage);
     }
 
     @Override

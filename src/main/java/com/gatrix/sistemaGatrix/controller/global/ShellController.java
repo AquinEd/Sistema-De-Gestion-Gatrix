@@ -206,6 +206,6 @@ public class ShellController {
 
     @FXML
     private void cerrar() {
-        Navigator.stage().close();
+        Navigator.solicitarSalida();
     }
 }
