@@ -113,7 +113,7 @@
                         <Label text="Selecciona un empleado" styleClass="emp-small-muted"/>
                     </HBox>
                     <TableView fx:id="tabla" prefHeight="415" minHeight="415"
-                               fixedCellSize="46" VBox.vgrow="ALWAYS" styleClass="emp-table">
+                               fixedCellSize="46" VBox.vgrow="ALWAYS" styleClass="emp-table,gatrix-selection-table">
                         <placeholder>
                             <Label text="No hay empleados que coincidan con los filtros." styleClass="emp-small-muted"/>
                         </placeholder>

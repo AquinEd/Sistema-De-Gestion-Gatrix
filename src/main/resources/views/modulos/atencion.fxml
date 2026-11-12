@@ -59,7 +59,7 @@
             <FlowPane fx:id="contenido" hgap="16" vgap="16" alignment="TOP_LEFT">
                 <VBox fx:id="tablaPanel" spacing="14" prefWidth="760" minWidth="0" styleClass="at-panel">
                     <Label fx:id="tituloTabla" text="Atenciones · Hoy" styleClass="at-panel-titulo"/>
-                    <TableView fx:id="tabla" prefHeight="352" minHeight="352" fixedCellSize="60" styleClass="atencion-table">
+                    <TableView fx:id="tabla" prefHeight="352" minHeight="352" fixedCellSize="60" styleClass="atencion-table,gatrix-selection-table">
                         <columns>
                             <TableColumn fx:id="colCliente" text="Cliente" prefWidth="130" minWidth="85"/>
                             <TableColumn fx:id="colVehiculo" text="Vehículo" prefWidth="135" minWidth="95"/>

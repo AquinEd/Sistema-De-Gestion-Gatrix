@@ -134,7 +134,7 @@
                         <Region HBox.hgrow="ALWAYS"/>
                         <Button text="Ver todos →" onAction="#verTodos" styleClass="fin-link-btn"/>
                     </HBox>
-                    <TableView fx:id="tabla" prefHeight="510" minHeight="320" maxHeight="Infinity" VBox.vgrow="ALWAYS" styleClass="fin-table">
+                    <TableView fx:id="tabla" prefHeight="510" minHeight="320" maxHeight="Infinity" VBox.vgrow="ALWAYS" styleClass="fin-table,gatrix-selection-table">
                         <columns>
                             <TableColumn fx:id="colFecha" text="Fecha" prefWidth="81" minWidth="55"/>
                             <TableColumn fx:id="colConcepto" text="Concepto" prefWidth="112" minWidth="65"/>
