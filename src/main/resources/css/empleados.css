@@ -145,6 +145,11 @@
     -fx-font-size: 10px;
 }
 
+/* Las leyendas sin fondo propio necesitan más contraste sobre la selección. */
+.emp-table .table-row-cell:filled:selected .emp-cell-caption {
+    -fx-text-fill: #42536a;
+}
+
 .emp-table {
     -fx-background-color: white;
     -fx-border-width: 0;
@@ -175,11 +180,6 @@
     -fx-border-color: transparent transparent #edf0f5 transparent;
     -fx-border-width: 0 0 1 0;
     -fx-cell-size: 46;
-}
-
-.emp-table .table-row-cell:filled:selected {
-    -fx-background-color: #e9f4ff;
-    -fx-border-color: transparent transparent #75b7ff transparent;
 }
 
 .emp-table .table-cell {

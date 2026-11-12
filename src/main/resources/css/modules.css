@@ -162,29 +162,31 @@
     -fx-padding: 12;
 }
 
-/* ---- Tabla de atenciones: selección y cursor ---- */
-.atencion-table .table-row-cell:filled {
-    -fx-cursor: hand;
+/* Selección compartida: optativa para las cinco tablas de la etapa 5A.
+   Seleccionar una fila no implica abrirla. Los botones conservan su cursor.
+   :selected no depende del foco; hover nunca reemplaza la selección. */
+.table-view.gatrix-selection-table .table-row-cell {
+    -fx-cursor: default;
 }
 
-.atencion-table .table-row-cell:filled:hover {
+.table-view.gatrix-selection-table .table-row-cell:filled:hover {
     -fx-background-color: #f0f6ff;
 }
 
-.atencion-table .table-row-cell:filled:selected,
-.atencion-table .table-row-cell:filled:selected:focused {
-    -fx-background-color: #eaf3ff;
-    -fx-background-insets: 0;
-    -fx-border-width: 0;
+.table-view.gatrix-selection-table .table-row-cell:filled:disabled:hover,
+.table-view.gatrix-selection-table .table-row-cell:empty:hover {
+    -fx-background-color: white;
 }
 
-.atencion-table .table-row-cell:filled:selected .table-cell {
+.table-view.gatrix-selection-table .table-row-cell:filled:hover:selected,
+.table-view.gatrix-selection-table .table-row-cell:filled:selected {
+    -fx-background-color: #dcecff;
+    -fx-background-insets: 0;
+}
+
+.table-view.gatrix-selection-table .table-row-cell:filled:selected .table-cell {
     -fx-text-fill: #12223a;
     -fx-background-color: transparent;
-}
-
-.atencion-table .table-row-cell:filled:selected:hover {
-    -fx-background-color: #dcecff;
 }
 /* Urgencia de entrega: el color pertenece únicamente a la etiqueta. */
 .atencion-table .entrega-etiqueta {

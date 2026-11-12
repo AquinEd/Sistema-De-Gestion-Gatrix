@@ -20,8 +20,8 @@
             </VBox>
         </HBox>
         <Separator/>
-        <TableView fx:id="tabla" VBox.vgrow="ALWAYS" fixedCellSize="40"
-                   style="-fx-background-color: white; -fx-table-cell-border-color: transparent; -fx-border-color: #e5ebf3; -fx-background-radius: 10; -fx-border-radius: 10; -fx-font-size: 12px; -fx-selection-bar: #dce7f2; -fx-selection-bar-non-focused: #e8edf4;">
+        <TableView fx:id="tabla" VBox.vgrow="ALWAYS" fixedCellSize="40" styleClass="gatrix-selection-table"
+                   style="-fx-background-color: white; -fx-table-cell-border-color: transparent; -fx-border-color: #e5ebf3; -fx-background-radius: 10; -fx-border-radius: 10; -fx-font-size: 12px;">
             <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
             <columns>
                 <TableColumn fx:id="colFecha" text="Fecha y hora" prefWidth="170"/>

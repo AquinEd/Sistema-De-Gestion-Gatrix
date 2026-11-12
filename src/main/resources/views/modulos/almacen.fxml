@@ -110,9 +110,9 @@
                             <Region HBox.hgrow="ALWAYS"/>
                             <FontIcon iconLiteral="fas-list-ul" iconColor="#8ea6c0" iconSize="14"/>
                         </HBox>
-                        <TableView fx:id="tabla" minHeight="235" prefHeight="400" styleClass="almacen-table"
+                        <TableView fx:id="tabla" minHeight="235" prefHeight="400" styleClass="almacen-table,gatrix-selection-table"
                                    fixedCellSize="41" VBox.vgrow="ALWAYS"
-                                   style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #e6ecf3; -fx-table-cell-border-color: transparent; -fx-font-size: 11px; -fx-selection-bar: #b8e3ff; -fx-selection-bar-non-focused: #d9f1ff; -fx-text-background-color: #173954; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-background-insets: 0;">
+                                   style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #e6ecf3; -fx-table-cell-border-color: transparent; -fx-font-size: 11px; -fx-text-background-color: #173954; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-background-insets: 0;">
                             <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                             <columns>
                                 <TableColumn fx:id="colProducto" text="Producto" prefWidth="185" minWidth="110"/>

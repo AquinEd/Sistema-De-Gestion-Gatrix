@@ -195,22 +195,14 @@
     -fx-background-color: white;
     -fx-border-color: transparent transparent #f0f2f6 transparent;
 }
-.fin-table .table-row-cell:filled:hover {
-    -fx-background-color: #f7faff;
-}
+
 .fin-table .table-cell {
     -fx-text-fill: #263750;
     -fx-padding: 8 4 8 4;
     -fx-alignment: CENTER_LEFT;
     -fx-font-size: 10px;
 }
-.fin-table .table-row-cell:filled:selected,
-.fin-table .table-row-cell:filled:selected:hover {
-    -fx-background-color: #e7f0ff;
-}
-.fin-table .table-row-cell:selected .table-cell {
-    -fx-text-fill: #0b3064;
-}
+
 .fin-table-empty {
     -fx-text-fill: #93a1b1;
     -fx-font-size: 11px;

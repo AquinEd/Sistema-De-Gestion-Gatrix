@@ -343,18 +343,6 @@
     -fx-text-fill: #314761;
 }
 
-.atencion-page .atencion-table .table-row-cell:filled:selected,
-.atencion-page .atencion-table .table-row-cell:filled:selected:focused {
-    -fx-background-color: #eaf3ff;
-    -fx-background-insets: 0;
-    -fx-border-width: 0;
-}
-
-.atencion-page .atencion-table .table-row-cell:filled:selected .table-cell {
-    -fx-background-color: transparent;
-}
-
-
 .atencion-page .at-boton-icono:hover {
     -fx-background-color: #dae9fd;
     -fx-cursor: hand;
