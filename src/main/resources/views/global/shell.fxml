@@ -88,11 +88,14 @@
                 <HBox alignment="CENTER_RIGHT" spacing="10" styleClass="shell-top">
                     <Button onAction="#notificaciones" styleClass="secondary-btn" text="Notificaciones">
                         <graphic>
+                            <StackPane>
                             <ImageView fitHeight="18" fitWidth="18">
                                 <image>
                                     <Image url="@../../images/icons/gatrix/bell-gray.png" />
                                 </image>
                             </ImageView>
+                                <Circle fx:id="puntoAvisos" radius="3.8" fill="#d54453" visible="false" mouseTransparent="true" StackPane.alignment="TOP_RIGHT" />
+                            </StackPane>
                         </graphic>
                     </Button>
                     <Button fx:id="btnUsuario" onAction="#perfil" styleClass="secondary-btn" text="Usuario">

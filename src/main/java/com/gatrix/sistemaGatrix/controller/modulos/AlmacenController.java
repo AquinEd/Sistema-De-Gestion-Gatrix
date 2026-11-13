@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.navigation.DestinoNotificacion;
 import com.gatrix.sistemaGatrix.controller.dialogos.HistorialProductoController;
 import com.gatrix.sistemaGatrix.controller.formularios.MovimientoInventarioController;
 import com.gatrix.sistemaGatrix.controller.formularios.ProductoFormController;
@@ -37,7 +38,7 @@ import java.util.Locale;
 @Component
 @org.springframework.context.annotation.Scope("prototype")
 @RequiredArgsConstructor
-public class AlmacenController {
+public class AlmacenController implements DestinoNotificacion {
     private final ProductoService productoService;
     private final JdbcTemplate jdbcTemplate;
 
@@ -217,6 +218,7 @@ public class AlmacenController {
                 .filter(p -> seleccion.equals(p.getIdProducto()) && criterios != null && criterios.acepta(p) && filtroBusqueda.getPredicate().test(p))
                 .findFirst().ifPresent(tabla.getSelectionModel()::select);
         tabla.refresh();
+        if (tabla.getScene() != null) Navigator.actualizarIndicadorAvisos();
     }
 
     private void actualizarAlertas() {
@@ -341,6 +343,20 @@ public class AlmacenController {
         if (p != null) DialogManager.show("/views/dialogos/historial-producto.fxml", c ->
                 ((HistorialProductoController) c).configure(p));
     }
+    @Override
+    public boolean seleccionarAviso(Integer id) {
+        tabla.getSelectionModel().clearSelection();
+        var producto = datos.stream().filter(p -> id.equals(p.getIdProducto()) && p.getStock() <= p.getMinimo())
+                .findFirst().orElse(null);
+        if (producto == null) return false;
+        if (!tabla.getItems().contains(producto)) limpiarFiltros();
+        int indice = tabla.getItems().indexOf(producto);
+        if (indice < 0) return false;
+        tabla.getSelectionModel().select(indice);
+        tabla.scrollTo(indice);
+        return true;
+    }
+
     @FXML private void limpiarFiltros() {
         buscar.clear();
         panelFiltrosController.limpiar();

@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.navigation.DestinoNotificacion;
 import com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController;
 
 import com.gatrix.sistemaGatrix.security.AccesoService;
@@ -62,7 +63,8 @@ import java.util.stream.Collectors;
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
-public class AtencionController {
+public class AtencionController implements DestinoNotificacion {
+    private Integer idContextual;
 
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM HH:mm");
 
@@ -274,6 +276,7 @@ public class AtencionController {
     private void programarBusqueda(String texto) {
         invalidarBusqueda();
         if (cerrado || cargando) return;
+        idContextual = null;
         paginaActual = 0;
         if (texto == null || texto.isEmpty()) consultarDesdeUi(() -> aplicarFiltros(true));
         else esperaBusqueda.playFromStart();
@@ -371,10 +374,10 @@ public class AtencionController {
     private Filtro filtroActual() {
         EstadoOpcion estado = estadoFiltro.getValue();
         ServicioOpcion servicio = servicioFiltro.getValue();
-        return new Filtro(periodoAplicado, buscar.getText(), estado == null ? null : estado.estado(),
+        return new Filtro(periodoAplicado, idContextual == null ? buscar.getText() : "", estado == null ? null : estado.estado(),
                 servicio == null ? null : servicio.id(), inicioAplicado, finAplicado,
                 tabla.getSortOrder().stream().filter(camposOrden::containsKey)
-                        .map(col -> new Orden(camposOrden.get(col), col.getSortType() == TableColumn.SortType.ASCENDING)).toList());
+                        .map(col -> new Orden(camposOrden.get(col), col.getSortType() == TableColumn.SortType.ASCENDING)).toList(), idContextual);
     }
 
     private void indicador(Label valor, Label variacion, Medida medida) {
@@ -502,6 +505,41 @@ public class AtencionController {
             cargando = false;
         }
         aplicarFiltros(false);
+        if (tabla.getScene() != null) Navigator.actualizarIndicadorAvisos();
+    }
+
+    @Override
+    public boolean seleccionarAviso(Integer id) {
+        invalidarBusqueda();
+        var visible = AtencionPresentacion.seleccionVisible(filasPagina, id);
+        if (visible == null) {
+            cargando = true;
+            try {
+                periodo.setValue(Periodo.TODAS);
+                estadoFiltro.getSelectionModel().selectFirst();
+                servicioFiltro.getSelectionModel().selectFirst();
+                buscar.setText("Orden #" + id);
+                idContextual = id;
+            } finally {
+                cargando = false;
+            }
+            cargarPagina(0, id);
+            visible = AtencionPresentacion.seleccionVisible(filasPagina, id);
+        }
+        if (visible == null || visible.getEstado() != EstadoOrden.REGISTRADA
+                || visible.getFechaHoraIngreso() == null) {
+            tabla.getSelectionModel().clearSelection();
+            return false;
+        }
+        var hoy = LocalDate.now(clock);
+        var ingreso = visible.getFechaHoraIngreso().toLocalDate();
+        if (ingreso.isBefore(hoy) || ingreso.isAfter(hoy.plusDays(7))) {
+            tabla.getSelectionModel().clearSelection();
+            return false;
+        }
+        tabla.getSelectionModel().select(visible);
+        tabla.scrollTo(visible);
+        return true;
     }
 
     private void configurarEntrega() {

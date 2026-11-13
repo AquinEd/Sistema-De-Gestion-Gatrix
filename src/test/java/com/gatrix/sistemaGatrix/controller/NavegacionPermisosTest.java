@@ -95,8 +95,63 @@ class NavegacionPermisosTest {
                 assertNotSame(f.contenido, f.host.getChildren().getFirst());
                 assertTrue(f.botonShell("btnAlmacen").getStyleClass().contains("nav-active"));
                 assertFalse(f.botonShell("btnDashboard").getStyleClass().contains("nav-active"));
+                var almacen = (javafx.scene.control.ScrollPane) f.host.getChildren().getFirst();
+                var tabla = (javafx.scene.control.TableView<?>) almacen.getContent().lookup("#tabla");
+                assertEquals(37, ((Producto) tabla.getSelectionModel().getSelectedItem()).getIdProducto());
                 verify(f.contexto).getBean(AlmacenController.class);
                 verifyNoInteractions(f.alertas);
+            }
+        });
+    }
+
+    @Test void puntoDeShellSigueElResultadoYDescartaLaSesionAnterior() throws Exception {
+        Vista[] fixture = new Vista[1];
+        var entrar = new CountDownLatch(1);
+        var continuar = new CountDownLatch(1);
+        try {
+            enFx(() -> {
+                fixture[0] = new Vista(Cargo.OPERARIO);
+                when(fixture[0].notificaciones.hayPendientes()).thenAnswer(inv -> {
+                    entrar.countDown();
+                    return continuar.await(5, TimeUnit.SECONDS);
+                });
+                fixture[0].shell.actualizarIndicador();
+            });
+            assertTrue(entrar.await(5, TimeUnit.SECONDS));
+            enFx(() -> fixture[0].contexto.getBean(SesionManager.class).setUsuarioActual(
+                    Usuario.builder().idUsuario(2).build()));
+            continuar.countDown();
+            enFx(() -> assertFalse(fixture[0].puntoVisible()));
+            for (boolean valor : List.of(true, false)) {
+                enFx(() -> {
+                    doReturn(valor).when(fixture[0].notificaciones).hayPendientes();
+                    fixture[0].shell.actualizarIndicador();
+                });
+                long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+                var observado = new java.util.concurrent.atomic.AtomicBoolean();
+                do {
+                    enFx(() -> observado.set(fixture[0].puntoVisible() == valor));
+                } while (!observado.get() && System.nanoTime() < limite);
+                assertTrue(observado.get());
+            }
+        } finally {
+            continuar.countDown();
+            if (fixture[0] != null) enFx(fixture[0]::close);
+        }
+    }
+
+    @Test
+    void avisoResueltoAlPulsarConservaModuloYDialogo() throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(Cargo.ADMINISTRADOR)) {
+                var root = f.notificaciones();
+                var abrir = boton(root, "Ver producto");
+                when(f.notificaciones.consultar()).thenReturn(new NotificacionesService.Resumen(
+                        List.of(), List.of(), java.util.Set.of(AccesoService.Modulo.ALMACEN), java.time.LocalDate.now()));
+                abrir.fire();
+                f.comprobarVistaIntacta();
+                assertTrue(f.dialogo.isShowing());
+                verify(f.alertas).advertencia(any(), eq("Aviso actualizado"), anyString());
             }
         });
     }
@@ -201,6 +256,7 @@ class NavegacionPermisosTest {
             contexto.getBeanFactory().registerSingleton("dashboard", new DashboardController(atencion, productos, mock(PagoService.class), alertas, mock(com.gatrix.sistemaGatrix.model.service.ActividadRecienteService.class)));
             contexto.getBeanFactory().registerSingleton("notificaciones", new NotificacionesController(notificaciones, alertas));
             contexto.getBeanFactory().registerSingleton("almacen", new AlmacenController(productos, mock(JdbcTemplate.class)));
+            contexto.getBeanFactory().registerSingleton("servicioAvisos", notificaciones);
             contexto.register(ShellController.class, LoginController.class,
                     com.gatrix.sistemaGatrix.controller.modulos.FiltrosAlmacenController.class);
             contexto.scan("com.gatrix.sistemaGatrix.util.navigation");
@@ -223,6 +279,7 @@ class NavegacionPermisosTest {
         Parent notificaciones() throws Exception {
             // Avisos antiguos de administrador: 3A debe seguir rechazando el destino tras cambiar el cargo.
             var stock = mock(com.gatrix.sistemaGatrix.model.repository.ProductoRepository.AvisoStock.class);
+            when(stock.getIdProducto()).thenReturn(37);
             when(stock.getNombre()).thenReturn("Producto sintético");
             when(stock.getStock()).thenReturn(0);
             when(stock.getMinimo()).thenReturn(1);
@@ -232,7 +289,7 @@ class NavegacionPermisosTest {
             when(notificaciones.consultar()).thenReturn(new NotificacionesService.Resumen(List.of(stock), List.of(orden),
                     java.util.Set.of(AccesoService.Modulo.ALMACEN, AccesoService.Modulo.ATENCION), java.time.LocalDate.now()));
             when(productos.listarProductos()).thenReturn(List.of(
-                    Producto.builder().nombre("Producto sintético").stock(0).minimo(1).build()));
+                    Producto.builder().idProducto(37).nombre("Producto sintético").stock(0).minimo(1).build()));
             when(atencion.listarOrdenes()).thenReturn(List.of(OrdenAtencion.builder().idOrden(1)
                     .estado(EstadoOrden.REGISTRADA).fechaHoraIngreso(LocalDateTime.now()).build()));
             var notificaciones = new FXMLLoader(getClass().getResource("/views/dialogos/notificaciones.fxml"));
@@ -245,6 +302,8 @@ class NavegacionPermisosTest {
             clearInvocations(contexto);
             return root;
         }
+
+        boolean puntoVisible() { return ((javafx.scene.shape.Circle) loader.getNamespace().get("puntoAvisos")).isVisible(); }
 
         Button botonShell(String id) { return (Button) loader.getNamespace().get(id); }
 

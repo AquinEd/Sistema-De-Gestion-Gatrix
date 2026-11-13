@@ -192,6 +192,10 @@ public final class Navigator {
     }
 
     public static boolean showShell(String initial){
+        return showShell(initial, null);
+    }
+
+    private static boolean showShell(String initial, Integer id){
         if (bloqueaCargas()) return false;
         long version = versionVista;
         try{
@@ -203,7 +207,7 @@ public final class Navigator {
 
             Parent root = loader.load();
             ShellController nuevaShell = loader.getController();
-            if (!nuevaShell.setInitialView(initial)) return false;
+            if (!nuevaShell.showContent(initial, id)) return false;
             if (version != versionVista || bloqueaCargas()) return false;
 
             Scene scene = new Scene(root, Math.max(stage.getWidth(),1080), Math.max(stage.getHeight(),680));
@@ -225,8 +229,16 @@ public final class Navigator {
 
     /** true únicamente cuando el destino se cargó y se convirtió en el contenido visible. */
     public static boolean showModule(String fxml){
+        return showModule(fxml, null);
+    }
+
+    public static boolean showModule(String fxml, Integer id){
         if (bloqueaCargas()) return false;
-        return shell == null ? showShell(fxml) : shell.showContent(fxml);
+        return shell == null ? showShell(fxml, id) : shell.showContent(fxml, id);
+    }
+
+    public static void actualizarIndicadorAvisos() {
+        if (shell != null && !bloqueaCargas()) shell.actualizarIndicador();
     }
 
     public static Parent load(String resource){

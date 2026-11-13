@@ -95,6 +95,7 @@ class FinanzasFormRegressionTest {
                     Producto.builder().nombre("Champú").stock(0).minimo(2).build()));
             var notificaciones = mock(NotificacionesService.class);
             var stock = mock(com.gatrix.sistemaGatrix.model.repository.ProductoRepository.AvisoStock.class);
+            when(stock.getIdProducto()).thenReturn(37);
             when(stock.getNombre()).thenReturn("Producto sintético");
             when(stock.getStock()).thenReturn(0);
             when(stock.getMinimo()).thenReturn(2);
@@ -112,7 +113,7 @@ class FinanzasFormRegressionTest {
                 Button abrir = (Button) root.lookup(".gx-alert-link");
                 assertNotNull(abrir);
                 abrir.fire();
-                navegador.verify(() -> Navigator.showModule("/views/modulos/almacen.fxml"));
+                navegador.verify(() -> Navigator.showModule("/views/modulos/almacen.fxml", 37));
             } finally { stage.close(); }
         });
     }

@@ -1,0 +1,5 @@
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.549 s -- in com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.846 s -- in com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s -- in com.gatrix.sistemaGatrix.model.service.NotificacionesServiceTest
+[INFO] Tests run: 42, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

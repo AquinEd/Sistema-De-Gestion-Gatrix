@@ -635,6 +635,25 @@ class AtencionVistaTest {
     }
 
     @Test
+    void avisoLocalizaOrdenFueraDePaginaYFiltrosPorId() throws Exception {
+        enFx(f -> {
+            var orden = f.ordenes.getFirst();
+            orden.setEstado(EstadoOrden.REGISTRADA);
+            orden.setFechaHoraIngreso(LocalDateTime.now(f.reloj).plusDays(1));
+            f.seleccionar("estadoFiltro", "Pagada");
+            f.buscarTexto("otro cliente");
+            assertTrue(f.controller.seleccionarAviso(orden.getIdOrden()));
+            assertSame(orden, f.tabla.getSelectionModel().getSelectedItem());
+            assertEquals("Orden #" + orden.getIdOrden(), ((TextField) f.nodo("buscar")).getText());
+            orden.setEstado(EstadoOrden.EN_PROCESO);
+            assertFalse(f.controller.seleccionarAviso(orden.getIdOrden()));
+            f.sinSeleccion();
+            assertFalse(f.controller.seleccionarAviso(12345));
+            f.sinSeleccion();
+        });
+    }
+
+    @Test
     void paginaLimpiaSeleccionDetallesYAccionesInvisibles() throws Exception {
         enFx(f -> {
             assertEquals(5, f.tabla.getItems().size());

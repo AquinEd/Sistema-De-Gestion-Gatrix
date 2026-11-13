@@ -14,6 +14,10 @@ public class OrdenAtencionConsultaImpl implements OrdenAtencionConsulta {
     public static Consulta consulta(Filtro filtro, Intervalo intervalo) {
         StringBuilder hql = new StringBuilder(" from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1");
         Map<String, Object> params = new LinkedHashMap<>();
+        if (filtro.idOrden() != null) {
+            hql.append(" and o.idOrden = :idOrden");
+            params.put("idOrden", filtro.idOrden());
+        }
         if (intervalo.inicio() != null) { hql.append(" and o.fechaHoraIngreso >= :inicio"); params.put("inicio", intervalo.inicio()); }
         if (intervalo.fin() != null) { hql.append(" and o.fechaHoraIngreso < :fin"); params.put("fin", intervalo.fin()); }
         if (filtro.estado() != null) { hql.append(" and o.estado = :estado"); params.put("estado", filtro.estado()); }

@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix.controller.dialogos;
 
+import java.util.function.Consumer;
+import org.springframework.context.annotation.Scope;
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 
 import com.gatrix.sistemaGatrix.model.service.NotificacionesService;
@@ -27,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+@Scope("prototype")
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -48,6 +51,12 @@ public class NotificacionesController implements DialogController {
     @FXML private VBox estadoVacio;
     @FXML private ScrollPane scrollNotificaciones;
 
+    private Consumer<Boolean> indicador = valor -> {};
+    public void alActualizar(Consumer<Boolean> observador) {
+        indicador = observador;
+        indicador.accept(!alertas.isEmpty());
+    }
+
     private Stage stage;
     private final List<Alerta> alertas = new ArrayList<>();
     private Categoria filtro = null;
@@ -60,6 +69,7 @@ public class NotificacionesController implements DialogController {
 
     private record Alerta(
             Categoria categoria,
+            Integer id,
             String titulo,
             String descripcion,
             String detalle,
@@ -73,7 +83,7 @@ public class NotificacionesController implements DialogController {
         actualizar();
     }
 
-    public void actualizar() {
+    @FXML public void actualizar() {
         cargar(filtro);
     }
 
@@ -88,6 +98,7 @@ public class NotificacionesController implements DialogController {
             actualizarTotales();
             configurarVisibilidad(true);
             renderizar();
+            indicador.accept(!alertas.isEmpty());
             return true;
         } catch (AccesoDenegadoException e) {
             limpiarDatos();
@@ -107,7 +118,7 @@ public class NotificacionesController implements DialogController {
         resumen.inventario().forEach(producto -> {
                     boolean agotado = producto.getStock() <= 0;
                     alertas.add(new Alerta(
-                            Categoria.INVENTARIO,
+                            Categoria.INVENTARIO, producto.getIdProducto(),
                             agotado ? "Stock agotado: " + producto.getNombre()
                                     : "Stock bajo: " + producto.getNombre(),
                             "Quedan " + producto.getStock()
@@ -129,7 +140,7 @@ public class NotificacionesController implements DialogController {
                             ? "Atención programada para hoy"
                             : "Próxima atención programada";
                     alertas.add(new Alerta(
-                            Categoria.ATENCION,
+                            Categoria.ATENCION, orden.getIdOrden(),
                             titulo,
                             "Orden " + orden.getIdOrden() + " · " + cliente,
                             "Atención · " + fecha.format(FECHA_HORA),
@@ -177,11 +188,8 @@ public class NotificacionesController implements DialogController {
 
     private void configurarVisibilidad(boolean disponible) {
         mostrar(btnTodas, disponible);
-        mostrar(totalPendientes.getParent(), disponible);
         mostrar(btnInventario, disponible && permite(Categoria.INVENTARIO));
-        mostrar(totalInventario.getParent(), disponible && permite(Categoria.INVENTARIO));
         mostrar(btnAtencion, disponible && permite(Categoria.ATENCION));
-        mostrar(totalAtencion.getParent(), disponible && permite(Categoria.ATENCION));
     }
 
     private void mostrar(javafx.scene.Node nodo, boolean visible) {
@@ -196,6 +204,7 @@ public class NotificacionesController implements DialogController {
         totalPendientes.setText("—");
         totalInventario.setText("—");
         totalAtencion.setText("—");
+        indicador.accept(false);
         configurarVisibilidad(false);
         renderizar();
     }
@@ -223,6 +232,7 @@ public class NotificacionesController implements DialogController {
 
     private void marcarActivo(Button boton, boolean activo) {
         boton.getStyleClass().remove("gx-filter-active");
+        boton.setAccessibleHelp(activo ? "Filtro seleccionado" : "Mostrar esta categoría");
         if (activo) {
             boton.getStyleClass().add("gx-filter-active");
         }
@@ -272,7 +282,7 @@ public class NotificacionesController implements DialogController {
                 alerta.categoria() == Categoria.ATENCION ? "Ver atención" : "Ver producto"
         );
         abrirModulo.getStyleClass().add("gx-alert-link");
-        abrirModulo.setOnAction(event -> abrirModulo(alerta.categoria()));
+        abrirModulo.setOnAction(event -> abrirModulo(alerta));
         informacion.getChildren().add(abrirModulo);
 
         Label fecha = new Label(alerta.fecha());
@@ -282,17 +292,38 @@ public class NotificacionesController implements DialogController {
         return tarjeta;
     }
 
-    private void abrirModulo(Categoria categoria) {
+    private boolean navegando;
+    private boolean navegacionCompletada;
+
+    private void abrirModulo(Alerta origen) {
+        if (navegando || navegacionCompletada) return;
+        navegando = true;
+        try {
+            navegar(origen);
+        } finally {
+            navegando = false;
+        }
+    }
+
+    private void navegar(Alerta origen) {
+        Categoria categoria = origen.categoria();
         if (!cargar(filtro)) return;
         if (!permite(categoria)) {
             alertManager.advertencia(Navigator.stage(), "Acceso restringido",
                     "Ya no tienes acceso a los avisos de este módulo.");
             return;
         }
+        if (origen.id() == null || alertas.stream().noneMatch(a -> a.categoria() == categoria && origen.id().equals(a.id()))) {
+            alertManager.advertencia(Navigator.stage(), "Aviso actualizado", "Este aviso ya no está pendiente.");
+            return;
+        }
         boolean abierto = Navigator.showModule(categoria == Categoria.ATENCION
                 ? "/views/modulos/atencion.fxml"
-                : "/views/modulos/almacen.fxml");
-        if (abierto) stage.close();
+                : "/views/modulos/almacen.fxml", origen.id());
+        if (abierto) {
+            navegacionCompletada = true;
+            stage.close();
+        }
     }
 
     @FXML

@@ -226,8 +226,6 @@
 
 .gx-notification-header {
     -fx-padding: 18 21 16 21;
-    -fx-border-color: #2689d9 transparent transparent transparent;
-    -fx-border-width: 4 0 0 0;
 }
 
 .gx-notif-bell-badge {
@@ -298,39 +296,19 @@
     -fx-font-weight: bold;
 }
 
-.gx-notification-filters {
-    -fx-padding: 10 22 15 22;
-}
-
-.gx-filter-button {
-    -fx-background-color: #f1f5fa;
-    -fx-background-radius: 7;
-    -fx-text-fill: #465a75;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-min-width: 90;
-    -fx-padding: 9 13 9 13;
+.gx-stat-card {
     -fx-cursor: hand;
+    -fx-border-color: transparent;
+    -fx-border-radius: 12;
+    -fx-border-width: 2;
+    -fx-border-style: solid;
 }
-
-.gx-filter-button:hover {
-    -fx-background-color: #e3edf9;
-}
-
-.gx-filter-active {
-    -fx-background-color: #187ee8;
-    -fx-text-fill: white;
-}
-
-.gx-filter-active:hover {
-    -fx-background-color: #096bdb;
-}
-
-.gx-mark-read {
-    -fx-background-color: transparent;
-    -fx-text-fill: #2b83cf;
-    -fx-font-weight: bold;
-    -fx-font-size: 11px;
+.gx-stat-total:hover { -fx-background-color: #dcecff; }
+.gx-stat-inventory:hover { -fx-background-color: #ffebc7; }
+.gx-stat-attention:hover { -fx-background-color: #e7deff; }
+.gx-stat-card.gx-filter-active { -fx-border-color: #287ac0; }
+.gx-stat-card:focused {
+    -fx-effect: dropshadow(gaussian, #254767, 5, 0.55, 0, 0);
 }
 
 .gx-notification-section {

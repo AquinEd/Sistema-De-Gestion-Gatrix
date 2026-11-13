@@ -42,7 +42,7 @@ class CierreVentanasTest {
         return usuario;
     }
     private static void shell(Vista v) throws Exception {
-        v.context.registerBean(ShellController.class, () -> new ShellController(v.sesion, mock(AccesoService.class), v.context.getBean(AlertManager.class)), bd -> bd.setScope("prototype"));
+        v.context.registerBean(ShellController.class, () -> new ShellController(v.sesion, mock(AccesoService.class), v.context.getBean(AlertManager.class), mock(com.gatrix.sistemaGatrix.model.service.NotificacionesService.class)), bd -> bd.setScope("prototype"));
         v.context.registerBean(SplashController.class, SplashController::new, bd -> bd.setScope("prototype"));
         var pagos = mock(PagoService.class); when(pagos.totalIngresosHoy()).thenReturn(BigDecimal.ZERO);
         v.context.registerBean(DashboardController.class, () -> new DashboardController(mock(AtencionService.class), mock(ProductoService.class), pagos, v.context.getBean(AlertManager.class), mock(com.gatrix.sistemaGatrix.model.service.ActividadRecienteService.class)));

@@ -1,6 +1,11 @@
 
 package com.gatrix.sistemaGatrix.controller.global;
 
+import java.util.concurrent.CompletableFuture;
+import javafx.scene.shape.Circle;
+import com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController;
+import com.gatrix.sistemaGatrix.model.service.NotificacionesService;
+import com.gatrix.sistemaGatrix.util.navigation.DestinoNotificacion;
 import com.gatrix.sistemaGatrix.model.entity.Cargo;
 import com.gatrix.sistemaGatrix.model.entity.Usuario;
 import com.gatrix.sistemaGatrix.security.SesionManager;
@@ -34,6 +39,12 @@ public class ShellController {
     private final SesionManager sesionManager;
     private final AccesoService accesoService;
     private final AlertManager alertManager;
+
+    private final NotificacionesService avisos;
+    @FXML private Circle puntoAvisos;
+    private long revisionAvisos;
+    private boolean consultandoAvisos;
+    private long revisionDialogo;
 
     @FXML private StackPane contentHost;
     @FXML private HBox titleBar;
@@ -88,6 +99,10 @@ public class ShellController {
     }
 
     public boolean showContent(String resource) {
+        return showContent(resource, null);
+    }
+
+    public boolean showContent(String resource, Integer id) {
         if (Navigator.bloqueaCargas()) return false;
         long version = Navigator.versionVista();
         try {
@@ -110,10 +125,18 @@ public class ShellController {
             Parent contenido = loader.load();
             if (version != Navigator.versionVista() || Navigator.bloqueaCargas()) return false;
 
+            if (id != null) {
+                DestinoNotificacion destino = loader.getController();
+                if (!destino.seleccionarAviso(id)) {
+                    alertManager.advertencia(Navigator.stage(), "Aviso actualizado", "El registro ya no está disponible para este aviso.");
+                    return false;
+                }
+            }
             contentHost.getChildren().setAll(contenido);
 
             mark(resource);
             Animator.pageIn(contenido);
+            actualizarIndicador();
             return true;
 
         } catch (AccesoDenegadoException e) {
@@ -126,6 +149,39 @@ public class ShellController {
                     "Ocurrió un problema al abrir el módulo. Inténtalo de nuevo.");
         }
         return false;
+    }
+
+    public void actualizarIndicador() {
+        revisionAvisos++;
+        if (consultandoAvisos) return;
+        consultarIndicador();
+    }
+
+    private void consultarIndicador() {
+        long revision = revisionAvisos;
+        long dialogo = revisionDialogo;
+        long version = Navigator.versionVista();
+        Usuario actor = sesionManager.getUsuarioActual();
+        consultandoAvisos = true;
+        CompletableFuture.supplyAsync(avisos::hayPendientes)
+                .whenComplete((pendientes, error) -> Platform.runLater(() -> {
+                    consultandoAvisos = false;
+                    if (version != Navigator.versionVista()) return;
+                    if (actor != sesionManager.getUsuarioActual()) {
+                        puntoAvisos.setVisible(false);
+                        if (revision != revisionAvisos) consultarIndicador();
+                        return;
+                    }
+                    if (revision != revisionAvisos) {
+                        consultarIndicador();
+                        return;
+                    }
+                    if (dialogo != revisionDialogo) return;
+                    puntoAvisos.setVisible(error == null && Boolean.TRUE.equals(pendientes));
+                    if (error != null && !Navigator.tratarAutorizacion(error)) {
+                        log.warn("No se pudo consultar el indicador de avisos", error);
+                    }
+                }));
     }
 
     private void mark(String resource) {
@@ -185,7 +241,11 @@ public class ShellController {
 
     @FXML
     private void notificaciones() {
-        DialogManager.show("/views/dialogos/notificaciones.fxml", null);
+        DialogManager.<NotificacionesController>show(
+                "/views/dialogos/notificaciones.fxml", c -> c.alActualizar(valor -> {
+                    revisionDialogo++;
+                    puntoAvisos.setVisible(valor);
+                }));
     }
 
     @FXML
