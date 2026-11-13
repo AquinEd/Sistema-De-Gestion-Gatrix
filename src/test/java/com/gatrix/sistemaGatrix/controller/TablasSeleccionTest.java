@@ -311,6 +311,7 @@ class TablasSeleccionTest {
             }
             controller = constructor.newInstance(args.toArray());
             contexto.registerBean(tipo, () -> controller);
+            contexto.registerBean(com.gatrix.sistemaGatrix.controller.modulos.FiltrosAlmacenController.class);
             contexto.refresh();
             Parent contenido = loader.load();
             tabla = (TableView<?>)loader.getNamespace().get("tabla");

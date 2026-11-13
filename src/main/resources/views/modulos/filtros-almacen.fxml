@@ -1,0 +1,39 @@
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.modulos.FiltrosAlmacenController"
+      spacing="10" minWidth="0" styleClass="almacen-filtros">
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label fx:id="categoriaLabel" text="Categoría" styleClass="almacen-filtro-label" labelFor="$categoria"/>
+        <ComboBox fx:id="categoria" prefWidth="220" accessibleText="Filtrar por categoría"/>
+    </HBox>
+    <ToggleButton fx:id="avanzados" text="▸ Mostrar filtros avanzados"
+          styleClass="secondary-btn" minHeight="40"/>
+    <FlowPane fx:id="grupos" hgap="12" vgap="10" minWidth="0"
+              visible="${avanzados.selected}" managed="${avanzados.selected}"
+              styleClass="almacen-filtros-grupos">
+        <VBox spacing="4" prefWidth="185">
+            <Label fx:id="estadoLabel" text="Estado del stock" styleClass="almacen-filtro-label" labelFor="$estado"/>
+            <ComboBox fx:id="estado" maxWidth="Infinity"/>
+        </VBox>
+        <VBox spacing="4" prefWidth="200">
+            <Label fx:id="proveedorLabel" text="Proveedor" styleClass="almacen-filtro-label" labelFor="$proveedor"/>
+            <ComboBox fx:id="proveedor" maxWidth="Infinity"/>
+        </VBox>
+        <VBox spacing="4" prefWidth="260">
+            <Label fx:id="stockLabel" text="Stock disponible (unidades)" styleClass="almacen-filtro-label"/>
+            <HBox spacing="6">
+                <TextField fx:id="stockDesde" promptText="Mínimo" accessibleText="Stock mínimo" prefWidth="120" HBox.hgrow="ALWAYS"/>
+                <TextField fx:id="stockHasta" promptText="Máximo" accessibleText="Stock máximo" prefWidth="120" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <Label fx:id="stockError" text="" wrapText="true" styleClass="error-text"/>
+        </VBox>
+        <VBox spacing="4" prefWidth="260">
+            <Label fx:id="costoLabel" text="Costo unitario (S/)" styleClass="almacen-filtro-label"/>
+            <HBox spacing="6">
+                <TextField fx:id="costoDesde" promptText="Mínimo" accessibleText="Costo mínimo" prefWidth="120" HBox.hgrow="ALWAYS"/>
+                <TextField fx:id="costoHasta" promptText="Máximo" accessibleText="Costo máximo" prefWidth="120" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <Label fx:id="costoError" text="" wrapText="true" styleClass="error-text"/>
+        </VBox>
+    </FlowPane>
+</VBox>

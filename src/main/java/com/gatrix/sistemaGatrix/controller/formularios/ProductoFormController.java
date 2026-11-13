@@ -125,16 +125,16 @@ public class ProductoFormController implements DialogController {
             int minimoActual = entero(minimo.getText(), "Stock mínimo");
             BigDecimal precio = decimal(costo.getText());
 
+            String accion = idEditando == null ? "registrar" : "guardar los cambios de";
+            if (!AlmacenAvisos.confirmar(stage, "Confirmar producto", "¿Deseas " + accion + " «" + nombreLimpio + "»?"))
+                return;
+
             String normalizado = nombreLimpio.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
             boolean duplicado = productoService.listarProductos().stream().anyMatch(p ->
                     !p.getIdProducto().equals(idEditando)
                     && p.getNombre().strip().replaceAll("\\s+", " ")
                             .toLowerCase(Locale.ROOT).equals(normalizado));
             if (duplicado) throw new IllegalArgumentException("Ya existe un producto con ese nombre.");
-
-            String accion = idEditando == null ? "registrar" : "guardar los cambios de";
-            if (!AlmacenAvisos.confirmar(stage, "Confirmar producto", "¿Deseas " + accion + " «" + nombreLimpio + "»?"))
-                return;
 
             Producto p = new Producto();
             p.setIdProducto(idEditando);
@@ -146,13 +146,23 @@ public class ProductoFormController implements DialogController {
             p.setProveedor(proveedor.getText() == null || proveedor.getText().isBlank()
                     ? null : proveedor.getText().strip());
             productoService.guardarProducto(p);
-            if (alGuardar != null) alGuardar.run();
-            cerrar();
         } catch (IllegalArgumentException e) {
             mostrarError(e.getMessage(), true);
+            return;
         } catch (RuntimeException e) {
             if (Navigator.tratarAutorizacion(e)) return;
             mostrarError("No se pudo guardar el producto. Comprueba la conexión y vuelve a intentarlo.", false);
+            return;
+        }
+        // La transacción ya terminó: un fallo de presentación no autoriza reintentar la escritura.
+        try {
+            if (alGuardar != null) alGuardar.run();
+        } catch (RuntimeException e) {
+            if (!Navigator.tratarAutorizacion(e))
+                AlmacenAvisos.advertencia(stage, "Producto guardado",
+                        "El producto se guardó, pero no se pudo actualizar Almacén. Usa Refrescar para volver a cargarlo.");
+        } finally {
+            cerrar();
         }
     }
     private int entero(String valor, String nombre) {

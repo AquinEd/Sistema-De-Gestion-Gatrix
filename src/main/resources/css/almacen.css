@@ -1,4 +1,32 @@
 /* Estilos propios de Almacén: no afectan Atención ni Finanzas. */
+.almacen-filtros {
+    -fx-font-size: 13px;
+}
+.almacen-filtros .almacen-filtro-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+.almacen-filtros .text-field,
+.almacen-filtros .combo-box,
+.almacen-filtros .combo-box .list-cell {
+    -fx-font-size: 13px;
+}
+.almacen-filtros .text-field,
+.almacen-filtros .combo-box {
+    -fx-padding: 8 10;
+    -fx-min-height: 38;
+    -fx-pref-height: 38;
+}
+.almacen-filtros .combo-box > .list-cell {
+    -fx-padding: 0;
+}
+.almacen-filtros-grupos {
+    -fx-padding: 12;
+    -fx-background-color: white;
+    -fx-background-radius: 11;
+    -fx-border-color: #dce3ec;
+    -fx-border-radius: 11;
+}
 .almacen-table,
 .almacen-table:focused {
     -fx-focus-color: transparent;

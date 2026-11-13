@@ -1,13 +1,11 @@
-package com.gatrix.sistemaGatrix.controller.dialogos;
-
-import com.gatrix.sistemaGatrix.util.dialog.DialogController;
-
+package com.gatrix.sistemaGatrix.controller.modulos;
 import com.gatrix.sistemaGatrix.model.entity.Producto;
-import com.gatrix.sistemaGatrix.util.animation.Animator;
+
 import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.stage.Stage;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.Region;
 import javafx.util.StringConverter;
 import org.springframework.stereotype.Component;
 
@@ -19,7 +17,8 @@ import java.util.function.Consumer;
 
 /** Filtros combinables con la búsqueda, independientes de Atención y Finanzas. */
 @Component
-public class FiltrosAlmacenController implements DialogController {
+@org.springframework.context.annotation.Scope("prototype")
+public class FiltrosAlmacenController {
     private static final String TODOS_ESTADOS = "Todos los estados";
     private static final String TODAS_CATEGORIAS = "Todas las categorías";
     private static final String TODOS_PROVEEDORES = "Todos los proveedores";
@@ -28,9 +27,13 @@ public class FiltrosAlmacenController implements DialogController {
 
     @FXML private ComboBox<String> estado, categoria, proveedor;
     @FXML private TextField stockDesde, stockHasta, costoDesde, costoHasta;
-    @FXML private Label error;
+    @FXML private Label stockError, costoError;
+    @FXML private FlowPane grupos;
+    @FXML private ToggleButton avanzados;
 
-    private Stage stage;
+    private boolean ajustando;
+    private boolean valido = true;
+    private String resumenAvanzados = "";
     private Consumer<Criterios> aplicarCriterios;
 
     public record Criterios(String estado, String categoria, String proveedor,
@@ -75,6 +78,9 @@ public class FiltrosAlmacenController implements DialogController {
                 c.getControlNewText().matches("[0-9]{0,10}([\\.,][0-9]{0,2})?") ? c : null));
         costoHasta.setTextFormatter(new TextFormatter<>(c ->
                 c.getControlNewText().matches("[0-9]{0,10}([\\.,][0-9]{0,2})?") ? c : null));
+        observarCambios();
+        avanzados.selectedProperty().addListener((o, a, b) -> actualizarTituloAvanzados());
+        grupos.widthProperty().addListener((o, a, b) -> distribuirGrupos(b.doubleValue()));
         proveedor.setConverter(new StringConverter<>() {
             @Override public String toString(String valor) {
                 if (valor == null) return "";
@@ -84,7 +90,25 @@ public class FiltrosAlmacenController implements DialogController {
         });
     }
 
+    private void distribuirGrupos(double ancho) {
+        ancho -= grupos.getInsets().getLeft() + grupos.getInsets().getRight();
+        int columnas = Math.max(1, Math.min(4, (int) ((ancho + 12) / 272)));
+        double anchoGrupo = Math.max(0, Math.floor((ancho - (columnas - 1) * 12) / columnas));
+        for (var nodo : grupos.getChildren()) {
+            Region grupo = (Region) nodo;
+            grupo.setPrefWidth(anchoGrupo);
+        }
+    }
+
+    private void observarCambios() {
+        for (ComboBox<String> combo : java.util.List.of(estado, categoria, proveedor))
+            combo.valueProperty().addListener((o, a, b) -> aplicar());
+        for (TextField campo : java.util.List.of(stockDesde, stockHasta, costoDesde, costoHasta))
+            campo.textProperty().addListener((o, a, b) -> aplicar());
+    }
+
     public void configure(Collection<Producto> productos, Criterios actuales, Consumer<Criterios> alAplicar) {
+        ajustando = true;
         this.aplicarCriterios = alAplicar;
         estado.getItems().setAll(TODOS_ESTADOS, "Disponible", "Stock bajo", "Crítico");
         TreeSet<String> categorias = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
@@ -106,38 +130,90 @@ public class FiltrosAlmacenController implements DialogController {
         stockHasta.setText(c.stockHasta() == null ? "" : c.stockHasta().toString());
         costoDesde.setText(c.costoDesde() == null ? "" : c.costoDesde().toPlainString());
         costoHasta.setText(c.costoHasta() == null ? "" : c.costoHasta().toPlainString());
-        error.setText("");
+        stockError.setText(""); costoError.setText("");
+        ajustando = false;
     }
 
-    @FXML private void limpiar() {
+    public void limpiar() {
+        ajustando = true;
         estado.setValue(TODOS_ESTADOS);
         categoria.setValue(TODAS_CATEGORIAS);
         proveedor.setValue(TODOS_PROVEEDORES);
         stockDesde.clear(); stockHasta.clear(); costoDesde.clear(); costoHasta.clear();
-        error.setText("");
+        ajustando = false;
+        aplicar();
     }
 
-    @FXML private void aplicar() {
+    public boolean esValido() { return valido; }
+
+    private void aplicar() {
+        if (ajustando || aplicarCriterios == null) return;
+        stockError.setText(""); costoError.setText("");
+        Integer sDesde = null, sHasta = null;
+        BigDecimal cDesde = null, cHasta = null;
         try {
-            Integer sDesde = entero(stockDesde.getText(), "Stock desde");
-            Integer sHasta = entero(stockHasta.getText(), "Stock hasta");
-            BigDecimal cDesde = decimal(costoDesde.getText(), "Costo desde");
-            BigDecimal cHasta = decimal(costoHasta.getText(), "Costo hasta");
+            sDesde = entero(stockDesde.getText(), "Stock desde");
+            sHasta = entero(stockHasta.getText(), "Stock hasta");
             if (sDesde != null && sHasta != null && sDesde > sHasta)
                 throw new IllegalArgumentException("El stock inicial no puede superar al final.");
+        } catch (IllegalArgumentException e) { stockError.setText(e.getMessage()); }
+        try {
+            cDesde = decimal(costoDesde.getText(), "Costo desde");
+            cHasta = decimal(costoHasta.getText(), "Costo hasta");
             if (cDesde != null && cHasta != null && cDesde.compareTo(cHasta) > 0)
                 throw new IllegalArgumentException("El costo inicial no puede superar al final.");
-            aplicarCriterios.accept(new Criterios(estado.getValue(), categoria.getValue(), proveedor.getValue(),
-                    sDesde, sHasta, cDesde, cHasta));
-            stage.close();
-        } catch (IllegalArgumentException e) {
-            error.setText(e.getMessage());
-            Animator.shake(error);
-        }
+        } catch (IllegalArgumentException e) { costoError.setText(e.getMessage()); }
+        valido = stockError.getText().isEmpty() && costoError.getText().isEmpty();
+        boolean avanzadosActivos = !TODOS_ESTADOS.equals(estado.getValue())
+                || !TODOS_PROVEEDORES.equals(proveedor.getValue())
+                || sDesde != null || sHasta != null || cDesde != null || cHasta != null;
+        resumenAvanzados = !valido ? " · Revisa el rango" : avanzadosActivos ? " · Activos" : "";
+        if (!valido) avanzados.setSelected(true);
+        actualizarTituloAvanzados();
+        aplicarCriterios.accept(valido ? new Criterios(estado.getValue(), categoria.getValue(), proveedor.getValue(),
+                sDesde, sHasta, cDesde, cHasta) : null);
     }
+
+    private void actualizarTituloAvanzados() {
+        avanzados.setText((avanzados.isSelected() ? "▾ Ocultar" : "▸ Mostrar")
+                + " filtros avanzados" + resumenAvanzados);
+    }
+
+    /** Actualiza opciones sin descartar un criterio que dejó de existir en el catálogo. */
+    public void actualizarOpciones(Collection<Producto> productos) {
+        ajustando = true;
+        String categoriaActual = categoria.getValue(), proveedorActual = proveedor.getValue();
+        TreeSet<String> categorias = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        TreeSet<String> proveedores = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        if (categoriaActual != null && !TODAS_CATEGORIAS.equals(categoriaActual)) categorias.add(categoriaActual);
+        if (proveedorActual != null && !TODOS_PROVEEDORES.equals(proveedorActual)) proveedores.add(proveedorActual);
+        for (Producto p : productos) {
+            if (p.getCategoria() != null && !p.getCategoria().isBlank()) categorias.add(p.getCategoria());
+            String valor = sinProveedor(p.getProveedor()) ? PROVEEDOR_NULO : p.getProveedor();
+            proveedores.add(valor);
+        }
+        actualizarSelector(categoria, TODAS_CATEGORIAS, categorias, categoriaActual);
+        actualizarSelector(proveedor, TODOS_PROVEEDORES, proveedores, proveedorActual);
+        ajustando = false;
+    }
+
+    private void actualizarSelector(ComboBox<String> selector, String todos,
+                                     Collection<String> opciones, String seleccionado) {
+        var nuevos = new java.util.ArrayList<String>();
+        nuevos.add(todos);
+        nuevos.addAll(opciones);
+        // Una sola sustitución evita retirar transitoriamente el elemento elegido del skin.
+        selector.getItems().setAll(nuevos);
+        selector.getSelectionModel().select(seleccionado);
+    }
+
     private Integer entero(String valor, String nombre) {
         if (valor == null || valor.isBlank()) return null;
-        try { return Integer.valueOf(valor.strip()); }
+        try {
+            int n = Integer.parseInt(valor.strip());
+            if (n < 0) throw new NumberFormatException();
+            return n;
+        }
         catch (NumberFormatException e) { throw new IllegalArgumentException(nombre + ": cantidad no válida."); }
     }
     private BigDecimal decimal(String valor, String nombre) {
@@ -148,6 +224,4 @@ public class FiltrosAlmacenController implements DialogController {
             return n;
         } catch (NumberFormatException e) { throw new IllegalArgumentException(nombre + ": importe no válido."); }
     }
-    @FXML private void cancelar() { stage.close(); }
-    @Override public void setDialogStage(Stage stage) { this.stage = stage; }
 }
