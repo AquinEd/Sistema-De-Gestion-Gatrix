@@ -177,13 +177,17 @@ class AutorizacionServiciosTest {
     void lecturasCompartidasExigenActorVigente(Actor condicion) {
         identificar(Cargo.ADMINISTRADOR, condicion);
         assertAll(() -> deniega(finanzas::totalIngresosHoy), () -> deniega(atencion::listarOrdenes),
+                () -> deniega(() -> atencion.consultar(
+                        new com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.Filtro(
+                                com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.Periodo.TODAS,"",null,null),false,0,5)),
+                () -> deniega(atencion::serviciosEnOrdenes),
                 () -> deniega(almacen::listarProductos), () -> deniega(almacen::contarProductosBajoStock),
                 () -> deniega(atencion::contarServiciosHoy), () -> deniega(atencion::contarOrdenesProgramadasHoy));
     }
 
     @ParameterizedTest
     @EnumSource(value = Cargo.class, names = {"ADMINISTRADOR", "RECEPCIONISTA"})
-    void ordenRecuperadaLlegaALaTablaEnLosTresPeriodos(Cargo cargo) throws Exception {
+    void ordenRecuperadaLlegaALaTablaEnLosCincoPeriodos(Cargo cargo) throws Exception {
         identificar(cargo, null);
         orden.setEstado(EstadoOrden.EN_PROCESO);
         orden.setDetalles(List.of());
@@ -191,6 +195,16 @@ class AutorizacionServiciosTest {
         assertEquals(List.of(orden), atencion.listarOrdenes());
 
         var reloj = Clock.fixed(orden.getFechaHoraIngreso().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        beans.destroySingleton("reloj");
+        beans.registerSingleton("reloj",reloj);
+        atencion = crear(AtencionService.class);
+        when(ordenes.contarFiltro(any(),any())).thenAnswer(inv -> {
+            var intervalo = (com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.Intervalo)inv.getArgument(1);
+            return intervalo.contiene(orden.getFechaHoraIngreso())
+                    ? new OrdenAtencionConsulta.Conteos(1,0,1,0) : OrdenAtencionConsulta.Conteos.CERO;
+        });
+        when(ordenes.idsPagina(any(),any(),anyBoolean(),anyInt(),anyInt())).thenReturn(List.of(4));
+        when(ordenes.findPaginaConDetalle(List.of(4))).thenReturn(List.of(orden));
         var listo = new CountDownLatch(1);
         try {
             Platform.startup(listo::countDown);
@@ -207,10 +221,16 @@ class AutorizacionServiciosTest {
                 loader.load();
                 var tabla = (TableView<?>) loader.getNamespace().get("tabla");
                 var periodo = (ComboBox<?>) loader.getNamespace().get("periodo");
-                for (var opcion : List.of("Hoy", "Semana", "Mes")) {
+                for (var opcion : List.of("Hoy", "Semana", "Mes", "Todas", "Rango personalizado")) {
                     int indice = periodo.getItems().stream().map(Object::toString).toList().indexOf(opcion);
                     assertTrue(indice >= 0);
                     periodo.getSelectionModel().select(indice);
+                    if (opcion.equals("Rango personalizado")) {
+                        var fecha = orden.getFechaHoraIngreso().toLocalDate();
+                        ((javafx.scene.control.DatePicker)loader.getNamespace().get("fechaInicial")).setValue(fecha);
+                        ((javafx.scene.control.DatePicker)loader.getNamespace().get("fechaFinal")).setValue(fecha);
+                        ((javafx.scene.control.Button)loader.getNamespace().get("btnAplicarRango")).fire();
+                    }
                     controlador.actualizar();
                     assertEquals(List.of(orden), tabla.getItems(), opcion);
                 }

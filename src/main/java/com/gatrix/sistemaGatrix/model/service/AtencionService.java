@@ -24,6 +24,8 @@ import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
 import com.gatrix.sistemaGatrix.atencion.calculation.ModoEstimacion;
 import com.gatrix.sistemaGatrix.atencion.calculation.EstimacionAtencionCalculator;
 import jakarta.transaction.Transactional;
+import com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.*;
+import com.gatrix.sistemaGatrix.model.repository.OrdenAtencionConsulta.Conteos;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -105,6 +107,37 @@ public class AtencionService {
     public List<OrdenAtencion> listarOrdenes() {
         accesoService.verificarAcceso(Modulo.ATENCION);
         return ordenAtencionRepository.findAllConDetalle();
+    }
+
+    @org.springframework.transaction.annotation.Transactional(readOnly = true,
+            isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Vista consultar(Filtro filtro, boolean ascendente, int indice, int tamano) {
+        accesoService.verificarAcceso(Modulo.ATENCION);
+        if (tamano <= 0 || tamano > 100) throw new IllegalArgumentException("Tamaño de página inválido.");
+        LocalDate hoy = LocalDate.now(clock);
+        var intervalo = filtro.intervalo(hoy, false); // Validar antes de cualquier consulta de negocio.
+        var actual = ordenAtencionRepository.contarFiltro(filtro, intervalo);
+        var anterior = filtro.tieneComparacion()
+                ? ordenAtencionRepository.contarFiltro(filtro, filtro.intervalo(hoy, true)) : Conteos.CERO;
+        int total = Math.toIntExact(actual.atenciones());
+        int paginas = Math.max(1, (int)((total + (long)tamano - 1) / tamano));
+        int pagina = Math.max(0, Math.min(indice, paginas - 1));
+        var ids = total == 0 ? List.<Integer>of()
+                : ordenAtencionRepository.idsPagina(filtro, intervalo, ascendente, pagina, tamano);
+        var filas = ids.isEmpty() ? List.<OrdenAtencion>of() : ordenAtencionRepository.findPaginaConDetalle(ids);
+        var porId = filas.stream().collect(java.util.stream.Collectors.toMap(OrdenAtencion::getIdOrden, o -> o));
+        var ordenadas = ids.stream().map(porId::get).toList();
+        return new Vista(new Pagina(ordenadas, pagina, paginas, total == 0 ? 0 : pagina * tamano + 1,
+                (int)Math.min(total, (long)pagina * tamano + tamano), total),
+                new Indicadores(new Medida(actual.atenciones(), anterior.atenciones()),
+                        new Medida(actual.clientes(), anterior.clientes()),
+                        new Medida(actual.enProceso(), anterior.enProceso()),
+                        new Medida(actual.finalizadas(), anterior.finalizadas())));
+    }
+
+    public List<Servicio> serviciosEnOrdenes() {
+        accesoService.verificarAcceso(Modulo.ATENCION);
+        return ordenAtencionRepository.findServiciosEnOrdenes();
     }
 
     public long contarOrdenesProgramadasHoy() {

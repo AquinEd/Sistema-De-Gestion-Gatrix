@@ -14,7 +14,13 @@ import java.util.List;
 import java.util.Optional;
 import java.time.LocalDateTime;
 
-public interface OrdenAtencionRepository extends JpaRepository<OrdenAtencion, Integer> {
+public interface OrdenAtencionRepository extends JpaRepository<OrdenAtencion, Integer>, OrdenAtencionConsulta {
+    @EntityGraph(attributePaths = {"cliente", "vehiculo", "recepcionista", "operario", "detalles", "detalles.servicio"})
+    @Query("select distinct o from OrdenAtencion o where o.idOrden in :ids")
+    List<OrdenAtencion> findPaginaConDetalle(@Param("ids") List<Integer> ids);
+
+    @Query("select distinct d.servicio from DetalleOrden d")
+    List<com.gatrix.sistemaGatrix.model.entity.Servicio> findServiciosEnOrdenes();
     interface AvisoProgramado {
         Integer getIdOrden();
         LocalDateTime getFechaHoraIngreso();

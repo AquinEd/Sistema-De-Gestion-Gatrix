@@ -296,6 +296,13 @@ class TablasSeleccionTest {
                 if (dependencia == Clock.class) { args.add(Clock.systemDefaultZone()); continue; }
                 args.add(mock(dependencia, inv -> switch (inv.getMethod().getName()) {
                     case "listarOrdenes" -> List.copyOf(ordenes);
+                    case "consultar" -> {
+                        var resultado = com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.evaluar(
+                                ordenes, inv.getArgument(0), LocalDate.now(), inv.getArgument(1));
+                        yield new com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.Vista(
+                                com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.paginar(
+                                        resultado.ordenes(), inv.getArgument(2), inv.getArgument(3)), resultado.indicadores());
+                    }
                     case "listarProductos" -> List.copyOf(productos);
                     case "listarPagos" -> List.copyOf(pagos);
                     case "listarEmpleados" -> List.copyOf(empleados);

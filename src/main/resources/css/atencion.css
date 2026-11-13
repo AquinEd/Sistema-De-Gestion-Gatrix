@@ -28,6 +28,7 @@
     -fx-border-radius: 14;
 }
 
+.atencion-page .at-filtros .date-picker,
 .atencion-page .at-filtros .combo-box,
 .atencion-page .at-busqueda {
     -fx-background-color: #f8fafc;
