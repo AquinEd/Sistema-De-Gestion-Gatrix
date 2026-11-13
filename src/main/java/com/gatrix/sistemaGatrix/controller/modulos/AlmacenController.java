@@ -1,6 +1,5 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
-import com.gatrix.sistemaGatrix.controller.dialogos.FiltrosAlmacenController;
 import com.gatrix.sistemaGatrix.controller.dialogos.HistorialProductoController;
 import com.gatrix.sistemaGatrix.controller.formularios.MovimientoInventarioController;
 import com.gatrix.sistemaGatrix.controller.formularios.ProductoFormController;
@@ -9,7 +8,6 @@ import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
 import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
-import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -18,7 +16,6 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
-import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -38,14 +35,20 @@ import java.util.Locale;
 
 /** Vista y comportamiento de Almacén; no altera servicios ni permisos globales. */
 @Component
+@org.springframework.context.annotation.Scope("prototype")
 @RequiredArgsConstructor
 public class AlmacenController {
     private final ProductoService productoService;
     private final JdbcTemplate jdbcTemplate;
 
     @FXML private ScrollPane scrollAlmacen;
+    @FXML private ScrollPane scrollAlertas, scrollMovimientos;
     @FXML private FlowPane contenidoAdaptable;
     @FXML private VBox columnaIzquierda, columnaDerecha;
+    @FXML private BorderPane encabezado;
+    @FXML private VBox tituloAlmacen;
+    @FXML private HBox accionesAlmacen;
+    @FXML private FiltrosAlmacenController panelFiltrosController;
     @FXML private ToggleButton btnOrdenar;
     @FXML private TextField buscar;
     @FXML private TableView<Producto> tabla;
@@ -111,13 +114,16 @@ public class AlmacenController {
         btnHistorial.setDisable(true);
         mostrarDetalle(null);
 
+        panelFiltrosController.configure(datos, criterios, nuevos -> {
+            criterios = nuevos;
+            filtroAvanzado.setPredicate(p -> criterios != null && criterios.acepta(p));
+        });
+        contenidoAdaptable.layoutYProperty().addListener((o, a, b) -> ajustarAlmacen(
+                scrollAlmacen.getViewportBounds().getWidth(), scrollAlmacen.getViewportBounds().getHeight()));
+
         // Se calcula con el ancho/alto del área visible, no con tamaños de pantalla fijos.
         scrollAlmacen.viewportBoundsProperty().addListener((obs, anterior, nuevo) ->
                 ajustarAlmacen(nuevo.getWidth(), nuevo.getHeight()));
-        Platform.runLater(() -> {
-            Bounds viewport = scrollAlmacen.getViewportBounds();
-            ajustarAlmacen(viewport.getWidth(), viewport.getHeight());
-        });
         actualizar();
     }
 
@@ -126,6 +132,15 @@ public class AlmacenController {
         // El VBox de la página tiene 20 px de padding a ambos lados.
         // El diseño pasa a una sola columna antes de comprimir la tabla.
         final double espacio = Math.max(0, ancho - 40);
+        if (espacio < 760 && encabezado.getTop() == null) {
+            encabezado.setLeft(null); encabezado.setRight(null);
+            encabezado.setTop(tituloAlmacen); encabezado.setBottom(accionesAlmacen);
+            BorderPane.setMargin(accionesAlmacen, new javafx.geometry.Insets(10, 0, 0, 0));
+        } else if (espacio >= 760 && encabezado.getLeft() == null) {
+            encabezado.setTop(null); encabezado.setBottom(null);
+            BorderPane.setMargin(accionesAlmacen, javafx.geometry.Insets.EMPTY);
+            encabezado.setLeft(tituloAlmacen); encabezado.setRight(accionesAlmacen);
+        }
         final double lateral = 282;
         final double separacion = 13;
         final boolean dosColumnas = espacio >= 835;
@@ -138,11 +153,17 @@ public class AlmacenController {
         columnaIzquierda.setMaxWidth(anchoInventario);
         columnaDerecha.setPrefWidth(dosColumnas ? lateral : espacio);
         columnaDerecha.setMaxWidth(dosColumnas ? lateral : espacio);
+        // Las listas cortas no reservan el espacio de una lista llena.
+        double anchoLista = Math.max(1, columnaDerecha.getPrefWidth() - 28);
+        scrollAlertas.setPrefViewportHeight(Math.min(180, Math.max(55, listaAlertas.prefHeight(anchoLista))));
+        scrollMovimientos.setPrefViewportHeight(Math.min(168, Math.max(55, listaMovimientos.prefHeight(anchoLista))));
 
         // La altura toma tanto el viewport como los paneles derechos como referencia.
         // Así no queda un gran vacío bajo el inventario en ventanas altas.
         double alturaPaneles = dosColumnas ? columnaDerecha.prefHeight(-1) : 0;
-        double alturaTabla = Math.max(340, Math.max(alto - 275, alturaPaneles - 142));
+        double cabecera = contenidoAdaptable.getLayoutY();
+        double alturaFija = columnaIzquierda.prefHeight(anchoInventario) - tabla.prefHeight(-1);
+        double alturaTabla = Math.max(235, Math.max(alto - cabecera - 22, alturaPaneles) - alturaFija);
         tabla.setPrefHeight(alturaTabla);
 
         // En pantallas angostas se ocultan únicamente columnas secundarias:
@@ -186,12 +207,14 @@ public class AlmacenController {
         mProductos.setText(String.valueOf(datos.size()));
         mBajo.setText(String.valueOf(datos.stream().filter(p -> nivel(p) != Nivel.NORMAL).count()));
         mMovimientos.setText(String.valueOf(productoService.contarMovimientos()));
-        mCategorias.setText(String.valueOf(productoService.contarCategorias()));
+        mCategorias.setText(String.valueOf(datos.stream().map(Producto::getCategoria)
+                .filter(c -> c != null && !c.isBlank()).distinct().count()));
+        panelFiltrosController.actualizarOpciones(datos);
         actualizarAlertas();
         actualizarMovimientos();
         tabla.getSelectionModel().clearSelection();
         if (seleccion != null) datos.stream()
-                .filter(p -> seleccion.equals(p.getIdProducto()) && criterios.acepta(p) && filtroBusqueda.getPredicate().test(p))
+                .filter(p -> seleccion.equals(p.getIdProducto()) && criterios != null && criterios.acepta(p) && filtroBusqueda.getPredicate().test(p))
                 .findFirst().ifPresent(tabla.getSelectionModel()::select);
         tabla.refresh();
     }
@@ -318,13 +341,18 @@ public class AlmacenController {
         if (p != null) DialogManager.show("/views/dialogos/historial-producto.fxml", c ->
                 ((HistorialProductoController) c).configure(p));
     }
-    @FXML private void filtros() {
-        DialogManager.show("/views/dialogos/filtros-almacen.fxml", c ->
-                ((FiltrosAlmacenController) c).configure(datos, criterios, nuevos -> {
-                    criterios = nuevos;
-                    filtroAvanzado.setPredicate(criterios::acepta);
-                    tabla.getSelectionModel().clearSelection();
-                    tabla.refresh();
-                }));
+    @FXML private void limpiarFiltros() {
+        buscar.clear();
+        panelFiltrosController.limpiar();
+    }
+
+    @FXML private void refrescar() {
+        if (!panelFiltrosController.esValido()) return;
+        try { actualizar(); }
+        catch (RuntimeException e) {
+            if (!Navigator.tratarAutorizacion(e))
+                com.gatrix.sistemaGatrix.controller.AlmacenAvisos.error(Navigator.stage(),
+                        "Error de inventario", "No se pudo actualizar Almacén. Vuelve a intentarlo.");
+        }
     }
 }

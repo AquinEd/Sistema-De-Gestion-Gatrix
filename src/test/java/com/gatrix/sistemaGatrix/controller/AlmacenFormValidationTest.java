@@ -245,6 +245,25 @@ class AlmacenFormValidationTest {
         });
     }
 
+    @Test void cancelarNoConsultaDuplicadosYRefrescoFallidoNoNiegaPersistencia() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
+                var vista = f.producto();
+                ((ProductoFormController) vista.controller()).configure(f.producto,
+                        () -> { throw new RuntimeException("Refresco sintético fallido"); });
+                clearInvocations(f.servicio);
+                vista.invocar("guardar");
+                verifyNoInteractions(f.servicio);
+                avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
+                vista.invocar("guardar");
+                verify(f.servicio).guardarProducto(any());
+                avisos.verify(() -> AlmacenAvisos.advertencia(any(), eq("Producto guardado"),
+                        eq("El producto se guardó, pero no se pudo actualizar Almacén. Usa Refrescar para volver a cargarlo.")));
+                avisos.verify(() -> AlmacenAvisos.error(any(), anyString(), anyString()), never());
+            }
+        });
+    }
+
     @Test void edicionNoReenviaStockYRechazaDuplicados() throws Exception {
         enFx(() -> {
             try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
@@ -255,6 +274,7 @@ class AlmacenFormValidationTest {
                 vista.texto("nombre").setText(" Otro ");
                 when(f.servicio.listarProductos()).thenReturn(List.of(f.producto,
                         Producto.builder().idProducto(2).nombre("OTRO").build()));
+                avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
                 vista.invocar("guardar");
                 assertEquals("Ya existe un producto con ese nombre.", vista.error());
                 assertFalse(vista.mensaje("nombre").isVisible(), "La consulta de duplicados conserva tratamiento general");
@@ -263,6 +283,41 @@ class AlmacenFormValidationTest {
                 avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
                 vista.invocar("guardar");
                 verify(f.servicio).guardarProducto(argThat(p -> p.getStock() == null && p.getIdProducto() == 1));
+            }
+        });
+    }
+
+    @Test void refrescoFallidoNoMuestraErrorDeGuardadoNiPermiteReintento() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
+                var vista = f.producto();
+                ((ProductoFormController) vista.controller()).configure(f.producto,
+                        () -> { throw new RuntimeException("Refresco sintético fallido"); });
+                vista.stage.show();
+                avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
+                vista.invocar("guardar");
+                verify(f.servicio).guardarProducto(any());
+                assertFalse(vista.stage.isShowing(), "Persistió: cerrar para evitar guardar de nuevo");
+                avisos.verify(() -> AlmacenAvisos.error(any(), anyString(), anyString()), never());
+                avisos.verify(() -> AlmacenAvisos.advertencia(any(), eq("Producto guardado"), anyString()));
+            }
+        });
+    }
+
+    @Test void falloDelServicioNoEjecutaRefrescoNiCierraFormulario() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
+                var vista = f.producto();
+                Runnable callback = mock(Runnable.class);
+                ((ProductoFormController) vista.controller()).configure(f.producto, callback);
+                vista.stage.show();
+                avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
+                doThrow(new RuntimeException("Fallo sintético")).when(f.servicio).guardarProducto(any());
+                vista.invocar("guardar");
+                assertTrue(vista.stage.isShowing());
+                verifyNoInteractions(callback);
+                avisos.verify(() -> AlmacenAvisos.error(any(), eq("Error de inventario"), anyString()));
+                avisos.verify(() -> AlmacenAvisos.advertencia(any(), eq("Producto guardado"), anyString()), never());
             }
         });
     }

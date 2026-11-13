@@ -201,7 +201,8 @@ class NavegacionPermisosTest {
             contexto.getBeanFactory().registerSingleton("dashboard", new DashboardController(atencion, productos, mock(PagoService.class), alertas));
             contexto.getBeanFactory().registerSingleton("notificaciones", new NotificacionesController(notificaciones, alertas));
             contexto.getBeanFactory().registerSingleton("almacen", new AlmacenController(productos, mock(JdbcTemplate.class)));
-            contexto.register(ShellController.class, LoginController.class);
+            contexto.register(ShellController.class, LoginController.class,
+                    com.gatrix.sistemaGatrix.controller.modulos.FiltrosAlmacenController.class);
             contexto.scan("com.gatrix.sistemaGatrix.util.navigation");
             contexto.refresh();
             assertTrue(contexto.isPrototype("shellController"));
@@ -268,7 +269,8 @@ class NavegacionPermisosTest {
             dialogo.close();
             stage.close();
             campoNavigator("shell").set(null, shellAnterior);
-            Navigator.init(stageAnterior);
+            if (stageAnterior == null) campoNavigator("stage").set(null, null);
+            else Navigator.init(stageAnterior);
             Navigator.setApplicationContext(contextoAnterior);
             contexto.close();
         }

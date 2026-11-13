@@ -18,30 +18,34 @@
               styleClass="page"
               style="-fx-background-color: #f5f7fb; -fx-padding: 20 20 22 20; -fx-font-family: 'Segoe UI';">
             <!-- Encabezado adaptable: botones pasan a otra línea si falta espacio. -->
-            <FlowPane hgap="13" vgap="10" prefWrapLength="1100" alignment="CENTER_LEFT">
-                <VBox spacing="4">
+            <BorderPane fx:id="encabezado">
+              <left>
+                <VBox fx:id="tituloAlmacen" spacing="4">
                     <Label text="Módulo de Almacén" styleClass="page-title"
                            style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #1b2f4a;"/>
                     <Label text="Control de inventario, productos y stock" styleClass="page-subtitle"
                            style="-fx-font-size: 11px; -fx-text-fill: #8392a5;"/>
                 </VBox>
-                <HBox alignment="CENTER_LEFT" spacing="8">
-                    <Button text="Nuevo Producto" onAction="#nuevo" graphicTextGap="8"
+              </left>
+              <right>
+                <HBox fx:id="accionesAlmacen" alignment="CENTER_RIGHT" spacing="8">
+                    <Button fx:id="btnNuevo" text="Nuevo Producto" onAction="#nuevo" graphicTextGap="8"
                             minHeight="39" styleClass="primary-btn,success-btn"
                             style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-background-radius: 11; -fx-padding: 9 15; -fx-font-weight: bold;">
                         <graphic><FontIcon iconLiteral="fas-plus" iconColor="WHITE" iconSize="13"/></graphic>
                     </Button>
-                    <Button text="Registrar Movimiento" onAction="#movimiento" graphicTextGap="8"
+                    <Button fx:id="btnMovimiento" text="Registrar Movimiento" onAction="#movimiento" graphicTextGap="8"
                             minHeight="39" styleClass="secondary-btn"
                             style="-fx-background-color: white; -fx-text-fill: #3d5570; -fx-background-radius: 11; -fx-border-radius: 11; -fx-border-color: #e2e9f2; -fx-padding: 9 14; -fx-font-weight: bold;">
                         <graphic><FontIcon iconLiteral="fas-exchange-alt" iconColor="#16a34a" iconSize="12"/></graphic>
                     </Button>
                 </HBox>
-            </FlowPane>
+              </right>
+            </BorderPane>
 
-            <HBox alignment="CENTER_LEFT" spacing="9">
+            <FlowPane hgap="9" vgap="8" alignment="CENTER_LEFT">
                 <HBox alignment="CENTER_LEFT" spacing="8" HBox.hgrow="ALWAYS"
-                      minWidth="0" minHeight="40"
+                      minWidth="220" prefWidth="300" minHeight="40"
                       style="-fx-background-color: white; -fx-background-radius: 11; -fx-border-color: #e7edf4; -fx-border-radius: 11; -fx-padding: 0 12;">
                     <FontIcon iconLiteral="fas-search" iconSize="12" iconColor="#9aaabd"/>
                     <TextField fx:id="buscar" promptText="Buscar por nombre o categoría"
@@ -51,10 +55,10 @@
                 <ToggleButton fx:id="btnOrdenar" text="A → Z" onAction="#alternarOrden"
                               minHeight="40" styleClass="secondary-btn"
                               style="-fx-background-color: white; -fx-text-fill: #3d5570; -fx-border-color: #e2e9f2; -fx-border-radius: 11; -fx-background-radius: 11; -fx-font-weight: bold; -fx-padding: 8 12;"/>
-                <Button text="Filtros" onAction="#filtros" minHeight="40"
-                        styleClass="secondary-btn"
-                        style="-fx-background-color: white; -fx-text-fill: #3d5570; -fx-border-color: #e2e9f2; -fx-border-radius: 11; -fx-background-radius: 11; -fx-font-weight: bold; -fx-padding: 8 13;"/>
-            </HBox>
+                <Button fx:id="btnLimpiar" text="Limpiar filtros" onAction="#limpiarFiltros" minHeight="40" styleClass="secondary-btn"/>
+                <Button fx:id="btnRefrescar" text="Refrescar" onAction="#refrescar" minHeight="40" styleClass="secondary-btn"/>
+            </FlowPane>
+            <fx:include fx:id="panelFiltros" source="filtros-almacen.fxml"/>
 
             <!-- Se adapta al ancho disponible mediante el controlador. -->
             <FlowPane fx:id="contenidoAdaptable" orientation="HORIZONTAL"
@@ -145,7 +149,7 @@
                             <Label fx:id="cantidadAlertas" text="0" style="-fx-background-color: #fff3e2; -fx-background-radius: 20; -fx-padding: 4 10; -fx-text-fill: #d99519; -fx-font-weight: bold;"/>
                         </HBox>
                         <!-- Alertas: scroll vertical independiente. -->
-                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                        <ScrollPane fx:id="scrollAlertas" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
                                     minHeight="55" maxHeight="227" prefViewportHeight="180"
                                     style="-fx-background: white; -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;">
                             <content><VBox fx:id="listaAlertas" spacing="7" minWidth="0"/></content>
@@ -159,7 +163,7 @@
                             <FontIcon iconLiteral="fas-history" iconColor="#819fc1" iconSize="13"/>
                         </HBox>
                         <!-- Desplazamiento vertical independiente; nunca horizontal. -->
-                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                        <ScrollPane fx:id="scrollMovimientos" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
                                     minHeight="70" maxHeight="190" prefViewportHeight="168"
                                     style="-fx-background: transparent; -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;">
                             <content><VBox fx:id="listaMovimientos" spacing="7" minWidth="0"/></content>
