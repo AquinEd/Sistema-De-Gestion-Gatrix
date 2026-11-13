@@ -40,6 +40,21 @@ class NotificacionesServiceTest {
         assertThrows(UnsupportedOperationException.class, () -> resumen.inventario().add(stock));
     }
 
+    @ParameterizedTest @EnumSource(Cargo.class)
+    void indicadorRevalidaYUsaSoloAgregadosPermitidos(Cargo cargo) {
+        var f = new LecturasVisibilidadTest.Datos(cargo);
+        var servicio = servicio(f);
+        when(f.productoRepo.contarBajoStock()).thenReturn(1L, 0L);
+        when(f.ordenRepo.contarEstadoEnPeriodo(any(), any(), any()))
+                .thenReturn(cargo == Cargo.RECEPCIONISTA ? 1L : 0L, 0L);
+        assertTrue(servicio.hayPendientes());
+        assertFalse(servicio.hayPendientes());
+        if (cargo == Cargo.RECEPCIONISTA) verifyNoInteractions(f.productoRepo);
+        if (cargo == Cargo.OPERARIO) verifyNoInteractions(f.ordenRepo);
+        verify(f.productoRepo, never()).findAvisosBajoStock();
+        verify(f.ordenRepo, never()).findAvisosProgramados(any(), any(), any());
+    }
+
     enum Revocacion { SIN_SESION, CUENTA_INACTIVA, EMPLEADO_INACTIVO, ELIMINADA, SIN_CARGO }
 
     @ParameterizedTest @EnumSource(Revocacion.class)

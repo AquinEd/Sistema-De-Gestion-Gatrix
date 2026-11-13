@@ -34,6 +34,24 @@ class NotificacionesVisibilidadTest {
             assertEquals("No hay actividad reciente visible para tu cargo.", f.etiqueta("estadoActividad").getText());
         });
     }
+    @Test void tarjetasDeResumenAplicanElFiltro() throws Exception {
+        enFx(() -> {
+            var f = new Vista(Cargo.ADMINISTRADOR, "dialogos/notificaciones", NotificacionesController.class);
+            javafx.scene.Parent root = f.loader.getRoot();
+            assertTrue(root.lookupAll(".gx-mark-read").isEmpty());
+            assertTrue(root.lookupAll(".gx-filter-button").isEmpty());
+            for (String id : List.of("btnInventario", "btnAtencion", "btnTodas")) {
+                Button tarjeta = f.boton(id);
+                assertNotNull(tarjeta.getGraphic());
+                assertNotNull(tarjeta.getAccessibleText());
+                assertTrue(tarjeta.isFocusTraversable());
+                tarjeta.fire();
+                assertEquals(id.equals("btnTodas") ? 2 : 1, f.lista().getChildren().size());
+                assertTrue(tarjeta.getStyleClass().contains("gx-filter-active"));
+            }
+        });
+    }
+
     @BeforeAll static void iniciarFx() throws Exception {
         var listo = new CountDownLatch(1);
         Runnable inicio = () -> { Platform.setImplicitExit(false); listo.countDown(); };
@@ -112,7 +130,7 @@ class NotificacionesVisibilidadTest {
             assertTrue(((VBox) f.loader.getNamespace().get("estadoVacio")).isVisible());
             assertFalse(((ScrollPane) f.loader.getNamespace().get("scrollNotificaciones")).isVisible());
             assertTrue(f.boton("btnAtencion").isVisible());
-            assertFalse(f.etiqueta("totalInventario").getParent().isManaged());
+            assertFalse(f.boton("btnInventario").isManaged());
         });
     }
 
@@ -124,6 +142,79 @@ class NotificacionesVisibilidadTest {
             assertTrue(f.lista().getChildren().isEmpty());
             verify(f.alertas).error(any(), anyString(), anyString());
             verify(f.alertas, never()).advertencia(any(), anyString(), anyString());
+        });
+    }
+
+    @Test void panelConservaTarjetasVisiblesEnVentanaNormalYMaximizada() throws Exception {
+        enFx(() -> {
+            var f = new Vista(Cargo.ADMINISTRADOR, "dialogos/notificaciones", NotificacionesController.class);
+            javafx.scene.Parent root = f.loader.getRoot();
+            var stage = new javafx.stage.Stage();
+            stage.setScene(new javafx.scene.Scene(root, 900, 600));
+            stage.show();
+            try {
+                for (boolean maximizada : List.of(false, true)) {
+                    stage.setMaximized(maximizada);
+                    if (maximizada) {
+                        Object espera = new Object();
+                        var pulso = new javafx.animation.PauseTransition(javafx.util.Duration.millis(200));
+                        pulso.setOnFinished(e -> Platform.exitNestedEventLoop(espera, null));
+                        pulso.play();
+                        Platform.enterNestedEventLoop(espera);
+                        assertTrue(stage.isMaximized());
+                    }
+                    com.gatrix.sistemaGatrix.util.style.StyleManager.applyForms(stage.getScene());
+                    root.applyCss();
+                    root.layout();
+                    for (String id : List.of("btnTodas", "btnInventario", "btnAtencion")) {
+                        var b = f.boton(id);
+                        var bounds = b.localToScene(b.getBoundsInLocal());
+                        assertTrue(bounds.getMinX() >= 0 && bounds.getMaxX() <= root.getLayoutBounds().getWidth());
+                        assertTrue(bounds.getMinY() >= 0 && bounds.getMaxY() <= root.getLayoutBounds().getHeight());
+                    }
+                    for (String id : List.of("btnTodas", "btnInventario", "btnAtencion")) {
+                        var tarjeta = f.boton(id);
+                        tarjeta.fire();
+                        tarjeta.requestFocus();
+                        root.applyCss();
+                        assertTrue(tarjeta.isFocused());
+                        assertNotNull(tarjeta.getEffect(), "El foco conserva un halo visible");
+                        var fondo = tarjeta.getBackground().getFills().getFirst().getFill();
+                        tarjeta.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("hover"), true);
+                        root.applyCss();
+                        assertNotEquals(fondo, tarjeta.getBackground().getFills().getFirst().getFill());
+                        assertEquals(javafx.scene.Cursor.HAND, tarjeta.getCursor());
+                        assertEquals(javafx.scene.layout.BorderStrokeStyle.SOLID,
+                                tarjeta.getBorder().getStrokes().getFirst().getTopStyle());
+                        assertEquals(javafx.scene.paint.Color.web("#287ac0"),
+                                tarjeta.getBorder().getStrokes().getFirst().getTopStroke());
+                        tarjeta.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("hover"), false);
+                        f.boton("btnTodas").requestFocus();
+                        root.applyCss();
+                        assertEquals(javafx.scene.paint.Color.web("#287ac0"),
+                                tarjeta.getBorder().getStrokes().getFirst().getTopStroke());
+                    }
+                    var actualizar = (Button) root.lookupAll(".secondary-btn").stream()
+                            .filter(n -> n instanceof Button b && b.getText().equals("Actualizar")).findFirst().orElseThrow();
+                    assertNotNull(actualizar.getGraphic());
+                    clearInvocations(f.productos);
+                    actualizar.fire();
+                    verify(f.productos).findAvisosBajoStock();
+                    assertTrue(f.boton("btnAtencion").getStyleClass().contains("gx-filter-active"));
+                    f.boton("btnTodas").fire();
+                    var imagen = root.snapshot(null, null);
+                    int w = (int) imagen.getWidth(), h = (int) imagen.getHeight();
+                    var pixels = new int[w * h];
+                    imagen.getPixelReader().getPixels(0, 0, w, h,
+                            javafx.scene.image.PixelFormat.getIntArgbInstance(), pixels, 0, w);
+                    var png = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                    png.setRGB(0, 0, w, h, pixels, 0, w);
+                    javax.imageio.ImageIO.write(png, "png", new java.io.File("target/notificaciones-"
+                            + (maximizada ? "maximizada" : "normal") + ".png"));
+                }
+            } finally {
+                stage.close();
+            }
         });
     }
 

@@ -40,7 +40,7 @@ class ConsultasCompartidasHqlTest {
                     var fecha = LocalDate.of(2027,1,1);
                     for (boolean completo : new boolean[]{false,true}) {
                         var filtro = new Filtro(periodo, completo ? "Ana%_!" : "", completo ? EstadoOrden.PAGADA : null,
-                                completo ? 7 : null, fecha, fecha);
+                                completo ? 7 : null, fecha, fecha, java.util.List.of(), completo ? 37 : null);
                         var consulta = OrdenAtencionConsultaImpl.consulta(filtro, filtro.intervalo(fecha,false));
                         var agregados = session.createSelectionQuery(OrdenAtencionConsultaImpl.AGREGADOS + consulta.desde());
                         var ids = session.createSelectionQuery("select o.idOrden" + consulta.desde()

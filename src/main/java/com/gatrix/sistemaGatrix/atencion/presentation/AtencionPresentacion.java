@@ -29,7 +29,11 @@ public final class AtencionPresentacion {
         }
     }
     public record Filtro(Periodo periodo, String texto, EstadoOrden estado, Integer servicioId,
-                         LocalDate fechaInicial, LocalDate fechaFinal, List<Orden> ordenes) {
+                         LocalDate fechaInicial, LocalDate fechaFinal, List<Orden> ordenes, Integer idOrden) {
+        public Filtro(Periodo periodo, String texto, EstadoOrden estado, Integer servicioId,
+                      LocalDate fechaInicial, LocalDate fechaFinal, List<Orden> ordenes) {
+            this(periodo, texto, estado, servicioId, fechaInicial, fechaFinal, ordenes, null);
+        }
         public Filtro { ordenes = List.copyOf(ordenes); }
         public Filtro(Periodo periodo, String texto, EstadoOrden estado, Integer servicioId,
                       LocalDate fechaInicial, LocalDate fechaFinal) {
@@ -116,6 +120,7 @@ public final class AtencionPresentacion {
     }
 
     private static boolean coincide(OrdenAtencion orden, Filtro filtro) {
+        if (filtro.idOrden() != null && !filtro.idOrden().equals(orden.getIdOrden())) return false;
         if (filtro.estado() != null && orden.getEstado() != filtro.estado()) return false;
         if (filtro.servicioId() != null && (orden.getDetalles() == null || orden.getDetalles().stream()
                 .noneMatch(d -> d.getServicio() != null && filtro.servicioId().equals(d.getServicio().getIdServicio())))) return false;

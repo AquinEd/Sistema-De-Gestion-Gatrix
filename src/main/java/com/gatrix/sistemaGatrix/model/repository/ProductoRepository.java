@@ -11,6 +11,7 @@ import java.util.List;
 
 public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     interface AvisoStock {
+        Integer getIdProducto();
         String getNombre();
         Integer getStock();
         Integer getMinimo();
@@ -20,7 +21,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     long contarBajoStock();
 
     @Query("""
-            select p.nombre as nombre, p.stock as stock, p.minimo as minimo
+            select p.idProducto as idProducto, p.nombre as nombre, p.stock as stock, p.minimo as minimo
             from Producto p where p.stock <= p.minimo order by p.stock asc
             """)
     List<AvisoStock> findAvisosBajoStock();

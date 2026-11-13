@@ -432,6 +432,20 @@ class AlmacenUxFiltrosTest {
         assertTrue(listo.await(5, TimeUnit.SECONDS));
     }
 
+    @Test void avisoDeStockSeleccionaIdOcultoPorBusqueda() throws Exception {
+        fx(() -> {
+            try (var f = new Vista()) {
+                f.texto("buscar").setText("cepillo");
+                var controlador = (AlmacenController) f.loader.getController();
+                assertTrue(controlador.seleccionarAviso(2));
+                assertSame(f.sinProveedor, f.tabla.getSelectionModel().getSelectedItem());
+                assertTrue(f.texto("buscar").getText().isEmpty());
+                assertFalse(controlador.seleccionarAviso(3));
+                assertNull(f.tabla.getSelectionModel().getSelectedItem());
+            }
+        });
+    }
+
     private static class Vista implements AutoCloseable {
         final ProductoService servicio = mock(ProductoService.class);
         final JdbcTemplate jdbc = mock(JdbcTemplate.class);

@@ -31,6 +31,14 @@ public class NotificacionesService {
         }
     }
 
+    public boolean hayPendientes() {
+        var permitidos = accesoService.modulosPermitidos();
+        if (permitidos.contains(Modulo.ALMACEN) && productos.contarBajoStock() > 0) return true;
+        var hoy = LocalDate.now(clock);
+        return permitidos.contains(Modulo.ATENCION) && ordenes.contarEstadoEnPeriodo(
+                EstadoOrden.REGISTRADA, hoy.atStartOfDay(), hoy.plusDays(8).atStartOfDay()) > 0;
+    }
+
     public Resumen consultar() {
         Set<Modulo> permitidos = accesoService.modulosPermitidos();
         LocalDate hoy = LocalDate.now(clock);
