@@ -3,6 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.image.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.modulos.DashboardController"
             fitToWidth="true" styleClass="page-scroll">
@@ -22,22 +23,22 @@
                 <VBox styleClass="metric-card" GridPane.hgrow="ALWAYS">
                     <Label fx:id="servicios" text="0" styleClass="metric-value"/>
                     <Label text="Servicios hoy" styleClass="metric-label"/>
-                    <Label text="Sin registros" styleClass="muted"/>
+                    <Label text="Órdenes con ingreso hoy" styleClass="muted" wrapText="true"/>
                 </VBox>
                 <VBox GridPane.columnIndex="1" styleClass="metric-card">
                     <Label fx:id="productos" text="0" styleClass="metric-value"/>
                     <Label text="Productos bajos" styleClass="metric-label"/>
-                    <Label text="Stock" styleClass="muted"/>
+                    <Label text="Stock menor o igual al mínimo" styleClass="muted" wrapText="true"/>
                 </VBox>
                 <VBox GridPane.columnIndex="2" styleClass="metric-card">
                     <Label fx:id="ingresos" text="S/ 0.00" styleClass="metric-value"/>
                     <Label text="Ingresos del día" styleClass="metric-label"/>
-                    <Label text="+0%" styleClass="muted"/>
+                    <Label text="Pagos confirmados hoy" styleClass="muted" wrapText="true"/>
                 </VBox>
                 <VBox GridPane.columnIndex="3" styleClass="metric-card">
                     <Label fx:id="programadas" text="0" styleClass="metric-value"/>
                     <Label text="Órdenes programadas" styleClass="metric-label"/>
-                    <Label text="Pendientes de inicio" styleClass="muted"/>
+                    <Label text="Registradas con ingreso hoy" styleClass="muted" wrapText="true"/>
                 </VBox>
             </GridPane>
             <GridPane hgap="14" vgap="14">
@@ -86,15 +87,17 @@
                     <Button text="Ir al módulo  →" onAction="#abrirFinanzas" styleClass="primary-btn,purple-btn"/>
                 </VBox>
             </GridPane>
-            <VBox styleClass="card" spacing="10" minHeight="180">
-                <Label text="Actividad reciente" styleClass="section-title"/>
-                <Separator/>
-                <Region VBox.vgrow="ALWAYS"/>
-                <VBox alignment="CENTER" spacing="5">
-                    <Label text="Aún no hay actividad reciente" styleClass="empty-title"/>
-                    <Label text="Los movimientos del sistema aparecerán aquí." styleClass="empty-sub"/>
-                </VBox>
-                <Region VBox.vgrow="ALWAYS"/>
+            <VBox styleClass="card,activity-section" spacing="8">
+                <FlowPane hgap="12" vgap="4" alignment="CENTER_LEFT">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <FontIcon iconLiteral="fas-history" iconSize="14" iconColor="#4776aa"/>
+                        <Label text="Actividad reciente" styleClass="section-title"/>
+                    </HBox>
+                    <Label text="Últimos 8 eventos visibles según tus permisos" styleClass="activity-hint" wrapText="true"/>
+                </FlowPane>
+                <Label fx:id="estadoActividad" wrapText="true" styleClass="empty-sub"/>
+                <TilePane fx:id="listaActividad" hgap="12" vgap="10" prefColumns="3"
+                          tileAlignment="TOP_LEFT" minWidth="0"/>
             </VBox>
         </VBox>
     </content>

@@ -1,0 +1,19 @@
+git diff --check: exit 0
+feature/dashboard-actividad-reciente
+33d05e423ae74da1ca990632c910ddbae5f748b4
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/DashboardController.java
+ M src/main/java/com/gatrix/sistemaGatrix/model/repository/MovimientoInventarioRepository.java
+ M src/main/java/com/gatrix/sistemaGatrix/model/repository/OrdenAtencionRepository.java
+ M src/main/java/com/gatrix/sistemaGatrix/model/repository/PagoRepository.java
+ M src/main/resources/css/modules.css
+ M src/main/resources/views/modulos/dashboard.fxml
+ M src/test/java/com/gatrix/sistemaGatrix/controller/CierreVentanasTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/NavegacionPermisosTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/NotificacionesVisibilidadTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/SesionInvalidadaUiTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/model/service/ConsultasCompartidasHqlTest.java
+?? docs/tdd/dashboard-actividad-reciente-5e/
+?? src/main/java/com/gatrix/sistemaGatrix/model/repository/ActividadDato.java
+?? src/main/java/com/gatrix/sistemaGatrix/model/service/ActividadRecienteService.java
+?? src/test/java/com/gatrix/sistemaGatrix/controller/DashboardActividadTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/model/service/ActividadRecienteServiceTest.java

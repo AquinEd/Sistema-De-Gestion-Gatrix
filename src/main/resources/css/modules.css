@@ -211,3 +211,41 @@
     -fx-background-color: #dcfce7;
     -fx-text-fill: #166534;
 }
+.activity-card {
+    -fx-background-color: #fbfcfe;
+    -fx-background-radius: 8;
+    -fx-border-color: #e5ebf2;
+    -fx-border-radius: 8;
+    -fx-padding: 10 12;
+}
+.activity-hint { -fx-font-size: 11px; -fx-text-fill: #596b80; }
+.activity-category { -fx-font-size: 10px; -fx-font-weight: bold; }
+.activity-title { -fx-font-weight: bold; -fx-font-size: 13px; }
+.activity-reference { -fx-font-size: 12px; -fx-text-fill: #43566e; }
+.activity-date { -fx-font-size: 11px; -fx-text-fill: #596b80; }
+.activity-indicator {
+    -fx-min-width: 30; -fx-pref-width: 30; -fx-max-width: 30;
+    -fx-min-height: 30; -fx-pref-height: 30; -fx-max-height: 30;
+    -fx-background-radius: 9;
+}
+.activity-symbol { -fx-icon-size: 15; }
+.activity-atencion .activity-indicator { -fx-background-color: #eaf2ff; }
+.activity-atencion .activity-category { -fx-text-fill: #175fa8; }
+.activity-atencion .activity-symbol { -fx-icon-color: #175fa8; }
+.activity-almacen .activity-indicator { -fx-background-color: #e6f5ed; }
+.activity-almacen .activity-category { -fx-text-fill: #187044; }
+.activity-almacen .activity-symbol { -fx-icon-color: #187044; }
+.activity-finanzas .activity-indicator { -fx-background-color: #f2eafd; }
+.activity-finanzas .activity-category { -fx-text-fill: #7342a5; }
+.activity-finanzas .activity-symbol { -fx-icon-color: #7342a5; }
+.activity-action {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-text-fill: #245f9c;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 6;
+    -fx-cursor: hand;
+}
+.activity-action:hover { -fx-background-color: #eaf2ff; }
+.activity-action:focused { -fx-border-color: #3973b1; -fx-border-radius: 5; }
