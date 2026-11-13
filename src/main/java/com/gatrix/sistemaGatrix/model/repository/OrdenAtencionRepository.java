@@ -9,12 +9,30 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.Lock;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
 import java.time.LocalDateTime;
 
 public interface OrdenAtencionRepository extends JpaRepository<OrdenAtencion, Integer>, OrdenAtencionConsulta {
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    @Query("""
+            select o.idOrden as id, o.fechaHoraFinalizacion as fecha
+            from OrdenAtencion o where o.fechaHoraFinalizacion <= :ahora
+            order by o.fechaHoraFinalizacion desc, o.idOrden desc
+            """)
+    List<ActividadDato> findActividadFinalizada(@Param("ahora") LocalDateTime ahora,
+                                              Pageable limite);
+
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    @Query("""
+            select o.idOrden as id, o.fechaHoraEntregaReal as fecha
+            from OrdenAtencion o where o.fechaHoraEntregaReal <= :ahora
+            order by o.fechaHoraEntregaReal desc, o.idOrden desc
+            """)
+    List<ActividadDato> findActividadEntregada(@Param("ahora") LocalDateTime ahora,
+                                             Pageable limite);
     @EntityGraph(attributePaths = {"cliente", "vehiculo", "recepcionista", "operario", "detalles", "detalles.servicio"})
     @Query("select distinct o from OrdenAtencion o where o.idOrden in :ids")
     List<OrdenAtencion> findPaginaConDetalle(@Param("ids") List<Integer> ids);

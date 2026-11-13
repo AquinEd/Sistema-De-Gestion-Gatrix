@@ -311,6 +311,7 @@ class SesionInvalidadaUiTest {
             var pagos = mock(PagoService.class);
             when(pagos.totalIngresosHoy()).thenReturn(BigDecimal.ZERO);
             contexto.getBeanFactory().registerSingleton("pagos", pagos);
+            contexto.getBeanFactory().registerSingleton("actividad", mock(com.gatrix.sistemaGatrix.model.service.ActividadRecienteService.class));
             contexto.register(LoginController.class, ShellController.class, DashboardController.class,
                     HistorialProductoController.class, NotificacionesController.class, FalloInitializeController.class);
             contexto.scan("com.gatrix.sistemaGatrix.util.navigation");
@@ -349,7 +350,8 @@ class SesionInvalidadaUiTest {
                 if (ventana instanceof Stage hija && hija.getOwner() == stage) hija.close();
             }
             stage.close();
-            Navigator.init(stageAnterior);
+            if (stageAnterior != null) Navigator.init(stageAnterior);
+            else campo(Navigator.class, "stage").set(null, null);
             Navigator.setApplicationContext(contextoAnterior);
             DialogManager.setApplicationContext((org.springframework.context.ApplicationContext) dialogosAnteriores);
             campo(Navigator.class, "shell").set(null, shellAnterior);

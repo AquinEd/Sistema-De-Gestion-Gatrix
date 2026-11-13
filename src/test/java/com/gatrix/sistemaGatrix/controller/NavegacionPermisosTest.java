@@ -198,7 +198,7 @@ class NavegacionPermisosTest {
             contexto.getBeanFactory().registerSingleton("acceso", acceso);
             contexto.getBeanFactory().registerSingleton("alertas", alertas);
             contexto.getBeanFactory().registerSingleton("auth", mock(AuthService.class));
-            contexto.getBeanFactory().registerSingleton("dashboard", new DashboardController(atencion, productos, mock(PagoService.class), alertas));
+            contexto.getBeanFactory().registerSingleton("dashboard", new DashboardController(atencion, productos, mock(PagoService.class), alertas, mock(com.gatrix.sistemaGatrix.model.service.ActividadRecienteService.class)));
             contexto.getBeanFactory().registerSingleton("notificaciones", new NotificacionesController(notificaciones, alertas));
             contexto.getBeanFactory().registerSingleton("almacen", new AlmacenController(productos, mock(JdbcTemplate.class)));
             contexto.register(ShellController.class, LoginController.class,

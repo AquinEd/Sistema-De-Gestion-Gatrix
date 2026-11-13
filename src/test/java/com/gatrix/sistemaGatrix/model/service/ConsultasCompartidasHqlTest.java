@@ -32,7 +32,8 @@ class ConsultasCompartidasHqlTest {
                 fuentes.addAnnotatedClass(entidad);
             }
             var nombres = Set.of("contarBajoStock", "findAvisosBajoStock", "contarIngresosEnPeriodo",
-                    "contarEstadoEnPeriodo", "findAvisosProgramados", "sumarEnPeriodo");
+                    "contarEstadoEnPeriodo", "findAvisosProgramados", "sumarEnPeriodo",
+                    "findActividad", "findActividadFinalizada", "findActividadEntregada");
             int compiladas = 0;
             try (var factory = fuentes.buildMetadata().buildSessionFactory(); var session = factory.openSession()) {
                 for (var periodo : Periodo.values()) {
@@ -61,7 +62,7 @@ class ConsultasCompartidasHqlTest {
                         if (metodo.getName().equals(nombre))
                             assertDoesNotThrow(() -> session.createSelectionQuery(metodo.getAnnotation(Query.class).value()));
                 }
-                for (var repositorio : new Class<?>[]{ProductoRepository.class, OrdenAtencionRepository.class, PagoRepository.class}) {
+                for (var repositorio : new Class<?>[]{ProductoRepository.class, OrdenAtencionRepository.class, PagoRepository.class, MovimientoInventarioRepository.class}) {
                     for (var metodo : repositorio.getDeclaredMethods()) {
                         if (nombres.contains(metodo.getName())) {
                             String hql = metodo.getAnnotation(Query.class).value();
@@ -71,7 +72,7 @@ class ConsultasCompartidasHqlTest {
                     }
                 }
             }
-            assertEquals(6, compiladas);
+            assertEquals(10, compiladas);
         } finally {
             StandardServiceRegistryBuilder.destroy(registro);
         }

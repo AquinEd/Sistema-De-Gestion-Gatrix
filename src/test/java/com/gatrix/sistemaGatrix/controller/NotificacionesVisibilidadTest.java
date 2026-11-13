@@ -27,6 +27,13 @@ import static org.mockito.Mockito.*;
 
 /** FXML y servicios reales; sin conexión a PostgreSQL. */
 class NotificacionesVisibilidadTest {
+    @Test void dashboardTieneContenedorRealDeActividadYVacioPorVisibilidad() throws Exception {
+        enFx(() -> {
+            var f = new Vista(Cargo.OPERARIO, "modulos/dashboard", DashboardController.class);
+            assertNotNull(f.loader.getNamespace().get("listaActividad"), "Falta la lista real de actividad");
+            assertEquals("No hay actividad reciente visible para tu cargo.", f.etiqueta("estadoActividad").getText());
+        });
+    }
     @BeforeAll static void iniciarFx() throws Exception {
         var listo = new CountDownLatch(1);
         Runnable inicio = () -> { Platform.setImplicitExit(false); listo.countDown(); };
@@ -164,6 +171,7 @@ class NotificacionesVisibilidadTest {
             when(ordenes.findAvisosProgramados(any(), any(), any())).thenReturn(List.of(programada));
             when(pagos.sumarEnPeriodo(any(), any(), any())).thenReturn(BigDecimal.TEN);
             beans.registerSingleton("notificaciones", crear(NotificacionesService.class));
+            beans.registerSingleton("actividad", crear(ActividadRecienteService.class));
             controlador = crear(tipo);
             loader = new FXMLLoader(getClass().getResource("/views/" + vista + ".fxml"));
             loader.setControllerFactory(ignorado -> controlador);
