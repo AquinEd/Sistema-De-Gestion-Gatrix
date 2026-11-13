@@ -26,6 +26,10 @@ class LecturasVisibilidadTest {
     void operarioNoPuedeObtenerOrdenesCompletas() {
         var f = new Datos(Cargo.OPERARIO);
         assertThrows(AccesoDenegadoException.class, f.atencion::listarOrdenes);
+        assertThrows(AccesoDenegadoException.class, () -> f.atencion.consultar(
+                new com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.Filtro(
+                        com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.Periodo.TODAS,"",null,null),false,0,5));
+        assertThrows(AccesoDenegadoException.class,f.atencion::serviciosEnOrdenes);
         verifyNoInteractions(f.ordenRepo);
     }
 

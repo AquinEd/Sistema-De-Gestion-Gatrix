@@ -17,6 +17,9 @@ import com.gatrix.sistemaGatrix.atencion.calculation.EntregaUrgencia;
 import com.gatrix.sistemaGatrix.atencion.calculation.EntregaUrgenciaCalculator;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.animation.PauseTransition;
+import javafx.concurrent.Service;
+import javafx.concurrent.Task;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -34,6 +37,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -51,6 +55,7 @@ import org.springframework.stereotype.Component;
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDateTime;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -87,14 +92,25 @@ public class AtencionController {
     @FXML private ScrollPane vista;
     @FXML private ScrollPane detalleScroll;
 
-    private final ObservableList<OrdenAtencion> datos = FXCollections.observableArrayList();
     private final ObservableList<OrdenAtencion> filasPagina = FXCollections.observableArrayList();
-    private List<OrdenAtencion> resultados = List.of();
+    @FXML private DatePicker fechaInicial, fechaFinal;
+    @FXML private VBox controlesRango;
+    @FXML private FlowPane filtrosPanel;
+    @FXML private Label mensajeRango, notaIndicadores;
+    private Periodo periodoAplicado = Periodo.HOY;
+    private LocalDate inicioAplicado, finAplicado;
     private int paginaActual;
     private boolean ascendente;
     private boolean cargando;
     private boolean cerrado;
     private boolean finalizando;
+    private boolean pintando;
+    private final Map<TableColumn<OrdenAtencion, ?>, CampoOrden> camposOrden = new HashMap<>();
+    private final PauseTransition esperaBusqueda = new PauseTransition(Duration.millis(350));
+    private Service<Vista> consultaBusqueda;
+    private long versionConsulta;
+    private boolean observaBusqueda;
+    private final ChangeListener<String> cambioBusqueda = (obs, anterior, texto) -> programarBusqueda(texto);
     // Impide reintentos sobre una selección antigua si el refresco posterior falla.
     private final Set<Integer> finalizacionesConfirmadas = new HashSet<>();
     private static final int TAMANO_PAGINA = 5;
@@ -183,8 +199,17 @@ public class AtencionController {
                 setGraphic(etiqueta);
             }
         });
-        // Sorting is centralized before pagination, including the ID tie-breaker.
         tabla.getColumns().forEach(col -> col.setSortable(false));
+        camposOrden.put(colCliente, CampoOrden.CLIENTE);
+        camposOrden.put(colVehiculo, CampoOrden.VEHICULO);
+        camposOrden.put(colHora, CampoOrden.INGRESO);
+        camposOrden.put(colEstado, CampoOrden.ESTADO);
+        camposOrden.keySet().forEach(col -> col.setSortable(true));
+        // Se ordena el conjunto en PostgreSQL antes del offset; nunca se ordenan solo las cinco filas.
+        tabla.setSortPolicy(t -> {
+            if (!pintando) consultarDesdeUi(() -> aplicarFiltros(true));
+            return true;
+        });
         configurarEntrega();
         reloj.setCycleCount(Timeline.INDEFINITE);
         tabla.sceneProperty().addListener(cambioEscena);
@@ -192,13 +217,26 @@ public class AtencionController {
         tabla.setItems(filasPagina);
         periodo.getItems().setAll(Periodo.values());
         periodo.setValue(Periodo.HOY);
+        controlesRango.prefWidthProperty().bind(filtrosPanel.widthProperty().subtract(24));
+        fechaInicial.valueProperty().addListener((o,a,b) -> marcarRangoPendiente());
+        fechaFinal.valueProperty().addListener((o,a,b) -> marcarRangoPendiente());
         estadoFiltro.getItems().add(new EstadoOpcion(null, "Todos los estados"));
         for (EstadoOrden estado : EstadoOrden.values()) estadoFiltro.getItems().add(new EstadoOpcion(estado, formatearEstado(estado)));
         estadoFiltro.getSelectionModel().selectFirst();
-        buscar.textProperty().addListener((o,a,b) -> aplicarFiltros(true));
-        periodo.valueProperty().addListener((o,a,b) -> aplicarFiltros(true));
-        estadoFiltro.valueProperty().addListener((o,a,b) -> aplicarFiltros(true));
-        servicioFiltro.valueProperty().addListener((o,a,b) -> aplicarFiltros(true));
+        observarBusqueda(true);
+        esperaBusqueda.setOnFinished(e -> ejecutarBusqueda());
+        periodo.valueProperty().addListener((o,a,b) -> {
+            boolean personalizado = b == Periodo.PERSONALIZADO;
+            controlesRango.setVisible(personalizado);
+            controlesRango.setManaged(personalizado);
+            mensajeRango.setText(personalizado ? "Elige ambas fechas y pulsa Aplicar rango. Se conservan los resultados del período aplicado." : "");
+            if (!personalizado && b != null) {
+                periodoAplicado = b;
+                consultarDesdeUi(() -> aplicarFiltros(true));
+            }
+        });
+        estadoFiltro.valueProperty().addListener((o,a,b) -> consultarDesdeUi(() -> aplicarFiltros(true)));
+        servicioFiltro.valueProperty().addListener((o,a,b) -> consultarDesdeUi(() -> aplicarFiltros(true)));
         tabla.getSelectionModel().selectedItemProperty().addListener((o,a,b) -> {
             OrdenAtencion visible = seleccionActual();
             actualizarAcciones(visible);
@@ -211,25 +249,132 @@ public class AtencionController {
     }
 
     private void aplicarFiltros(boolean reiniciarPagina) {
-        if (cargando || periodo.getValue() == null) return;
-        Integer id = idSeleccionado();
+        if (cargando || cerrado || periodo.getValue() == null) return;
+        cargarPagina(reiniciarPagina ? 0 : paginaActual, idSeleccionado());
+    }
+
+    private void observarBusqueda(boolean observar) {
+        if (observaBusqueda == observar) return;
+        observaBusqueda = observar;
+        if (observar) buscar.textProperty().addListener(cambioBusqueda);
+        else buscar.textProperty().removeListener(cambioBusqueda);
+    }
+
+    private void invalidarBusqueda() {
+        versionConsulta++;
+        esperaBusqueda.stop();
+        if (consultaBusqueda != null) {
+            consultaBusqueda.setOnSucceeded(null);
+            consultaBusqueda.setOnFailed(null);
+            consultaBusqueda.cancel();
+            consultaBusqueda = null;
+        }
+    }
+
+    private void programarBusqueda(String texto) {
+        invalidarBusqueda();
+        if (cerrado || cargando) return;
+        paginaActual = 0;
+        if (texto == null || texto.isEmpty()) consultarDesdeUi(() -> aplicarFiltros(true));
+        else esperaBusqueda.playFromStart();
+    }
+
+    private void ejecutarBusqueda() {
+        if (cerrado || !observaBusqueda) return;
+        var filtro = filtroActual();
+        boolean ordenAscendente = ascendente;
+        long version = versionConsulta;
+        Service<Vista> servicio = new Service<>() {
+            @Override protected Task<Vista> createTask() {
+                return new Task<>() {
+                    @Override protected Vista call() {
+                        return atencionService.consultar(filtro, ordenAscendente, 0, TAMANO_PAGINA);
+                    }
+                };
+            }
+        };
+        consultaBusqueda = servicio;
+        servicio.setOnSucceeded(e -> {
+            if (!busquedaVigente(servicio,version,filtro,ordenAscendente) || finalizando) return;
+            consultaBusqueda = null;
+            consultarDesdeUi(() -> presentarPagina(servicio.getValue(), idSeleccionado(), filtro, ordenAscendente));
+        });
+        servicio.setOnFailed(e -> {
+            if (!busquedaVigente(servicio,version,filtro,ordenAscendente)) return;
+            consultaBusqueda = null;
+            mostrarErrorConsulta(servicio.getException());
+        });
+        servicio.start();
+    }
+
+    private boolean busquedaVigente(Service<Vista> servicio, long version, Filtro filtro, boolean ordenAscendente) {
+        return !cerrado && observaBusqueda && consultaBusqueda == servicio && version == versionConsulta
+                && filtro.equals(filtroActual()) && ordenAscendente == ascendente;
+    }
+
+    private void marcarRangoPendiente() {
+        if (periodo.getValue() == Periodo.PERSONALIZADO)
+            mensajeRango.setText("Fechas editadas. Pulsa Aplicar rango; se conservan los resultados del período del título.");
+    }
+
+    @FXML private void aplicarRango() {
+        try {
+            fechaInicial.commitValue();
+            fechaFinal.commitValue();
+            var candidato = new Filtro(Periodo.PERSONALIZADO, "", null, null,
+                    fechaInicial.getValue(), fechaFinal.getValue());
+            candidato.intervalo(LocalDate.now(clock), false);
+            inicioAplicado = fechaInicial.getValue();
+            finAplicado = fechaFinal.getValue();
+            periodoAplicado = Periodo.PERSONALIZADO;
+        } catch (java.time.format.DateTimeParseException | IllegalArgumentException e) {
+            mensajeRango.setText(e instanceof java.time.format.DateTimeParseException
+                    ? "Escribe fechas válidas o selecciónalas en el calendario." : e.getMessage());
+            alertManager.advertencia(tabla.getScene() == null ? null : tabla.getScene().getWindow(),
+                    "Revisa el rango de fechas", mensajeRango.getText());
+            return;
+        }
+        mensajeRango.setText("Rango aplicado. Los cambios de fecha requieren pulsar Aplicar rango.");
+        consultarDesdeUi(() -> aplicarFiltros(true));
+    }
+
+    private void consultarDesdeUi(Runnable consulta) {
+        if (cerrado || cargando) return;
+        try {
+            consulta.run();
+        } catch (Exception e) {
+            mostrarErrorConsulta(e);
+        }
+    }
+
+    private void mostrarErrorConsulta(Throwable e) {
+        if (Navigator.tratarAutorizacion(e)) {
+            invalidarBusqueda();
+            reemplazarFilas(List.of());
+            tabla.getSelectionModel().clearSelection();
+            actualizarAcciones(null);
+            mostrarDetalle(null);
+            for (var valor : List.of(mProgramadas, mClientes, mProceso, mCompletados)) valor.setText("0");
+            for (var variacion : List.of(vAtenciones, vClientes, vProceso, vFinalizadas)) variacion.setText("Sin comparación");
+            rango.setText("Sin acceso a las atenciones");
+            pagina.setText("");
+            tituloTabla.setText("Atenciones · Sin acceso");
+            btnAnterior.setDisable(true);
+            btnSiguiente.setDisable(true);
+            numerosPagina.getChildren().clear();
+            return;
+        }
+        alertManager.error(tabla.getScene() == null ? null : tabla.getScene().getWindow(),
+                "No se pudo actualizar Atención", "Los resultados no se actualizaron. Vuelve a intentar la consulta.");
+    }
+
+    private Filtro filtroActual() {
         EstadoOpcion estado = estadoFiltro.getValue();
         ServicioOpcion servicio = servicioFiltro.getValue();
-        var filtro = new Filtro(periodo.getValue(), buscar.getText(), estado == null ? null : estado.estado(),
-                servicio == null ? null : servicio.id());
-        var resultado = AtencionPresentacion.evaluar(datos, filtro, ahora.get().toLocalDate(), ascendente);
-        resultados = resultado.ordenes();
-        var m = resultado.indicadores();
-        indicador(mProgramadas, vAtenciones, m.atenciones());
-        indicador(mClientes, vClientes, m.clientes());
-        indicador(mProceso, vProceso, m.enProceso());
-        indicador(mCompletados, vFinalizadas, m.finalizadas());
-        tituloTabla.setText("Atenciones · " + periodo.getValue());
-        iconoOrden.setRotate(ascendente ? 270 : 90);
-        String accionOrden = ascendente ? "Ordenar por ingreso: más recientes primero" : "Ordenar por ingreso: más antiguas primero";
-        btnOrden.setTooltip(new Tooltip(accionOrden));
-        btnOrden.setAccessibleText(accionOrden);
-        mostrarPagina(reiniciarPagina ? 0 : paginaActual, id);
+        return new Filtro(periodoAplicado, buscar.getText(), estado == null ? null : estado.estado(),
+                servicio == null ? null : servicio.id(), inicioAplicado, finAplicado,
+                tabla.getSortOrder().stream().filter(camposOrden::containsKey)
+                        .map(col -> new Orden(camposOrden.get(col), col.getSortType() == TableColumn.SortType.ASCENDING)).toList());
     }
 
     private void indicador(Label valor, Label variacion, Medida medida) {
@@ -237,7 +382,7 @@ public class AtencionController {
         variacion.getStyleClass().removeAll("at-variacion-positiva", "at-variacion-negativa");
         variacion.setText(medida.variacion().map(p -> (p.signum() > 0 ? "+" : "") + p.toPlainString() + "%").orElse("Sin comparación"));
         medida.variacion().ifPresent(p -> variacion.getStyleClass().add(p.signum() < 0 ? "at-variacion-negativa" : "at-variacion-positiva"));
-        variacion.setTooltip(new Tooltip("Período calendario anterior: " + medida.anterior()
+        variacion.setTooltip(new Tooltip(!filtroActual().tieneComparacion() ? "Este período no tiene comparación calendario anterior." : "Período calendario anterior: " + medida.anterior()
                 + ". Mismos filtros y estados actuales; el período actual puede estar en curso."));
     }
 
@@ -251,10 +396,36 @@ public class AtencionController {
     }
 
     private void mostrarPagina(int indice, Integer seleccionado) {
-        var p = AtencionPresentacion.paginar(resultados, indice, TAMANO_PAGINA);
+        consultarDesdeUi(() -> cargarPagina(indice, seleccionado));
+    }
+
+    private void cargarPagina(int indice, Integer seleccionado) {
+        invalidarBusqueda();
+        var filtro = filtroActual();
+        var resultado = atencionService.consultar(filtro, ascendente, indice, TAMANO_PAGINA);
+        presentarPagina(resultado, seleccionado, filtro, ascendente);
+    }
+
+    private void presentarPagina(Vista resultado, Integer seleccionado, Filtro filtro, boolean ordenAscendente) {
+        var p = resultado.pagina();
+        var m = resultado.indicadores();
+        indicador(mProgramadas, vAtenciones, m.atenciones());
+        indicador(mClientes, vClientes, m.clientes());
+        indicador(mProceso, vProceso, m.enProceso());
+        indicador(mCompletados, vFinalizadas, m.finalizadas());
+        tituloTabla.setText("Atenciones · " + periodoAplicado + (periodoAplicado == Periodo.PERSONALIZADO
+                ? " · " + inicioAplicado.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + " – "
+                + finAplicado.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : ""));
+        notaIndicadores.setText(filtro.tieneComparacion()
+                ? "Según fecha de ingreso · Variación frente al período calendario anterior, con los mismos filtros y estados actuales."
+                : "Según fecha de ingreso · Totales con los mismos filtros. Sin comparación para Todas y Rango personalizado.");
+        iconoOrden.setRotate(ordenAscendente ? 270 : 90);
+        String accionOrden = ordenAscendente ? "Ordenar por ingreso: más recientes primero" : "Ordenar por ingreso: más antiguas primero";
+        btnOrden.setTooltip(new Tooltip(accionOrden));
+        btnOrden.setAccessibleText(accionOrden);
         paginaActual = p.indice();
         tabla.getSelectionModel().clearSelection();
-        filasPagina.setAll(p.filas());
+        reemplazarFilas(p.filas());
         var visible = AtencionPresentacion.seleccionVisible(p.filas(), seleccionado);
         if (visible != null) tabla.getSelectionModel().select(visible);
         actualizarAcciones(visible);
@@ -275,17 +446,29 @@ public class AtencionController {
         }
     }
 
+    private void reemplazarFilas(List<OrdenAtencion> filas) {
+        pintando = true;
+        try { filasPagina.setAll(filas); }
+        finally { pintando = false; }
+    }
+
     @FXML private void anteriorPagina() { mostrarPagina(paginaActual - 1, idSeleccionado()); }
     @FXML private void siguientePagina() { mostrarPagina(paginaActual + 1, idSeleccionado()); }
-    @FXML private void ordenar() { ascendente = !ascendente; aplicarFiltros(true); }
-    @FXML private void refrescar() { actualizar(); }
+    @FXML private void ordenar() {
+        ascendente = !ascendente;
+        pintando = true;
+        try { tabla.getSortOrder().clear(); }
+        finally { pintando = false; }
+        consultarDesdeUi(() -> aplicarFiltros(true));
+    }
+    @FXML private void refrescar() { consultarDesdeUi(this::actualizar); }
 
     private void cargarServicios() {
         Integer previo = servicioFiltro.getValue() == null ? null : servicioFiltro.getValue().id();
         Map<Integer, ServicioOpcion> opciones = new HashMap<>();
         servicioService.listarServiciosActivos().forEach(s -> opciones.put(s.getIdServicio(), new ServicioOpcion(s.getIdServicio(), s.getNombre())));
-        datos.forEach(o -> o.getDetalles().forEach(d -> opciones.putIfAbsent(d.getServicio().getIdServicio(),
-                new ServicioOpcion(d.getServicio().getIdServicio(), d.getServicio().getNombre()))));
+        atencionService.serviciosEnOrdenes().forEach(s -> opciones.putIfAbsent(s.getIdServicio(),
+                new ServicioOpcion(s.getIdServicio(), s.getNombre())));
         List<ServicioOpcion> nuevas = new ArrayList<>();
         nuevas.add(new ServicioOpcion(null, "Todos los servicios"));
         nuevas.addAll(opciones.values().stream().sorted(Comparator.comparing(ServicioOpcion::nombre,
@@ -310,10 +493,10 @@ public class AtencionController {
     }
 
     public void actualizar(){
+        invalidarBusqueda();
         cargando = true;
         try {
             ahora.set(LocalDateTime.now(clock));
-            datos.setAll(atencionService.listarOrdenes());
             cargarServicios();
         } finally {
             cargando = false;
@@ -429,7 +612,8 @@ public class AtencionController {
     private void actualizarInstante() {
         LocalDateTime anterior = ahora.get();
         ahora.set(LocalDateTime.now(clock));
-        if (anterior != null && !anterior.toLocalDate().equals(ahora.get().toLocalDate())) aplicarFiltros(true);
+        if (anterior != null && !anterior.toLocalDate().equals(ahora.get().toLocalDate()))
+            consultarDesdeUi(() -> aplicarFiltros(true));
     }
 
     private void observarVentana(Window nueva) {
@@ -442,15 +626,24 @@ public class AtencionController {
     private void actualizarReloj() {
         reloj.stop();
         if (!cerrado && tabla.getScene() != null && ventanaObservada != null && ventanaObservada.isShowing()) {
+            observarBusqueda(true);
             actualizarInstante();
             reloj.playFromStart();
+        } else {
+            invalidarBusqueda();
+            observarBusqueda(false);
         }
     }
 
     @PreDestroy
     public void cerrar() {
+        if (cerrado) return;
         cerrado = true;
+        invalidarBusqueda();
+        esperaBusqueda.setOnFinished(null);
+        observarBusqueda(false);
         reloj.stop();
+        controlesRango.prefWidthProperty().unbind();
         tabla.sceneProperty().removeListener(cambioEscena);
         if (tabla.getScene() != null) tabla.getScene().windowProperty().removeListener(cambioVentana);
         observarVentana(null);
@@ -548,11 +741,6 @@ public class AtencionController {
             return;
         }
         try {
-            OrdenAtencion actualizada = atencionService.listarOrdenes().stream()
-                    .filter(orden -> seleccionada.getIdOrden().equals(orden.getIdOrden()))
-                    .findFirst().orElseThrow();
-            int indice = datos.indexOf(seleccionada);
-            if (indice >= 0) datos.set(indice, actualizada);
             aplicarFiltros(false);
         } catch (Exception e) {
             if (Navigator.tratarAutorizacion(e)) return;

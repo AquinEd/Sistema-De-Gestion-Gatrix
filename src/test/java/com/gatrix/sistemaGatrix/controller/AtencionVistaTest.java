@@ -3,6 +3,8 @@ package com.gatrix.sistemaGatrix.controller;
 import com.gatrix.sistemaGatrix.controller.modulos.AtencionController;
 
 import com.gatrix.sistemaGatrix.model.entity.*;
+import com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion;
+import com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.*;
 import com.gatrix.sistemaGatrix.model.service.*;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import com.gatrix.sistemaGatrix.security.*;
@@ -35,6 +37,358 @@ import static org.mockito.Mockito.*;
 
 /** Real local FXML and JavaFX; mocked services. No PostgreSQL or business-rule assertions. */
 class AtencionVistaTest {
+    @Test @SuppressWarnings({"unchecked","rawtypes"})
+    void denegacionConCabeceraActivaNoReconsultaAlVaciarLasFilas() throws Exception {
+        enFx(f -> {
+            var col = (TableColumn)f.loader.getNamespace().get("colCliente");
+            f.tabla.getSortOrder().setAll(col);
+            var error = new AccesoDenegadoException("Revocado");
+            doThrow(error).when(f.atencion).consultar(any(),anyBoolean(),anyInt(),anyInt());
+            clearInvocations(f.atencion);
+            try (var nav = mockStatic(Navigator.class)) {
+                nav.when(() -> Navigator.tratarAutorizacion(error)).thenReturn(true);
+                col.setSortType(TableColumn.SortType.DESCENDING);
+                verify(f.atencion,times(1)).consultar(any(),anyBoolean(),eq(0),eq(5));
+                nav.verify(() -> Navigator.tratarAutorizacion(error));
+                assertTrue(f.tabla.getItems().isEmpty());
+                assertEquals("0",f.label("mProgramadas").getText());
+            }
+        });
+    }
+
+    @Test void busquedaAsincronaDelegaLaSesionInvalidaEnFxYLimpiaDatos() throws Exception {
+        enFx(f -> {
+            var error = new SesionInvalidaException("Cuenta desactivada");
+            doThrow(error).when(f.atencion).consultar(any(),anyBoolean(),anyInt(),anyInt());
+            try (var nav = mockStatic(Navigator.class)) {
+                nav.when(() -> Navigator.tratarAutorizacion(error)).thenAnswer(inv -> {
+                    assertTrue(Platform.isFxApplicationThread());
+                    return true;
+                });
+                ((TextField)f.nodo("buscar")).setText("ana");
+                pausaFx(550);
+                nav.verify(() -> Navigator.tratarAutorizacion(error));
+                assertTrue(f.tabla.getItems().isEmpty());
+                f.sinSeleccion();
+                verify(f.alertas,never()).error(any(),anyString(),anyString());
+            }
+        });
+    }
+    @Test @SuppressWarnings({"unchecked","rawtypes"})
+    void cuatroCabecerasFuncionanConLosCincoPeriodosYFiltrosCombinados() throws Exception {
+        enFx(f -> {
+            f.ordenes.getFirst().getCliente().setNombreRazon("Zeta");
+            f.ordenes.getLast().getCliente().setNombreRazon("Alfa");
+            f.ordenes.getFirst().getVehiculo().setMarca("Zeta");
+            f.ordenes.getLast().getVehiculo().setMarca("Alfa");
+            for (String periodo : List.of("Hoy","Semana","Mes","Todas","Rango personalizado")) {
+                f.seleccionar("periodo",periodo);
+                if (periodo.equals("Rango personalizado")) {
+                    ((DatePicker)f.nodo("fechaInicial")).setValue(LocalDate.of(2026,10,25));
+                    ((DatePicker)f.nodo("fechaFinal")).setValue(LocalDate.of(2026,10,25));
+                    f.boton("btnAplicarRango").fire();
+                }
+                f.seleccionar("estadoFiltro","En proceso");
+                f.buscarTexto("12345678");
+                for (String campo : List.of("colCliente","colVehiculo","colHora","colEstado")) {
+                    var col = (TableColumn)f.loader.getNamespace().get(campo);
+                    assertTrue(col.isSortable());
+                    col.setSortType(TableColumn.SortType.ASCENDING);
+                    f.tabla.getSortOrder().setAll(col);
+                    assertEquals(campo.equals("colCliente") || campo.equals("colVehiculo") ? 8 : 1,
+                            f.tabla.getItems().getFirst().getIdOrden(),campo);
+                    col.setSortType(TableColumn.SortType.DESCENDING);
+                    assertEquals(campo.equals("colCliente") || campo.equals("colVehiculo") ? 1 : 8,
+                            f.tabla.getItems().getFirst().getIdOrden(),campo);
+                    assertEquals("5",f.label("mProgramadas").getText());
+                    assertEquals("5",f.label("mProceso").getText());
+                    f.tabla.getSelectionModel().selectFirst();
+                    Integer seleccionado = f.tabla.getSelectionModel().getSelectedItem().getIdOrden();
+                    f.boton("btnRefrescar").fire();
+                    assertEquals(seleccionado,f.tabla.getSelectionModel().getSelectedItem().getIdOrden());
+                    assertEquals(periodo,((ComboBox<?>)f.nodo("periodo")).getValue().toString());
+                    assertEquals(col,f.tabla.getSortOrder().getFirst());
+                }
+            }
+        });
+    }
+
+    @Test void limpiarRefrescarYCombinarFiltrosCancelanLaBusquedaPendiente() throws Exception {
+        enFx(f -> {
+            var buscar = (TextField)f.nodo("buscar");
+            clearInvocations(f.atencion);
+            buscar.setText("sin coincidencias");
+            buscar.clear();
+            assertEquals(5,f.tabla.getItems().size());
+            verify(f.atencion,times(1)).consultar(argThat(x -> x.texto().isEmpty()),anyBoolean(),eq(0),eq(5));
+            pausaFx(550);
+            verify(f.atencion,times(1)).consultar(any(),anyBoolean(),anyInt(),anyInt());
+            clearInvocations(f.atencion);
+            buscar.setText("12345678");
+            f.boton("btnRefrescar").fire();
+            verify(f.atencion,times(1)).consultar(argThat(x -> "12345678".equals(x.texto())),anyBoolean(),eq(0),eq(5));
+            pausaFx(550);
+            verify(f.atencion,times(1)).consultar(any(),anyBoolean(),anyInt(),anyInt());
+            clearInvocations(f.atencion);
+            buscar.setText("ana");
+            f.seleccionar("estadoFiltro","Pagada");
+            pausaFx(550);
+            verify(f.atencion,times(1)).consultar(argThat(x -> "ana".equals(x.texto()) && x.estado()==EstadoOrden.PAGADA),anyBoolean(),eq(0),eq(5));
+        });
+    }
+
+    @Test void respuestaLentaNoBloqueaFxNiSobrescribeUnRefrescoPosterior() throws Exception {
+        enFx(f -> {
+            var iniciada = new CountDownLatch(1);
+            var liberar = new CountDownLatch(1);
+            var terminada = new CountDownLatch(1);
+            doAnswer(inv -> {
+                assertFalse(Platform.isFxApplicationThread(),"La búsqueda dinámica debe consultar fuera de FX");
+                iniciada.countDown();
+                try {
+                    // Simula un driver que no interrumpe una consulta ya enviada.
+                    boolean lista = false;
+                    while (!lista) {
+                        try { lista = liberar.await(2,TimeUnit.SECONDS); }
+                        catch (InterruptedException ignorada) { /* El resultado igual debe descartarse. */ }
+                    }
+                    return new Vista(new Pagina(List.of(),0,1,0,0,0),
+                            new Indicadores(new Medida(0,0),new Medida(0,0),new Medida(0,0),new Medida(0,0)));
+                } finally { terminada.countDown(); }
+            }).when(f.atencion).consultar(argThat(x -> x != null && "lenta".equals(x.texto())),anyBoolean(),anyInt(),anyInt());
+            try {
+                ((TextField)f.nodo("buscar")).setText("lenta");
+                pausaFx(500);
+                assertEquals(0,iniciada.getCount());
+                ((TextField)f.nodo("buscar")).setText("ana");
+                f.boton("btnRefrescar").fire();
+                assertEquals("8",f.label("mProgramadas").getText());
+                liberar.countDown();
+                pausaFx(300);
+                assertEquals(0,terminada.getCount());
+                assertEquals("8",f.label("mProgramadas").getText());
+                assertEquals(5,f.tabla.getItems().size());
+            } finally { liberar.countDown(); }
+        });
+    }
+
+    @Test void salirYOcultarRetiraListenerYCancelaBusquedaPendienteSinAcumularAlVolver() throws Exception {
+        enFx(f -> {
+            var campo = (TextField)f.nodo("buscar");
+            for (int ciclo=0;ciclo<3;ciclo++) {
+                clearInvocations(f.atencion);
+                campo.setText("pendiente"+ciclo);
+                f.stage.getScene().setRoot(new StackPane());
+                campo.setText("retirada"+ciclo);
+                pausaFx(500);
+                verifyNoInteractions(f.atencion);
+                f.stage.getScene().setRoot(f.root);
+                campo.setText("ana");
+                pausaFx(550);
+                verify(f.atencion,times(1)).consultar(any(),anyBoolean(),eq(0),eq(5));
+            }
+            clearInvocations(f.atencion);
+            campo.setText("pendiente");
+            f.stage.hide();
+            pausaFx(500);
+            verifyNoInteractions(f.atencion);
+        });
+    }
+    @Test @SuppressWarnings({"unchecked", "rawtypes"})
+    void cabecerasOrdenanConjuntoCompletoSinPerderFiltros() throws Exception {
+        enFx(f -> {
+            f.ordenes.getFirst().getCliente().setNombreRazon("Zeta");
+            f.ordenes.getLast().getCliente().setNombreRazon("Alfa");
+            f.seleccionar("periodo","Todas");
+            var col = (TableColumn)f.loader.getNamespace().get("colCliente");
+            assertTrue(col.isSortable(),"Cliente debe permitir ordenar desde su cabecera");
+            col.setSortType(TableColumn.SortType.ASCENDING);
+            f.tabla.getSortOrder().setAll(col);
+            assertEquals(8,f.tabla.getItems().getFirst().getIdOrden());
+            assertEquals("8",f.label("mProgramadas").getText());
+            f.boton("btnSiguiente").fire();
+            assertEquals(List.of(6,7,1),f.tabla.getItems().stream().map(OrdenAtencion::getIdOrden).toList());
+            col.setSortType(TableColumn.SortType.DESCENDING);
+            assertEquals(1,f.tabla.getItems().getFirst().getIdOrden());
+            assertEquals("Todas",((ComboBox<?>)f.nodo("periodo")).getValue().toString());
+            assertFalse(((TableColumn)f.loader.getNamespace().get("colServicio")).isSortable());
+            assertFalse(((TableColumn)f.loader.getNamespace().get("colEntrega")).isSortable());
+        });
+    }
+
+    @Test void escrituraRapidaConsultaUnaVezAlTerminar() throws Exception {
+        enFx(f -> {
+            clearInvocations(f.atencion);
+            var buscar = (TextField)f.nodo("buscar");
+            buscar.setText("a"); buscar.setText("an"); buscar.setText("ana");
+            verifyNoInteractions(f.atencion);
+            pausaFx(600);
+            verify(f.atencion,times(1)).consultar(argThat(filtro -> "ana".equals(filtro.texto())),anyBoolean(),eq(0),eq(5));
+        });
+    }
+
+    @Test void mensajeRangoPermaneceDebajoDeFechasAplicadasYEditadas() throws Exception {
+        enFx(f -> {
+            f.seleccionar("periodo","Rango personalizado");
+            ((DatePicker)f.nodo("fechaInicial")).setValue(LocalDate.of(2026,10,25));
+            for (boolean maximizada : new boolean[]{false,true}) {
+                f.stage.setMaximized(maximizada);
+                var limites = javafx.stage.Screen.getPrimary().getVisualBounds();
+                f.root.resize(maximizada ? limites.getWidth() : 960,maximizada ? limites.getHeight() : 900);
+                ((DatePicker)f.nodo("fechaFinal")).setValue(LocalDate.of(2026,10,25));
+                f.boton("btnAplicarRango").fire();
+                Double yInicial = null;
+                for (String estado : List.of("aplicado","editado","invalido")) {
+                    if (estado.equals("editado")) ((DatePicker)f.nodo("fechaFinal")).setValue(LocalDate.of(2026,10,26));
+                    if (estado.equals("invalido")) {
+                        ((DatePicker)f.nodo("fechaFinal")).setValue(null);
+                        f.boton("btnAplicarRango").fire();
+                    }
+                    f.layout();
+                    double mensajeY = f.nodo("mensajeRango").localToScene(f.nodo("mensajeRango").getBoundsInLocal()).getMinY();
+                    if (yInicial == null) yInicial = mensajeY;
+                    assertEquals(yInicial,mensajeY,1,"El texto no debe saltar entre estados");
+                    for (String id : List.of("fechaInicial","fechaFinal"))
+                        assertTrue(mensajeY > f.nodo(id).localToScene(f.nodo(id).getBoundsInLocal()).getMaxY(),
+                                "El mensaje debe permanecer debajo de " + id);
+                    f.capturar("mensaje-"+estado+(maximizada ? "-maximizada.png" : "-normal.png"));
+                }
+            }
+        });
+    }
+
+    private static void pausaFx(int millis) {
+        Object clave = new Object();
+        var pausa = new javafx.animation.PauseTransition(javafx.util.Duration.millis(millis));
+        pausa.setOnFinished(e -> Platform.exitNestedEventLoop(clave,null));
+        pausa.play();
+        Platform.enterNestedEventLoop(clave);
+    }
+    @Test void consultasDeFiltrosManejanRevocacionYLimpianDatosAnteriores() throws Exception {
+        enFx(f -> {
+            f.tabla.getSelectionModel().selectFirst();
+            var error = new AccesoDenegadoException("Permiso revocado");
+            doThrow(error).when(f.atencion).consultar(any(),anyBoolean(),anyInt(),anyInt());
+            try (var nav = mockStatic(Navigator.class)) {
+                nav.when(() -> Navigator.tratarAutorizacion(error)).thenReturn(true);
+                assertDoesNotThrow(() -> f.seleccionar("periodo","Todas"));
+                nav.verify(() -> Navigator.tratarAutorizacion(error));
+                assertTrue(f.tabla.getItems().isEmpty());
+                f.sinSeleccion();
+                assertEquals("0",f.label("mProgramadas").getText());
+                verify(f.alertas,never()).error(any(),anyString(),anyString());
+            }
+        });
+    }
+    @Test void rangoAplicadoConservaFiltrosSeleccionYFechasEnOrdenYRefresco() throws Exception {
+        enFx(f -> {
+            f.seleccionar("periodo","Rango personalizado");
+            ((DatePicker)f.nodo("fechaInicial")).setValue(LocalDate.of(2026,10,25));
+            ((DatePicker)f.nodo("fechaFinal")).setValue(LocalDate.of(2026,10,25));
+            clearInvocations(f.atencion);
+            f.boton("btnAplicarRango").fire();
+            verify(f.atencion,times(1)).consultar(any(),anyBoolean(),eq(0),eq(5));
+            f.seleccionar("estadoFiltro","Pagada");
+            f.seleccionar("servicioFiltro","Lavado básico");
+            f.buscarTexto("ana");
+            f.tabla.getSelectionModel().selectFirst();
+            // Editar fechas aún no cambia el intervalo efectivo.
+            ((DatePicker)f.nodo("fechaFinal")).setValue(LocalDate.of(2026,10,24));
+            f.boton("btnOrden").fire();
+            f.boton("btnRefrescar").fire();
+            assertEquals(7,f.tabla.getSelectionModel().getSelectedItem().getIdOrden());
+            assertEquals("1",f.label("mProgramadas").getText());
+            assertTrue(f.label("tituloTabla").getText().contains("25/10/2026"));
+            f.boton("btnAplicarRango").fire();
+            assertEquals(7,f.tabla.getSelectionModel().getSelectedItem().getIdOrden());
+        });
+    }
+    @Test void reaperturasNoAcumulanConsultasYLosControladoresCerradosNoConsultan() throws Exception {
+        enFx(ignorado -> {
+            for (int i=0;i<3;i++) {
+                try (var f = new Fixture()) {
+                    clearInvocations(f.atencion);
+                    f.seleccionar("periodo","Todas");
+                    verify(f.atencion,times(1)).consultar(any(),anyBoolean(),eq(0),eq(5));
+                    f.controller.cerrar();
+                    clearInvocations(f.atencion);
+                    f.buscarTexto("otro");
+                    f.tick();
+                    verifyNoInteractions(f.atencion);
+                    assertEquals(Animation.Status.STOPPED,f.timeline().getStatus());
+                }
+            }
+        });
+    }
+    @Test void rangoCabeEnVentanaNormalYMaximizada() throws Exception {
+        enFx(f -> {
+            f.seleccionar("periodo","Rango personalizado");
+            ((DatePicker)f.nodo("fechaInicial")).setValue(LocalDate.of(2026,1,1));
+            ((DatePicker)f.nodo("fechaFinal")).setValue(LocalDate.of(2026,10,25));
+            f.boton("btnAplicarRango").fire();
+            for (boolean maximizada : new boolean[]{false,true}) {
+                f.stage.setMaximized(maximizada);
+                var limites = javafx.stage.Screen.getPrimary().getVisualBounds();
+                f.root.resize(maximizada ? limites.getWidth() : 960, maximizada ? limites.getHeight() : 900);
+                f.layout();
+                var filtros = (Region)f.nodo("filtrosPanel");
+                var vista = (ScrollPane)f.nodo("vista");
+                assertTrue(filtros.getWidth() <= vista.getViewportBounds().getWidth()-39,
+                        "La barra completa debe caber dentro del viewport");
+                var controles = f.nodo("controlesRango");
+                for (String id : List.of("fechaInicial","fechaFinal","btnAplicarRango","mensajeRango")) {
+                    var bounds = controles.sceneToLocal(f.nodo(id).localToScene(f.nodo(id).getBoundsInLocal()));
+                    assertTrue(bounds.getMinX() >= -1 && bounds.getMaxX() <= controles.getBoundsInLocal().getWidth()+1,id);
+                }
+                f.capturar(maximizada ? "rango-maximizada.png" : "rango-normal.png");
+            }
+        });
+    }
+    @Test void todasConservaBusquedaEstadoYReiniciaPagina() throws Exception {
+        enFx(f -> {
+            var antigua = f.orden(9, EstadoOrden.PAGADA);
+            antigua.setFechaHoraIngreso(LocalDateTime.of(2020, 12, 31, 23, 59, 59));
+            f.ordenes.add(antigua);
+            f.controller.actualizar();
+            f.boton("btnSiguiente").fire();
+            f.seleccionar("periodo", "Todas");
+            assertEquals("Página 1 de 2", f.label("pagina").getText());
+            f.seleccionar("estadoFiltro", "Pagada");
+            f.buscarTexto("12345678");
+            assertEquals(List.of(7, 9), f.tabla.getItems().stream().map(OrdenAtencion::getIdOrden).toList());
+            assertEquals("2", f.label("mProgramadas").getText());
+            f.boton("btnOrden").fire();
+            f.boton("btnRefrescar").fire();
+            assertEquals(List.of(9, 7), f.tabla.getItems().stream().map(OrdenAtencion::getIdOrden).toList());
+        });
+    }
+
+    @Test void rangoSoloSeAplicaExplicitamenteYRechazaFechasInvalidas() throws Exception {
+        enFx(f -> {
+            assertNotNull(f.nodo("fechaInicial"));
+            f.seleccionar("periodo", "Rango personalizado");
+            clearInvocations(f.atencion);
+            var inicio = (DatePicker)f.nodo("fechaInicial");
+            var fin = (DatePicker)f.nodo("fechaFinal");
+            f.boton("btnAplicarRango").fire();
+            verifyNoInteractions(f.atencion);
+            assertFalse(f.label("mensajeRango").getText().isBlank());
+            inicio.setValue(LocalDate.of(2026,10,26));
+            fin.setValue(LocalDate.of(2026,10,25));
+            f.boton("btnAplicarRango").fire();
+            verifyNoInteractions(f.atencion);
+            assertEquals(5, f.tabla.getItems().size());
+            inicio.setValue(fin.getValue());
+            verifyNoInteractions(f.atencion);
+            f.boton("btnAplicarRango").fire();
+            assertEquals("8", f.label("mProgramadas").getText());
+            f.seleccionar("periodo", "Hoy");
+            assertFalse(f.nodo("controlesRango").isVisible());
+            assertFalse(f.nodo("controlesRango").isManaged());
+            f.seleccionar("periodo", "Rango personalizado");
+            assertEquals(LocalDate.of(2026,10,25), inicio.getValue());
+        });
+    }
     @Test void cancelarFinalizacionNoConsultaNiGuardaYConservaSeleccion() throws Exception {
         enFx(f -> {
             f.tabla.getSelectionModel().selectFirst();
@@ -76,8 +430,8 @@ class AtencionVistaTest {
             secuencia.verify(f.alertas).confirmar(eq(f.stage), eq("Finalizar servicio"), anyString());
             secuencia.verify(f.acceso).verificarAccesoModulo("/views/modulos/atencion.fxml");
             secuencia.verify(f.atencion).finalizarOrden(orden);
-            secuencia.verify(f.atencion).listarOrdenes();
             secuencia.verify(f.catalogo).listarServiciosActivos();
+            secuencia.verify(f.atencion).consultar(any(), anyBoolean(), anyInt(), anyInt());
             secuencia.verify(f.alertas).informacion(eq(f.stage), eq("Atención finalizada"), anyString());
             assertEquals(completados + 1, Integer.parseInt(f.label("mCompletados").getText()));
             assertEquals(orden.getIdOrden(), f.tabla.getSelectionModel().getSelectedItem().getIdOrden());
@@ -94,7 +448,7 @@ class AtencionVistaTest {
             doThrow(new IllegalArgumentException("La orden ya fue finalizada.")).when(f.atencion).finalizarOrden(any());
             assertDoesNotThrow(() -> f.boton("btnFinalizar").fire());
             verify(f.alertas).advertencia(eq(f.stage), eq("No se puede finalizar la atención"), contains("ya fue finalizada"));
-            verify(f.atencion, never()).listarOrdenes(); verifyNoInteractions(f.catalogo);
+            verify(f.atencion, never()).consultar(any(), anyBoolean(), anyInt(), anyInt()); verifyNoInteractions(f.catalogo);
             verify(f.alertas, never()).informacion(any(), anyString(), anyString());
         });
     }
@@ -112,7 +466,7 @@ class AtencionVistaTest {
     @Test void falloDeRefrescoReconoceFinalizacionYBloqueaSegundoGuardado() throws Exception {
         enFx(f -> {
             f.tabla.getSelectionModel().selectFirst();
-            when(f.atencion.listarOrdenes()).thenThrow(new RuntimeException("Refresco simulado"));
+            doThrow(new RuntimeException("Refresco simulado")).when(f.atencion).consultar(any(), anyBoolean(), anyInt(), anyInt());
             assertDoesNotThrow(() -> f.boton("btnFinalizar").fire());
             verify(f.alertas).advertencia(eq(f.stage), eq("Atención finalizada"), contains("no se pudo actualizar"));
             verify(f.alertas, never()).error(any(), anyString(), anyString());
@@ -186,7 +540,7 @@ class AtencionVistaTest {
                 verify(f.alertas).advertencia(any(), eq("Acceso restringido"), eq("Sin permiso vigente"));
                 verify(f.alertas, never()).informacion(any(), anyString(), anyString());
                 verify(f.alertas, never()).error(any(), anyString(), anyString());
-                verify(f.atencion, never()).listarOrdenes();
+                verify(f.atencion, never()).consultar(any(), anyBoolean(), anyInt(), anyInt());
             }
         });
     }
@@ -210,7 +564,7 @@ class AtencionVistaTest {
             assertNotNull(refrescar.getTooltip());
             clearInvocations(f.atencion, f.catalogo);
             refrescar.fire();
-            verify(f.atencion).listarOrdenes();
+            verify(f.atencion).consultar(any(), anyBoolean(), anyInt(), anyInt());
             verify(f.catalogo).listarServiciosActivos();
             assertEquals(270, icono.getRotate());
             assertTrue(f.root.lookupAll(".ikonli-font-icon").isEmpty());
@@ -221,7 +575,7 @@ class AtencionVistaTest {
         enFx(f -> {
             f.seleccionar("estadoFiltro", "Pagada");
             f.seleccionar("servicioFiltro", "Lavado básico");
-            ((TextField)f.nodo("buscar")).setText("12345678");
+            f.buscarTexto("12345678");
             f.tabla.getSelectionModel().selectFirst();
             var combo = (ComboBox<?>)f.nodo("servicioFiltro");
             for (int i = 0; i < 3; i++) {
@@ -296,19 +650,20 @@ class AtencionVistaTest {
     }
 
     @Test
-    void filtrosCombinadosNoConsultanBDYPreservanSoloSeleccionVisible() throws Exception {
+    void filtrosCombinadosConsultanPaginaYPreservanSoloSeleccionVisible() throws Exception {
         enFx(f -> {
             clearInvocations(f.atencion, f.catalogo);
             f.tabla.getSelectionModel().selectFirst();
             f.seleccionar("estadoFiltro", "Pagada");
             f.sinSeleccion();
             f.seleccionar("servicioFiltro", "Lavado básico");
-            ((TextField)f.nodo("buscar")).setText("12345678");
+            f.buscarTexto("12345678");
             assertEquals(1, f.tabla.getItems().size());
             assertEquals(7, f.tabla.getItems().getFirst().getIdOrden());
             assertEquals("1", f.label("mCompletados").getText());
             f.boton("btnOrden").fire();
-            verifyNoInteractions(f.atencion, f.catalogo);
+            verify(f.atencion, times(4)).consultar(any(), anyBoolean(), anyInt(), eq(5));
+            verifyNoInteractions(f.catalogo);
         });
     }
 
@@ -388,7 +743,8 @@ class AtencionVistaTest {
             f.seleccionar("servicioFiltro", "Lavado básico");
             f.tabla.getSelectionModel().selectFirst();
             assertEquals("Retrasada", f.label("detalleUrgencia").getText());
-            verifyNoInteractions(f.atencion, f.catalogo);
+            verify(f.atencion, times(2)).consultar(any(), anyBoolean(), anyInt(), eq(5));
+            verifyNoInteractions(f.catalogo);
         });
     }
 
@@ -420,7 +776,8 @@ class AtencionVistaTest {
             f.tick();
             assertTrue(f.tabla.getItems().isEmpty());
             f.sinSeleccion();
-            verifyNoInteractions(f.atencion, f.catalogo);
+            verify(f.atencion, times(1)).consultar(any(), anyBoolean(), anyInt(), eq(5));
+            verifyNoInteractions(f.catalogo);
         });
     }
 
@@ -495,7 +852,12 @@ class AtencionVistaTest {
             }));
             var historico = Servicio.builder().idServicio(9).nombre("Servicio histórico").activo(false).build();
             ordenes.getFirst().setDetalles(List.of(detalle(historico)));
-            when(atencion.listarOrdenes()).thenAnswer(inv -> List.copyOf(ordenes));
+            when(atencion.consultar(any(), anyBoolean(), anyInt(), anyInt())).thenAnswer(inv -> {
+                var resultado = AtencionPresentacion.evaluar(ordenes, inv.getArgument(0), LocalDate.now(reloj), inv.getArgument(1));
+                return new Vista(AtencionPresentacion.paginar(resultado.ordenes(), inv.getArgument(2), inv.getArgument(3)), resultado.indicadores());
+            });
+            when(atencion.serviciosEnOrdenes()).thenAnswer(inv -> ordenes.stream().flatMap(o -> o.getDetalles().stream())
+                    .map(DetalleOrden::getServicio).distinct().toList());
             when(catalogo.listarServiciosActivos()).thenReturn(List.of(lavado, encerado));
             when(alertas.confirmar(any(), anyString(), anyString())).thenReturn(true);
             contexto.registerBean(AtencionController.class, () -> controller);
@@ -527,6 +889,10 @@ class AtencionVistaTest {
         DetalleOrden detalle(Servicio s) {
             return DetalleOrden.builder().servicio(s).cantidad((short)1).precioAplicado(s.getPrecioBase()).build();
         }
+        void buscarTexto(String texto) {
+            ((TextField)nodo("buscar")).setText(texto);
+            pausaFx(600);
+        }
         Node nodo(String id) { return (Node)loader.getNamespace().get(id); }
         Label label(String id) { return (Label)nodo(id); }
         Button boton(String id) { return (Button)nodo(id); }
@@ -557,7 +923,7 @@ class AtencionVistaTest {
             for (int y=0; y<salida.getHeight(); y++) for (int x=0; x<salida.getWidth(); x++) {
                 salida.setRGB(x,y,img.getPixelReader().getArgb(x,y));
             }
-            Path path = Path.of("docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/visuals", nombre);
+            Path path = Path.of("docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals", nombre);
             Files.createDirectories(path.getParent());
             ImageIO.write(salida,"png",path.toFile());
         }

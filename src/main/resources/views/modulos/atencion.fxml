@@ -16,11 +16,11 @@
                     <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/plus-white.png"/></image></ImageView></graphic>
                 </Button>
             </HBox>
-            <FlowPane hgap="10" vgap="10" alignment="CENTER_LEFT" styleClass="at-filtros">
-                <TextField fx:id="buscar" prefWidth="245" promptText="Buscar cliente, documento, placa o teléfono…" styleClass="at-busqueda"/>
-                <ComboBox fx:id="periodo" prefWidth="100" accessibleText="Período por fecha de ingreso"/>
-                <ComboBox fx:id="estadoFiltro" prefWidth="165" accessibleText="Filtrar por estado"/>
-                <ComboBox fx:id="servicioFiltro" prefWidth="180" accessibleText="Filtrar por servicio"/>
+            <FlowPane fx:id="filtrosPanel" minWidth="0" hgap="10" vgap="10" alignment="CENTER_LEFT" styleClass="at-filtros">
+                <TextField fx:id="buscar" prefWidth="230" promptText="Buscar cliente, documento, placa o teléfono…" styleClass="at-busqueda"/>
+                <ComboBox fx:id="periodo" prefWidth="185" accessibleText="Período por fecha de ingreso"/>
+                <ComboBox fx:id="estadoFiltro" prefWidth="155" accessibleText="Filtrar por estado"/>
+                <ComboBox fx:id="servicioFiltro" prefWidth="165" accessibleText="Filtrar por servicio"/>
                 <Button fx:id="btnOrden" onAction="#ordenar" accessibleText="Alternar orden por ingreso" styleClass="at-boton-icono">
                     <graphic>
                         <ImageView fx:id="iconoOrden" fitWidth="18" fitHeight="18" preserveRatio="true" rotate="90">
@@ -36,6 +36,14 @@
                     </graphic>
                     <tooltip><Tooltip text="Actualizar órdenes y servicios conservando los filtros disponibles"/></tooltip>
                 </Button>
+            <VBox fx:id="controlesRango" minWidth="0" visible="false" managed="false" spacing="6">
+              <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT">
+                <VBox spacing="4"><Label text="Fecha inicial" styleClass="at-nota"/><DatePicker fx:id="fechaInicial" prefWidth="165" accessibleText="Fecha inicial incluida"/></VBox>
+                <VBox spacing="4"><Label text="Fecha final" styleClass="at-nota"/><DatePicker fx:id="fechaFinal" prefWidth="165" accessibleText="Fecha final incluida"/></VBox>
+                <Button fx:id="btnAplicarRango" text="_Aplicar rango" mnemonicParsing="true" onAction="#aplicarRango" styleClass="at-boton-secundario"/>
+              </FlowPane>
+                <Label fx:id="mensajeRango" minHeight="32" prefHeight="32" maxHeight="32" maxWidth="Infinity" wrapText="true" styleClass="at-nota"/>
+            </VBox>
             </FlowPane>
             <FlowPane fx:id="tarjetas" hgap="12" vgap="12">
                 <HBox spacing="12" alignment="CENTER_LEFT" styleClass="at-tarjeta">
@@ -55,7 +63,7 @@
                     <VBox spacing="3"><Label fx:id="mCompletados" text="0" styleClass="at-numero"/><Label text="Atenciones finalizadas" wrapText="true" styleClass="at-metrica-nombre"/><Label fx:id="vFinalizadas" text="Sin comparación" styleClass="at-variacion"/></VBox>
                 </HBox>
             </FlowPane>
-            <Label text="Según fecha de ingreso · Variación frente al período calendario anterior, con los mismos filtros y estados actuales." wrapText="true" styleClass="at-nota"/>
+            <Label fx:id="notaIndicadores" text="Según fecha de ingreso · Variación frente al período calendario anterior, con los mismos filtros y estados actuales." wrapText="true" styleClass="at-nota"/>
             <FlowPane fx:id="contenido" hgap="16" vgap="16" alignment="TOP_LEFT">
                 <VBox fx:id="tablaPanel" spacing="14" prefWidth="760" minWidth="0" styleClass="at-panel">
                     <Label fx:id="tituloTabla" text="Atenciones · Hoy" styleClass="at-panel-titulo"/>

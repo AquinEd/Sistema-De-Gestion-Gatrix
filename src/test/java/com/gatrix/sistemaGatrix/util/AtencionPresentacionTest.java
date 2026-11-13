@@ -15,6 +15,61 @@ import static org.junit.jupiter.api.Assertions.*;
 import static com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.*;
 
 class AtencionPresentacionTest {
+    @Test void ordenGlobalPorCabecerasAntesDePaginarSinDuplicadosEnEmpates() {
+        var datos = new ArrayList<OrdenAtencion>();
+        for (int i=12;i>=1;i--) {
+            var o = orden(i,HOY.atTime(10,0),EstadoOrden.PAGADA,1);
+            o.getCliente().setNombreRazon(i <= 3 ? "Zeta" : "Ana");
+            datos.add(o);
+        }
+        for (var campo : CampoOrden.values()) for (boolean asc : new boolean[]{false,true}) {
+            var f = new Filtro(Periodo.TODAS,"",EstadoOrden.PAGADA,7,null,null,List.of(new Orden(campo,asc)));
+            var conjunto = evaluar(datos,f,HOY,false).ordenes();
+            var ids = new ArrayList<Integer>();
+            for (int pagina=0;pagina<3;pagina++)
+                paginar(conjunto,pagina,5).filas().forEach(o -> ids.add(o.getIdOrden()));
+            assertEquals(12,new HashSet<>(ids).size());
+            assertEquals(conjunto.stream().map(OrdenAtencion::getIdOrden).toList(),ids);
+            assertEquals(asc ? (campo==CampoOrden.CLIENTE ? 4 : 1) : (campo==CampoOrden.CLIENTE ? 3 : 12),ids.getFirst());
+        }
+    }
+    @Test void todasIncluyeHistoriaYCombinaEstadoBusquedaYServicio() {
+        var antigua = orden(1, LocalDateTime.of(2001,1,1,0,0), EstadoOrden.PAGADA, 1);
+        for (var periodo : List.of(Periodo.HOY, Periodo.SEMANA, Periodo.MES))
+            assertTrue(evaluar(List.of(antigua), filtro(periodo), HOY, false).ordenes().isEmpty());
+        var todas = new Filtro(Periodo.TODAS, " ANA ", EstadoOrden.PAGADA, 7);
+        var resultado = evaluar(List.of(antigua), todas, HOY, false);
+        assertEquals(List.of(antigua), resultado.ordenes());
+        assertEquals(new Medida(1,0), resultado.indicadores().atenciones());
+        assertTrue(evaluar(List.of(antigua), new Filtro(Periodo.TODAS,"otro",null,null), HOY,false).ordenes().isEmpty());
+        assertTrue(evaluar(List.of(antigua), new Filtro(Periodo.TODAS,"",EstadoOrden.REGISTRADA,null), HOY,false).ordenes().isEmpty());
+    }
+
+    @Test void rangoIncluyeDiasCompletosYCruzaMesYAnio() {
+        var desde = LocalDate.of(2025,12,31);
+        var hasta = LocalDate.of(2026,1,1);
+        var f = new Filtro(Periodo.PERSONALIZADO,"ana",EstadoOrden.PAGADA,7,desde,hasta);
+        var inicio = orden(1,desde.atStartOfDay(),EstadoOrden.PAGADA,1);
+        var fin = orden(2,hasta.atTime(LocalTime.MAX),EstadoOrden.PAGADA,2);
+        var antes = orden(3,desde.atStartOfDay().minusNanos(1),EstadoOrden.PAGADA,3);
+        var despues = orden(4,hasta.plusDays(1).atStartOfDay(),EstadoOrden.PAGADA,4);
+        var resultado = evaluar(List.of(antes,despues,fin,inicio),f,HOY,true);
+        assertEquals(List.of(inicio,fin),resultado.ordenes());
+        assertEquals(new Medida(2,0),resultado.indicadores().clientes());
+        assertFalse(f.tieneComparacion());
+        assertEquals(new Intervalo(desde.atStartOfDay(),hasta.plusDays(1).atStartOfDay()),f.intervalo(HOY,false));
+    }
+
+    @Test void fechasIgualesRepresentanUnDiaSinDependerDelRelojReal() {
+        var f = new Filtro(Periodo.PERSONALIZADO,"",null,null,HOY,HOY);
+        assertEquals(intervalo(Periodo.HOY,HOY,false),f.intervalo(HOY,false));
+    }
+
+    @Test void rangoRechazaFechasAusentesOInvertidas() {
+        for (var fechas : new LocalDate[][]{{null,HOY},{HOY,null},{null,null},{HOY.plusDays(1),HOY}})
+            assertThrows(IllegalArgumentException.class, () ->
+                    new Filtro(Periodo.PERSONALIZADO,"",null,null,fechas[0],fechas[1]).intervalo(HOY,false));
+    }
     private static final LocalDate HOY = LocalDate.of(2026, 10, 25);
 
     @Test

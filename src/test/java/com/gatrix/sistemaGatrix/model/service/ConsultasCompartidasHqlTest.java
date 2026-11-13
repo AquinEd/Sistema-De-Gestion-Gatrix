@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Set;
+import java.time.LocalDate;
+import com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,6 +35,32 @@ class ConsultasCompartidasHqlTest {
                     "contarEstadoEnPeriodo", "findAvisosProgramados", "sumarEnPeriodo");
             int compiladas = 0;
             try (var factory = fuentes.buildMetadata().buildSessionFactory(); var session = factory.openSession()) {
+                for (var periodo : Periodo.values()) {
+                    var fecha = LocalDate.of(2027,1,1);
+                    for (boolean completo : new boolean[]{false,true}) {
+                        var filtro = new Filtro(periodo, completo ? "Ana%_!" : "", completo ? EstadoOrden.PAGADA : null,
+                                completo ? 7 : null, fecha, fecha);
+                        var consulta = OrdenAtencionConsultaImpl.consulta(filtro, filtro.intervalo(fecha,false));
+                        var agregados = session.createSelectionQuery(OrdenAtencionConsultaImpl.AGREGADOS + consulta.desde());
+                        var ids = session.createSelectionQuery("select o.idOrden" + consulta.desde()
+                                + " order by o.fechaHoraIngreso desc, o.idOrden desc");
+                        consulta.parametros().forEach((nombre,valor) -> {
+                            agregados.setParameter(nombre,valor);
+                            ids.setParameter(nombre,valor);
+                        });
+                        for (var campo : CampoOrden.values()) for (boolean asc : new boolean[]{false,true}) {
+                            var ordenado = new Filtro(periodo,filtro.texto(),filtro.estado(),filtro.servicioId(),fecha,fecha,
+                                    java.util.List.of(new Orden(campo,asc)));
+                            assertDoesNotThrow(() -> session.createSelectionQuery("select o.idOrden" + consulta.desde()
+                                    + OrdenAtencionConsultaImpl.orden(ordenado,false)), campo.toString());
+                        }
+                    }
+                }
+                for (String nombre : new String[]{"findPaginaConDetalle", "findServiciosEnOrdenes"}) {
+                    for (var metodo : OrdenAtencionRepository.class.getDeclaredMethods())
+                        if (metodo.getName().equals(nombre))
+                            assertDoesNotThrow(() -> session.createSelectionQuery(metodo.getAnnotation(Query.class).value()));
+                }
                 for (var repositorio : new Class<?>[]{ProductoRepository.class, OrdenAtencionRepository.class, PagoRepository.class}) {
                     for (var metodo : repositorio.getDeclaredMethods()) {
                         if (nombres.contains(metodo.getName())) {

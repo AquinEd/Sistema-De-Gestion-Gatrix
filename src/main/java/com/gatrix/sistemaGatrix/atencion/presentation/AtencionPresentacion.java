@@ -7,23 +7,54 @@ import java.time.*;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
-/** Presentation-only calculations over an already loaded set of orders. */
+/** Contratos de la vista, intervalos y cálculos puros; evaluar/paginar operan sobre listas ya cargadas. */
 public final class AtencionPresentacion {
     private AtencionPresentacion() {}
 
     public enum Periodo {
-        HOY("Hoy"), SEMANA("Semana"), MES("Mes");
+        HOY("Hoy"), SEMANA("Semana"), MES("Mes"), TODAS("Todas"), PERSONALIZADO("Rango personalizado");
         private final String etiqueta;
         Periodo(String etiqueta) { this.etiqueta = etiqueta; }
         @Override public String toString() { return etiqueta; }
     }
 
+    public enum CampoOrden { INGRESO, CLIENTE, VEHICULO, ESTADO }
+    public record Orden(CampoOrden campo, boolean ascendente) {
+        public Orden { Objects.requireNonNull(campo, "Campo de orden obligatorio"); }
+    }
+
     public record Intervalo(LocalDateTime inicio, LocalDateTime fin) {
         public boolean contiene(LocalDateTime fecha) {
-            return fecha != null && !fecha.isBefore(inicio) && fecha.isBefore(fin);
+            return fecha != null && (inicio == null || !fecha.isBefore(inicio)) && (fin == null || fecha.isBefore(fin));
         }
     }
-    public record Filtro(Periodo periodo, String texto, EstadoOrden estado, Integer servicioId) {}
+    public record Filtro(Periodo periodo, String texto, EstadoOrden estado, Integer servicioId,
+                         LocalDate fechaInicial, LocalDate fechaFinal, List<Orden> ordenes) {
+        public Filtro { ordenes = List.copyOf(ordenes); }
+        public Filtro(Periodo periodo, String texto, EstadoOrden estado, Integer servicioId,
+                      LocalDate fechaInicial, LocalDate fechaFinal) {
+            this(periodo, texto, estado, servicioId, fechaInicial, fechaFinal, List.of());
+        }
+        public Filtro(Periodo periodo, String texto, EstadoOrden estado, Integer servicioId) {
+            this(periodo, texto, estado, servicioId, null, null);
+        }
+        public Intervalo intervalo(LocalDate hoy, boolean anterior) {
+            if (periodo == null) throw new IllegalArgumentException("Selecciona un período.");
+            if (periodo != Periodo.PERSONALIZADO) return AtencionPresentacion.intervalo(periodo, hoy, anterior);
+            if (fechaInicial == null || fechaFinal == null)
+                throw new IllegalArgumentException("Indica la fecha inicial y la fecha final.");
+            if (fechaInicial.isAfter(fechaFinal))
+                throw new IllegalArgumentException("La fecha inicial no puede ser posterior a la fecha final.");
+            if (fechaFinal.equals(LocalDate.MAX))
+                throw new IllegalArgumentException("La fecha final no admite calcular el día siguiente.");
+            return new Intervalo(fechaInicial.atStartOfDay(), fechaFinal.plusDays(1).atStartOfDay());
+        }
+        public boolean tieneComparacion() { return periodo != Periodo.TODAS && periodo != Periodo.PERSONALIZADO; }
+        public List<Orden> ordenEfectivo(boolean ascendente) {
+            return ordenes.isEmpty() ? List.of(new Orden(CampoOrden.INGRESO,ascendente)) : ordenes;
+        }
+    }
+    public record Vista(Pagina pagina, Indicadores indicadores) {}
     public record Medida(long actual, long anterior) {
         public Optional<BigDecimal> variacion() {
             if (anterior == 0) return Optional.empty();
@@ -36,34 +67,52 @@ public final class AtencionPresentacion {
     public record Pagina(List<OrdenAtencion> filas, int indice, int paginas, int desde, int hasta, int total) {}
 
     public static Intervalo intervalo(Periodo periodo, LocalDate hoy, boolean anterior) {
+        if (periodo == Periodo.TODAS) return new Intervalo(null, null);
         LocalDate inicio = switch (periodo) {
             case HOY -> anterior ? hoy.minusDays(1) : hoy;
             case SEMANA -> hoy.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(anterior ? 1 : 0);
             case MES -> hoy.withDayOfMonth(1).minusMonths(anterior ? 1 : 0);
+            default -> throw new IllegalArgumentException("El rango personalizado requiere ambas fechas.");
         };
         LocalDate fin = switch (periodo) {
             case HOY -> inicio.plusDays(1);
             case SEMANA -> inicio.plusWeeks(1);
             case MES -> inicio.plusMonths(1);
+            default -> throw new IllegalArgumentException("Período sin intervalo calendario.");
         };
         return new Intervalo(inicio.atStartOfDay(), fin.atStartOfDay());
     }
 
     public static Resultado evaluar(List<OrdenAtencion> datos, Filtro filtro, LocalDate hoy, boolean ascendente) {
-        var actual = intervalo(filtro.periodo(), hoy, false);
-        var previo = intervalo(filtro.periodo(), hoy, true);
+        var actual = filtro.intervalo(hoy, false);
+        var previo = filtro.intervalo(hoy, true);
         var base = datos.stream().filter(o -> coincide(o, filtro)).toList();
         var actuales = base.stream().filter(o -> actual.contiene(o.getFechaHoraIngreso())).toList();
-        var anteriores = base.stream().filter(o -> previo.contiene(o.getFechaHoraIngreso())).toList();
-        Comparator<OrdenAtencion> comparador = Comparator.comparing(OrdenAtencion::getFechaHoraIngreso)
-                .thenComparing(OrdenAtencion::getIdOrden, Comparator.nullsLast(Comparator.naturalOrder()));
-        var ordenadas = actuales.stream().sorted(ascendente ? comparador : comparador.reversed()).toList();
+        var anteriores = base.stream().filter(o -> filtro.tieneComparacion() && previo.contiene(o.getFechaHoraIngreso())).toList();
+        var ordenadas = actuales.stream().sorted(comparador(filtro, ascendente)).toList();
         var a = contar(actuales);
         var b = contar(anteriores);
         var indicadores = new Indicadores(new Medida(a.atenciones(), b.atenciones()),
                 new Medida(a.clientes(), b.clientes()), new Medida(a.enProceso(), b.enProceso()),
                 new Medida(a.finalizadas(), b.finalizadas()));
         return new Resultado(ordenadas, indicadores);
+    }
+
+    public static Comparator<OrdenAtencion> comparador(Filtro filtro, boolean ascendente) {
+        Comparator<OrdenAtencion> resultado = (a,b) -> 0;
+        var ordenes = filtro.ordenEfectivo(ascendente);
+        for (var orden : ordenes) {
+            Comparator<OrdenAtencion> criterio = switch (orden.campo()) {
+                case INGRESO -> Comparator.comparing(OrdenAtencion::getFechaHoraIngreso);
+                case CLIENTE -> Comparator.comparing(o -> valor(o.getCliente() == null ? null : o.getCliente().getNombreRazon()).toLowerCase(Locale.ROOT));
+                case VEHICULO -> Comparator.<OrdenAtencion,String>comparing(o -> valor(o.getVehiculo() == null ? null : o.getVehiculo().getMarca()).toLowerCase(Locale.ROOT))
+                        .thenComparing(o -> valor(o.getVehiculo() == null ? null : o.getVehiculo().getPlaca()).toLowerCase(Locale.ROOT));
+                case ESTADO -> Comparator.comparing(OrdenAtencion::getEstado);
+            };
+            resultado = resultado.thenComparing(orden.ascendente() ? criterio : criterio.reversed());
+        }
+        Comparator<OrdenAtencion> id = Comparator.comparing(OrdenAtencion::getIdOrden, Comparator.nullsLast(Comparator.naturalOrder()));
+        return resultado.thenComparing(ordenes.getFirst().ascendente() ? id : id.reversed());
     }
 
     private static boolean coincide(OrdenAtencion orden, Filtro filtro) {
