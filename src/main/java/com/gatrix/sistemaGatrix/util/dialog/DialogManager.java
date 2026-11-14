@@ -39,6 +39,7 @@ public final class DialogManager {
 
             Stage owner = Navigator.stage();
             dialog = new Stage(StageStyle.TRANSPARENT);
+            com.gatrix.sistemaGatrix.util.WindowUtil.configureApplicationIcon(dialog);
             dialog.initOwner(owner);
             dialog.initModality(Modality.WINDOW_MODAL);
             dialog.setResizable(false);

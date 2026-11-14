@@ -133,6 +133,7 @@ class FinanzasFormRegressionTest {
                             var constructor = tipo.getConstructors()[0];
                             Object[] args = java.util.Arrays.stream(constructor.getParameterTypes())
                                     .map(dependencia -> {
+                                        if (dependencia == java.time.Clock.class) return (Object) java.time.Clock.systemDefaultZone();
                                         if (dependencia == FormValidationSessionFactory.class) {
                                             var factory = mock(FormValidationSessionFactory.class);
                                             when(factory.create()).thenAnswer(inv -> new FormValidationSession());

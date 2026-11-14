@@ -91,11 +91,48 @@
     -fx-background-color: #e8f1ff;
 }
 .fin-refresh-btn {
-    -fx-font-size: 22px;
-    -fx-padding: 0;
+    -fx-font-size: 12px;
+    -fx-padding: 7 12;
+}
+.fin-filter-btn, .fin-clear-btn {
+    -fx-font-size: 12px;
+    -fx-padding: 7 12;
+}
+.fin-filter-btn, .fin-clear-btn, .fin-refresh-btn { -fx-min-height: 36; -fx-pref-height: 36; }
+.fin-field.date-picker, .fin-field.combo-box {
+    -fx-pref-height: 36;
+    -fx-min-height: 36;
+}
+.fin-field-label { -fx-font-size: 11px; -fx-text-fill: #52657d; }
+.fin-field.combo-box .list-cell, .fin-field.date-picker .text-field { -fx-font-size: 12px; }
+.fin-search {
+    -fx-background-color: #f8fafc;
+    -fx-border-color: #ecf0f5;
+    -fx-background-radius: 9;
+    -fx-border-radius: 9;
+    -fx-padding: 0 8;
+    -fx-min-height: 36;
+}
+.fin-search .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 12px;
+    -fx-padding: 7 0;
+}
+.fin-field:focused, .fin-search .text-field:focused,
+.fin-filter-btn:focused, .fin-clear-btn:focused, .fin-refresh-btn:focused {
+    -fx-border-color: #187cf1;
+    -fx-effect: dropshadow(gaussian, rgba(24,124,241,0.22), 4, 0, 0, 0);
+}
+.fin-field:disabled, .fin-filter-btn:disabled, .fin-clear-btn:disabled, .fin-refresh-btn:disabled {
+    -fx-opacity: 0.65;
 }
 .fin-filter-error {
     -fx-text-fill: #c63545;
+    -fx-font-size: 11px;
+}
+.fin-filter-help {
+    -fx-text-fill: #52657d;
     -fx-font-size: 11px;
 }
 .fin-metric-card {

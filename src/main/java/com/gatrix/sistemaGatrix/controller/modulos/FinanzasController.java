@@ -12,6 +12,9 @@ import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import javafx.application.Platform;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
+import com.gatrix.sistemaGatrix.util.WindowUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -25,6 +28,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -41,6 +45,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -64,13 +69,26 @@ public class FinanzasController {
 
     private final PagoService pagoService;
     private final AlertManager alertManager;
+    private final Clock clock;
 
+    public enum Periodo {
+        HOY("Hoy"), SEMANA("Semana"), MES("Mes"), MES_ANTERIOR("Mes anterior"),
+        TODAS("Todas (histórico)"), PERSONALIZADO("Rango personalizado");
+        private final String etiqueta;
+        Periodo(String etiqueta) { this.etiqueta = etiqueta; }
+        @Override public String toString() { return etiqueta; }
+    }
+
+    @FXML private ComboBox<Periodo> periodo;
+    @FXML private TextField buscar;
     @FXML private DatePicker fechaInicio;
     @FXML private DatePicker fechaFin;
     @FXML private ComboBox<String> metodoFiltro;
     @FXML private ComboBox<String> estadoFiltro;
     @FXML private ComboBox<String> semanaFiltro;
     @FXML private Label mensajeFiltro;
+    @FXML private Label filtrosAplicados;
+    @FXML private Button btnFiltrar;
 
     @FXML private Label mIngresos;
     @FXML private Label mPagos;
@@ -111,6 +129,17 @@ public class FinanzasController {
     private List<Pago> pagosFiltrados = List.of();
     private int paginaActual;
     private boolean dobleColumnaActiva;
+    private boolean actualizandoControles;
+    private boolean cerrado;
+    private final PauseTransition esperaBusqueda = new PauseTransition(Duration.millis(350));
+    // Los DatePicker son un borrador. Solo Aplicar rango modifica estas fechas efectivas.
+    private record Filtro(Periodo periodo, LocalDate desde, LocalDate hasta,
+                          String busqueda, String metodo, String estado) {}
+    private Filtro filtro = filtroInicial();
+
+    private static Filtro filtroInicial() {
+        return new Filtro(Periodo.TODAS, null, null, "", TODOS_METODOS, TODOS_ESTADOS);
+    }
 
     @FXML
     public void initialize() {
@@ -133,7 +162,20 @@ public class FinanzasController {
         semanaFiltro.getItems().setAll("Esta semana", "Semana anterior");
         semanaFiltro.getSelectionModel().selectFirst();
 
-        cargarMetodos();
+        periodo.getItems().setAll(Periodo.values());
+        periodo.setValue(Periodo.TODAS);
+        fechaInicio.setDisable(true);
+        fechaFin.setDisable(true);
+        periodo.valueProperty().addListener((obs, anterior, actual) -> cambiarPeriodo());
+        metodoFiltro.valueProperty().addListener((obs, anterior, actual) -> aplicarControles());
+        estadoFiltro.valueProperty().addListener((obs, anterior, actual) -> aplicarControles());
+        fechaInicio.valueProperty().addListener((obs, anterior, actual) -> mostrarEstadoRango());
+        fechaFin.valueProperty().addListener((obs, anterior, actual) -> mostrarEstadoRango());
+        esperaBusqueda.setOnFinished(evento -> aplicarControles());
+        buscar.textProperty().addListener((obs, anterior, actual) -> {
+            if (!actualizandoControles && !cerrado) esperaBusqueda.playFromStart();
+        });
+        WindowUtil.onDiscard(finScroll, () -> { cerrado = true; esperaBusqueda.stop(); });
         actualizar();
     }
 
@@ -233,27 +275,34 @@ public class FinanzasController {
     }
 
     public void actualizar() {
+        if (cerrado) return;
         todosLosPagos = pagoService.listarPagos();
-        cargarMetodos();
+        actualizandoControles = true;
+        try { cargarMetodos(); }
+        finally { actualizandoControles = false; }
+        // Si se retiró un método del catálogo, conservar el fallback previo a Todos.
+        filtro = new Filtro(filtro.periodo(), filtro.desde(), filtro.hasta(), filtro.busqueda(),
+                metodoFiltro.getValue(), filtro.estado());
         aplicarFiltros();
     }
 
-    @FXML
-    private void aplicarFiltros() {
-        LocalDate desde = fechaInicio.getValue();
-        LocalDate hasta = fechaFin.getValue();
-        if (desde != null && hasta != null && desde.isAfter(hasta)) {
-            mensajeFiltro.setText("La fecha inicial no puede ser posterior a la final.");
-            mensajeFiltro.setManaged(true);
-            mensajeFiltro.setVisible(true);
-            return;
-        }
-        mensajeFiltro.setManaged(false);
-        mensajeFiltro.setVisible(false);
+    private void aplicarControles() {
+        if (actualizandoControles || cerrado) return;
+        esperaBusqueda.stop();
+        filtro = new Filtro(filtro.periodo(), filtro.desde(), filtro.hasta(),
+                buscar.getText().strip().toLowerCase(Locale.ROOT), metodoFiltro.getValue(), estadoFiltro.getValue());
+        aplicarFiltros();
+    }
 
-        String metodo = metodoFiltro.getValue();
-        String estado = estadoFiltro.getValue();
+    private void aplicarFiltros() {
+        LocalDate desde = filtro.desde();
+        LocalDate hasta = filtro.hasta();
+        String consulta = filtro.busqueda();
+
+        String metodo = filtro.metodo();
+        String estado = filtro.estado();
         pagosFiltrados = todosLosPagos.stream()
+                .filter(p -> consulta.isEmpty() || textoBusqueda(p).contains(consulta))
                 .filter(p -> {
                     if (p.getFechaHora() == null) {
                         return desde == null && hasta == null;
@@ -277,14 +326,89 @@ public class FinanzasController {
         actualizarResumen();
         actualizarGrafico();
         actualizarUltimos();
+        filtrosAplicados.setText("Período aplicado: " + filtro.periodo()
+                + (desde == null ? "" : " · " + FECHA.format(desde) + " – " + FECHA.format(hasta)));
+        mostrarEstadoRango();
+    }
+
+    private String textoBusqueda(Pago pago) {
+        return ("Orden #" + pago.getOrdenAtencion().getIdOrden() + " "
+                + pago.getOrdenAtencion().getCliente().getNombreRazon() + " "
+                + (pago.getNroOperacion() == null ? "" : pago.getNroOperacion()))
+                .toLowerCase(Locale.ROOT);
+    }
+
+    private void mostrarEstadoRango() {
+        boolean personalizado = periodo.getValue() == Periodo.PERSONALIZADO;
+        LocalDate desde = fechaInicio.getValue();
+        LocalDate hasta = fechaFin.getValue();
+        boolean invertido = desde != null && hasta != null && desde.isAfter(hasta);
+        boolean valido = desde != null && hasta != null && !invertido;
+        btnFiltrar.setDisable(!personalizado || !valido);
+        mensajeFiltro.setManaged(personalizado);
+        mensajeFiltro.setVisible(personalizado);
+        mensajeFiltro.getStyleClass().removeAll("fin-filter-error", "fin-filter-help");
+        mensajeFiltro.getStyleClass().add(invertido ? "fin-filter-error" : "fin-filter-help");
+        mensajeFiltro.setText(invertido ? "La fecha inicial no puede ser posterior a la final."
+                : !valido ? "Completa ambas fechas y pulsa Aplicar rango. Se conservan los resultados del período aplicado."
+                : filtro.periodo() == Periodo.PERSONALIZADO && desde.equals(filtro.desde()) && hasta.equals(filtro.hasta())
+                    ? "Rango aplicado. Ambos días están incluidos."
+                    : "Fechas pendientes de aplicar. Pulsa Aplicar rango; se conservan los resultados anteriores.");
+    }
+
+    @FXML
+    private void aplicarRango() {
+        mostrarEstadoRango();
+        if (btnFiltrar.isDisabled() || cerrado) return;
+        filtro = new Filtro(Periodo.PERSONALIZADO, fechaInicio.getValue(), fechaFin.getValue(),
+                filtro.busqueda(), filtro.metodo(), filtro.estado());
+        aplicarControles();
+    }
+
+    private void cambiarPeriodo() {
+        if (actualizandoControles || cerrado || periodo.getValue() == null) return;
+        Periodo elegido = periodo.getValue();
+        boolean personalizado = elegido == Periodo.PERSONALIZADO;
+        fechaInicio.setDisable(!personalizado);
+        fechaFin.setDisable(!personalizado);
+        fechaInicio.setValue(null);
+        fechaFin.setValue(null);
+        mostrarEstadoRango();
+        if (personalizado) return; // Se conserva el período efectivo hasta aplicar ambas fechas.
+        LocalDate hoy = LocalDate.now(clock);
+        LocalDate desde = switch (elegido) {
+            case HOY -> hoy;
+            case SEMANA -> hoy.with(DayOfWeek.MONDAY);
+            case MES -> hoy.withDayOfMonth(1);
+            case MES_ANTERIOR -> hoy.minusMonths(1).withDayOfMonth(1);
+            default -> null;
+        };
+        LocalDate hasta = switch (elegido) {
+            case HOY -> hoy;
+            case SEMANA -> desde.plusDays(6);
+            case MES, MES_ANTERIOR -> desde.plusMonths(1).minusDays(1);
+            default -> null;
+        };
+        filtro = new Filtro(elegido, desde, hasta, filtro.busqueda(), filtro.metodo(), filtro.estado());
+        aplicarControles();
     }
 
     @FXML
     private void limpiarFiltros() {
-        fechaInicio.setValue(null);
-        fechaFin.setValue(null);
-        metodoFiltro.getSelectionModel().select(TODOS_METODOS);
-        estadoFiltro.getSelectionModel().select(TODOS_ESTADOS);
+        esperaBusqueda.stop();
+        actualizandoControles = true;
+        try {
+            fechaInicio.setValue(null);
+            fechaFin.setValue(null);
+            fechaInicio.setDisable(true);
+            fechaFin.setDisable(true);
+            metodoFiltro.setValue(TODOS_METODOS);
+            estadoFiltro.setValue(TODOS_ESTADOS);
+            buscar.clear();
+            periodo.setValue(Periodo.TODAS);
+            semanaFiltro.getSelectionModel().selectFirst();
+        } finally { actualizandoControles = false; }
+        filtro = filtroInicial();
         aplicarFiltros();
     }
 
@@ -418,6 +542,7 @@ public class FinanzasController {
     }
 
     private void actualizarPagina() {
+        Pago seleccion = tabla.getSelectionModel().getSelectedItem();
         int total = pagosFiltrados.size();
         int paginas = Math.max(1, (int) Math.ceil(total / (double) TAMANO_PAGINA));
         paginaActual = Math.max(0, Math.min(paginaActual, paginas - 1));
@@ -425,6 +550,10 @@ public class FinanzasController {
         int fin = Math.min(inicio + TAMANO_PAGINA, total);
 
         datosPagina.setAll(pagosFiltrados.subList(inicio, fin));
+        tabla.sort();
+        if (seleccion != null) datosPagina.stream()
+                .filter(p -> java.util.Objects.equals(p.getIdPago(), seleccion.getIdPago()))
+                .findFirst().ifPresent(p -> tabla.getSelectionModel().select(p));
         lblPagina.setText("Página " + (paginaActual + 1) + " de " + paginas);
         actualizarNumerosPagina(paginas);
         lblResultado.setText(total == 0
@@ -516,7 +645,7 @@ public class FinanzasController {
     }
 
     private void actualizarResumen() {
-        LocalDate hoy = LocalDate.now();
+        LocalDate hoy = LocalDate.now(clock);
         BigDecimal ingresosHoy = sumarConfirmados(pagosFiltrados.stream()
                 .filter(p -> p.getFechaHora() != null
                         && p.getFechaHora().toLocalDate().equals(hoy))
@@ -569,11 +698,12 @@ public class FinanzasController {
 
     @FXML
     private void cambiarSemana() {
+        if (actualizandoControles) return;
         actualizarGrafico();
     }
 
     private void actualizarGrafico() {
-        LocalDate lunes = LocalDate.now().with(DayOfWeek.MONDAY);
+        LocalDate lunes = LocalDate.now(clock).with(DayOfWeek.MONDAY);
         if ("Semana anterior".equals(semanaFiltro.getValue())) {
             lunes = lunes.minusWeeks(1);
         }

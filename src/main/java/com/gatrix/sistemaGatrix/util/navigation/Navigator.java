@@ -41,6 +41,7 @@ public final class Navigator {
         cerrandoSesion = false;
         splash = null;
         stage = primaryStage;
+        com.gatrix.sistemaGatrix.util.WindowUtil.configureApplicationIcon(stage);
         confirmandoCierre = false;
         saliendo = false;
         stage.setOnCloseRequest(event -> {

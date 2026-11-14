@@ -56,6 +56,8 @@ public final class AlertManager {
     private Alert crear(Window owner, Alert.AlertType tipo, String titulo, String contenido,
                         String icono, ButtonType... botones) {
         Alert alert = new Alert(tipo);
+        com.gatrix.sistemaGatrix.util.WindowUtil.configureApplicationIcon(
+                (javafx.stage.Stage) alert.getDialogPane().getScene().getWindow());
         if (owner != null) alert.initOwner(owner);
         alert.initModality(Modality.WINDOW_MODAL);
         alert.setTitle(titulo);
