@@ -251,12 +251,18 @@ class CierreVentanasTest {
     @Test void tresCiclosCompletosNoAcumulanNavegacionesNiAutenticaciones() throws Exception {
         Vista v = fx(Vista::new);
         var shells = new AtomicInteger(); var splashes = new AtomicInteger();
+        var falloIconos = new AtomicReference<AssertionError>();
         try {
             fx(() -> {
                 var alertas = mock(AlertManager.class); when(alertas.confirmar(any(), anyString(), anyString())).thenReturn(true);
                 v.context.registerBean(AlertManager.class, () -> alertas); v.sesion.setUsuarioActual(usuario("inicial")); shell(v);
                 Navigator.showLogin();
+                var iconos = List.copyOf(v.stage.getIcons());
+                assertEquals(6, iconos.size());
+                assertTrue(iconos.stream().noneMatch(javafx.scene.image.Image::isError));
                 v.stage.sceneProperty().addListener((obs, anterior, actual) -> {
+                    if (!iconos.equals(v.stage.getIcons())) falloIconos.set(
+                            new AssertionError("Login, Splash y Shell deben conservar el icono del Stage"));
                     if (actual.getRoot().lookup("#btnUsuario") != null) shells.incrementAndGet();
                     if (actual.getRoot().lookup("#logoWrap") != null) splashes.incrementAndGet();
                 });
@@ -288,6 +294,7 @@ class CierreVentanasTest {
                 return null;
             });
             verify(v.auth, times(3)).autenticar(anyString(), anyString()); assertEquals(3, shells.get());
+            assertNull(falloIconos.get(), "Propagar al test cualquier fallo observado en el listener JavaFX");
         } finally { fx(() -> { v.close(); return null; }); }
     }
 

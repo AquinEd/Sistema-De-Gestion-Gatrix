@@ -10,6 +10,16 @@ import javafx.stage.Window;
 public final class WindowUtil {
     private WindowUtil() {}
 
+    /** Recursos del classpath: también funciona dentro del JAR. No configura el launcher nativo. */
+    public static void configureApplicationIcon(Stage stage) {
+        if (!stage.getIcons().isEmpty()) return;
+        var logo = java.util.Objects.requireNonNull(WindowUtil.class.getResource("/images/negocio/logo.jpeg"),
+                "No se encontró el logo oficial de Gatrix");
+        for (int size : new int[]{16, 32, 48, 64, 128, 256}) {
+            stage.getIcons().add(new javafx.scene.image.Image(logo.toExternalForm(), size, size, true, true));
+        }
+    }
+
     public static void makeDraggable(Node bar, Stage stage){
         final double[] offset=new double[2];
         bar.setOnMousePressed(e->{

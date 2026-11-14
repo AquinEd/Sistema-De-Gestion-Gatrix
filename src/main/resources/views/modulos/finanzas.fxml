@@ -7,12 +7,11 @@
     <content>
         <VBox spacing="14" styleClass="fin-page" fx:id="finPage">
             <!-- Cabecera: las notificaciones y el perfil permanecen en Shell. -->
-            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="fin-heading">
+            <FlowPane alignment="CENTER_LEFT" hgap="12" vgap="10" styleClass="fin-heading">
                 <VBox spacing="3">
                     <Label text="Módulo de Finanzas" styleClass="fin-page-title"/>
                     <Label text="Pagos, caja e ingresos del negocio" styleClass="fin-page-subtitle"/>
                 </VBox>
-                <Region HBox.hgrow="ALWAYS"/>
                 <Button onAction="#pago" styleClass="fin-action-primary" text="Registrar Pago">
                     <graphic>
                         <ImageView fitWidth="15" fitHeight="15" preserveRatio="true">
@@ -28,41 +27,58 @@
                         </ImageView>
                     </graphic>
                 </Button>
-            </HBox>
+            </FlowPane>
 
             <!-- Filtros funcionales (sin abrir la ventana de filtros genérica). -->
             <VBox spacing="8" styleClass="fin-filter-card">
                 <FlowPane alignment="CENTER_LEFT" hgap="10" vgap="9">
                     <VBox spacing="4">
-                        <Label text="Desde" styleClass="fin-field-label"/>
-                        <DatePicker fx:id="fechaInicio" prefWidth="133" promptText="Fecha inicial" styleClass="fin-field"/>
+                        <Label text="Buscar cliente, orden u operación" styleClass="fin-field-label" labelFor="$buscar"/>
+                        <HBox alignment="CENTER_LEFT" spacing="6" styleClass="fin-search">
+                            <ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/search-gray.png"/></image></ImageView>
+                            <TextField fx:id="buscar" prefWidth="185" promptText="Cliente, orden u operación…"/>
+                        </HBox>
                     </VBox>
                     <VBox spacing="4">
-                        <Label text="Hasta" styleClass="fin-field-label"/>
-                        <DatePicker fx:id="fechaFin" prefWidth="133" promptText="Fecha final" styleClass="fin-field"/>
+                        <Label text="Período del pago" styleClass="fin-field-label" labelFor="$periodo"/>
+                        <ComboBox fx:id="periodo" prefWidth="185" styleClass="fin-field"/>
+                    </VBox>
+                    <HBox spacing="10" minWidth="0" prefWidth="300">
+                    <VBox spacing="4">
+                        <Label text="Desde" styleClass="fin-field-label" labelFor="$fechaInicio"/>
+                        <DatePicker fx:id="fechaInicio" editable="false" minWidth="0" prefWidth="145" promptText="Fecha inicial" styleClass="fin-field"/>
                     </VBox>
                     <VBox spacing="4">
-                        <Label text="Tipo de pago" styleClass="fin-field-label"/>
-                        <ComboBox fx:id="metodoFiltro" prefWidth="149" styleClass="fin-field"/>
+                        <Label text="Hasta (inclusive)" styleClass="fin-field-label" labelFor="$fechaFin"/>
+                        <DatePicker fx:id="fechaFin" editable="false" minWidth="0" prefWidth="145" promptText="Fecha final" styleClass="fin-field"/>
+                    </VBox>
+                    </HBox>
+                    <VBox spacing="4">
+                        <Label text="Método de pago" styleClass="fin-field-label" labelFor="$metodoFiltro"/>
+                        <ComboBox fx:id="metodoFiltro" prefWidth="165" styleClass="fin-field"/>
                     </VBox>
                     <VBox spacing="4">
-                        <Label text="Estado" styleClass="fin-field-label"/>
-                        <ComboBox fx:id="estadoFiltro" prefWidth="134" styleClass="fin-field"/>
+                        <Label text="Estado" styleClass="fin-field-label" labelFor="$estadoFiltro"/>
+                        <ComboBox fx:id="estadoFiltro" prefWidth="155" styleClass="fin-field"/>
                     </VBox>
                     <VBox spacing="4">
-                        <Label text="Buscar" styleClass="fin-field-label"/>
-                        <Button onAction="#aplicarFiltros" prefWidth="80" text="Filtrar" styleClass="fin-filter-btn"/>
-                    </VBox>
-                    <VBox spacing="4">
-                        <Label text="Restablecer" styleClass="fin-field-label"/>
-                        <Button onAction="#limpiarFiltros" prefWidth="110" text="Limpiar filtros" styleClass="fin-clear-btn"/>
-                    </VBox>
-                    <VBox spacing="4">
-                        <Label text="Actualizar" styleClass="fin-field-label"/>
-                        <Button onAction="#refrescar" prefWidth="36" text="⟳" styleClass="fin-refresh-btn"/>
+                        <Label text="Acciones" styleClass="fin-field-label"/>
+                        <HBox spacing="10">
+                        <Button fx:id="btnFiltrar" onAction="#aplicarRango" text="Aplicar rango" styleClass="fin-filter-btn">
+                            <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/filter-gray.png"/></image></ImageView></graphic>
+                        </Button>
+                        <Button fx:id="btnLimpiar" onAction="#limpiarFiltros" text="Limpiar" styleClass="fin-clear-btn">
+                            <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/x-gray.png"/></image></ImageView></graphic>
+                        </Button>
+                        <Button fx:id="btnRefrescar" onAction="#refrescar" text="Refrescar" styleClass="fin-refresh-btn">
+                            <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/refresh-purple.png"/></image></ImageView></graphic>
+                        </Button>
+                        </HBox>
                     </VBox>
                 </FlowPane>
-                <Label fx:id="mensajeFiltro" managed="false" visible="false" styleClass="fin-filter-error"/>
+                <Label fx:id="mensajeFiltro" wrapText="true" managed="false" visible="false" styleClass="fin-filter-error"/>
+                <Label fx:id="filtrosAplicados" wrapText="true" styleClass="fin-filter-help"/>
+                <Label text="Fecha del pago · Método y estado se aplican automáticamente. Para fechas personalizadas, pulsa Aplicar rango. Refrescar recarga los filtros aplicados; solo los confirmados suman ingresos." wrapText="true" styleClass="fin-muted-small"/>
             </VBox>
 
             <!--Indicadores calculados exclusivamente con pagos reales registrados.-->

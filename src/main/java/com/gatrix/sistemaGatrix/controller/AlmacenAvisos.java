@@ -82,6 +82,8 @@ public final class AlmacenAvisos {
 
     private static Alert dialogo(Stage ventana, Alert.AlertType tipo, String titulo, String mensaje) {
         Alert a = new Alert(tipo);
+        com.gatrix.sistemaGatrix.util.WindowUtil.configureApplicationIcon(
+                (Stage) a.getDialogPane().getScene().getWindow());
         a.setTitle("Gatrix · " + titulo);
         a.setHeaderText(titulo);
         a.setContentText(mensaje);

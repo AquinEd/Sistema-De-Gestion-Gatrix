@@ -1,0 +1,25 @@
+Verificacion final 5G - 2026-11-13 (America/Lima)
+Java: Eclipse Temurin 21.0.12.1; Maven Wrapper 3.9.16
+Regresion: 462 casos; 461 aprobados; 1 omitido; 0 fallos; 0 errores
+Package: BUILD SUCCESS
+Recursos JAR: 1/1 aprobado
+Focalizada final (JAR + ciclos icono): 2/2 aprobados
+git diff --check: exit 0
+Rama: style/finanzas-pulido-visual
+HEAD: d803e481e3dba85307f5ff9b4ac6c19ea231975e
+Sin commit ni push. Evidencias historicas preservadas.
+Estado git:
+ M src/main/java/com/gatrix/sistemaGatrix/controller/AlmacenAvisos.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/FinanzasController.java
+ M src/main/java/com/gatrix/sistemaGatrix/util/WindowUtil.java
+ M src/main/java/com/gatrix/sistemaGatrix/util/alert/AlertManager.java
+ M src/main/java/com/gatrix/sistemaGatrix/util/dialog/DialogManager.java
+ M src/main/java/com/gatrix/sistemaGatrix/util/navigation/Navigator.java
+ M src/main/resources/css/finanzas.css
+ M src/main/resources/views/modulos/finanzas.fxml
+ M src/test/java/com/gatrix/sistemaGatrix/controller/CierreVentanasTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasFormRegressionTest.java
+?? docs/tdd/finanzas-pulido-visual-5g/
+?? src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasFiltrosTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasJarIT.java
+?? src/test/java/com/gatrix/sistemaGatrix/controller/VentanasIconoTest.java
