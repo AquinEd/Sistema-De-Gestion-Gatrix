@@ -20,25 +20,6 @@
     -fx-text-fill: #78879b;
 }
 
-.atencion-page .at-filtros {
-    -fx-background-color: white;
-    -fx-padding: 12;
-    -fx-background-radius: 14;
-    -fx-border-color: #e9eef5;
-    -fx-border-radius: 14;
-}
-
-.atencion-page .at-filtros .date-picker,
-.atencion-page .at-filtros .combo-box,
-.atencion-page .at-busqueda {
-    -fx-background-color: #f8fafc;
-    -fx-background-radius: 9;
-    -fx-border-color: #e6ecf3;
-    -fx-border-radius: 9;
-    -fx-font-size: 11px;
-    -fx-pref-height: 34;
-}
-
 .atencion-page .at-tarjeta {
     -fx-background-color: white;
     -fx-background-radius: 14;
@@ -212,17 +193,6 @@
     -fx-text-fill: #536981;
 }
 
-.atencion-page .at-boton-icono {
-    -fx-background-color: #edf4fe;
-    -fx-background-radius: 9;
-    -fx-font-size: 19px;
-    -fx-text-fill: #2877d7;
-    -fx-pref-width: 34;
-    -fx-pref-height: 34;
-    -fx-padding: 0;
-    -fx-cursor: hand;
-}
-
 .atencion-page .at-pagina-boton,
 .atencion-page .at-pagina-activa {
     -fx-background-color: #f6f8fc;
@@ -342,17 +312,4 @@
 .atencion-page .at-celda-texto {
     -fx-font-size: 11px;
     -fx-text-fill: #314761;
-}
-
-.atencion-page .at-boton-icono:hover {
-    -fx-background-color: #dae9fd;
-    -fx-cursor: hand;
-}
-
-.atencion-page .at-boton-icono:pressed {
-    -fx-background-color: #c6ddfa;
-}
-
-.atencion-page .at-boton-icono:disabled {
-    -fx-opacity: 0.5;
 }

@@ -26,7 +26,6 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.Scene;
-import javafx.scene.image.ImageView;
 import javafx.scene.control.TableCell;
 import javafx.stage.Window;
 import javafx.util.Duration;
@@ -83,8 +82,7 @@ public class AtencionController implements DestinoNotificacion {
     @FXML private ComboBox<Periodo> periodo;
     @FXML private ComboBox<EstadoOpcion> estadoFiltro;
     @FXML private ComboBox<ServicioOpcion> servicioFiltro;
-    @FXML private Button btnOrden, btnAnterior, btnSiguiente;
-    @FXML private ImageView iconoOrden;
+    @FXML private Button btnAnterior, btnSiguiente;
     @FXML private Label vAtenciones, vClientes, vProceso, vFinalizadas, rango, pagina, tituloTabla;
     @FXML private Label detalleVacio, detalleId, detalleCliente, detalleDocumento, detalleContacto;
     @FXML private Label detalleVehiculo, detallePlaca, detalleAtributos, detalleObservaciones, detalleFechas, detalleUrgencia;
@@ -97,12 +95,13 @@ public class AtencionController implements DestinoNotificacion {
     private final ObservableList<OrdenAtencion> filasPagina = FXCollections.observableArrayList();
     @FXML private DatePicker fechaInicial, fechaFinal;
     @FXML private VBox controlesRango;
-    @FXML private FlowPane filtrosPanel;
+    @FXML private FlowPane filaFiltros;
+    @FXML private VBox grupoBusqueda;
     @FXML private Label mensajeRango, notaIndicadores;
     private Periodo periodoAplicado = Periodo.HOY;
     private LocalDate inicioAplicado, finAplicado;
     private int paginaActual;
-    private boolean ascendente;
+    private static final boolean INGRESO_ASCENDENTE_POR_DEFECTO = false;
     private boolean cargando;
     private boolean cerrado;
     private boolean finalizando;
@@ -219,7 +218,7 @@ public class AtencionController implements DestinoNotificacion {
         tabla.setItems(filasPagina);
         periodo.getItems().setAll(Periodo.values());
         periodo.setValue(Periodo.HOY);
-        controlesRango.prefWidthProperty().bind(filtrosPanel.widthProperty().subtract(24));
+        filaFiltros.widthProperty().addListener((o,a,b) -> distribuirFiltros(b.doubleValue()));
         fechaInicial.valueProperty().addListener((o,a,b) -> marcarRangoPendiente());
         fechaFinal.valueProperty().addListener((o,a,b) -> marcarRangoPendiente());
         estadoFiltro.getItems().add(new EstadoOpcion(null, "Todos los estados"));
@@ -285,7 +284,7 @@ public class AtencionController implements DestinoNotificacion {
     private void ejecutarBusqueda() {
         if (cerrado || !observaBusqueda) return;
         var filtro = filtroActual();
-        boolean ordenAscendente = ascendente;
+        boolean ordenAscendente = INGRESO_ASCENDENTE_POR_DEFECTO;
         long version = versionConsulta;
         Service<Vista> servicio = new Service<>() {
             @Override protected Task<Vista> createTask() {
@@ -298,21 +297,21 @@ public class AtencionController implements DestinoNotificacion {
         };
         consultaBusqueda = servicio;
         servicio.setOnSucceeded(e -> {
-            if (!busquedaVigente(servicio,version,filtro,ordenAscendente) || finalizando) return;
+            if (!busquedaVigente(servicio,version,filtro) || finalizando) return;
             consultaBusqueda = null;
-            consultarDesdeUi(() -> presentarPagina(servicio.getValue(), idSeleccionado(), filtro, ordenAscendente));
+            consultarDesdeUi(() -> presentarPagina(servicio.getValue(), idSeleccionado(), filtro));
         });
         servicio.setOnFailed(e -> {
-            if (!busquedaVigente(servicio,version,filtro,ordenAscendente)) return;
+            if (!busquedaVigente(servicio,version,filtro)) return;
             consultaBusqueda = null;
             mostrarErrorConsulta(servicio.getException());
         });
         servicio.start();
     }
 
-    private boolean busquedaVigente(Service<Vista> servicio, long version, Filtro filtro, boolean ordenAscendente) {
+    private boolean busquedaVigente(Service<Vista> servicio, long version, Filtro filtro) {
         return !cerrado && observaBusqueda && consultaBusqueda == servicio && version == versionConsulta
-                && filtro.equals(filtroActual()) && ordenAscendente == ascendente;
+                && filtro.equals(filtroActual());
     }
 
     private void marcarRangoPendiente() {
@@ -405,11 +404,11 @@ public class AtencionController implements DestinoNotificacion {
     private void cargarPagina(int indice, Integer seleccionado) {
         invalidarBusqueda();
         var filtro = filtroActual();
-        var resultado = atencionService.consultar(filtro, ascendente, indice, TAMANO_PAGINA);
-        presentarPagina(resultado, seleccionado, filtro, ascendente);
+        var resultado = atencionService.consultar(filtro, INGRESO_ASCENDENTE_POR_DEFECTO, indice, TAMANO_PAGINA);
+        presentarPagina(resultado, seleccionado, filtro);
     }
 
-    private void presentarPagina(Vista resultado, Integer seleccionado, Filtro filtro, boolean ordenAscendente) {
+    private void presentarPagina(Vista resultado, Integer seleccionado, Filtro filtro) {
         var p = resultado.pagina();
         var m = resultado.indicadores();
         indicador(mProgramadas, vAtenciones, m.atenciones());
@@ -422,10 +421,6 @@ public class AtencionController implements DestinoNotificacion {
         notaIndicadores.setText(filtro.tieneComparacion()
                 ? "Según fecha de ingreso · Variación frente al período calendario anterior, con los mismos filtros y estados actuales."
                 : "Según fecha de ingreso · Totales con los mismos filtros. Sin comparación para Todas y Rango personalizado.");
-        iconoOrden.setRotate(ordenAscendente ? 270 : 90);
-        String accionOrden = ordenAscendente ? "Ordenar por ingreso: más recientes primero" : "Ordenar por ingreso: más antiguas primero";
-        btnOrden.setTooltip(new Tooltip(accionOrden));
-        btnOrden.setAccessibleText(accionOrden);
         paginaActual = p.indice();
         tabla.getSelectionModel().clearSelection();
         reemplazarFilas(p.filas());
@@ -457,11 +452,23 @@ public class AtencionController implements DestinoNotificacion {
 
     @FXML private void anteriorPagina() { mostrarPagina(paginaActual - 1, idSeleccionado()); }
     @FXML private void siguientePagina() { mostrarPagina(paginaActual + 1, idSeleccionado()); }
-    @FXML private void ordenar() {
-        ascendente = !ascendente;
-        pintando = true;
-        try { tabla.getSortOrder().clear(); }
-        finally { pintando = false; }
+    @FXML private void limpiarFiltros() {
+        if (cerrado || cargando) return;
+        invalidarBusqueda();
+        cargando = true;
+        try {
+            idContextual = null;
+            buscar.clear();
+            periodo.setValue(Periodo.HOY);
+            periodoAplicado = Periodo.HOY;
+            estadoFiltro.getSelectionModel().selectFirst();
+            servicioFiltro.getSelectionModel().selectFirst();
+            fechaInicial.setValue(null);
+            fechaFinal.setValue(null);
+            inicioAplicado = null;
+            finAplicado = null;
+            mensajeRango.setText("");
+        } finally { cargando = false; }
         consultarDesdeUi(() -> aplicarFiltros(true));
     }
     @FXML private void refrescar() { consultarDesdeUi(this::actualizar); }
@@ -647,6 +654,15 @@ public class AtencionController implements DestinoNotificacion {
         }
     }
 
+    private void distribuirFiltros(double ancho) {
+        // En una fila amplia, la búsqueda consume el espacio restante. En dos filas,
+        // comparte la primera con Período; los demás grupos fluyen sin separadores vacíos.
+        double otros = filaFiltros.getChildren().stream().skip(1)
+                .mapToDouble(n -> ((Region)n).prefWidth(-1)).sum() + 40;
+        grupoBusqueda.setPrefWidth(Math.floor(Math.max(240,
+                ancho >= otros + 270 ? ancho - otros : ancho - 195)));
+    }
+
     private void actualizarInstante() {
         LocalDateTime anterior = ahora.get();
         ahora.set(LocalDateTime.now(clock));
@@ -681,7 +697,6 @@ public class AtencionController implements DestinoNotificacion {
         esperaBusqueda.setOnFinished(null);
         observarBusqueda(false);
         reloj.stop();
-        controlesRango.prefWidthProperty().unbind();
         tabla.sceneProperty().removeListener(cambioEscena);
         if (tabla.getScene() != null) tabla.getScene().windowProperty().removeListener(cambioVentana);
         observarVentana(null);

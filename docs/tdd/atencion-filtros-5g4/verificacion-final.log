@@ -1,0 +1,9 @@
+style/atencion-filtros-5g4
+a67162db43a7e4a28a97bec122b23066b9390e47
+git diff --check: OK
+Cambios en el índice: 0
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/AtencionController.java
+ M src/main/resources/css/atencion.css
+ M src/main/resources/views/modulos/atencion.fxml
+ M src/test/java/com/gatrix/sistemaGatrix/controller/AtencionVistaTest.java
+?? docs/tdd/atencion-filtros-5g4/

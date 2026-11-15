@@ -1,0 +1,20 @@
+[INFO] Running com.gatrix.sistemaGatrix.controller.AtencionVistaTest
+[INFO] Tests run: 42, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.30 s -- in com.gatrix.sistemaGatrix.controller.AtencionVistaTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.584 s -- in com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.675 s -- in com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.569 s -- in com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.TablasSeleccionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.239 s -- in com.gatrix.sistemaGatrix.controller.TablasSeleccionTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AtencionConsultaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.101 s -- in com.gatrix.sistemaGatrix.model.service.AtencionConsultaTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AtencionRepositorioTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.243 s -- in com.gatrix.sistemaGatrix.model.service.AtencionRepositorioTest
+[INFO] Running com.gatrix.sistemaGatrix.util.AtencionPresentacionTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in com.gatrix.sistemaGatrix.util.AtencionPresentacionTest
+[INFO] Tests run: 139, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  44.871 s
+[INFO] Finished at: 2026-11-14T21:46:50-05:00
