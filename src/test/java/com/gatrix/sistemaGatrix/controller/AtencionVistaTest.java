@@ -37,6 +37,120 @@ import static org.mockito.Mockito.*;
 
 /** Real local FXML and JavaFX; mocked services. No PostgreSQL or business-rule assertions. */
 class AtencionVistaTest {
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="gatrix.resourceJar",matches=".+")
+    void recursosEmpaquetadosConFabricaSpring() throws Exception {
+        String base="jar:"+Path.of(System.getProperty("gatrix.resourceJar")).toAbsolutePath().toUri()+"!/BOOT-INF/classes/";
+        enFx(java.net.URI.create(base+"views/modulos/atencion.fxml").toURL(), f -> {
+            assertEquals(2,f.root.getStylesheets().size());
+            for (var css : f.root.getStylesheets()) assertTrue(css.startsWith(base),css);
+            for (var nodo : f.root.lookupAll("ImageView")) {
+                var img=((javafx.scene.image.ImageView)nodo).getImage();
+                assertNotNull(img); assertFalse(img.isError()); assertTrue(img.getUrl().startsWith(base));
+            }
+            assertEquals(36,((Region)f.nodo("periodo")).getHeight(),1);
+            assertEquals(36,f.boton("btnRefrescar").getHeight(),1);
+            f.seleccionar("periodo","Rango personalizado");
+            assertTrue(f.nodo("controlesRango").isManaged());
+            f.boton("btnLimpiar").fire();
+            assertEquals("Hoy",((ComboBox<?>)f.nodo("periodo")).getValue().toString());
+            assertEquals(5,f.tabla.getItems().size());
+        });
+    }
+
+    @Test void limpiarAgrupaCambiosCancelaDebounceYConservaOrdenacion() throws Exception {
+        enFx(f -> {
+            f.seleccionar("periodo","Rango personalizado");
+            ((DatePicker)f.nodo("fechaInicial")).setValue(LocalDate.of(2026,10,25));
+            ((DatePicker)f.nodo("fechaFinal")).setValue(LocalDate.of(2026,10,26));
+            f.boton("btnAplicarRango").fire();
+            f.seleccionar("estadoFiltro","Pagada");
+            f.seleccionar("servicioFiltro","Lavado básico");
+            var ingreso = f.tabla.getColumns().get(3);
+            ingreso.setSortType(TableColumn.SortType.ASCENDING);
+            f.tabla.getSortOrder().setAll(List.of(ingreso));
+            ((TextField)f.nodo("buscar")).setText("pendiente");
+            clearInvocations(f.atencion,f.catalogo);
+            f.boton("btnLimpiar").fire();
+            pausaFx(550);
+            verify(f.atencion,times(1)).consultar(argThat(x -> x.periodo()==Periodo.HOY
+                    && x.texto().isEmpty() && x.estado()==null && x.servicioId()==null
+                    && x.idOrden()==null),eq(false),eq(0),eq(5));
+            verifyNoInteractions(f.catalogo);
+            assertFalse(f.nodo("controlesRango").isManaged());
+            assertNull(((DatePicker)f.nodo("fechaInicial")).getValue());
+            assertNull(((DatePicker)f.nodo("fechaFinal")).getValue());
+            assertEquals(List.of(ingreso),f.tabla.getSortOrder());
+            assertEquals("8",f.label("mProgramadas").getText());
+            assertEquals(1,f.tabla.getItems().getFirst().getIdOrden());
+        });
+    }
+
+    /** Caracterización visual 5G.4: FXML/CSS reales y fábrica Spring, sin datasource. */
+    @Test void panelConShellMinimaNormalMaximizadaYRestauradaSinConsultasDeDiseno() throws Exception {
+        enFx(f -> {
+            f.stage.getScene().setRoot(new StackPane());
+            var sidebar = new Region(); sidebar.setMinWidth(220); sidebar.setPrefWidth(220);
+            var cabecera = new Region(); cabecera.setMinHeight(90);
+            var marco = new BorderPane(f.root,cabecera,null,null,sidebar);
+            f.stage.getScene().setRoot(marco);
+            f.stage.setMinWidth(960); f.stage.setMinHeight(620);
+            f.seleccionar("periodo","Rango personalizado");
+            clearInvocations(f.atencion,f.catalogo);
+            for (int ancho : new int[]{960,1080,1280,0,960}) {
+                f.stage.setMaximized(ancho==0);
+                if (ancho!=0) { f.stage.setWidth(ancho); f.stage.setHeight(ancho==960 ? 620 : 900); }
+                pausaFx(250);
+                marco.applyCss(); marco.layout(); f.layout();
+                var panel = f.nodo("filtrosPanel");
+                var limites = panel.localToScene(panel.getBoundsInLocal());
+                var campos = new ArrayList<javafx.geometry.Bounds>();
+                for (String id : List.of("buscar","periodo","estadoFiltro","servicioFiltro",
+                        "btnLimpiar","btnRefrescar","fechaInicial","fechaFinal","btnAplicarRango")) {
+                    var nodo = f.nodo(id);
+                    if (id.equals("buscar")) nodo=nodo.getParent();
+                    var b = nodo.localToScene(nodo.getBoundsInLocal());
+                    assertTrue(b.getMinX()>=limites.getMinX() && b.getMaxX()<=limites.getMaxX(),id+" dentro del panel a "+ancho);
+                    assertTrue(b.getMinY()>=limites.getMinY() && b.getMaxY()<=limites.getMaxY(),id);
+                    assertEquals(36,b.getHeight(),1,id+" altura común");
+                    for (var previo : campos) assertFalse(b.intersects(previo),id+" sin superposición");
+                    campos.add(b);
+                    if (!(nodo instanceof Button)) {
+                        final Node campo = f.nodo(id);
+                        assertTrue(f.root.lookupAll(".fin-field-label").stream().filter(Label.class::isInstance)
+                                .map(Label.class::cast).anyMatch(l -> l.getLabelFor()==campo),id+" etiqueta permanente");
+                    }
+                }
+                var ini=f.nodo("fechaInicial").localToScene(f.nodo("fechaInicial").getBoundsInLocal());
+                var fin=f.nodo("fechaFinal").localToScene(f.nodo("fechaFinal").getBoundsInLocal());
+                assertEquals(ini.getMaxY(),fin.getMaxY(),1,"Fechas alineadas");
+                var mensaje=f.nodo("mensajeRango").localToScene(f.nodo("mensajeRango").getBoundsInLocal());
+                assertTrue(mensaje.getMinY()>fin.getMaxY());
+                assertTrue(f.tabla.getHeight()>=352,"Tabla conserva área");
+                for (var nodo : f.root.lookupAll("ImageView")) {
+                    var img=((javafx.scene.image.ImageView)nodo).getImage();
+                    assertNotNull(img); assertFalse(img.isError());
+                }
+                f.capturar("shell-"+(ancho==0 ? "maximizada" : ancho)+".png");
+                if (ancho==0) {
+                    assertTrue(f.stage.isMaximized());
+                    Files.writeString(Path.of("target/atencion-filtros-5g4/escala.txt"),
+                            "Escala nativa de salida: "+f.stage.getOutputScaleX()+" x "+f.stage.getOutputScaleY());
+                } else assertEquals(ancho,f.stage.getWidth(),2,"Ventana normal/restaurada");
+            }
+            var refrescar=f.boton("btnRefrescar");
+            var fondo=refrescar.getBackground();
+            refrescar.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("hover"),true);
+            f.layout();
+            assertNotEquals(fondo,refrescar.getBackground(),"Hover compartido");
+            refrescar.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("hover"),false);
+            refrescar.requestFocus(); f.layout();
+            assertTrue(refrescar.isFocused());
+            assertEquals(javafx.scene.paint.Color.web("#187cf1"),refrescar.getBorder().getStrokes().getFirst().getTopStroke(),"Foco compartido");
+            verifyNoInteractions(f.atencion,f.catalogo);
+        });
+    }
+
     @Test @SuppressWarnings({"unchecked","rawtypes"})
     void denegacionConCabeceraActivaNoReconsultaAlVaciarLasFilas() throws Exception {
         enFx(f -> {
@@ -294,7 +408,7 @@ class AtencionVistaTest {
             f.tabla.getSelectionModel().selectFirst();
             // Editar fechas aún no cambia el intervalo efectivo.
             ((DatePicker)f.nodo("fechaFinal")).setValue(LocalDate.of(2026,10,24));
-            f.boton("btnOrden").fire();
+            f.ordenarCabecera("colHora",TableColumn.SortType.ASCENDING);
             f.boton("btnRefrescar").fire();
             assertEquals(7,f.tabla.getSelectionModel().getSelectedItem().getIdOrden());
             assertEquals("1",f.label("mProgramadas").getText());
@@ -357,7 +471,7 @@ class AtencionVistaTest {
             f.buscarTexto("12345678");
             assertEquals(List.of(7, 9), f.tabla.getItems().stream().map(OrdenAtencion::getIdOrden).toList());
             assertEquals("2", f.label("mProgramadas").getText());
-            f.boton("btnOrden").fire();
+            f.ordenarCabecera("colHora",TableColumn.SortType.ASCENDING);
             f.boton("btnRefrescar").fire();
             assertEquals(List.of(9, 7), f.tabla.getItems().stream().map(OrdenAtencion::getIdOrden).toList());
         });
@@ -545,20 +659,20 @@ class AtencionVistaTest {
         });
     }
     @Test
-    void iconosLocalesCambianConElOrdenYRefrescoConservaAcciones() throws Exception {
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void ingresoSustituyeElBotonYRefrescoConservaOrdenSeleccionYAcciones() throws Exception {
         enFx(f -> {
-            var ordenar = f.boton("btnOrden");
+            assertNull(f.nodo("btnOrden"));
             var refrescar = f.boton("btnRefrescar");
-            var icono = (javafx.scene.image.ImageView)ordenar.getGraphic();
-            assertFalse(icono.getImage().isError());
-            assertTrue(icono.getImage().getUrl().endsWith("/images/icons/gatrix/arrow-right-gray.png"));
-            assertEquals(90, icono.getRotate());
-            assertTrue(ordenar.getTooltip().getText().contains("más antiguas"));
-            ordenar.fire();
-            assertEquals(270, icono.getRotate());
+            var ingreso = (TableColumn)f.loader.getNamespace().get("colHora");
+            ingreso.setSortType(TableColumn.SortType.ASCENDING);
+            f.tabla.getSortOrder().setAll(ingreso);
             assertEquals(1, f.tabla.getItems().getFirst().getIdOrden());
-            assertTrue(ordenar.getTooltip().getText().contains("más recientes"));
-            assertEquals(ordenar.getTooltip().getText(), ordenar.getAccessibleText());
+            f.boton("btnSiguiente").fire();
+            assertEquals(List.of(6,7,8),f.tabla.getItems().stream().map(OrdenAtencion::getIdOrden).toList());
+            ingreso.setSortType(TableColumn.SortType.DESCENDING);
+            assertEquals(8, f.tabla.getItems().getFirst().getIdOrden());
+            f.tabla.getSelectionModel().selectFirst();
             var imagenRefresco = (javafx.scene.image.ImageView)refrescar.getGraphic();
             assertFalse(imagenRefresco.getImage().isError());
             assertNotNull(refrescar.getTooltip());
@@ -566,7 +680,8 @@ class AtencionVistaTest {
             refrescar.fire();
             verify(f.atencion).consultar(any(), anyBoolean(), anyInt(), anyInt());
             verify(f.catalogo).listarServiciosActivos();
-            assertEquals(270, icono.getRotate());
+            assertEquals(List.of(ingreso),f.tabla.getSortOrder());
+            assertEquals(8,f.tabla.getSelectionModel().getSelectedItem().getIdOrden());
             assertTrue(f.root.lookupAll(".ikonli-font-icon").isEmpty());
         });
     }
@@ -680,7 +795,7 @@ class AtencionVistaTest {
             assertEquals(1, f.tabla.getItems().size());
             assertEquals(7, f.tabla.getItems().getFirst().getIdOrden());
             assertEquals("1", f.label("mCompletados").getText());
-            f.boton("btnOrden").fire();
+            f.ordenarCabecera("colHora",TableColumn.SortType.ASCENDING);
             verify(f.atencion, times(4)).consultar(any(), anyBoolean(), anyInt(), eq(5));
             verifyNoInteractions(f.catalogo);
         });
@@ -823,8 +938,11 @@ class AtencionVistaTest {
     }
 
     private static void enFx(Comprobacion comprobacion) throws Exception {
+        enFx(AtencionVistaTest.class.getResource("/views/modulos/atencion.fxml"),comprobacion);
+    }
+    private static void enFx(java.net.URL recurso, Comprobacion comprobacion) throws Exception {
         var tarea = new FutureTask<Void>(() -> {
-            try (var f = new Fixture()) { comprobacion.ejecutar(f); }
+            try (var f = new Fixture(recurso)) { comprobacion.ejecutar(f); }
             return null;
         });
         Platform.runLater(tarea);
@@ -851,7 +969,7 @@ class AtencionVistaTest {
         final AccesoService acceso = mock(AccesoService.class);
         final AtencionController controller = new AtencionController(acceso, atencion, alertas, catalogo, reloj);
         final List<OrdenAtencion> ordenes = new ArrayList<>();
-        final FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/modulos/atencion.fxml"));
+        final FXMLLoader loader;
         final GenericApplicationContext contexto =
                 new GenericApplicationContext();
         final Stage stage = new Stage();
@@ -862,7 +980,9 @@ class AtencionVistaTest {
         final Servicio encerado = Servicio.builder().idServicio(8).nombre("Encerado")
                 .descripcion("Protección y brillo exterior").precioBase(new BigDecimal("40.00")).activo(true).build();
 
-        @SuppressWarnings("unchecked") Fixture() throws Exception {
+        Fixture() throws Exception { this(AtencionVistaTest.class.getResource("/views/modulos/atencion.fxml")); }
+        @SuppressWarnings("unchecked") Fixture(java.net.URL recurso) throws Exception {
+            loader = new FXMLLoader(recurso);
             for (int i=1; i<=8; i++) ordenes.add(orden(i, switch (i) {
                 case 7 -> EstadoOrden.PAGADA;
                 case 6 -> EstadoOrden.FINALIZADA;
@@ -915,6 +1035,25 @@ class AtencionVistaTest {
         Node nodo(String id) { return (Node)loader.getNamespace().get(id); }
         Label label(String id) { return (Label)nodo(id); }
         Button boton(String id) { return (Button)nodo(id); }
+        void ordenarCabecera(String id, TableColumn.SortType direccion) {
+            var columna = (TableColumn<?,?>)loader.getNamespace().get(id);
+            layout();
+            var cabecera = tabla.lookupAll(".column-header").stream()
+                    .filter(javafx.scene.control.skin.TableColumnHeader.class::isInstance)
+                    .map(javafx.scene.control.skin.TableColumnHeader.class::cast)
+                    .filter(h -> h.getTableColumn()==columna).findFirst().orElseThrow();
+            for (int intento=0; intento<3; intento++) {
+                if (tabla.getSortOrder().size()==1 && tabla.getSortOrder().getFirst()==columna
+                        && columna.getSortType()==direccion) return;
+                for (var tipo : List.of(javafx.scene.input.MouseEvent.MOUSE_PRESSED,javafx.scene.input.MouseEvent.MOUSE_RELEASED))
+                    cabecera.fireEvent(new javafx.scene.input.MouseEvent(tipo,10,10,10,10,
+                            javafx.scene.input.MouseButton.PRIMARY,1,false,false,false,false,
+                            tipo==javafx.scene.input.MouseEvent.MOUSE_PRESSED,false,false,false,false,true,
+                            new javafx.scene.input.PickResult(cabecera,10,10)));
+            }
+            assertEquals(List.of(columna),tabla.getSortOrder());
+            assertEquals(direccion,columna.getSortType());
+        }
         @SuppressWarnings("unchecked") void seleccionar(String id, String texto) {
             ComboBox<Object> combo = (ComboBox<Object>)nodo(id);
             combo.setValue(combo.getItems().stream().filter(o -> o.toString().equals(texto)).findFirst().orElseThrow());
@@ -942,7 +1081,7 @@ class AtencionVistaTest {
             for (int y=0; y<salida.getHeight(); y++) for (int x=0; x<salida.getWidth(); x++) {
                 salida.setRGB(x,y,img.getPixelReader().getArgb(x,y));
             }
-            Path path = Path.of("docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals", nombre);
+            Path path = Path.of("target/atencion-filtros-5g4", nombre);
             Files.createDirectories(path.getParent());
             ImageIO.write(salida,"png",path.toFile());
         }

@@ -2,9 +2,14 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.image.*?>
+<?import java.net.URL?>
 <ScrollPane fx:id="vista" fitToWidth="true" hbarPolicy="NEVER" styleClass="atencion-vista"
-            stylesheets="@../../css/atencion.css" xmlns:fx="http://javafx.com/fxml/1"
+            xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.gatrix.sistemaGatrix.controller.modulos.AtencionController">
+    <stylesheets>
+        <URL value="@../../css/finanzas.css"/>
+        <URL value="@../../css/atencion.css"/>
+    </stylesheets>
     <content>
         <VBox spacing="16" styleClass="atencion-page">
             <HBox alignment="CENTER_LEFT" spacing="12">
@@ -16,35 +21,52 @@
                     <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/plus-white.png"/></image></ImageView></graphic>
                 </Button>
             </HBox>
-            <FlowPane fx:id="filtrosPanel" minWidth="0" hgap="10" vgap="10" alignment="CENTER_LEFT" styleClass="at-filtros">
-                <TextField fx:id="buscar" prefWidth="230" promptText="Buscar cliente, documento, placa o teléfono…" styleClass="at-busqueda"/>
-                <ComboBox fx:id="periodo" prefWidth="185" accessibleText="Período por fecha de ingreso"/>
-                <ComboBox fx:id="estadoFiltro" prefWidth="155" accessibleText="Filtrar por estado"/>
-                <ComboBox fx:id="servicioFiltro" prefWidth="165" accessibleText="Filtrar por servicio"/>
-                <Button fx:id="btnOrden" onAction="#ordenar" accessibleText="Alternar orden por ingreso" styleClass="at-boton-icono">
-                    <graphic>
-                        <ImageView fx:id="iconoOrden" fitWidth="18" fitHeight="18" preserveRatio="true" rotate="90">
-                            <image><Image url="@../../images/icons/gatrix/arrow-right-gray.png"/></image>
-                        </ImageView>
-                    </graphic>
-                </Button>
-                <Button fx:id="btnRefrescar" onAction="#refrescar" accessibleText="Actualizar datos" styleClass="at-boton-icono">
-                    <graphic>
-                        <ImageView fitWidth="18" fitHeight="18" preserveRatio="true">
-                            <image><Image url="@../../images/icons/gatrix/refresh-purple.png"/></image>
-                        </ImageView>
-                    </graphic>
-                    <tooltip><Tooltip text="Actualizar órdenes y servicios conservando los filtros disponibles"/></tooltip>
-                </Button>
+            <VBox fx:id="filtrosPanel" minWidth="0" spacing="10" styleClass="fin-filter-card">
+                <FlowPane fx:id="filaFiltros" minWidth="0" hgap="10" vgap="10" alignment="BOTTOM_LEFT" rowValignment="BOTTOM">
+                    <VBox fx:id="grupoBusqueda" minWidth="0" prefWidth="270" spacing="4">
+                        <Label text="Buscar órdenes" labelFor="${buscar}" styleClass="fin-field-label"/>
+                        <HBox spacing="6" alignment="CENTER_LEFT" styleClass="fin-search">
+                            <ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/search-gray.png"/></image></ImageView>
+                            <TextField fx:id="buscar" minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS" promptText="Cliente, documento, placa o teléfono…"/>
+                        </HBox>
+                    </VBox>
+                    <VBox spacing="4" prefWidth="185">
+                        <Label text="Período de ingreso" labelFor="${periodo}" styleClass="fin-field-label"/>
+                        <ComboBox fx:id="periodo" maxWidth="Infinity" accessibleText="Período por fecha de ingreso" styleClass="fin-field"/>
+                    </VBox>
+                    <VBox spacing="4" prefWidth="165">
+                        <Label text="Estado" labelFor="${estadoFiltro}" styleClass="fin-field-label"/>
+                        <ComboBox fx:id="estadoFiltro" maxWidth="Infinity" accessibleText="Filtrar por estado" styleClass="fin-field"/>
+                    </VBox>
+                    <VBox spacing="4" prefWidth="185">
+                        <Label text="Servicio" labelFor="${servicioFiltro}" styleClass="fin-field-label"/>
+                        <ComboBox fx:id="servicioFiltro" maxWidth="Infinity" accessibleText="Filtrar por servicio" styleClass="fin-field"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Acciones" styleClass="fin-field-label"/>
+                        <HBox spacing="10">
+                            <Button fx:id="btnLimpiar" text="Limpiar" onAction="#limpiarFiltros" styleClass="fin-clear-btn">
+                                <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/x-gray.png"/></image></ImageView></graphic>
+                                <tooltip><Tooltip text="Volver a Hoy, sin búsqueda, estado ni servicio; conserva la ordenación"/></tooltip>
+                            </Button>
+                            <Button fx:id="btnRefrescar" text="Refrescar" onAction="#refrescar" styleClass="fin-refresh-btn">
+                                <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/refresh-purple.png"/></image></ImageView></graphic>
+                                <tooltip><Tooltip text="Actualizar órdenes y servicios conservando los filtros disponibles"/></tooltip>
+                            </Button>
+                        </HBox>
+                    </VBox>
+                </FlowPane>
             <VBox fx:id="controlesRango" minWidth="0" visible="false" managed="false" spacing="6">
-              <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT">
-                <VBox spacing="4"><Label text="Fecha inicial" styleClass="at-nota"/><DatePicker fx:id="fechaInicial" prefWidth="165" accessibleText="Fecha inicial incluida"/></VBox>
-                <VBox spacing="4"><Label text="Fecha final" styleClass="at-nota"/><DatePicker fx:id="fechaFinal" prefWidth="165" accessibleText="Fecha final incluida"/></VBox>
-                <Button fx:id="btnAplicarRango" text="_Aplicar rango" mnemonicParsing="true" onAction="#aplicarRango" styleClass="at-boton-secundario"/>
+              <FlowPane hgap="10" vgap="8" alignment="BOTTOM_LEFT" rowValignment="BOTTOM">
+                <VBox spacing="4"><Label text="Fecha inicial" labelFor="${fechaInicial}" styleClass="fin-field-label"/><DatePicker fx:id="fechaInicial" prefWidth="185" accessibleText="Fecha inicial incluida" styleClass="fin-field"/></VBox>
+                <VBox spacing="4"><Label text="Fecha final" labelFor="${fechaFinal}" styleClass="fin-field-label"/><DatePicker fx:id="fechaFinal" prefWidth="185" accessibleText="Fecha final incluida" styleClass="fin-field"/></VBox>
+                <Button fx:id="btnAplicarRango" text="_Aplicar rango" mnemonicParsing="true" onAction="#aplicarRango" styleClass="fin-filter-btn">
+                    <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/filter-gray.png"/></image></ImageView></graphic>
+                </Button>
               </FlowPane>
-                <Label fx:id="mensajeRango" minHeight="32" prefHeight="32" maxHeight="32" maxWidth="Infinity" wrapText="true" styleClass="at-nota"/>
+                <Label fx:id="mensajeRango" minHeight="32" prefHeight="32" maxHeight="32" maxWidth="Infinity" wrapText="true" styleClass="fin-filter-help"/>
             </VBox>
-            </FlowPane>
+            </VBox>
             <FlowPane fx:id="tarjetas" hgap="12" vgap="12">
                 <HBox spacing="12" alignment="CENTER_LEFT" styleClass="at-tarjeta">
                     <StackPane styleClass="at-icono-fondo,at-icono-azul"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/calendar-blue.png"/></image></ImageView></StackPane>
