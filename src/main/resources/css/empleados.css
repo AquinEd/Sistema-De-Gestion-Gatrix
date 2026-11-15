@@ -88,28 +88,6 @@
     -fx-text-fill: #8995a7;
 }
 
-.emp-filter-card {
-    -fx-padding: 12;
-    -fx-background-color: white;
-    -fx-border-color: #e6ebf2;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
-}
-
-.emp-field-title {
-    -fx-text-fill: #6f7f97;
-    -fx-font-size: 11px;
-}
-
-.emp-input {
-    -fx-font-size: 12px;
-    -fx-background-color: white;
-    -fx-background-radius: 6;
-    -fx-border-color: #e3eaf3;
-    -fx-border-radius: 6;
-    -fx-padding: 7 10 7 10;
-}
-
 .emp-table-card,
 .emp-detail-card {
     -fx-background-color: white;

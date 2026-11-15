@@ -1,0 +1,6 @@
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 3.498 s <<< FAILURE! -- in com.gatrix.sistemaGatrix.controller.EmpleadosFiltrosTest
+org.opentest4j.AssertionFailedError: expected: <[javafx.scene.control.TableColumn@64d57ddf]> but was: <[]>
+[ERROR]   EmpleadosFiltrosTest.lambda$ordenacionPorCabeceraSeConservaTrasRefresco$10:148 expected: <[javafx.scene.control.TableColumn@64d57ddf]> but was: <[]>
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  27.902 s

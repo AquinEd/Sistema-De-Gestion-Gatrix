@@ -8,7 +8,7 @@
             fx:controller="com.gatrix.sistemaGatrix.controller.modulos.EmpleadosController"
             fitToWidth="true" hbarPolicy="NEVER"
             styleClass="page-scroll,emp-scroll"
-            stylesheets="@../../css/empleados.css">
+            stylesheets="@../../css/finanzas.css,@../../css/empleados.css">
     <content>
         <VBox spacing="14" styleClass="emp-page">
             <HBox alignment="CENTER_LEFT" spacing="10">
@@ -87,25 +87,36 @@
                 </HBox>
             </GridPane>
 
-            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="emp-filter-card">
-                <VBox spacing="6" HBox.hgrow="ALWAYS">
-                    <Label text="Buscar empleado" styleClass="emp-field-title"/>
-                    <TextField fx:id="buscar" promptText="Nombre, DNI, código o nombre de usuario"
-                               maxWidth="Infinity" styleClass="emp-input"/>
+            <!-- Patrón CSS de filtros 5G.1; solo acciones propias de Empleados. -->
+            <HBox alignment="BOTTOM_LEFT" spacing="10" styleClass="fin-filter-card">
+                <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                    <Label text="Buscar empleado" styleClass="fin-field-label" labelFor="$buscar"/>
+                    <HBox alignment="CENTER_LEFT" spacing="6" styleClass="fin-search">
+                        <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                            <image><Image url="@../../images/icons/gatrix/search-gray.png"/></image>
+                        </ImageView>
+                        <TextField fx:id="buscar" promptText="Nombre, DNI, código o nombre de usuario"
+                                   minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    </HBox>
                 </VBox>
-                <VBox spacing="6">
-                    <Label text="Estado del empleado" styleClass="emp-field-title"/>
-                    <ComboBox fx:id="filtroEstado" prefWidth="160" styleClass="emp-input"/>
+                <VBox spacing="4">
+                    <Label text="Estado del empleado" styleClass="fin-field-label" labelFor="$filtroEstado"/>
+                    <ComboBox fx:id="filtroEstado" minWidth="160" prefWidth="160" styleClass="fin-field"/>
                 </VBox>
-                <Button onAction="#limpiar" text="Limpiar" styleClass="emp-btn-light"/>
+                <Button fx:id="btnLimpiar" onAction="#limpiar" text="Limpiar" styleClass="fin-clear-btn">
+                    <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/x-gray.png"/></image></ImageView></graphic>
+                </Button>
+                <Button fx:id="btnRefrescar" onAction="#refrescar" text="Refrescar" styleClass="fin-refresh-btn">
+                    <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/refresh-purple.png"/></image></ImageView></graphic>
+                </Button>
             </HBox>
 
-            <GridPane hgap="12" vgap="0">
+            <GridPane fx:id="empMain" hgap="12" vgap="12">
                 <columnConstraints>
                     <ColumnConstraints percentWidth="69"/>
                     <ColumnConstraints percentWidth="31"/>
                 </columnConstraints>
-                <VBox spacing="0" styleClass="emp-table-card">
+                <VBox fx:id="empTableCard" spacing="0" styleClass="emp-table-card">
                     <HBox alignment="CENTER_LEFT" spacing="8" styleClass="emp-card-heading">
                         <Label text="Listado de empleados" styleClass="emp-section-title"/>
                         <Label fx:id="lblResultados" text="0 registros" styleClass="emp-count-pill"/>
@@ -134,7 +145,7 @@
                     </HBox>
                 </VBox>
 
-                <VBox GridPane.columnIndex="1" spacing="12" styleClass="emp-detail-card">
+                <VBox fx:id="empDetailCard" GridPane.columnIndex="1" spacing="12" styleClass="emp-detail-card">
                     <HBox alignment="CENTER_LEFT" styleClass="emp-detail-heading">
                         <Label text="Empleado seleccionado" styleClass="emp-section-title"/>
                         <Region HBox.hgrow="ALWAYS"/>
