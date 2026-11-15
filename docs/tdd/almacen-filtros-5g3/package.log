@@ -1,0 +1,8 @@
+./mvnw.cmd -o package -DskipTests
+JDK Temurin 21.0.12.1; Maven Wrapper 3.9.16; offline; Mockito javaagent 5.23.0.
+Extracto depurado; original en target/almacen-5g3-package.log
+
+[INFO] Compiling 51 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] BUILD SUCCESS
+[INFO] Total time:  9.473 s
+[INFO] Finished at: 2026-11-14T20:35:33-05:00

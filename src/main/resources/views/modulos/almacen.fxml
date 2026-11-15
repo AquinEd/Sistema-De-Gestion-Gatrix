@@ -11,6 +11,7 @@
             styleClass="page-scroll"
             style="-fx-background: #f5f7fb; -fx-background-color: #f5f7fb; -fx-border-color: transparent;">
     <stylesheets>
+        <URL value="@/css/finanzas.css"/>
         <URL value="@/css/almacen.css"/>
     </stylesheets>
     <content>
@@ -43,21 +44,6 @@
               </right>
             </BorderPane>
 
-            <FlowPane hgap="9" vgap="8" alignment="CENTER_LEFT">
-                <HBox alignment="CENTER_LEFT" spacing="8" HBox.hgrow="ALWAYS"
-                      minWidth="220" prefWidth="300" minHeight="40"
-                      style="-fx-background-color: white; -fx-background-radius: 11; -fx-border-color: #e7edf4; -fx-border-radius: 11; -fx-padding: 0 12;">
-                    <FontIcon iconLiteral="fas-search" iconSize="12" iconColor="#9aaabd"/>
-                    <TextField fx:id="buscar" promptText="Buscar por nombre o categoría"
-                               HBox.hgrow="ALWAYS" minWidth="0"
-                               style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 12px; -fx-padding: 0; -fx-focus-color: transparent; -fx-faint-focus-color: transparent;"/>
-                </HBox>
-                <ToggleButton fx:id="btnOrdenar" text="A → Z" onAction="#alternarOrden"
-                              minHeight="40" styleClass="secondary-btn"
-                              style="-fx-background-color: white; -fx-text-fill: #3d5570; -fx-border-color: #e2e9f2; -fx-border-radius: 11; -fx-background-radius: 11; -fx-font-weight: bold; -fx-padding: 8 12;"/>
-                <Button fx:id="btnLimpiar" text="Limpiar filtros" onAction="#limpiarFiltros" minHeight="40" styleClass="secondary-btn"/>
-                <Button fx:id="btnRefrescar" text="Refrescar" onAction="#refrescar" minHeight="40" styleClass="secondary-btn"/>
-            </FlowPane>
             <fx:include fx:id="panelFiltros" source="filtros-almacen.fxml"/>
 
             <!-- Se adapta al ancho disponible mediante el controlador. -->
