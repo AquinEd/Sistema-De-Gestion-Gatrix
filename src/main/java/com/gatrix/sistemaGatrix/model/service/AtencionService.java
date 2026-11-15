@@ -104,6 +104,16 @@ public class AtencionService {
         }
     }
 
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public java.util.Optional<Cliente> buscarCliente(TipoDocumento tipo, String documento) {
+        accesoService.verificarAcceso(Modulo.ATENCION);
+        if (tipo == null || documento == null || documento.isBlank()
+                || !ValidationUtils.isValidDocumento(tipo.name(), documento.trim())) {
+            throw new IllegalArgumentException("El documento no corresponde al tipo seleccionado.");
+        }
+        return clienteRepository.findByTipoDocumentoAndNroDocumento(tipo, documento.trim());
+    }
+
     public List<OrdenAtencion> listarOrdenes() {
         accesoService.verificarAcceso(Modulo.ATENCION);
         return ordenAtencionRepository.findAllConDetalle();
@@ -213,6 +223,21 @@ public class AtencionService {
             List<Servicio> servicios,
             String observaciones,
             ModoEstimacion modoEstimacion
+    ) {
+        return guardarOrden(editando, nombreCliente, tipoDocumento, nroDocumento, telefono, correo,
+                placa, descripcionVehiculo, modelo, color, tipoVehiculo, fechaHora,
+                fechaHoraEntregaEstimada, operario, servicios, observaciones, modoEstimacion, null);
+    }
+
+    /** El ID recuperado se revalida dentro de la transacción; su ficha no se modifica. */
+    @Transactional
+    public OrdenAtencion guardarOrden(
+            OrdenAtencion editando, String nombreCliente, TipoDocumento tipoDocumento,
+            String nroDocumento, String telefono, String correo, String placa,
+            String descripcionVehiculo, String modelo, String color, String tipoVehiculo,
+            LocalDateTime fechaHora, LocalDateTime fechaHoraEntregaEstimada,
+            Empleado operario, List<Servicio> servicios, String observaciones,
+            ModoEstimacion modoEstimacion, Integer idClienteRecuperado
     ) {
         accesoService.verificarAcceso(Modulo.ATENCION);
         validarDatos(
@@ -364,7 +389,8 @@ public class AtencionService {
                 tipoDocumento,
                 nroDocumento.trim(),
                 telefono == null ? null : telefono.trim(),
-                correo == null ? null : correo.trim()
+                correo == null ? null : correo.trim(),
+                idClienteRecuperado
         );
 
         // Buscar por placa para evitar modificar otro vehículo.
@@ -497,8 +523,18 @@ public class AtencionService {
             TipoDocumento tipoDocumento,
             String nroDocumento,
             String telefono,
-            String correo
+            String correo,
+            Integer idClienteRecuperado
     ) {
+        if (idClienteRecuperado != null) {
+            Cliente recuperado = clienteRepository.findById(idClienteRecuperado)
+                    .orElseThrow(() -> new IllegalArgumentException("El cliente recuperado ya no existe. Busca nuevamente."));
+            if (recuperado.getTipoDocumento() != tipoDocumento
+                    || !java.util.Objects.equals(recuperado.getNroDocumento(), nroDocumento)) {
+                throw new IllegalArgumentException("El documento no corresponde al cliente recuperado. Busca nuevamente.");
+            }
+            return recuperado;
+        }
         Cliente cliente = clienteRepository
                 .findByTipoDocumentoAndNroDocumento(
                         tipoDocumento,

@@ -1,0 +1,372 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.gatrix:sistemaGatrix >----------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ sistemaGatrix ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 112 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ sistemaGatrix ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ sistemaGatrix ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ sistemaGatrix ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 54 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/model/service/ComprobanteExportacionTest.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/model/service/ComprobanteExportacionTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/controller/BusquedaClienteFormTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/controller/BusquedaClienteFormTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ sistemaGatrix ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.gatrix.sistemaGatrix.config.ClockConfigTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\Eduardo\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.304 s -- in com.gatrix.sistemaGatrix.config.ClockConfigTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.AlertManagerFinalizacionTest
+nov. 14, 2026 11:16:43 P.�M. com.sun.javafx.application.PlatformImpl startup
+ADVERTENCIA: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @41c2284a'
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.272 s -- in com.gatrix.sistemaGatrix.controller.AlertManagerFinalizacionTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.AlmacenFormValidationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.12 s -- in com.gatrix.sistemaGatrix.controller.AlmacenFormValidationTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.AlmacenUxFiltrosTest
+[WARNING] Tests run: 15, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 7.950 s -- in com.gatrix.sistemaGatrix.controller.AlmacenUxFiltrosTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.AtencionVistaTest
+[WARNING] Tests run: 42, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 25.19 s -- in com.gatrix.sistemaGatrix.controller.AtencionVistaTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.BusquedaClienteFormTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.784 s -- in com.gatrix.sistemaGatrix.controller.BusquedaClienteFormTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.CierreVentanasTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 49.41 s -- in com.gatrix.sistemaGatrix.controller.CierreVentanasTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.ComprobanteFlujoUiTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.315 s -- in com.gatrix.sistemaGatrix.controller.ComprobanteFlujoUiTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.DashboardActividadTest
+23:18:23.418 [JavaFX Application Thread] ERROR com.gatrix.sistemaGatrix.controller.modulos.DashboardController -- No se pudo consultar la actividad de Dashboard
+java.lang.IllegalStateException: Fallo t�cnico de prueba
+	at com.gatrix.sistemaGatrix.model.service.ActividadRecienteService.consultar(ActividadRecienteService.java:48)
+	at com.gatrix.sistemaGatrix.controller.modulos.DashboardController.actualizarActividad(DashboardController.java:98)
+	at com.gatrix.sistemaGatrix.controller.modulos.DashboardController.actualizar(DashboardController.java:86)
+	at com.gatrix.sistemaGatrix.controller.DashboardActividadTest.lambda$falloDeActividadConservaIndicadoresYNoSeConfundeConVacio$1(DashboardActividadTest.java:55)
+	at com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest.lambda$enFx$17(NotificacionesVisibilidadTest.java:292)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:185)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.115 s -- in com.gatrix.sistemaGatrix.controller.DashboardActividadTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.EmpleadosFiltrosJarIT
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.011 s <<< FAILURE! -- in com.gatrix.sistemaGatrix.controller.EmpleadosFiltrosJarIT
+[ERROR] com.gatrix.sistemaGatrix.controller.EmpleadosFiltrosJarIT.recursosDelJarConFabricaSpring -- Time elapsed: 0.006 s <<< ERROR!
+java.lang.NullPointerException
+	at java.base/java.util.Objects.requireNonNull(Objects.java:233)
+	at java.base/sun.nio.fs.WindowsFileSystem.getPath(WindowsFileSystem.java:215)
+	at java.base/java.nio.file.Path.of(Path.java:148)
+	at com.gatrix.sistemaGatrix.controller.EmpleadosFiltrosJarIT.recursosDelJarConFabricaSpring(EmpleadosFiltrosJarIT.java:15)
+
+[INFO] Running com.gatrix.sistemaGatrix.controller.EmpleadosFiltrosTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.914 s -- in com.gatrix.sistemaGatrix.controller.EmpleadosFiltrosTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.EmpleadosFiltrosVisualTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.444 s -- in com.gatrix.sistemaGatrix.controller.EmpleadosFiltrosVisualTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.EstimacionAtencionFormTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.933 s -- in com.gatrix.sistemaGatrix.controller.EstimacionAtencionFormTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.FinanzasAccionesFiltrosTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.565 s -- in com.gatrix.sistemaGatrix.controller.FinanzasAccionesFiltrosTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.FinanzasFiltrosTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.198 s -- in com.gatrix.sistemaGatrix.controller.FinanzasFiltrosTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.FinanzasFormRegressionTest
+23:18:32.178 [JavaFX Application Thread] ERROR com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController -- No se pudieron consultar las notificaciones
+java.lang.NullPointerException: Cannot invoke "com.gatrix.sistemaGatrix.model.service.NotificacionesService$Resumen.modulos()" because "resumen" is null
+	at com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController.cargar(NotificacionesController.java:95)
+	at com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController.actualizar(NotificacionesController.java:87)
+	at com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController.initialize(NotificacionesController.java:83)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.sun.javafx.reflect.Trampoline.invoke(MethodUtil.java:72)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.sun.javafx.reflect.MethodUtil.invoke(MethodUtil.java:270)
+	at com.sun.javafx.fxml.MethodHelper.invoke(MethodHelper.java:84)
+	at javafx.fxml.FXMLLoader.loadImpl(FXMLLoader.java:2688)
+	at javafx.fxml.FXMLLoader.loadImpl(FXMLLoader.java:2563)
+	at javafx.fxml.FXMLLoader.load(FXMLLoader.java:2531)
+	at com.gatrix.sistemaGatrix.controller.FinanzasFormRegressionTest.lambda$vistasIntegradasCarganConSusControladoresReales$12(FinanzasFormRegressionTest.java:147)
+	at com.gatrix.sistemaGatrix.controller.FinanzasFormRegressionTest.lambda$enFx$13(FinanzasFormRegressionTest.java:154)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:185)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.231 s -- in com.gatrix.sistemaGatrix.controller.FinanzasFormRegressionTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.FinanzasJarIT
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.002 s <<< FAILURE! -- in com.gatrix.sistemaGatrix.controller.FinanzasJarIT
+[ERROR] com.gatrix.sistemaGatrix.controller.FinanzasJarIT.fxmlCssImagenesYLogoSeResuelvenDesdeElJarEmpaquetado -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.NullPointerException
+	at java.base/java.util.Objects.requireNonNull(Objects.java:233)
+	at java.base/sun.nio.fs.WindowsFileSystem.getPath(WindowsFileSystem.java:215)
+	at java.base/java.nio.file.Path.of(Path.java:148)
+	at com.gatrix.sistemaGatrix.controller.FinanzasJarIT.fxmlCssImagenesYLogoSeResuelvenDesdeElJarEmpaquetado(FinanzasJarIT.java:24)
+
+[INFO] Running com.gatrix.sistemaGatrix.controller.LoginVentanasTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.080 s -- in com.gatrix.sistemaGatrix.controller.LoginVentanasTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+23:18:35.441 [JavaFX Application Thread] ERROR com.gatrix.sistemaGatrix.controller.global.ShellController -- No se pudo cargar m�dulo /views/modulos/almacen.fxml
+java.lang.IllegalStateException: Fallo t�cnico simulado
+	at com.gatrix.sistemaGatrix.security.AccesoService.cargoVigente(AccesoService.java:28)
+	at com.gatrix.sistemaGatrix.security.AccesoService.verificarAcceso(AccesoService.java:65)
+	at com.gatrix.sistemaGatrix.security.AccesoService.verificarAccesoModulo(AccesoService.java:85)
+	at com.gatrix.sistemaGatrix.controller.global.ShellController.showContent(ShellController.java:110)
+	at com.gatrix.sistemaGatrix.util.navigation.Navigator.showModule(Navigator.java:238)
+	at com.gatrix.sistemaGatrix.util.navigation.Navigator.showModule(Navigator.java:233)
+	at com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest.lambda$falloTecnicoDeAutorizacionNoSeDisfrazaDePermiso$14(NavegacionPermisosTest.java:164)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:76)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:61)
+	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3355)
+	at com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest.lambda$falloTecnicoDeAutorizacionNoSeDisfrazaDePermiso$15(NavegacionPermisosTest.java:164)
+	at com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest.lambda$enFx$23(NavegacionPermisosTest.java:339)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:185)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+23:18:36.020 [JavaFX Application Thread] ERROR com.gatrix.sistemaGatrix.controller.global.ShellController -- No se pudo cargar m�dulo /views/modulos/almacen.fxml
+javafx.fxml.LoadException: 
+/C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/target/classes/views/modulos/almacen.fxml
+
+	at javafx.fxml.FXMLLoader.constructLoadException(FXMLLoader.java:2722)
+	at javafx.fxml.FXMLLoader.loadImpl(FXMLLoader.java:2692)
+	at javafx.fxml.FXMLLoader.loadImpl(FXMLLoader.java:2563)
+	at javafx.fxml.FXMLLoader.load(FXMLLoader.java:2531)
+	at com.gatrix.sistemaGatrix.controller.global.ShellController.showContent(ShellController.java:125)
+	at com.gatrix.sistemaGatrix.util.navigation.Navigator.showModule(Navigator.java:238)
+	at com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController.navegar(NotificacionesController.java:320)
+	at com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController.abrirModulo(NotificacionesController.java:302)
+	at com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController.lambda$crearTarjeta$5(NotificacionesController.java:285)
+	at com.sun.javafx.event.CompositeEventHandler.dispatchBubblingEvent(CompositeEventHandler.java:86)
+	at com.sun.javafx.event.EventHandlerManager.dispatchBubblingEvent(EventHandlerManager.java:232)
+	at com.sun.javafx.event.EventHandlerManager.dispatchBubblingEvent(EventHandlerManager.java:189)
+	at com.sun.javafx.event.CompositeEventDispatcher.dispatchBubblingEvent(CompositeEventDispatcher.java:59)
+	at com.sun.javafx.event.BasicEventDispatcher.dispatchEvent(BasicEventDispatcher.java:58)
+	at com.sun.javafx.event.EventDispatchChainImpl.dispatchEvent(EventDispatchChainImpl.java:114)
+	at com.sun.javafx.event.BasicEventDispatcher.dispatchEvent(BasicEventDispatcher.java:56)
+	at com.sun.javafx.event.EventDispatchChainImpl.dispatchEvent(EventDispatchChainImpl.java:114)
+	at com.sun.javafx.event.BasicEventDispatcher.dispatchEvent(BasicEventDispatcher.java:56)
+	at com.sun.javafx.event.EventDispatchChainImpl.dispatchEvent(EventDispatchChainImpl.java:114)
+	at com.sun.javafx.event.BasicEventDispatcher.dispatchEvent(BasicEventDispatcher.java:56)
+	at com.sun.javafx.event.EventDispatchChainImpl.dispatchEvent(EventDispatchChainImpl.java:114)
+	at com.sun.javafx.event.BasicEventDispatcher.dispatchEvent(BasicEventDispatcher.java:56)
+	at com.sun.javafx.event.EventDispatchChainImpl.dispatchEvent(EventDispatchChainImpl.java:114)
+	at com.sun.javafx.event.EventUtil.fireEventImpl(EventUtil.java:74)
+	at com.sun.javafx.event.EventUtil.fireEvent(EventUtil.java:54)
+	at javafx.event.Event.fireEvent(Event.java:198)
+	at javafx.scene.Node.fireEvent(Node.java:8875)
+	at javafx.scene.control.Button.fire(Button.java:203)
+	at com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest.lambda$falloDeInicializacionConservaVistaYDialogoYSeInformaComoError$16(NavegacionPermisosTest.java:178)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:52)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:39)
+	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3295)
+	at com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest.lambda$falloDeInicializacionConservaVistaYDialogoYSeInformaComoError$17(NavegacionPermisosTest.java:178)
+	at com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest.lambda$enFx$23(NavegacionPermisosTest.java:339)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:185)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:118)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.sun.javafx.reflect.Trampoline.invoke(MethodUtil.java:72)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.sun.javafx.reflect.MethodUtil.invoke(MethodUtil.java:270)
+	at com.sun.javafx.fxml.MethodHelper.invoke(MethodHelper.java:84)
+	at javafx.fxml.FXMLLoader.loadImpl(FXMLLoader.java:2688)
+	... 40 common frames omitted
+Caused by: java.lang.IllegalStateException: Inicializaci�n simulada
+	at com.gatrix.sistemaGatrix.model.service.ProductoService.listarProductos(ProductoService.java:25)
+	at com.gatrix.sistemaGatrix.controller.modulos.AlmacenController.actualizar(AlmacenController.java:200)
+	at com.gatrix.sistemaGatrix.controller.modulos.AlmacenController.initialize(AlmacenController.java:129)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	... 47 common frames omitted
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.660 s -- in com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
+23:18:36.073 [JavaFX Application Thread] ERROR com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController -- No se pudieron consultar las notificaciones
+java.lang.IllegalStateException: Fallo simulado
+	at com.gatrix.sistemaGatrix.model.service.NotificacionesService.consultar(NotificacionesService.java:47)
+	at com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController.cargar(NotificacionesController.java:94)
+	at com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController.actualizar(NotificacionesController.java:87)
+	at com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest.lambda$falloTecnicoLimpiaAvisosYNoSePresentaComoDenegacion$12(NotificacionesVisibilidadTest.java:141)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:52)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:39)
+	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3295)
+	at com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest.lambda$falloTecnicoLimpiaAvisosYNoSePresentaComoDenegacion$13(NotificacionesVisibilidadTest.java:141)
+	at com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest.lambda$enFx$17(NotificacionesVisibilidadTest.java:292)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:185)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.617 s -- in com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest
+23:18:37.496 [JavaFX Application Thread] ERROR com.gatrix.sistemaGatrix.util.navigation.AutorizacionUi -- Fallo t�cnico en un evento JavaFX
+java.lang.IllegalStateException: Fallo t�cnico simulado
+	at com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest.lambda$eventoTecnicoMuestraErrorDiferenciadoSinCerrarSesion$40(SesionInvalidadaUiTest.java:268)
+	at com.sun.javafx.event.CompositeEventHandler.dispatchBubblingEvent(CompositeEventHandler.java:86)
+	at com.sun.javafx.event.EventHandlerManager.dispatchBubblingEvent(EventHandlerManager.java:232)
+	at com.sun.javafx.event.EventHandlerManager.dispatchBubblingEvent(EventHandlerManager.java:189)
+	at com.sun.javafx.event.CompositeEventDispatcher.dispatchBubblingEvent(CompositeEventDispatcher.java:59)
+	at com.sun.javafx.event.BasicEventDispatcher.dispatchEvent(BasicEventDispatcher.java:58)
+	at com.sun.javafx.event.EventDispatchChainImpl.dispatchEvent(EventDispatchChainImpl.java:114)
+	at com.sun.javafx.event.BasicEventDispatcher.dispatchEvent(BasicEventDispatcher.java:56)
+	at com.gatrix.sistemaGatrix.util.navigation.AutorizacionUi.lambda$proteger$1(AutorizacionUi.java:80)
+	at com.sun.javafx.event.EventDispatchChainImpl.dispatchEvent(EventDispatchChainImpl.java:114)
+	at com.sun.javafx.event.BasicEventDispatcher.dispatchEvent(BasicEventDispatcher.java:56)
+	at com.sun.javafx.event.EventDispatchChainImpl.dispatchEvent(EventDispatchChainImpl.java:114)
+	at com.sun.javafx.event.EventUtil.fireEventImpl(EventUtil.java:74)
+	at com.sun.javafx.event.EventUtil.fireEvent(EventUtil.java:54)
+	at javafx.event.Event.fireEvent(Event.java:198)
+	at javafx.scene.Node.fireEvent(Node.java:8875)
+	at javafx.scene.control.Button.fire(Button.java:203)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:52)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:39)
+	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3295)
+	at com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest.lambda$eventoTecnicoMuestraErrorDiferenciadoSinCerrarSesion$41(SesionInvalidadaUiTest.java:269)
+	at com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest.lambda$enFx$42(SesionInvalidadaUiTest.java:369)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:185)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.162 s -- in com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.TablasSeleccionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.622 s -- in com.gatrix.sistemaGatrix.controller.TablasSeleccionTest
+[INFO] Running com.gatrix.sistemaGatrix.controller.VentanasIconoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.109 s -- in com.gatrix.sistemaGatrix.controller.VentanasIconoTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.ActividadRecienteServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.gatrix.sistemaGatrix.model.service.ActividadRecienteServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AtencionClientePersistenciaTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.gatrix.sistemaGatrix.model.service.AtencionClientePersistenciaTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AtencionConsultaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.gatrix.sistemaGatrix.model.service.AtencionConsultaTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AtencionEdicionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.gatrix.sistemaGatrix.model.service.AtencionEdicionTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AtencionOperarioHistoricoTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.gatrix.sistemaGatrix.model.service.AtencionOperarioHistoricoTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AtencionRepositorioTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.224 s -- in com.gatrix.sistemaGatrix.model.service.AtencionRepositorioTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AuthServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.gatrix.sistemaGatrix.model.service.AuthServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.AutorizacionServiciosTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.257 s -- in com.gatrix.sistemaGatrix.model.service.AutorizacionServiciosTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.BusquedaClienteServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.gatrix.sistemaGatrix.model.service.BusquedaClienteServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.ComprobanteExportacionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.294 s -- in com.gatrix.sistemaGatrix.model.service.ComprobanteExportacionTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.ComprobanteValidacionTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in com.gatrix.sistemaGatrix.model.service.ComprobanteValidacionTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.ConsultasCompartidasHqlTest
+23:18:41.710 [main] INFO org.hibernate.orm.core -- HHH000001: Hibernate ORM core version 7.4.5.Final
+23:18:42.198 [main] WARN org.hibernate.orm.deprecation -- HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+23:18:42.217 [main] INFO org.hibernate.orm.connections.pooling -- HHH10001005: Database info:
+	Database JDBC URL [undefined/unknown]
+	Database driver: undefined/unknown
+	Database dialect: PostgreSQLDialect
+	Database version: 14.0
+	Default catalog/schema: unknown/unknown
+	Autocommit mode: undefined/unknown
+	Isolation level: <unknown>
+	JDBC fetch size: undefined/unknown
+	Pool: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+23:18:43.411 [main] INFO org.hibernate.orm.core -- HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+23:18:43.420 [main] INFO org.hibernate.orm.connection -- HHH102002: Instantiating explicit connection provider: org.hibernate.engine.jdbc.connections.internal.UserSuppliedConnectionProviderImpl
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.995 s -- in com.gatrix.sistemaGatrix.model.service.ConsultasCompartidasHqlTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.EmpleadoClaveTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.gatrix.sistemaGatrix.model.service.EmpleadoClaveTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.EntregaContratoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.gatrix.sistemaGatrix.model.service.EntregaContratoTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.EntregarOrdenTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in com.gatrix.sistemaGatrix.model.service.EntregarOrdenTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.EstimacionAtencionServiceTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.082 s -- in com.gatrix.sistemaGatrix.model.service.EstimacionAtencionServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.FinalizarOrdenTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.gatrix.sistemaGatrix.model.service.FinalizarOrdenTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.LecturasVisibilidadTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.gatrix.sistemaGatrix.model.service.LecturasVisibilidadTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.NotificacionesServiceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in com.gatrix.sistemaGatrix.model.service.NotificacionesServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.model.service.ProductoServiceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.109 s -- in com.gatrix.sistemaGatrix.model.service.ProductoServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.security.AccesoServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.gatrix.sistemaGatrix.security.AccesoServiceTest
+[INFO] Running com.gatrix.sistemaGatrix.util.AlertMessagesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.gatrix.sistemaGatrix.util.AlertMessagesTest
+[INFO] Running com.gatrix.sistemaGatrix.util.AtencionPresentacionTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in com.gatrix.sistemaGatrix.util.AtencionPresentacionTest
+[INFO] Running com.gatrix.sistemaGatrix.util.ComprobanteWordExporterTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.492 s -- in com.gatrix.sistemaGatrix.util.ComprobanteWordExporterTest
+[INFO] Running com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.gatrix.sistemaGatrix.util.EntregaUrgenciaCalculatorTest
+[INFO] Running com.gatrix.sistemaGatrix.util.EstimacionAtencionCalculatorTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.gatrix.sistemaGatrix.util.EstimacionAtencionCalculatorTest
+[INFO] Running com.gatrix.sistemaGatrix.util.FormValidationSessionListTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.gatrix.sistemaGatrix.util.FormValidationSessionListTest
+[INFO] Running com.gatrix.sistemaGatrix.util.ShortcutUtilsTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.532 s -- in com.gatrix.sistemaGatrix.util.ShortcutUtilsTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   EmpleadosFiltrosJarIT.recursosDelJarConFabricaSpring:15 � NullPointer
+[ERROR]   FinanzasJarIT.fxmlCssImagenesYLogoSeResuelvenDesdeElJarEmpaquetado:24 � NullPointer
+[INFO] 
+[ERROR] Tests run: 514, Failures: 0, Errors: 2, Skipped: 2
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:20 min
+[INFO] Finished at: 2026-11-14T23:18:48-05:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project sistemaGatrix: 
+[ERROR] 
+[ERROR] See C:\Users\Eduardo\GitHub-Proyectos\sistemaGatrix\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

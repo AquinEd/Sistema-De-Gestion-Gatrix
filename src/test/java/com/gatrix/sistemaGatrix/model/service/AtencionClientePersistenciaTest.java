@@ -1,0 +1,99 @@
+package com.gatrix.sistemaGatrix.model.service;
+
+import com.gatrix.sistemaGatrix.atencion.calculation.ModoEstimacion;
+import com.gatrix.sistemaGatrix.model.entity.*;
+import com.gatrix.sistemaGatrix.model.repository.*;
+import com.gatrix.sistemaGatrix.security.*;
+import org.junit.jupiter.api.*;
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.*;
+
+class AtencionClientePersistenciaTest {
+    final ClienteRepository clientes = mock(ClienteRepository.class);
+    final VehiculoRepository vehiculos = mock(VehiculoRepository.class);
+    final OrdenAtencionRepository ordenes = mock(OrdenAtencionRepository.class);
+    final DetalleOrdenRepository detalles = mock(DetalleOrdenRepository.class);
+    final EmpleadoRepository empleados = mock(EmpleadoRepository.class);
+    final ServicioRepository catalogo = mock(ServicioRepository.class);
+    final SesionManager sesion = new SesionManager();
+    final AccesoService acceso = mock(AccesoService.class);
+    final AtencionService servicio = new AtencionService(ordenes, detalles, empleados, clientes,
+            vehiculos, catalogo, sesion, mock(PagoService.class), Clock.systemUTC(), acceso);
+    final Empleado operario = Empleado.builder().idEmpleado(2).cargo(Cargo.OPERARIO).activo(true).build();
+    final Servicio lavado = Servicio.builder().idServicio(3).activo(true).precioBase(BigDecimal.TEN)
+            .duracionEstimadaMinutos(30).build();
+    final Cliente existente = Cliente.builder().idCliente(42).tipoDocumento(TipoDocumento.DNI)
+            .nroDocumento("12345678").nombreRazon("Persistido").telefono("987654321").correo("original@ejemplo.com").build();
+
+    @BeforeEach void preparar() {
+        var actor = Empleado.builder().idEmpleado(1).cargo(Cargo.RECEPCIONISTA).activo(true).build();
+        sesion.setUsuarioActual(Usuario.builder().empleado(actor).build());
+        when(empleados.findById(1)).thenReturn(Optional.of(actor));
+        when(empleados.findById(2)).thenReturn(Optional.of(operario));
+        when(catalogo.findById(3)).thenReturn(Optional.of(lavado));
+        when(clientes.save(any())).thenAnswer(i -> { Cliente c = i.getArgument(0); if (c.getIdCliente() == null) c.setIdCliente(99); return c; });
+        when(vehiculos.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(ordenes.saveAndFlush(any())).thenAnswer(i -> { OrdenAtencion o = i.getArgument(0); o.setIdOrden(7); return o; });
+    }
+
+    OrdenAtencion guardar(Integer id, boolean flujoAnterior) {
+        if (flujoAnterior) return servicio.guardarOrden(null, "Manual", TipoDocumento.DNI, " 12345678 ",
+                "999999999", "manual@ejemplo.com", "ABC-123", "Toyota", "", "", "", LocalDateTime.now(),
+                null, operario, List.of(lavado), "", ModoEstimacion.AUTOMATICA);
+        return servicio.guardarOrden(null, "Manual", TipoDocumento.DNI, " 12345678 ",
+                "999999999", "manual@ejemplo.com", "ABC-123", "Toyota", "", "", "", LocalDateTime.now(),
+                null, operario, List.of(lavado), "", ModoEstimacion.AUTOMATICA, id);
+    }
+
+    @Test void caracterizacionFlujoAnteriorCreaClienteNuevo() {
+        var orden = guardar(null, true);
+        assertEquals(99, orden.getCliente().getIdCliente());
+        assertEquals("12345678", orden.getCliente().getNroDocumento());
+        verify(clientes).save(orden.getCliente());
+    }
+
+    @Test void caracterizacionFlujoAnteriorReutilizaYActualizaExistente() {
+        when(clientes.findByTipoDocumentoAndNroDocumento(TipoDocumento.DNI, "12345678"))
+                .thenReturn(Optional.of(existente));
+        var orden = guardar(null, true);
+        assertSame(existente, orden.getCliente());
+        assertEquals("Manual", existente.getNombreRazon());
+        verify(clientes).save(existente);
+    }
+
+    @Test void clienteRecuperadoConservaIdentidadSinDuplicarNiActualizarFicha() {
+        when(clientes.findById(42)).thenReturn(Optional.of(existente));
+        var orden = guardar(42, false);
+        assertSame(existente, orden.getCliente());
+        assertSame(existente, orden.getVehiculo().getCliente());
+        assertEquals("Persistido", existente.getNombreRazon());
+        assertEquals("987654321", existente.getTelefono());
+        assertEquals("original@ejemplo.com", existente.getCorreo());
+        verify(clientes, never()).save(any());
+        verify(clientes, never()).findByTipoDocumentoAndNroDocumento(any(), anyString());
+        verify(detalles).saveAllAndFlush(anyList());
+    }
+
+    @Test void idDeOtroDocumentoNoSeReutilizaNiEscribe() {
+        existente.setNroDocumento("87654321");
+        when(clientes.findById(42)).thenReturn(Optional.of(existente));
+        assertThrows(IllegalArgumentException.class, () -> guardar(42, false));
+        verify(clientes, never()).save(any()); verifyNoInteractions(vehiculos, detalles);
+        verify(ordenes, never()).saveAndFlush(any());
+    }
+
+    @Test void clienteEliminadoNoSeRecrea() {
+        assertThrows(IllegalArgumentException.class, () -> guardar(42, false));
+        verify(clientes, never()).save(any()); verifyNoInteractions(vehiculos, detalles);
+    }
+
+    @Test void sobrecargaNoEludePermisos() {
+        doThrow(new AccesoDenegadoException("Sin permiso")).when(acceso).verificarAcceso(AccesoService.Modulo.ATENCION);
+        assertThrows(AccesoDenegadoException.class, () -> guardar(42, false));
+        verifyNoInteractions(clientes, vehiculos, empleados, catalogo, ordenes, detalles);
+    }
+}
