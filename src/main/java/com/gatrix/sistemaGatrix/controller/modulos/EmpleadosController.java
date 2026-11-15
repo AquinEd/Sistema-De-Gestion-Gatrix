@@ -15,6 +15,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -54,6 +55,8 @@ public class EmpleadosController {
     @FXML private Label detalleNombre, detalleCodigo, detalleCargo, detalleDni, detalleEstado;
     @FXML private Label detalleUsuario, detalleEstadoCuenta, detalleAcceso;
     @FXML private VBox listaAtenciones;
+    @FXML private GridPane empMain;
+    @FXML private VBox empTableCard, empDetailCard;
 
     private List<EmpleadoVista> todos = List.of();
     private List<EmpleadoVista> filtrados = List.of();
@@ -64,11 +67,13 @@ public class EmpleadosController {
 
     // Evita que TableView haga consultas JPA al reconstruirse por búsqueda o paginación.
     private boolean actualizandoTabla = false;
+    private boolean restableciendoFiltros = false;
 
     @FXML
     public void initialize() {
         filtroEstado.getItems().setAll("Todos", "Activos", "Inactivos", "Con usuario", "Sin usuario");
         filtroEstado.setValue("Todos");
+        empMain.widthProperty().addListener((o, anterior, actual) -> distribuirPaneles(actual.doubleValue()));
 
         colEmpleado.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue()));
         colCargo.setCellValueFactory(d -> new SimpleStringProperty(formatearCargo(d.getValue())));
@@ -88,6 +93,14 @@ public class EmpleadosController {
         filtroEstado.valueProperty().addListener((o, anterior, actual) -> aplicarFiltros());
 
         actualizar();
+    }
+
+    private void distribuirPaneles(double ancho) {
+        boolean apilados = ancho < 900;
+        GridPane.setColumnSpan(empTableCard, apilados ? 2 : 1);
+        GridPane.setColumnIndex(empDetailCard, apilados ? 0 : 1);
+        GridPane.setRowIndex(empDetailCard, apilados ? 1 : 0);
+        GridPane.setColumnSpan(empDetailCard, apilados ? 2 : 1);
     }
 
     private void crearCeldas() {
@@ -176,7 +189,7 @@ public class EmpleadosController {
         Integer idSeleccionado = tabla.getSelectionModel().getSelectedItem() == null
                 ? null : tabla.getSelectionModel().getSelectedItem().idEmpleado();
 
-        // Único refresco de la lista desde PostgreSQL, al abrir/guardar/cambiar estado.
+        // Único refresco de la lista al abrir, guardar, cambiar estado o pulsar Refrescar.
         todos = empleadoGestionService.listarEmpleados();
         cacheAtenciones.clear();
 
@@ -185,20 +198,9 @@ public class EmpleadosController {
         mConCuenta.setText(String.valueOf(todos.stream().filter(EmpleadoVista::tieneCuenta).count()));
         mSinCuenta.setText(String.valueOf(todos.stream().filter(e -> !e.tieneCuenta()).count()));
 
-        aplicarFiltros();
+        aplicarFiltros(idSeleccionado);
 
-        // Recupera la selección tras guardar sin consultar PostgreSQL por cada fila.
-        if (idSeleccionado != null) {
-            for (int i = 0; i < filtrados.size(); i++) {
-                if (idSeleccionado.equals(filtrados.get(i).idEmpleado())) {
-                    pagina = i / TAMANO_PAGINA;
-                    mostrarPagina();
-                    seleccionarSinConsulta(filtrados.get(i));
-                    break;
-                }
-            }
-        }
-        if (tabla.getSelectionModel().getSelectedItem() == null && !tabla.getItems().isEmpty()) {
+        if (idSeleccionado == null && !tabla.getItems().isEmpty()) {
             seleccionarSinConsulta(tabla.getItems().get(0));
         }
         // Se consulta una vez para la ficha activa, no durante el filtrado.
@@ -206,6 +208,10 @@ public class EmpleadosController {
     }
 
     private void aplicarFiltros() {
+        if (!restableciendoFiltros) aplicarFiltros(null);
+    }
+
+    private void aplicarFiltros(Integer idSeleccionado) {
         String texto = buscar.getText() == null ? "" : buscar.getText().trim().toLowerCase(Locale.ROOT);
         String estado = filtroEstado.getValue();
         filtrados = todos.stream().filter(e -> {
@@ -223,6 +229,15 @@ public class EmpleadosController {
             };
         }).toList();
         pagina = 0;
+        // Recupera la página antes de reconstruir la tabla una única vez.
+        if (idSeleccionado != null) {
+            for (int i = 0; i < filtrados.size(); i++) {
+                if (idSeleccionado.equals(filtrados.get(i).idEmpleado())) {
+                    pagina = i / TAMANO_PAGINA;
+                    break;
+                }
+            }
+        }
         lblResultados.setText(filtrados.size() + " registros");
         mostrarPagina();
     }
@@ -239,7 +254,9 @@ public class EmpleadosController {
 
         actualizandoTabla = true;
         try {
+            var orden = new ArrayList<>(tabla.getSortOrder());
             tabla.setItems(FXCollections.observableArrayList(itemsPagina));
+            tabla.getSortOrder().setAll(orden);
             if (idSeleccionado != null) {
                 itemsPagina.stream()
                         .filter(e -> idSeleccionado.equals(e.idEmpleado()))
@@ -284,9 +301,32 @@ public class EmpleadosController {
     }
 
     @FXML private void limpiar() {
-        buscar.clear();
-        filtroEstado.setValue("Todos");
+        restableciendoFiltros = true;
+        try {
+            buscar.clear();
+            filtroEstado.setValue("Todos");
+        } finally {
+            restableciendoFiltros = false;
+        }
         aplicarFiltros();
+    }
+
+    @FXML private void refrescar() {
+        try {
+            actualizar();
+        } catch (RuntimeException ex) {
+            if (Navigator.tratarAutorizacion(ex)) {
+                todos = List.of();
+                cacheAtenciones.clear();
+                mTotal.setText("0");
+                mActivos.setText("0");
+                mConCuenta.setText("0");
+                mSinCuenta.setText("0");
+                aplicarFiltros();
+                return;
+            }
+            mostrarAlerta("No se pudo refrescar empleados", "No se pudieron actualizar los datos. Inténtalo de nuevo.");
+        }
     }
 
     @FXML private void nuevoEmpleado() {
