@@ -38,7 +38,7 @@ class AtencionOperarioHistoricoTest {
         OrdenAtencion orden = ordenExistente(historico);
         Servicio lavado = lavado();
 
-        when(ordenes.findById(10)).thenReturn(Optional.of(orden));
+        when(ordenes.findByIdParaEntrega(10)).thenReturn(Optional.of(orden));
         when(empleados.findById(2)).thenReturn(Optional.of(historico));
         when(servicios.findById(5)).thenReturn(Optional.of(lavado));
         when(clientes.findByTipoDocumentoAndNroDocumento(TipoDocumento.DNI, "12345678"))
@@ -63,7 +63,7 @@ class AtencionOperarioHistoricoTest {
         Empleado historico = empleado(2, Cargo.OPERARIO, true);
         Empleado reemplazo = empleado(3, Cargo.RECEPCIONISTA, true);
         OrdenAtencion orden = ordenExistente(historico);
-        when(ordenes.findById(10)).thenReturn(Optional.of(orden));
+        when(ordenes.findByIdParaEntrega(10)).thenReturn(Optional.of(orden));
         when(empleados.findById(3)).thenReturn(Optional.of(reemplazo));
 
         IllegalArgumentException error = assertThrows(
@@ -82,7 +82,7 @@ class AtencionOperarioHistoricoTest {
         Empleado historico = empleado(2, Cargo.OPERARIO, true);
         Empleado reemplazo = empleado(3, Cargo.OPERARIO, false);
         OrdenAtencion orden = ordenExistente(historico);
-        when(ordenes.findById(10)).thenReturn(Optional.of(orden));
+        when(ordenes.findByIdParaEntrega(10)).thenReturn(Optional.of(orden));
         when(empleados.findById(3)).thenReturn(Optional.of(reemplazo));
 
         assertThrows(IllegalArgumentException.class,

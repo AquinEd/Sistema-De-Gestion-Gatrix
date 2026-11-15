@@ -11,6 +11,20 @@ import java.util.*;
 public final class AtencionPresentacion {
     private AtencionPresentacion() {}
 
+    public static String formatearEstado(EstadoOrden estado) {
+        if (estado == null) {
+            return "";
+        }
+
+        return switch (estado) {
+            case REGISTRADA -> "Registrada";
+            case EN_PROCESO -> "En proceso";
+            case FINALIZADA -> "Finalizada";
+            case PAGADA -> "Pagada";
+            case ENTREGADA -> "Entregada";
+        };
+    }
+
     public enum Periodo {
         HOY("Hoy"), SEMANA("Semana"), MES("Mes"), TODAS("Todas"), PERSONALIZADO("Rango personalizado");
         private final String etiqueta;

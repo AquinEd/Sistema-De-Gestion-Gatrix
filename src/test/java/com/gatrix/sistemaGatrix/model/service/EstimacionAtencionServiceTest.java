@@ -70,7 +70,7 @@ class EstimacionAtencionServiceTest {
                 .recepcionista(operario).fechaHoraIngreso(INGRESO.minusDays(5))
                 .fechaHoraEntregaEstimada(INGRESO.minusDays(5).plusMinutes(77).plusSeconds(43).plusNanos(123))
                 .build();
-        when(ordenes.findById(10)).thenReturn(Optional.of(existente));
+        when(ordenes.findByIdParaEntrega(10)).thenReturn(Optional.of(existente));
     }
 
     @Test

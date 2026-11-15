@@ -41,6 +41,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import static com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.formatearEstado;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ScrollPane;
@@ -822,18 +823,5 @@ public class AtencionController implements DestinoNotificacion {
         btnEntregar.setManaged(btnEntregar.isVisible());
     }
 
-    private String formatearEstado(EstadoOrden estado) {
-        if (estado == null) {
-            return "";
-        }
-
-        return switch (estado) {
-            case REGISTRADA -> "Registrada";
-            case EN_PROCESO -> "En proceso";
-            case FINALIZADA -> "Finalizada";
-            case PAGADA -> "Pagada";
-            case ENTREGADA -> "Entregada";
-        };
-    }
 
 }

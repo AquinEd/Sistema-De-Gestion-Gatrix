@@ -21,7 +21,28 @@ public class AccesoService {
     // a comprobar en BD para que una cuenta desactivada pierda acceso inmediatamente.
     @Transactional(readOnly = true)
     public Cargo cargoVigente() {
+        return usuarioVigente(sesionManager.getUsuarioActual()).getEmpleado().getCargo();
+    }
+
+    @Transactional(readOnly = true)
+    public Integer operarioVigente() {
+        return operarioVigente(sesionManager.getUsuarioActual());
+    }
+
+    /** Una acción confirmada en otra sesión debe caducar antes de entrar al dominio. */
+    @Transactional(readOnly = true)
+    public Integer operarioVigente(Usuario sesionEsperada) {
         Usuario sesion = sesionManager.getUsuarioActual();
+        if (sesion != sesionEsperada) throw new AccesoDenegadoException("La sesión de la confirmación cambió.");
+        var empleado = usuarioVigente(sesion).getEmpleado();
+        if (empleado.getCargo() != Cargo.OPERARIO)
+            throw new AccesoDenegadoException("Solo el operario puede consultar sus atenciones.");
+        if (empleado.getIdEmpleado() == null)
+            throw new SesionInvalidaException("Falta la identidad del empleado.");
+        return empleado.getIdEmpleado();
+    }
+
+    private Usuario usuarioVigente(Usuario sesion) {
         if (sesion == null || sesion.getIdUsuario() == null) {
             throw new SesionInvalidaException("Debes iniciar sesión.");
         }
@@ -32,7 +53,7 @@ public class AccesoService {
                 || !Boolean.TRUE.equals(actual.getEmpleado().getActivo())) {
             throw new SesionInvalidaException("La cuenta o el empleado ya no está activo.");
         }
-        return actual.getEmpleado().getCargo();
+        return actual;
     }
 
     public void verificarAdministrador() {
@@ -43,6 +64,7 @@ public class AccesoService {
 
     public enum Modulo {
         DASHBOARD("dashboard", Cargo.values()),
+        MIS_ATENCIONES("mis-atenciones", Cargo.OPERARIO),
         ATENCION("atencion", Cargo.ADMINISTRADOR, Cargo.RECEPCIONISTA),
         FINANZAS("finanzas", Cargo.ADMINISTRADOR, Cargo.RECEPCIONISTA),
         ALMACEN("almacen", Cargo.ADMINISTRADOR, Cargo.OPERARIO),
