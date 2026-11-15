@@ -45,8 +45,17 @@
 
                     <Label styleClass="form-label" text="Placa *" GridPane.rowIndex="5" />
                     <Label styleClass="form-label" text="Marca *" GridPane.columnIndex="1" GridPane.rowIndex="5" />
-                    <TextField fx:id="placa" promptText="ABC-123" GridPane.rowIndex="6" />
-                    <TextField fx:id="vehiculo" promptText="Mitsubishi, Toyota, Dodge ..." GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                    <VBox spacing="5" GridPane.rowIndex="6">
+                        <HBox spacing="6" alignment="CENTER_LEFT">
+                            <TextField fx:id="placa" promptText="ABC-123" minWidth="0" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="btnBuscarVehiculo" text="Buscar vehículo" minWidth="-Infinity" onAction="#buscarVehiculo" styleClass="secondary-btn">
+                                <tooltip><Tooltip text="Buscar por placa (Ctrl+Shift+P) o dejarla vacía para elegir un vehículo"/></tooltip>
+                            </Button>
+                        </HBox>
+                        <Label fx:id="indicadorAtajoPlaca" text="Atajo: Ctrl+Shift+P" styleClass="dialog-subtitle"
+                               visible="${!btnBuscarVehiculo.disabled &amp;&amp; !btnBuscarCliente.disabled}" managed="${indicadorAtajoPlaca.visible}"/>
+                    </VBox>
+                    <TextField fx:id="vehiculo" promptText="Mitsubishi, Toyota, Dodge ..." GridPane.valignment="TOP" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
                     <Label styleClass="form-label" text="Modelo" GridPane.rowIndex="7" />
                     <Label styleClass="form-label" text="Color" GridPane.columnIndex="1" GridPane.rowIndex="7" />

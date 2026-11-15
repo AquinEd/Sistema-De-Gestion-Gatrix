@@ -160,18 +160,18 @@ public final class ValidationUtils {
     }
 
     public static void applyNumericMask(TextField field, int maxLength) {
-        TextFormatter<String> formatter = new TextFormatter<>(change -> {
-            String newText = change.getControlNewText();
-            String digits = newText.replaceAll("\\D", "");
-            if (digits.length() <= maxLength) {
-                if (!digits.equals(newText)) {
-                    change.setText(digits);
-                }
-                return change;
+        field.setTextFormatter(new TextFormatter<String>(change -> {
+            if (!change.isContentChange()) return change;
+            String entrada = change.getText();
+            String digitos = entrada.replaceAll("\\D", "");
+            if (!digitos.equals(entrada)) {
+                if (digitos.isEmpty()) return null;
+                change.setText(digitos);
+                int fin = change.getRangeStart() + digitos.length();
+                change.selectRange(fin, fin);
             }
-            return null;
-        });
-        field.setTextFormatter(formatter);
+            return change.getControlNewText().length() <= maxLength ? change : null;
+        }));
     }
 
     public static void applyTelefonoMask(TextField field) {

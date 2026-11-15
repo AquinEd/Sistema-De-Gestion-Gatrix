@@ -18,9 +18,12 @@ import com.gatrix.sistemaGatrix.security.AccesoService;
 
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.service.*;
+import com.gatrix.sistemaGatrix.model.service.AtencionService.FichaVehiculo;
 import javafx.fxml.FXML;
 import javafx.concurrent.Task;
 import javafx.event.EventHandler;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.WindowEvent;
@@ -32,6 +35,8 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.dao.DataIntegrityViolationException;
 import lombok.RequiredArgsConstructor;
+
+import java.net.URL;
 import java.time.*;
 import java.time.format.DateTimeParseException;
 import java.util.*;
@@ -69,6 +74,24 @@ public class AtencionFormController implements DialogController {
     private boolean cargandoFormulario;
     private boolean estimacionModificada;
     private Cliente clienteRecuperado;
+    @FXML private Button btnBuscarVehiculo;
+    private FichaVehiculo seleccionado;
+    private Task<List<FichaVehiculo>> consultaVehiculo;
+    private long versionPlaca;
+    private boolean teclaPlaca;
+    private final EventHandler<KeyEvent> atajoPlaca = e -> {
+        if (e.getCode() == KeyCode.P && e.isControlDown() && e.isShiftDown() && !e.isAltDown()
+                && !e.isMetaDown() && placa.isFocused() && stage != null && stage.isShowing()) {
+            e.consume();
+            if (!teclaPlaca) {
+                teclaPlaca = true;
+                buscarVehiculo();
+            }
+        }
+    };
+    private final EventHandler<KeyEvent> soltarPlaca = e -> {
+        if (e.getCode() == KeyCode.P) teclaPlaca = false;
+    };
     private Task<Optional<Cliente>> busquedaCliente;
     private long versionDocumento;
     private TipoDocumento ultimoTipo;
@@ -90,6 +113,8 @@ public class AtencionFormController implements DialogController {
     };
     private final EventHandler<WindowEvent> cerrarFormulario = evento -> {
         cerrado = true;
+        if (consultaVehiculo != null) consultaVehiculo.cancel(true);
+        quitarAtajoPlaca();
         versionDocumento++;
         if (busquedaCliente != null) busquedaCliente.cancel(true);
         documento.removeEventFilter(KeyEvent.KEY_PRESSED, buscarConTeclado);
@@ -107,6 +132,13 @@ public class AtencionFormController implements DialogController {
             cargarOperarios();
             setupValidation();
             setupEstimacion();
+            validation.observe(placa.textProperty(), (obs, anterior, nueva) -> {
+                versionPlaca++;
+                if (seleccionado != null && !seleccionado.placa().equalsIgnoreCase(nueva)) desvincularVehiculo(false);
+            });
+            validation.observe(placa.focusedProperty(), (obs, anterior, foco) -> {
+                if (!foco) teclaPlaca = false;
+            });
             estadoCliente.visibleProperty().bind(estadoCliente.textProperty().isNotEmpty());
             estadoCliente.managedProperty().bind(estadoCliente.visibleProperty());
             validation.observe(documento.textProperty(), (obs, anterior, nuevo) -> identidadDocumentoCambiada());
@@ -134,6 +166,7 @@ public class AtencionFormController implements DialogController {
     }
 
     private void desvincularCliente() {
+        desvincularVehiculo(true);
         if (clienteRecuperado != null) {
             limpiarSiRecuperado(cliente, clienteRecuperado.getNombreRazon());
             limpiarSiRecuperado(telefono, clienteRecuperado.getTelefono());
@@ -146,6 +179,143 @@ public class AtencionFormController implements DialogController {
 
     private void limpiarSiRecuperado(TextField campo, String recuperado) {
         if (campo.getText().equals(valor(recuperado))) campo.clear();
+    }
+
+    private void desvincularVehiculo(boolean limpiarPlaca) {
+        FichaVehiculo ficha = seleccionado;
+        seleccionado = null;
+        if (ficha == null) return;
+        if (limpiarPlaca && placa.getText().equalsIgnoreCase(ficha.placa())) placa.clear();
+        limpiarSiRecuperado(vehiculo, ficha.marca());
+        limpiarSiRecuperado(modelo, ficha.modelo());
+        limpiarSiRecuperado(color, ficha.color());
+        limpiarSiRecuperado(tipoVehiculo, ficha.tipo());
+        camposVehiculoEditables(true);
+        validation.validateFields(placa, vehiculo, modelo, color, tipoVehiculo);
+    }
+
+    private void camposVehiculoEditables(boolean editable) {
+        for (TextField campo : List.of(vehiculo, modelo, color, tipoVehiculo)) campo.setEditable(editable);
+    }
+
+    @FXML private void buscarVehiculo() {
+        if (cerrado || editando != null || consultaVehiculo != null || busquedaCliente != null) return;
+        String exacta = placa.getText().trim();
+        if (!exacta.isEmpty() && !ValidationUtils.isValidPlaca(exacta)) {
+            validation.validateFields(placa);
+            alertManager.advertencia(stage, "Revisa la placa", "Ingresa una placa con formato ABC-123.");
+            return;
+        }
+        Cliente titular = clienteRecuperado;
+        if (titular == null || titular.getIdCliente() == null) {
+            alertManager.informacion(stage, "Identifica al cliente", "Busca primero al cliente por documento o continúa con el registro manual.");
+            return;
+        }
+        TipoDocumento tipo = tipoDocumento.getValue();
+        String numero = documento.getText().trim();
+        long version = versionDocumento, revision = versionPlaca;
+        BooleanSupplier vigente = () -> respuestaVigente(version) && revision == versionPlaca && titular == clienteRecuperado;
+        var tarea = new Task<List<FichaVehiculo>>() {
+            @Override protected List<FichaVehiculo> call() {
+                var resultado = atencionService.consultarVehiculos(titular.getIdCliente(), tipo, numero, exacta);
+                accesoService.verificarAccesoModulo("/views/modulos/atencion.fxml");
+                return resultado;
+            }
+        };
+        consultaVehiculo = tarea;
+        btnBuscarVehiculo.setDisable(true);
+        tarea.setOnSucceeded(e -> {
+            try {
+                presentarVehiculos(tarea.getValue(), exacta, vigente);
+            } finally { terminarConsultaVehiculo(); }
+        });
+        tarea.setOnFailed(e -> {
+            try {
+                Throwable fallo = tarea.getException();
+                if (cerrado || Navigator.tratarAutorizacion(fallo) || !vigente.getAsBoolean()) return;
+                desvincularVehiculo(false);
+                if (fallo instanceof AtencionService.VehiculoDeOtroClienteException)
+                    alertManager.advertencia(stage, "Revisa la asociación", fallo.getMessage());
+                else if (fallo instanceof IllegalArgumentException)
+                    alertManager.advertencia(stage, "Revisa la asociación", "No se puede vincular la placa al cliente actual. Verifica el documento y la placa.");
+                else {
+                    System.getLogger(getClass().getName()).log(System.Logger.Level.ERROR,
+                            "Falló la consulta de vehículos ({0})", fallo.getClass().getSimpleName());
+                    alertManager.error(stage, "No se pudo buscar el vehículo", "Error al consultar los vehículos. Intenta nuevamente.");
+                }
+            } finally { terminarConsultaVehiculo(); }
+        });
+        tarea.setOnCancelled(e -> terminarConsultaVehiculo());
+        Thread.ofVirtual().name("buscar-vehiculo-atencion").start(tarea);
+    }
+
+    private void presentarVehiculos(List<FichaVehiculo> opciones, String exacta, BooleanSupplier vigente) {
+        if (!vigente.getAsBoolean()) return;
+        if (opciones.isEmpty()) {
+            desvincularVehiculo(false);
+            alertManager.informacion(stage, "Vehículo no encontrado", exacta.isEmpty()
+                    ? "El cliente no tiene vehículos. Puedes registrar uno nuevo."
+                    : "No existe esa placa. Puedes registrar el vehículo manualmente.");
+            return;
+        }
+        var ficha = exacta.isEmpty() ? elegirVehiculo(opciones).orElse(null) : opciones.getFirst();
+        if (ficha == null || !vigente.getAsBoolean()) return;
+        if (!ValidationUtils.isValidPlaca(ficha.placa())) {
+            alertManager.advertencia(stage, "Revisa la placa", "La placa registrada es incompatible con el formato del formulario.");
+            return;
+        }
+        boolean reemplaza = diferenteNoVacio(vehiculo, ficha.marca()) || diferenteNoVacio(modelo, ficha.modelo())
+                || diferenteNoVacio(color, ficha.color()) || diferenteNoVacio(tipoVehiculo, ficha.tipo());
+        if (reemplaza && !alertManager.confirmar(stage, "Reemplazar datos del vehículo",
+                "¿Deseas reemplazar los datos escritos por los del vehículo seleccionado?")) return;
+        if (!vigente.getAsBoolean()) return;
+        placa.setText(ficha.placa());
+        vehiculo.setText(valor(ficha.marca()));
+        modelo.setText(valor(ficha.modelo()));
+        color.setText(valor(ficha.color()));
+        tipoVehiculo.setText(valor(ficha.tipo()));
+        seleccionado = ficha;
+        camposVehiculoEditables(false);
+        validation.validateFields(placa, vehiculo, modelo, color, tipoVehiculo);
+    }
+
+    private Optional<FichaVehiculo> elegirVehiculo(List<FichaVehiculo> opciones) {
+        var dialogo = new Dialog<FichaVehiculo>();
+        dialogo.initOwner(stage);
+        dialogo.setTitle("Seleccionar vehículo");
+        dialogo.setHeaderText("Elige un vehículo del cliente");
+        var lista = new ListView<FichaVehiculo>();
+        lista.getStyleClass().add("service-list");
+        lista.getItems().setAll(opciones);
+        lista.setAccessibleText("Vehículos del cliente");
+        lista.setPrefHeight(160);
+        lista.setCursor(Cursor.HAND);
+        var panel = dialogo.getDialogPane();
+
+        URL css = getClass().getResource("/css/alerts.css");
+        if (css != null) panel.getStylesheets().add(css.toExternalForm());
+        panel.getStyleClass().add("gatrix-alert");
+        panel.setContent(lista);
+        panel.setPrefWidth(500);
+        var elegir = new ButtonType("Seleccionar", ButtonBar.ButtonData.OK_DONE);
+        panel.getButtonTypes().addAll(elegir, ButtonType.CANCEL);
+        for (ButtonType bt : panel.getButtonTypes()) {
+            Node nodo = panel.lookupButton(bt);
+            if (nodo != null) {
+                nodo.getStyleClass().add("gatrix-alert-button");
+                if (bt.getButtonData().isDefaultButton() || bt.getButtonData() == ButtonBar.ButtonData.YES) {
+                    nodo.getStyleClass().add("gatrix-alert-button-primary");
+                }
+            }
+        }
+        panel.lookupButton(elegir).disableProperty().bind(lista.getSelectionModel().selectedItemProperty().isNull());
+        dialogo.setResultConverter(b -> b == elegir ? lista.getSelectionModel().getSelectedItem() : null);
+        return dialogo.showAndWait();
+    }
+
+    private void terminarConsultaVehiculo() {
+        consultaVehiculo = null;
+        btnBuscarVehiculo.setDisable(cerrado || editando != null);
     }
 
     private void camposClienteEditables(boolean editable) {
@@ -205,6 +375,8 @@ public class AtencionFormController implements DialogController {
                 cliente.setText(valor(encontrado.getNombreRazon()));
                 telefono.setText(valor(encontrado.getTelefono()));
                 correo.setText(valor(encontrado.getCorreo()));
+                if (clienteRecuperado != null && !Objects.equals(clienteRecuperado.getIdCliente(), encontrado.getIdCliente()))
+                    desvincularVehiculo(true);
                 clienteRecuperado = encontrado;
                 camposClienteEditables(false);
                 validation.validateFields(cliente);
@@ -293,7 +465,8 @@ public class AtencionFormController implements DialogController {
 
         validation.validateOnBlur(cliente, "Cliente", FormValidator.notEmpty(), "Debes ingresar el nombre del cliente.");
         validation.validateOnBlur(tipoDocumento, "Tipo de documento", FormValidator.selected(), "Selecciona un tipo de documento.");
-        validation.validateOnBlur(placa, "Placa", FormValidator.notEmpty(), "La placa no puede estar vacía.");
+        validation.validateOnBlur(placa, "Placa", campo -> ValidationUtils.isValidPlaca(campo.getText()),
+                "Ingresa la placa con formato ABC-123.");
         validation.validateOnBlur(vehiculo, "Marca", FormValidator.contieneLetra(), "Debe contener al menos una letra.");
         validation.validateOnBlur(operario, "Operario", FormValidator.selected(), "Selecciona un operario.");
         validation.validateOnBlur(servicios, "Servicios", lv ->
@@ -457,6 +630,7 @@ public class AtencionFormController implements DialogController {
     public void configure(OrdenAtencion editando,Runnable onSaved){
         versionDocumento++;
         clienteRecuperado = null;
+        desvincularVehiculo(true);
         camposClienteEditables(true);
         estadoCliente.setText("");
         cargandoFormulario = true;
@@ -495,6 +669,7 @@ public class AtencionFormController implements DialogController {
         estimacionModificada = false;
         actualizarModoEstimacion();
         btnBuscarCliente.setDisable(ordenCerrada() || busquedaCliente != null);
+        btnBuscarVehiculo.setDisable(editando != null || consultaVehiculo != null);
     }
 
     /**
@@ -528,7 +703,7 @@ public class AtencionFormController implements DialogController {
     }
 
     @FXML private void guardar(){
-        if (ordenCerrada() || cerrado || busquedaCliente != null) return;
+        if (ordenCerrada() || cerrado || busquedaCliente != null || consultaVehiculo != null) return;
         error.setText("");
 
         FormValidator.ValidationResult result = validation.validateAll();
@@ -555,7 +730,14 @@ public class AtencionFormController implements DialogController {
                     : LocalDateTime.of(fechaEntrega.getValue(),
                             LocalTime.parse(horaEntrega.getText().trim(), ValidationUtils.HORA_FORMATTER));
 
-            if (clienteRecuperado != null) {
+            if (seleccionado != null && clienteRecuperado != null) {
+                atencionService.guardarOrden(editando, cliente.getText().trim(), tipoDocumento.getValue(),
+                        documento.getText().trim(), telefono.getText().trim(), correo.getText().trim(),
+                        placa.getText().trim(), vehiculo.getText().trim(), modelo.getText().trim(),
+                        color.getText().trim(), tipoVehiculo.getText().trim(), fechaHora,
+                        fechaHoraEntregaEstimada, operario.getValue(), serviciosSeleccionados,
+                        observaciones.getText().trim(), modoEstimacionActual(), clienteRecuperado.getIdCliente(), seleccionado.id());
+            } else if (clienteRecuperado != null) {
                 atencionService.guardarOrden(editando, cliente.getText().trim(), tipoDocumento.getValue(),
                         documento.getText().trim(), telefono.getText().trim(), correo.getText().trim(),
                         placa.getText().trim(), vehiculo.getText().trim(), modelo.getText().trim(),
@@ -656,7 +838,16 @@ public class AtencionFormController implements DialogController {
         if (stage != null) stage.close();
     }
 
+    private void quitarAtajoPlaca() {
+        placa.removeEventFilter(KeyEvent.KEY_PRESSED, atajoPlaca);
+        placa.removeEventFilter(KeyEvent.KEY_RELEASED, soltarPlaca);
+        teclaPlaca = false;
+    }
+
     public void setDialogStage(Stage s){
+        quitarAtajoPlaca();
+        placa.addEventFilter(KeyEvent.KEY_PRESSED, atajoPlaca);
+        placa.addEventFilter(KeyEvent.KEY_RELEASED, soltarPlaca);
         if (atajos != null) atajos.close();
         if (stage != null) stage.removeEventHandler(WindowEvent.WINDOW_HIDDEN, cerrarFormulario);
         documento.removeEventFilter(KeyEvent.KEY_PRESSED, buscarConTeclado);

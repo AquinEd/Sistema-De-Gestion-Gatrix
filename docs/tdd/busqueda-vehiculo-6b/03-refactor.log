@@ -1,0 +1,21 @@
+JDK 21.0.12.1 / Maven Wrapper 3.9.16
+
+./mvnw.cmd package '-DskipTests'
+BUILD SUCCESS
+
+./mvnw.cmd test '-Dtest=*Test,!ProductoStockPostgresIT,!SistemaGatrixApplicationTests' '-Dgatrix.testJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar'
+Tests run: 543, Failures: 0, Errors: 0, Skipped: 2
+BUILD SUCCESS
+Omisiones: pruebas de recursos de Almacén y Atención condicionadas a gatrix.resourceJar.
+
+Tras extraer la presentación del resultado en el controlador y ampliar los casos del selector y de reapertura:
+./mvnw.cmd compile package '-Dtest=BusquedaVehiculoFormTest,AtencionClientePersistenciaTest,BusquedaCliente*Test,ShortcutUtilsTest,AutorizacionServiciosTest,AtencionEdicionTest,AtencionOperarioHistoricoTest' '-Dgatrix.testJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar'
+Tests run: 93, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+
+./mvnw.cmd test '-Dtest=BusquedaClienteFormTest#formularioYCssCarganDesdeJarConSpring,AlmacenUxFiltrosTest#fxmlIncluidoYCssCarganDesdeJarConFabricaSpring,AtencionVistaTest#recursosEmpaquetadosConFabricaSpring' '-Dgatrix.resourceJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar' '-Dgatrix.testJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar'
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+
+Los conteos de las distintas ejecuciones se superponen.
+PostgreSQL: sin ejecución de SistemaGatrixApplicationTests ni ProductoStockPostgresIT.

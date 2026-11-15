@@ -49,6 +49,78 @@ class AtencionClientePersistenciaTest {
                 null, operario, List.of(lavado), "", ModoEstimacion.AUTOMATICA, id);
     }
 
+    @Test void reutilizarPlacaNoEditaFichaMaestra() {
+        when(clientes.findById(42)).thenReturn(Optional.of(existente));
+        var auto = Vehiculo.builder().idVehiculo(9).cliente(existente).placa("ABC-123").marca("Original").build();
+        when(vehiculos.findByPlacaIgnoreCase("ABC-123")).thenReturn(Optional.of(auto));
+        assertSame(auto, guardar(42, false).getVehiculo());
+        assertEquals("Original", auto.getMarca());
+        verify(vehiculos, never()).save(any());
+    }
+
+    @Test void consultaExactaValidaContextoYDevuelveSoloFicha() {
+        when(clientes.findById(42)).thenReturn(Optional.of(existente));
+        var auto = Vehiculo.builder().cliente(existente).idVehiculo(9).placa("ABC-123").marca("Marca").build();
+        when(vehiculos.readByPlacaIgnoreCase("ABC-123")).thenReturn(Optional.of(auto));
+        when(vehiculos.findByPlacaIgnoreCase("ABC-123")).thenReturn(Optional.of(auto));
+        var resultado = servicio.consultarVehiculos(42, TipoDocumento.DNI, "12345678", " abc-123 ");
+        assertEquals(9, resultado.getFirst().id());
+        verify(vehiculos, never()).save(any());
+        auto.setCliente(Cliente.builder().idCliente(43).build());
+        var aviso = assertThrows(AtencionService.VehiculoDeOtroClienteException.class,
+                () -> servicio.consultarVehiculos(42, TipoDocumento.DNI, "12345678", "ABC-123"));
+        assertEquals("La placa pertenece a un vehículo de otro cliente. Verifique el número de placa ingresado.", aviso.getMessage());
+        assertEquals(aviso.getMessage(), assertThrows(AtencionService.VehiculoDeOtroClienteException.class,
+                () -> guardar(42, false)).getMessage());
+        verify(ordenes, never()).saveAndFlush(any());
+    }
+
+    @Test void listadoUsaElIdValidadoYPropagaElFalloTecnico() {
+        when(clientes.findById(42)).thenReturn(Optional.of(existente));
+        assertTrue(servicio.consultarVehiculos(42, TipoDocumento.DNI, "12345678", "").isEmpty());
+        verify(vehiculos).findByCliente_IdClienteOrderByPlaca(42);
+        assertTrue(servicio.consultarVehiculos(42, TipoDocumento.DNI, "12345678", "ABC-123").isEmpty());
+        when(vehiculos.readByPlacaIgnoreCase("ABC-123")).thenThrow(new org.springframework.dao.DataAccessResourceFailureException("fallo"));
+        assertThrows(org.springframework.dao.DataAccessResourceFailureException.class,
+                () -> servicio.consultarVehiculos(42, TipoDocumento.DNI, "12345678", "ABC-123"));
+    }
+
+    @Test void filtroInvalidoEIdentidadIncompatibleNoConsultanVehiculos() {
+        assertThrows(IllegalArgumentException.class, () -> servicio.consultarVehiculos(42, TipoDocumento.DNI, "12345678", "ABC"));
+        assertThrows(IllegalArgumentException.class, () -> servicio.consultarVehiculos(null, TipoDocumento.DNI, "12345678", ""));
+        verifyNoInteractions(clientes, vehiculos);
+        when(clientes.findById(42)).thenReturn(Optional.of(existente));
+        assertThrows(IllegalArgumentException.class, () -> servicio.consultarVehiculos(42, TipoDocumento.DNI, "87654321", ""));
+        verifyNoInteractions(vehiculos);
+    }
+
+    @Test void sesionInvalidaNoPuedeListar() {
+        doThrow(new SesionInvalidaException("Sesión inválida")).when(acceso).verificarAcceso(AccesoService.Modulo.ATENCION);
+        assertThrows(SesionInvalidaException.class, () -> servicio.consultarVehiculos(42, TipoDocumento.DNI, "12345678", ""));
+        verifyNoInteractions(clientes, vehiculos);
+    }
+
+    @Test void fichaHistoricaSinGuionSeMuestraYSeReutiliza() {
+        when(clientes.findById(42)).thenReturn(Optional.of(existente));
+        var historico = Vehiculo.builder().idVehiculo(9).placa("ABC123").cliente(existente).marca("Marca").build();
+        when(vehiculos.readByPlacaIgnoreCase("ABC123")).thenReturn(Optional.of(historico));
+        assertEquals("ABC-123", servicio.consultarVehiculos(42, TipoDocumento.DNI, "12345678", "abc123").getFirst().placa());
+        when(vehiculos.findByPlacaIgnoreCase("ABC123")).thenReturn(Optional.of(historico));
+        assertSame(historico, guardar(42, false).getVehiculo());
+        verify(vehiculos, never()).save(any());
+    }
+
+    @Test void placaQueAhoraIdentificaOtraFilaRechazaElIdAnterior() {
+        when(clientes.findById(42)).thenReturn(Optional.of(existente));
+        when(vehiculos.findByPlacaIgnoreCase("ABC-123")).thenReturn(Optional.of(Vehiculo.builder()
+                .idVehiculo(10).cliente(existente).placa("ABC-123").build()));
+        assertThrows(IllegalArgumentException.class, () -> servicio.guardarOrden(null, "Manual", TipoDocumento.DNI,
+                "12345678", "", "", "ABC-123", "Marca", "", "", "", LocalDateTime.now(), null,
+                operario, List.of(lavado), "", ModoEstimacion.AUTOMATICA, 42, 9));
+        verify(vehiculos, never()).save(any());
+        verify(ordenes, never()).saveAndFlush(any());
+    }
+
     @Test void caracterizacionFlujoAnteriorCreaClienteNuevo() {
         var orden = guardar(null, true);
         assertEquals(99, orden.getCliente().getIdCliente());
