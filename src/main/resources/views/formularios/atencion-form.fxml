@@ -28,8 +28,17 @@
 
                     <Label styleClass="form-label" text="Tipo de documento *" GridPane.rowIndex="2" />
                     <Label styleClass="form-label" text="Nro. de documento *" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                    <ComboBox fx:id="tipoDocumento" maxWidth="Infinity" GridPane.rowIndex="3" />
-                    <TextField fx:id="documento" promptText="dni, ruc, ce" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                    <ComboBox fx:id="tipoDocumento" maxWidth="Infinity" GridPane.valignment="TOP" GridPane.rowIndex="3" />
+                    <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                        <HBox spacing="6" alignment="CENTER_LEFT">
+                            <TextField fx:id="documento" promptText="dni, ruc, ce" minWidth="0" HBox.hgrow="ALWAYS" />
+                            <Button fx:id="btnBuscarCliente" text="Buscar cliente" minWidth="-Infinity" onAction="#buscarCliente" styleClass="secondary-btn">
+                                <tooltip><Tooltip text="Ctrl+B desde el campo Documento" /></tooltip>
+                            </Button>
+                        </HBox>
+                        <Label text="Ctrl+B desde Documento" styleClass="dialog-subtitle" />
+                        <Label fx:id="estadoCliente" wrapText="true" styleClass="dialog-subtitle" />
+                    </VBox>
 
                     <Label styleClass="form-label" text="Correo" GridPane.rowIndex="4" />
                     <TextField fx:id="correo" promptText="abc@def.com" GridPane.columnIndex="1" GridPane.rowIndex="4" />

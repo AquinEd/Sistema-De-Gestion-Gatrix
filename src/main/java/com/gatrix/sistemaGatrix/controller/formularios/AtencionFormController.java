@@ -19,6 +19,11 @@ import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.model.entity.*;
 import com.gatrix.sistemaGatrix.model.service.*;
 import javafx.fxml.FXML;
+import javafx.concurrent.Task;
+import javafx.event.EventHandler;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.stage.WindowEvent;
 import javafx.scene.control.*;
 import javafx.scene.control.SelectionMode;
 import javafx.stage.Stage;
@@ -54,7 +59,8 @@ public class AtencionFormController implements DialogController {
     @FXML private ListView<Servicio> servicios;
     @FXML private TextArea observaciones;
     @FXML private CheckBox ajusteManual;
-    @FXML private Button btnGuardar;
+    @FXML private Button btnGuardar, btnBuscarCliente;
+    @FXML private Label estadoCliente;
 
     private Stage stage;
     private ShortcutUtils.Registro atajos;
@@ -62,6 +68,35 @@ public class AtencionFormController implements DialogController {
     private Runnable onSaved;
     private boolean cargandoFormulario;
     private boolean estimacionModificada;
+    private Cliente clienteRecuperado;
+    private Task<Optional<Cliente>> busquedaCliente;
+    private long versionDocumento;
+    private TipoDocumento ultimoTipo;
+    private String ultimoDocumento = "";
+    private boolean cerrado, teclaBusquedaPulsada;
+    private final EventHandler<KeyEvent> buscarConTeclado = evento -> {
+        if (evento.getCode() == KeyCode.B && evento.isControlDown()
+                && !evento.isAltDown() && !evento.isMetaDown() && !evento.isShiftDown()
+                && documento.isFocused() && !cerrado && !ordenCerrada() && stage != null && stage.isShowing()) {
+            evento.consume();
+            if (!teclaBusquedaPulsada) {
+                teclaBusquedaPulsada = true;
+                buscarCliente();
+            }
+        }
+    };
+    private final EventHandler<KeyEvent> liberarTeclaBusqueda = evento -> {
+        if (evento.getCode() == KeyCode.B || evento.getCode() == KeyCode.CONTROL) teclaBusquedaPulsada = false;
+    };
+    private final EventHandler<WindowEvent> cerrarFormulario = evento -> {
+        cerrado = true;
+        versionDocumento++;
+        if (busquedaCliente != null) busquedaCliente.cancel(true);
+        documento.removeEventFilter(KeyEvent.KEY_PRESSED, buscarConTeclado);
+        documento.removeEventFilter(KeyEvent.KEY_RELEASED, liberarTeclaBusqueda);
+        validation.close();
+        if (atajos != null) atajos.close();
+    };
 
     @FXML public void initialize() {
         validation = validationFactory.create();
@@ -72,9 +107,143 @@ public class AtencionFormController implements DialogController {
             cargarOperarios();
             setupValidation();
             setupEstimacion();
+            estadoCliente.visibleProperty().bind(estadoCliente.textProperty().isNotEmpty());
+            estadoCliente.managedProperty().bind(estadoCliente.visibleProperty());
+            validation.observe(documento.textProperty(), (obs, anterior, nuevo) -> identidadDocumentoCambiada());
+            validation.observe(tipoDocumento.valueProperty(), (obs, anterior, nuevo) -> identidadDocumentoCambiada());
+            validation.observe(documento.focusedProperty(), (obs, anterior, nuevo) -> {
+                if (!nuevo) teclaBusquedaPulsada = false;
+            });
         } catch (RuntimeException e) {
             validation.close();
             throw e;
+        }
+    }
+
+    private void identidadDocumentoCambiada() {
+        String numero = documento.getText().trim();
+        TipoDocumento tipo = tipoDocumento.getValue();
+        if (tipo == ultimoTipo && numero.equals(ultimoDocumento)) return;
+        ultimoTipo = tipo;
+        ultimoDocumento = numero;
+        versionDocumento++;
+        if (clienteRecuperado != null) {
+            desvincularCliente();
+            estadoCliente.setText("Documento cambiado: revisa los datos del cliente o busca nuevamente.");
+        }
+    }
+
+    private void desvincularCliente() {
+        if (clienteRecuperado != null) {
+            limpiarSiRecuperado(cliente, clienteRecuperado.getNombreRazon());
+            limpiarSiRecuperado(telefono, clienteRecuperado.getTelefono());
+            limpiarSiRecuperado(correo, clienteRecuperado.getCorreo());
+        }
+        clienteRecuperado = null;
+        camposClienteEditables(true);
+        validation.validateFields(cliente);
+    }
+
+    private void limpiarSiRecuperado(TextField campo, String recuperado) {
+        if (campo.getText().equals(valor(recuperado))) campo.clear();
+    }
+
+    private void camposClienteEditables(boolean editable) {
+        cliente.setEditable(editable);
+        telefono.setEditable(editable);
+        correo.setEditable(editable);
+    }
+
+    @FXML private void buscarCliente() {
+        if (cerrado || ordenCerrada() || busquedaCliente != null) return;
+        TipoDocumento tipo = tipoDocumento.getValue();
+        String numero = documento.getText().trim();
+        if (numero.isBlank()) {
+            validation.validateFields(documento);
+            alertManager.advertencia(stage, "Revisa el documento", "Por favor, ingrese un número de documento de identidad.");
+            return;
+        }
+        if (tipo == null || !ValidationUtils.isValidDocumento(tipo.name(), numero)) {
+            validation.validateFields(tipoDocumento, documento);
+            alertManager.advertencia(stage, "Revisa el documento", "El documento no corresponde al tipo seleccionado.");
+            return;
+        }
+        long version = versionDocumento;
+        var tarea = new Task<Optional<Cliente>>() {
+            @Override protected Optional<Cliente> call() {
+                Optional<Cliente> resultado = atencionService.buscarCliente(tipo, numero);
+                // También revalidar al terminar; ambas comprobaciones ocurren fuera del hilo FX.
+                accesoService.verificarAccesoModulo("/views/modulos/atencion.fxml");
+                return resultado;
+            }
+        };
+        busquedaCliente = tarea;
+        btnBuscarCliente.setDisable(true);
+        estadoCliente.setText("Buscando cliente…");
+        tarea.setOnSucceeded(evento -> {
+            try {
+                if (!respuestaVigente(version)) return;
+                Optional<Cliente> resultado = tarea.getValue();
+                if (resultado.isEmpty()) {
+                    desvincularCliente();
+                    estadoCliente.setText("Cliente nuevo: completa sus datos.");
+                    alertManager.informacion(stage, "Cliente no encontrado",
+                            "No existe un cliente con ese documento. Puedes continuar registrando sus datos.");
+                    return;
+                }
+                Cliente encontrado = resultado.orElseThrow();
+                boolean reemplaza = diferenteNoVacio(cliente, encontrado.getNombreRazon())
+                        || diferenteNoVacio(telefono, encontrado.getTelefono())
+                        || diferenteNoVacio(correo, encontrado.getCorreo());
+                if (reemplaza && !alertManager.confirmar(stage, "Reemplazar datos del cliente",
+                        "Se reemplazarán el nombre, teléfono y correo escritos por los del cliente encontrado. ¿Deseas continuar?")) {
+                    estadoCliente.setText(clienteRecuperado == null ? "Búsqueda cancelada: se conservaron tus datos."
+                            : "Cliente existente · datos de solo lectura.");
+                    return;
+                }
+                if (!respuestaVigente(version)) return; // Las alertas abren un bucle de eventos anidado.
+                cliente.setText(valor(encontrado.getNombreRazon()));
+                telefono.setText(valor(encontrado.getTelefono()));
+                correo.setText(valor(encontrado.getCorreo()));
+                clienteRecuperado = encontrado;
+                camposClienteEditables(false);
+                validation.validateFields(cliente);
+                estadoCliente.setText("Cliente existente · datos de solo lectura.");
+            } catch (RuntimeException e) {
+                errorBusqueda(e);
+            } finally { terminarBusqueda(tarea); }
+        });
+        tarea.setOnFailed(evento -> {
+            try {
+                if (!cerrado && (respuestaVigente(version) || AutorizacionUi.esAutorizacion(tarea.getException())))
+                    errorBusqueda(tarea.getException());
+            }
+            finally { terminarBusqueda(tarea); }
+        });
+        tarea.setOnCancelled(evento -> terminarBusqueda(tarea));
+        Thread.ofVirtual().name("buscar-cliente-atencion").start(tarea);
+    }
+
+    private boolean respuestaVigente(long version) {
+        return !cerrado && version == versionDocumento;
+    }
+
+    private boolean diferenteNoVacio(TextField campo, String texto) {
+        return !campo.getText().isEmpty() && !campo.getText().equals(valor(texto));
+    }
+
+    private void errorBusqueda(Throwable e) {
+        if (Navigator.tratarAutorizacion(e)) return;
+        estadoCliente.setText("No se pudo consultar el cliente. Intenta nuevamente.");
+        alertManager.error(stage, "No se pudo buscar el cliente", "Ocurrió un error al consultar el cliente. Intenta nuevamente.");
+    }
+
+    private void terminarBusqueda(Task<?> tarea) {
+        if (busquedaCliente == tarea) {
+            busquedaCliente = null;
+            btnBuscarCliente.setDisable(cerrado || ordenCerrada());
+            if (estadoCliente.getText().equals("Buscando cliente…"))
+                estadoCliente.setText("Documento cambiado: busca nuevamente.");
         }
     }
 
@@ -134,7 +303,8 @@ public class AtencionFormController implements DialogController {
                 "Selecciona servicios con duración positiva en minutos.");
 
         validation.validateOnInput(documento, "Nro. Documento",
-                FormValidator.documentoSegunTipo(tipoDocumento), "El documento no corresponde al tipo seleccionado.");
+                FormValidator.notEmpty().and(FormValidator.documentoSegunTipo(tipoDocumento)),
+                "El documento no corresponde al tipo seleccionado.");
         validation.validateOnInput(telefono, "Teléfono", FormValidator.telefono(), "Ingresa un teléfono válido.");
 
         validation.validateOptional(correo, "Correo", FormValidator.email(), "Introduce un correo con formato válido (ejemplo@dominio.com).");
@@ -285,6 +455,10 @@ public class AtencionFormController implements DialogController {
     }
 
     public void configure(OrdenAtencion editando,Runnable onSaved){
+        versionDocumento++;
+        clienteRecuperado = null;
+        camposClienteEditables(true);
+        estadoCliente.setText("");
         cargandoFormulario = true;
         this.editando = editando;
         this.onSaved = onSaved;
@@ -320,6 +494,7 @@ public class AtencionFormController implements DialogController {
         cargandoFormulario = false;
         estimacionModificada = false;
         actualizarModoEstimacion();
+        btnBuscarCliente.setDisable(ordenCerrada() || busquedaCliente != null);
     }
 
     /**
@@ -353,7 +528,7 @@ public class AtencionFormController implements DialogController {
     }
 
     @FXML private void guardar(){
-        if (ordenCerrada()) return;
+        if (ordenCerrada() || cerrado || busquedaCliente != null) return;
         error.setText("");
 
         FormValidator.ValidationResult result = validation.validateAll();
@@ -380,7 +555,14 @@ public class AtencionFormController implements DialogController {
                     : LocalDateTime.of(fechaEntrega.getValue(),
                             LocalTime.parse(horaEntrega.getText().trim(), ValidationUtils.HORA_FORMATTER));
 
-            atencionService.guardarOrden(
+            if (clienteRecuperado != null) {
+                atencionService.guardarOrden(editando, cliente.getText().trim(), tipoDocumento.getValue(),
+                        documento.getText().trim(), telefono.getText().trim(), correo.getText().trim(),
+                        placa.getText().trim(), vehiculo.getText().trim(), modelo.getText().trim(),
+                        color.getText().trim(), tipoVehiculo.getText().trim(), fechaHora,
+                        fechaHoraEntregaEstimada, operario.getValue(), serviciosSeleccionados,
+                        observaciones.getText().trim(), modoEstimacionActual(), clienteRecuperado.getIdCliente());
+            } else atencionService.guardarOrden(
                     editando,
                     cliente.getText().trim(),
                     tipoDocumento.getValue(),
@@ -409,25 +591,11 @@ public class AtencionFormController implements DialogController {
             if (Navigator.tratarAutorizacion(e)) return;
             mostrarError(e.getMessage());
         } catch (DataIntegrityViolationException e) {
-            String mensajeRaiz = extraerMensajeBaseDeDatos(e);
-            mostrarError(mensajeRaiz);
+            mostrarError("Hay un conflicto con los datos registrados. Revisa el documento y la placa e intenta nuevamente.");
         } catch (Exception e) {
             if (Navigator.tratarAutorizacion(e)) return;
             mostrarError("No se pudo guardar la atención. Revisa los datos ingresados.");
         }
-    }
-
-    private String extraerMensajeBaseDeDatos(Exception e) {
-        Throwable causa = e.getCause();
-        while (causa != null) {
-            String mensaje = causa.getMessage();
-            if (mensaje != null && mensaje.contains("ERROR:")) {
-                int indice = mensaje.indexOf("ERROR:");
-                return mensaje.substring(indice + 6).trim().split("\n")[0];
-            }
-            causa = causa.getCause();
-        }
-        return "Error de integridad en la base de datos.";
     }
 
     private LocalDateTime obtenerFechaHora() {
@@ -490,8 +658,15 @@ public class AtencionFormController implements DialogController {
 
     public void setDialogStage(Stage s){
         if (atajos != null) atajos.close();
+        if (stage != null) stage.removeEventHandler(WindowEvent.WINDOW_HIDDEN, cerrarFormulario);
+        documento.removeEventFilter(KeyEvent.KEY_PRESSED, buscarConTeclado);
+        documento.removeEventFilter(KeyEvent.KEY_RELEASED, liberarTeclaBusqueda);
         this.stage = s;
-        s.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, e -> validation.close());
+        cerrado = false;
+        teclaBusquedaPulsada = false;
+        documento.addEventFilter(KeyEvent.KEY_PRESSED, buscarConTeclado);
+        documento.addEventFilter(KeyEvent.KEY_RELEASED, liberarTeclaBusqueda);
+        s.addEventHandler(WindowEvent.WINDOW_HIDDEN, cerrarFormulario);
         atajos = ShortcutUtils.configurarAtajosDialogo(s, this::guardar, this::cancelar);
     }
 }

@@ -97,7 +97,13 @@ class EstimacionAtencionFormTest {
                 for (var ventana : List.copyOf(Window.getWindows())) {
                     if (ventana instanceof Stage s && s.getOwner() == f.stage) s.close();
                 }
-                Navigator.init(stageAnterior);
+                if (stageAnterior != null) Navigator.init(stageAnterior);
+                else {
+                    // La prueba también debe poder ejecutarse sola, sin un Navigator previo.
+                    var stageNavigator = Navigator.class.getDeclaredField("stage");
+                    stageNavigator.setAccessible(true);
+                    stageNavigator.set(null, null);
+                }
                 Navigator.setApplicationContext(contextoAnterior);
                 DialogManager.setApplicationContext(dialogosAnterior);
             }

@@ -1,0 +1,21 @@
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: C:\Users\Eduardo\.m2\wrapper\dists\apache-maven-3.9.16\0daed3be3ebd1c706f0e69e8b07c6b73f5cc4ea3dfce72a8d0ec2e849ca2ddb0
+Java version: 21.0.12.1, vendor: Eclipse Adoptium, runtime: C:\Users\Eduardo\.jdks\temurin-21.0.12.1
+Default locale: es_PE, platform encoding: UTF-8
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+git branch --show-current
+feature/atencion-busqueda-cliente-6a
+git rev-parse HEAD
+246ec6f33182b44279ac4810f5abf987a72179ca
+git status --short
+ M src/main/java/com/gatrix/sistemaGatrix/controller/formularios/AtencionFormController.java
+ M src/main/java/com/gatrix/sistemaGatrix/model/service/AtencionService.java
+ M src/main/resources/views/formularios/atencion-form.fxml
+ M src/test/java/com/gatrix/sistemaGatrix/controller/EstimacionAtencionFormTest.java
+?? docs/tdd/busqueda-cliente-6a/
+?? src/test/java/com/gatrix/sistemaGatrix/controller/BusquedaClienteFormTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/model/service/AtencionClientePersistenciaTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/model/service/BusquedaClienteServiceTest.java
+git diff --check
+OK (exit 0)
+git diff --cached --stat (sin salida: índice vacío)

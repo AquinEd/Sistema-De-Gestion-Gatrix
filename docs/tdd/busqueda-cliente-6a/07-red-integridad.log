@@ -1,0 +1,139 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.gatrix:sistemaGatrix >----------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ sistemaGatrix ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 112 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ sistemaGatrix ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 98 source files with javac [debug parameters release 21] to target\classes
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/main/java/com/gatrix/sistemaGatrix/controller/dialogos/HistorialProductoController.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/main/java/com/gatrix/sistemaGatrix/controller/dialogos/HistorialProductoController.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/main/java/com/gatrix/sistemaGatrix/controller/modulos/FinanzasController.java: C:\Users\Eduardo\GitHub-Proyectos\sistemaGatrix\src\main\java\com\gatrix\sistemaGatrix\controller\modulos\FinanzasController.java uses unchecked or unsafe operations.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/main/java/com/gatrix/sistemaGatrix/controller/modulos/FinanzasController.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ sistemaGatrix ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ sistemaGatrix ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 54 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/model/service/ComprobanteExportacionTest.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/model/service/ComprobanteExportacionTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/controller/BusquedaClienteFormTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/controller/BusquedaClienteFormTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ sistemaGatrix ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.gatrix.sistemaGatrix.controller.BusquedaClienteFormTest
+nov. 14, 2026 11:20:13 P.�M. com.sun.javafx.application.PlatformImpl startup
+ADVERTENCIA: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @41c2284a'
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\Eduardo\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 3.659 s <<< FAILURE! -- in com.gatrix.sistemaGatrix.controller.BusquedaClienteFormTest
+[ERROR] com.gatrix.sistemaGatrix.controller.BusquedaClienteFormTest.conflictoDeUnicidadAlGuardarNoMuestraSqlNiDocumento -- Time elapsed: 3.156 s <<< ERROR!
+java.util.concurrent.ExecutionException: 
+Argument(s) are different! Wanted:
+alertManager.error(
+    javafx.stage.Stage@7f68fd3b,
+    "No se pudo guardar la atenci�n",
+    <custom argument matcher>
+);
+-> at com.gatrix.sistemaGatrix.util.alert.AlertManager.error(AlertManager.java:34)
+Actual invocations have different arguments at position [2]:
+alertManager.confirmarAdvertencias(
+    javafx.stage.Stage@7f68fd3b,
+    com.gatrix.sistemaGatrix.util.validation.FormValidator$ValidationResult@7e8b7a77
+);
+-> at com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController.guardar(AtencionFormController.java:533)
+alertManager.error(
+    javafx.stage.Stage@7f68fd3b,
+    "No se pudo guardar la atenci�n",
+    "uq_cliente_documento documento=12345678 SQL interno"
+);
+-> at com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController.mostrarError(AtencionFormController.java:658)
+
+	at java.base/java.util.concurrent.FutureTask.report(FutureTask.java:122)
+	at java.base/java.util.concurrent.FutureTask.get(FutureTask.java:205)
+	at com.gatrix.sistemaGatrix.controller.BusquedaClienteFormTest.fx(BusquedaClienteFormTest.java:33)
+	at com.gatrix.sistemaGatrix.controller.BusquedaClienteFormTest.conflictoDeUnicidadAlGuardarNoMuestraSqlNiDocumento(BusquedaClienteFormTest.java:217)
+Caused by: Argument(s) are different! Wanted:
+alertManager.error(
+    javafx.stage.Stage@7f68fd3b,
+    "No se pudo guardar la atenci�n",
+    <custom argument matcher>
+);
+-> at com.gatrix.sistemaGatrix.util.alert.AlertManager.error(AlertManager.java:34)
+Actual invocations have different arguments at position [2]:
+alertManager.confirmarAdvertencias(
+    javafx.stage.Stage@7f68fd3b,
+    com.gatrix.sistemaGatrix.util.validation.FormValidator$ValidationResult@7e8b7a77
+);
+-> at com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController.guardar(AtencionFormController.java:533)
+alertManager.error(
+    javafx.stage.Stage@7f68fd3b,
+    "No se pudo guardar la atenci�n",
+    "uq_cliente_documento documento=12345678 SQL interno"
+);
+-> at com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController.mostrarError(AtencionFormController.java:658)
+
+	at com.gatrix.sistemaGatrix.util.alert.AlertManager.error(AlertManager.java:34)
+	at com.gatrix.sistemaGatrix.controller.BusquedaClienteFormTest.lambda$conflictoDeUnicidadAlGuardarNoMuestraSqlNiDocumento$31(BusquedaClienteFormTest.java:228)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   BusquedaClienteFormTest.conflictoDeUnicidadAlGuardarNoMuestraSqlNiDocumento:217->fx:33 � Execution Argument(s) are different! Wanted:
+alertManager.error(
+    javafx.stage.Stage@7f68fd3b,
+    "No se pudo guardar la atenci�n",
+    <custom argument matcher>
+);
+-> at com.gatrix.sistemaGatrix.util.alert.AlertManager.error(AlertManager.java:34)
+Actual invocations have different arguments at position [2]:
+alertManager.confirmarAdvertencias(
+    javafx.stage.Stage@7f68fd3b,
+    com.gatrix.sistemaGatrix.util.validation.FormValidator$ValidationResult@7e8b7a77
+);
+-> at com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController.guardar(AtencionFormController.java:533)
+alertManager.error(
+    javafx.stage.Stage@7f68fd3b,
+    "No se pudo guardar la atenci�n",
+    "uq_cliente_documento documento=12345678 SQL interno"
+);
+-> at com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController.mostrarError(AtencionFormController.java:658)
+
+[INFO] 
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  19.898 s
+[INFO] Finished at: 2026-11-14T23:20:17-05:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project sistemaGatrix: 
+[ERROR] 
+[ERROR] See C:\Users\Eduardo\GitHub-Proyectos\sistemaGatrix\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
