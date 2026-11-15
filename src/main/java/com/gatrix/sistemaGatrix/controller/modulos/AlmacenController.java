@@ -50,8 +50,7 @@ public class AlmacenController implements DestinoNotificacion {
     @FXML private VBox tituloAlmacen;
     @FXML private HBox accionesAlmacen;
     @FXML private FiltrosAlmacenController panelFiltrosController;
-    @FXML private ToggleButton btnOrdenar;
-    @FXML private TextField buscar;
+    private TextField buscar;
     @FXML private TableView<Producto> tabla;
     @FXML private TableColumn<Producto, String> colProducto, colCategoria, colCosto, colEstado;
     @FXML private TableColumn<Producto, Number> colStock, colMinimo;
@@ -71,6 +70,8 @@ public class AlmacenController implements DestinoNotificacion {
 
     @FXML
     public void initialize() {
+        buscar = panelFiltrosController.getBusqueda();
+        panelFiltrosController.configurarAcciones(this::limpiarFiltros, this::refrescar);
         colProducto.setCellValueFactory(c -> new SimpleStringProperty(texto(c.getValue().getNombre())));
         colCategoria.setCellValueFactory(c -> new SimpleStringProperty(texto(c.getValue().getCategoria())));
         colStock.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getStock()));
@@ -191,14 +192,6 @@ public class AlmacenController implements DestinoNotificacion {
         icono.setIconColor(Color.web(color));
         icono.setIconSize(size);
         return icono;
-    }
-
-    @FXML private void alternarOrden() {
-        TableColumn<Producto, ?> columna = tabla.getSortOrder().isEmpty() ? colProducto : tabla.getSortOrder().get(0);
-        columna.setSortType(btnOrdenar.isSelected() ? TableColumn.SortType.DESCENDING : TableColumn.SortType.ASCENDING);
-        tabla.getSortOrder().setAll(columna);
-        tabla.sort();
-        btnOrdenar.setText(btnOrdenar.isSelected() ? "Z → A" : "A → Z");
     }
 
     public void actualizar() {

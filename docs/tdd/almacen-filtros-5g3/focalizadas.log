@@ -1,0 +1,20 @@
+Focalizadas iniciales: comando completo en README; antes de ampliar el arnés con callbacks y eventos reales de cabecera.
+JDK Temurin 21.0.12.1; Maven Wrapper 3.9.16; offline; Mockito javaagent 5.23.0.
+Extracto depurado; original en target/almacen-5g3-focal-final.log
+
+[INFO] Compiling 98 source files with javac [debug parameters release 21] to target\classes
+[INFO] Compiling 51 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.65 s -- in com.gatrix.sistemaGatrix.controller.AlmacenFormValidationTest
+[WARNING] Tests run: 14, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 8.404 s -- in com.gatrix.sistemaGatrix.controller.AlmacenUxFiltrosTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.452 s -- in com.gatrix.sistemaGatrix.controller.FinanzasFormRegressionTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.884 s -- in com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.740 s -- in com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.715 s -- in com.gatrix.sistemaGatrix.controller.SesionInvalidadaUiTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.479 s -- in com.gatrix.sistemaGatrix.controller.TablasSeleccionTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.370 s -- in com.gatrix.sistemaGatrix.model.service.AutorizacionServiciosTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.gatrix.sistemaGatrix.model.service.LecturasVisibilidadTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.098 s -- in com.gatrix.sistemaGatrix.model.service.ProductoServiceTest
+[INFO] Tests run: 130, Failures: 0, Errors: 0, Skipped: 1
+[INFO] BUILD SUCCESS
+[INFO] Total time:  56.115 s
+[INFO] Finished at: 2026-11-14T20:29:46-05:00

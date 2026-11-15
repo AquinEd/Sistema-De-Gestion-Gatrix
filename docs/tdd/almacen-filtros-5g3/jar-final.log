@@ -1,0 +1,10 @@
+./mvnw.cmd -o test $agente -Dtest=AlmacenUxFiltrosTest -Dgatrix.resourceJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar
+Arnés definitivo: eventos reales de cabecera, alineación y aviso oculto por filtros combinados.
+JDK Temurin 21.0.12.1; Maven Wrapper 3.9.16; offline; Mockito javaagent 5.23.0.
+Extracto depurado; original en target/almacen-5g3-jar-final.log
+
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.847 s -- in com.gatrix.sistemaGatrix.controller.AlmacenUxFiltrosTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  13.787 s
+[INFO] Finished at: 2026-11-14T20:35:49-05:00

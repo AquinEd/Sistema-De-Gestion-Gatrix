@@ -1,37 +1,58 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.modulos.FiltrosAlmacenController"
-      spacing="10" minWidth="0" styleClass="almacen-filtros">
-    <HBox spacing="10" alignment="CENTER_LEFT">
-        <Label fx:id="categoriaLabel" text="Categoría" styleClass="almacen-filtro-label" labelFor="$categoria"/>
-        <ComboBox fx:id="categoria" prefWidth="220" accessibleText="Filtrar por categoría"/>
-    </HBox>
-    <ToggleButton fx:id="avanzados" text="▸ Mostrar filtros avanzados"
-          styleClass="secondary-btn" minHeight="40"/>
-    <FlowPane fx:id="grupos" hgap="12" vgap="10" minWidth="0"
-              visible="${avanzados.selected}" managed="${avanzados.selected}"
-              styleClass="almacen-filtros-grupos">
-        <VBox spacing="4" prefWidth="185">
-            <Label fx:id="estadoLabel" text="Estado del stock" styleClass="almacen-filtro-label" labelFor="$estado"/>
-            <ComboBox fx:id="estado" maxWidth="Infinity"/>
+      spacing="10" minWidth="0" styleClass="almacen-filtros,fin-filter-card">
+    <FlowPane fx:id="filaPrincipal" hgap="12" vgap="9" alignment="BOTTOM_LEFT" minWidth="0">
+        <VBox spacing="4" prefWidth="300" minWidth="220">
+            <Label text="Búsqueda de productos" styleClass="fin-field-label" labelFor="$buscar"/>
+            <TextField fx:id="buscar" promptText="Buscar por nombre o categoría"/>
         </VBox>
-        <VBox spacing="4" prefWidth="200">
-            <Label fx:id="proveedorLabel" text="Proveedor" styleClass="almacen-filtro-label" labelFor="$proveedor"/>
-            <ComboBox fx:id="proveedor" maxWidth="Infinity"/>
+        <VBox spacing="4" prefWidth="240" minWidth="220">
+            <Label fx:id="categoriaLabel" text="Categoría" styleClass="fin-field-label" labelFor="$categoria"/>
+            <ComboBox fx:id="categoria" maxWidth="Infinity" accessibleText="Filtrar por categoría" styleClass="fin-field"/>
         </VBox>
-        <VBox spacing="4" prefWidth="260">
-            <Label fx:id="stockLabel" text="Stock disponible (unidades)" styleClass="almacen-filtro-label"/>
+        <VBox spacing="4">
+            <Label text="Acciones" styleClass="fin-field-label"/>
+            <HBox spacing="10">
+                <Button fx:id="btnLimpiar" text="Limpiar" styleClass="fin-clear-btn"/>
+                <Button fx:id="btnRefrescar" text="Refrescar" styleClass="fin-refresh-btn"/>
+            </HBox>
+        </VBox>
+    </FlowPane>
+    <FlowPane fx:id="grupos" hgap="12" vgap="9" minWidth="0" alignment="TOP_LEFT" rowValignment="BOTTOM">
+        <VBox spacing="4" prefWidth="185" alignment="BOTTOM_LEFT">
+            <Label fx:id="estadoLabel" text="Estado del stock" styleClass="fin-field-label" labelFor="$estado"/>
+            <ComboBox fx:id="estado" maxWidth="Infinity" styleClass="fin-field"/>
+        </VBox>
+        <VBox spacing="4" prefWidth="200" alignment="BOTTOM_LEFT">
+            <Label fx:id="proveedorLabel" text="Proveedor" styleClass="fin-field-label" labelFor="$proveedor"/>
+            <ComboBox fx:id="proveedor" maxWidth="Infinity" styleClass="fin-field"/>
+        </VBox>
+        <VBox spacing="4" prefWidth="260" alignment="BOTTOM_LEFT">
+            <Label fx:id="stockLabel" text="Stock disponible (unidades)" styleClass="fin-field-label"/>
             <HBox spacing="6">
-                <TextField fx:id="stockDesde" promptText="Mínimo" accessibleText="Stock mínimo" prefWidth="120" HBox.hgrow="ALWAYS"/>
-                <TextField fx:id="stockHasta" promptText="Máximo" accessibleText="Stock máximo" prefWidth="120" HBox.hgrow="ALWAYS"/>
+                <VBox spacing="3" HBox.hgrow="ALWAYS" minWidth="0">
+                    <Label text="Mínimo" labelFor="$stockDesde" styleClass="fin-field-label"/>
+                    <TextField fx:id="stockDesde" promptText="Mínimo" accessibleText="Stock mínimo" minWidth="0" maxWidth="Infinity" prefWidth="120" HBox.hgrow="ALWAYS"/>
+                </VBox>
+                <VBox spacing="3" HBox.hgrow="ALWAYS" minWidth="0">
+                    <Label text="Máximo" labelFor="$stockHasta" styleClass="fin-field-label"/>
+                    <TextField fx:id="stockHasta" promptText="Máximo" accessibleText="Stock máximo" minWidth="0" maxWidth="Infinity" prefWidth="120" HBox.hgrow="ALWAYS"/>
+                </VBox>
             </HBox>
             <Label fx:id="stockError" text="" wrapText="true" styleClass="error-text"/>
         </VBox>
-        <VBox spacing="4" prefWidth="260">
-            <Label fx:id="costoLabel" text="Costo unitario (S/)" styleClass="almacen-filtro-label"/>
+        <VBox spacing="4" prefWidth="260" alignment="BOTTOM_LEFT">
+            <Label fx:id="costoLabel" text="Costo unitario (S/)" styleClass="fin-field-label"/>
             <HBox spacing="6">
-                <TextField fx:id="costoDesde" promptText="Mínimo" accessibleText="Costo mínimo" prefWidth="120" HBox.hgrow="ALWAYS"/>
-                <TextField fx:id="costoHasta" promptText="Máximo" accessibleText="Costo máximo" prefWidth="120" HBox.hgrow="ALWAYS"/>
+                <VBox spacing="3" HBox.hgrow="ALWAYS" minWidth="0">
+                    <Label text="Mínimo" labelFor="$costoDesde" styleClass="fin-field-label"/>
+                    <TextField fx:id="costoDesde" promptText="Mínimo" accessibleText="Costo mínimo" minWidth="0" maxWidth="Infinity" prefWidth="120" HBox.hgrow="ALWAYS"/>
+                </VBox>
+                <VBox spacing="3" HBox.hgrow="ALWAYS" minWidth="0">
+                    <Label text="Máximo" labelFor="$costoHasta" styleClass="fin-field-label"/>
+                    <TextField fx:id="costoHasta" promptText="Máximo" accessibleText="Costo máximo" minWidth="0" maxWidth="Infinity" prefWidth="120" HBox.hgrow="ALWAYS"/>
+                </VBox>
             </HBox>
             <Label fx:id="costoError" text="" wrapText="true" styleClass="error-text"/>
         </VBox>

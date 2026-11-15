@@ -28,12 +28,12 @@ public class FiltrosAlmacenController {
     @FXML private ComboBox<String> estado, categoria, proveedor;
     @FXML private TextField stockDesde, stockHasta, costoDesde, costoHasta;
     @FXML private Label stockError, costoError;
-    @FXML private FlowPane grupos;
-    @FXML private ToggleButton avanzados;
+    @FXML private FlowPane grupos, filaPrincipal;
+    @FXML private TextField buscar;
+    @FXML private Button btnLimpiar, btnRefrescar;
 
     private boolean ajustando;
     private boolean valido = true;
-    private String resumenAvanzados = "";
     private Consumer<Criterios> aplicarCriterios;
 
     public record Criterios(String estado, String categoria, String proveedor,
@@ -79,7 +79,11 @@ public class FiltrosAlmacenController {
         costoHasta.setTextFormatter(new TextFormatter<>(c ->
                 c.getControlNewText().matches("[0-9]{0,10}([\\.,][0-9]{0,2})?") ? c : null));
         observarCambios();
-        avanzados.selectedProperty().addListener((o, a, b) -> actualizarTituloAvanzados());
+        for (Label error : java.util.List.of(stockError, costoError)) {
+            error.visibleProperty().bind(error.textProperty().isNotEmpty());
+            error.managedProperty().bind(error.visibleProperty());
+        }
+        filaPrincipal.widthProperty().addListener((o, a, b) -> distribuirFilaPrincipal(b.doubleValue()));
         grupos.widthProperty().addListener((o, a, b) -> distribuirGrupos(b.doubleValue()));
         proveedor.setConverter(new StringConverter<>() {
             @Override public String toString(String valor) {
@@ -90,9 +94,24 @@ public class FiltrosAlmacenController {
         });
     }
 
+    private void distribuirFilaPrincipal(double ancho) {
+        Region busqueda = (Region) filaPrincipal.getChildren().get(0);
+        Region categoriaGrupo = (Region) filaPrincipal.getChildren().get(1);
+        Region acciones = (Region) filaPrincipal.getChildren().get(2);
+        if (ancho >= 760) {
+            categoriaGrupo.setPrefWidth(240);
+            busqueda.setPrefWidth(Math.max(220, ancho - 240 - acciones.prefWidth(-1) - 24));
+        } else {
+            double columna = Math.max(220, Math.floor((ancho - 12) / 2));
+            busqueda.setPrefWidth(columna);
+            categoriaGrupo.setPrefWidth(columna);
+        }
+    }
+
     private void distribuirGrupos(double ancho) {
         ancho -= grupos.getInsets().getLeft() + grupos.getInsets().getRight();
-        int columnas = Math.max(1, Math.min(4, (int) ((ancho + 12) / 272)));
+        // Cuatro o dos grupos evitan dejar un único rango en una tercera fila.
+        int columnas = ancho >= 996 ? 4 : ancho >= 492 ? 2 : 1;
         double anchoGrupo = Math.max(0, Math.floor((ancho - (columnas - 1) * 12) / columnas));
         for (var nodo : grupos.getChildren()) {
             Region grupo = (Region) nodo;
@@ -164,19 +183,16 @@ public class FiltrosAlmacenController {
                 throw new IllegalArgumentException("El costo inicial no puede superar al final.");
         } catch (IllegalArgumentException e) { costoError.setText(e.getMessage()); }
         valido = stockError.getText().isEmpty() && costoError.getText().isEmpty();
-        boolean avanzadosActivos = !TODOS_ESTADOS.equals(estado.getValue())
-                || !TODOS_PROVEEDORES.equals(proveedor.getValue())
-                || sDesde != null || sHasta != null || cDesde != null || cHasta != null;
-        resumenAvanzados = !valido ? " · Revisa el rango" : avanzadosActivos ? " · Activos" : "";
-        if (!valido) avanzados.setSelected(true);
-        actualizarTituloAvanzados();
         aplicarCriterios.accept(valido ? new Criterios(estado.getValue(), categoria.getValue(), proveedor.getValue(),
                 sDesde, sHasta, cDesde, cHasta) : null);
     }
 
-    private void actualizarTituloAvanzados() {
-        avanzados.setText((avanzados.isSelected() ? "▾ Ocultar" : "▸ Mostrar")
-                + " filtros avanzados" + resumenAvanzados);
+    public TextField getBusqueda() { return buscar; }
+
+    /** Las acciones pertenecen al módulo; este panel solo presenta sus controles. */
+    public void configurarAcciones(Runnable limpiar, Runnable refrescar) {
+        btnLimpiar.setOnAction(e -> limpiar.run());
+        btnRefrescar.setOnAction(e -> refrescar.run());
     }
 
     /** Actualiza opciones sin descartar un criterio que dejó de existir en el catálogo. */

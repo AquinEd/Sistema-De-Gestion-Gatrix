@@ -48,7 +48,7 @@ class AlmacenUxFiltrosTest {
                 assertEquals(List.of(f.champu), f.tabla.getItems());
                 verifyNoInteractions(f.servicio, f.jdbc);
                 f.tabla.getSelectionModel().select(f.champu);
-                f.boton("btnOrdenar").fire();
+                ordenar(f, "colProducto", TableColumn.SortType.ASCENDING);
                 f.boton("btnRefrescar").fire();
                 verify(f.servicio, times(1)).listarProductos();
                 verify(f.servicio, times(1)).contarMovimientos();
@@ -146,56 +146,111 @@ class AlmacenUxFiltrosTest {
         } finally { fx(f::close); }
     }
 
-    // Caracterización visual de la corrección: controles/Scene, CSS compartido y FXML reales.
-    @Test void estilosCompartidosYMostrarOcultarConservanValoresSinEspacioResidual() throws Exception {
+    // Caracterización 5G.3: FXML/CSS y skin reales; no es RED funcional.
+    @Test void filtrosSiempreVisiblesCompactosYConEtiquetasSinToggle() throws Exception {
         fx(() -> {
             try (var f = new Vista()) {
-                var grupos = (javafx.scene.layout.FlowPane)f.control("grupos");
-                var panel = (javafx.scene.layout.VBox)f.control("panelFiltros");
-                for (int ancho : new int[]{1100, 1720}) {
+                assertNull(f.control("avanzados"));
+                assertNull(f.control("btnOrdenar"));
+                clearInvocations(f.servicio, f.jdbc);
+                for (int ancho : new int[]{680, 1100, 1720, 680, 1720}) {
                     f.root.resize(ancho, 1100);
                     f.layout();
-                    assertFalse(grupos.isVisible());
-                    assertFalse(grupos.isManaged());
-                    double alturaCerrada = panel.getHeight();
-                    assertTrue(f.avanzados().getStyleClass().contains("secondary-btn"));
-                    assertEquals(f.boton("btnRefrescar").getFont(), f.avanzados().getFont());
-                    assertEquals(f.boton("btnRefrescar").getTextFill(), f.avanzados().getTextFill());
-                    assertTrue(f.avanzados().getText().startsWith("▸ Mostrar"));
-                    f.avanzados().fire();
-                    f.layout();
-                    assertTrue(grupos.isVisible());
-                    assertTrue(grupos.isManaged());
-                    assertTrue(f.avanzados().getText().startsWith("▾ Ocultar"));
-                    assertTrue(panel.getHeight() > alturaCerrada);
-                    var etiqueta = f.mensaje("categoriaLabel");
-                    for (String id : List.of("estadoLabel", "proveedorLabel", "stockLabel", "costoLabel")) {
-                        assertEquals(etiqueta.getFont(), f.mensaje(id).getFont());
-                        assertEquals(etiqueta.getTextFill(), f.mensaje(id).getTextFill());
+                    var panel = (javafx.scene.layout.VBox)f.control("panelFiltros");
+                    var limite = panel.localToScene(panel.getLayoutBounds());
+                    for (String id : List.of("buscar", "categoria", "estado", "proveedor", "stockDesde", "stockHasta", "costoDesde", "costoHasta")) {
+                        var campo = (javafx.scene.layout.Region)f.control(id);
+                        for (javafx.scene.Node n = campo; n != panel; n = n.getParent()) {
+                            assertTrue(n.isVisible() && n.isManaged(), id + " disponible desde apertura");
+                        }
+                        var bounds = campo.localToScene(campo.getLayoutBounds());
+                        assertTrue(bounds.getMinX() >= limite.getMinX() && bounds.getMaxX() <= limite.getMaxX(), id);
+                        assertEquals(36, campo.getHeight(), 1, id);
+                        assertTrue(campo.getWidth() >= (id.endsWith("Desde") || id.endsWith("Hasta") ? 105 : 200), id);
+                    }
+                    assertTrue(panel.getHeight() < (ancho == 680 ? 310 : 240), "Panel compacto");
+                    assertEquals(0, f.mensaje("stockError").getHeight(), 0.1);
+                    assertFalse(f.mensaje("stockError").isManaged());
+                    if (ancho >= 1100) {
+                        double base = f.combo("estado").localToScene(f.combo("estado").getLayoutBounds()).getMaxY();
+                        for (String id : List.of("proveedor", "stockDesde", "stockHasta", "costoDesde", "costoHasta")) {
+                            var campo = (javafx.scene.layout.Region)f.control(id);
+                            assertEquals(base, campo.localToScene(campo.getLayoutBounds()).getMaxY(), 1, id + " alineado");
+                        }
                     }
                     for (String id : List.of("stockDesde", "costoDesde")) assertEquals("Mínimo", f.texto(id).getPromptText());
                     for (String id : List.of("stockHasta", "costoHasta")) assertEquals("Máximo", f.texto(id).getPromptText());
-                    assertEquals(f.texto("stockDesde").getFont(), f.texto("costoDesde").getFont());
-                    assertEquals(f.texto("stockDesde").getHeight(), f.texto("costoDesde").getHeight(), 0.5);
-                    f.texto("stockDesde").setText("1");
-                    f.texto("costoDesde").setText("12,30");
-                    var esperados = List.copyOf(f.tabla.getItems());
-                    f.capturar("correccion-filtros-abiertos-" + ancho + ".png");
-                    clearInvocations(f.servicio, f.jdbc);
-                    f.avanzados().fire();
-                    f.layout();
-                    assertFalse(grupos.isManaged());
-                    assertEquals(alturaCerrada, panel.getHeight(), 1);
-                    assertEquals("1", f.texto("stockDesde").getText());
-                    assertEquals("12,30", f.texto("costoDesde").getText());
-                    assertEquals(esperados, f.tabla.getItems());
-                    assertTrue(f.avanzados().getText().contains("Activos"));
-                    verifyNoInteractions(f.servicio, f.jdbc);
-                    f.capturar("correccion-filtros-cerrados-" + ancho + ".png");
-                    f.boton("btnLimpiar").fire();
+                    var etiqueta = f.mensaje("categoriaLabel");
+                    for (String id : List.of("estadoLabel", "proveedorLabel", "stockLabel", "costoLabel"))
+                        assertEquals(etiqueta.getFont(), f.mensaje(id).getFont());
+                    f.capturar("panel-" + ancho + ".png");
                 }
+                verifyNoInteractions(f.servicio, f.jdbc);
             }
         });
+    }
+
+    @Test void cabecerasOrdenanTodoElResultadoFiltradoConEmpatesYSeleccion() throws Exception {
+        fx(() -> {
+            try (var f = new Vista()) {
+                var productos = new java.util.ArrayList<Producto>();
+                for (int i = 79; i >= 0; i--) productos.add(producto(100 + i, "Producto " + String.format("%02d", i),
+                        "Químicos", 5, "12.30", "Proveedor"));
+                productos.add(f.cepillo);
+                when(f.servicio.listarProductos()).thenReturn(productos);
+                f.boton("btnRefrescar").fire();
+                f.texto("buscar").setText("producto");
+                f.combo("categoria").setValue("Químicos");
+                f.combo("estado").setValue("Disponible");
+                f.combo("proveedor").setValue("Proveedor");
+                f.texto("stockDesde").setText("4"); f.texto("stockHasta").setText("6");
+                f.texto("costoDesde").setText("12,29"); f.texto("costoHasta").setText("12.31");
+                clearInvocations(f.servicio, f.jdbc);
+                var elegido = productos.get(40);
+                f.tabla.getSelectionModel().select(elegido);
+                ordenar(f, "colProducto", TableColumn.SortType.ASCENDING);
+                assertEquals(80, f.tabla.getItems().size());
+                assertEquals("Producto 00", f.tabla.getItems().getFirst().getNombre());
+                assertEquals("Producto 79", f.tabla.getItems().getLast().getNombre());
+                assertSame(elegido, f.tabla.getSelectionModel().getSelectedItem());
+                ordenar(f, "colProducto", TableColumn.SortType.DESCENDING);
+                assertEquals("Producto 79", f.tabla.getItems().getFirst().getNombre());
+                assertEquals("Producto 00", f.tabla.getItems().getLast().getNombre());
+                // Todos empatan en stock: SortedList conserva el orden relativo de la fuente.
+                ordenar(f, "colStock", TableColumn.SortType.ASCENDING);
+                var empatados = List.copyOf(f.tabla.getItems());
+                ordenar(f, "colStock", TableColumn.SortType.DESCENDING);
+                assertEquals(empatados, f.tabla.getItems());
+                assertEquals(productos.subList(0, 80), empatados);
+                assertSame(elegido, f.tabla.getSelectionModel().getSelectedItem());
+                assertFalse(f.boton("btnHistorial").isDisabled());
+                assertEquals("Químicos", f.combo("categoria").getValue());
+                verifyNoInteractions(f.servicio, f.jdbc);
+            }
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void ordenar(Vista f, String id, TableColumn.SortType direccion) {
+        var columna = (TableColumn<Producto, ?>)f.control(id);
+        assertTrue(columna.isSortable());
+        f.layout();
+        var cabecera = f.tabla.lookupAll(".column-header").stream()
+                .filter(javafx.scene.control.skin.TableColumnHeader.class::isInstance)
+                .map(javafx.scene.control.skin.TableColumnHeader.class::cast)
+                .filter(h -> h.getTableColumn() == columna).findFirst().orElseThrow();
+        for (int intento = 0; intento < 3; intento++) {
+            if (f.tabla.getSortOrder().size() == 1 && f.tabla.getSortOrder().getFirst() == columna
+                    && columna.getSortType() == direccion) return;
+            for (var tipo : List.of(javafx.scene.input.MouseEvent.MOUSE_PRESSED, javafx.scene.input.MouseEvent.MOUSE_RELEASED)) {
+                cabecera.fireEvent(new javafx.scene.input.MouseEvent(tipo, 10, 10, 10, 10,
+                        javafx.scene.input.MouseButton.PRIMARY, 1, false, false, false, false,
+                        tipo == javafx.scene.input.MouseEvent.MOUSE_PRESSED, false, false, false, false, true,
+                        new javafx.scene.input.PickResult(cabecera, 10, 10)));
+            }
+        }
+        assertEquals(List.of(columna), f.tabla.getSortOrder());
+        assertEquals(direccion, columna.getSortType());
     }
 
     @Test void rangosAbiertosInvalidosOverflowYMascarasNoConsultan() throws Exception {
@@ -298,13 +353,11 @@ class AlmacenUxFiltrosTest {
                         assertTrue(b.getWidth() >= b.prefWidth(-1) - 1, id + " sin recorte");
                     }
                     assertTrue(f.tabla.getHeight() >= 235);
-                    f.avanzados().setSelected(true);
                     f.layout();
                     assertTrue(f.texto("stockDesde").isVisible());
                     var panel = (Parent) f.loader.getNamespace().get("panelFiltros");
                     assertTrue(panel.getLayoutBounds().getWidth() <= ancho);
                     f.capturar("almacen-" + ancho + ".png");
-                    f.avanzados().setSelected(false);
                     f.layout();
                 }
                 assertNull(getClass().getResource("/views/dialogos/filtros-almacen.fxml"));
@@ -348,7 +401,6 @@ class AlmacenUxFiltrosTest {
                 });
                 esperarPulso();
                 fx(() -> {
-                    f.avanzados().setSelected(maximizada);
                     f.layout();
                     assertEquals(maximizada, f.stage.isMaximized());
                     assertEquals(List.of(f.champu), f.tabla.getItems());
@@ -364,6 +416,31 @@ class AlmacenUxFiltrosTest {
                 });
             }
         } finally { fx(f::close); }
+    }
+
+    @Test void cadaCambioPublicaUnSoloCriterioYRefrescarOpcionesNoRefiltra() throws Exception {
+        fx(() -> {
+            try (var f = new Vista()) {
+                var panel = (FiltrosAlmacenController) f.loader.getNamespace().get("panelFiltrosController");
+                var cambios = new java.util.concurrent.atomic.AtomicInteger();
+                panel.configure(List.of(f.champu, f.sinProveedor, f.cepillo),
+                        FiltrosAlmacenController.Criterios.todos(), c -> cambios.incrementAndGet());
+                f.combo("categoria").setValue("Químicos");
+                assertEquals(1, cambios.get());
+                f.combo("estado").setValue("Disponible");
+                assertEquals(2, cambios.get());
+                f.combo("proveedor").setValue("Sin proveedor");
+                assertEquals(3, cambios.get());
+                f.texto("stockDesde").setText("2");
+                assertEquals(4, cambios.get());
+                f.texto("costoHasta").setText("12.30");
+                assertEquals(5, cambios.get());
+                panel.actualizarOpciones(List.of(f.champu, f.sinProveedor, f.cepillo));
+                assertEquals(5, cambios.get());
+                panel.limpiar();
+                assertEquals(6, cambios.get(), "Limpiar agrupa los cambios de los filtros");
+            }
+        });
     }
 
     @Test void dosAperturasAislanControladoresFiltrosYListeners() throws Exception {
@@ -388,7 +465,6 @@ class AlmacenUxFiltrosTest {
         fx(() -> {
             try (var f = new Vista()) {
                 f.root.resize(1720, 1100);
-                f.avanzados().setSelected(true);
                 f.layout();
                 ScrollPane scroll = (ScrollPane)f.root;
                 assertTrue(scroll.getContent().getLayoutBounds().getHeight() <= scroll.getViewportBounds().getHeight() + 2,
@@ -413,7 +489,6 @@ class AlmacenUxFiltrosTest {
         var url = new java.net.URI("jar:" + archivo.toUri() + "!/" + prefijo + "views/modulos/almacen.fxml").toURL();
         fx(() -> {
             try (var f = new Vista(url)) {
-                f.avanzados().setSelected(true);
                 f.layout();
                 f.combo("categoria").setValue("Químicos");
                 assertEquals(2, f.tabla.getItems().size());
@@ -436,6 +511,10 @@ class AlmacenUxFiltrosTest {
         fx(() -> {
             try (var f = new Vista()) {
                 f.texto("buscar").setText("cepillo");
+                f.combo("categoria").setValue("Accesorios");
+                f.combo("proveedor").setValue("Sin proveedor");
+                f.texto("stockDesde").setText("8");
+                f.texto("costoDesde").setText("20");
                 var controlador = (AlmacenController) f.loader.getController();
                 assertTrue(controlador.seleccionarAviso(2));
                 assertSame(f.sinProveedor, f.tabla.getSelectionModel().getSelectedItem());
@@ -483,14 +562,13 @@ class AlmacenUxFiltrosTest {
         ButtonBase boton(String id) { return (ButtonBase) control(id); }
         @SuppressWarnings("unchecked") ComboBox<String> combo(String id) { return (ComboBox<String>)control(id); }
         Label mensaje(String id) { return (Label)control(id); }
-        ToggleButton avanzados() { return (ToggleButton)control("avanzados"); }
         void layout() { for (int i = 0; i < 4; i++) { root.applyCss(); root.layout(); } }
         void capturar(String nombre) throws Exception {
             var imagen = root.snapshot(null, null);
             var salida = new java.awt.image.BufferedImage((int)imagen.getWidth(), (int)imagen.getHeight(), java.awt.image.BufferedImage.TYPE_INT_ARGB);
             for (int y = 0; y < salida.getHeight(); y++) for (int x = 0; x < salida.getWidth(); x++)
                 salida.setRGB(x, y, imagen.getPixelReader().getArgb(x, y));
-            var ruta = Path.of("target/almacen-ux-filtros-5d", nombre);
+            var ruta = Path.of("target/almacen-filtros-5g3", nombre);
             Files.createDirectories(ruta.getParent());
             javax.imageio.ImageIO.write(salida, "png", ruta.toFile());
         }

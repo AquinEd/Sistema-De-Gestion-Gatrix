@@ -1,0 +1,10 @@
+style/almacen-filtros-5g3
+1d65ed5a65621bbc22feaffcfaa49dabedb44ccd
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/AlmacenController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/FiltrosAlmacenController.java
+ M src/main/resources/css/almacen.css
+ M src/main/resources/views/modulos/almacen.fxml
+ M src/main/resources/views/modulos/filtros-almacen.fxml
+ M src/test/java/com/gatrix/sistemaGatrix/controller/AlmacenUxFiltrosTest.java
+?? docs/tdd/almacen-filtros-5g3/
+git diff --check: OK; índice sin cambios.
