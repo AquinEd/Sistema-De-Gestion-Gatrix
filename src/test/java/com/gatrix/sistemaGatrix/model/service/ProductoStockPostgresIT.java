@@ -4,16 +4,19 @@ import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.entity.TipoMovimiento;
 import com.gatrix.sistemaGatrix.model.repository.ProductoRepository;
 import com.gatrix.sistemaGatrix.security.AccesoService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
@@ -36,16 +39,71 @@ class ProductoStockPostgresIT {
     @Autowired JdbcTemplate jdbc;
     @Autowired TransactionTemplate transaccion;
     @MockitoBean AccesoService acceso;
+    private Integer idFixture;
     private Producto formulario;
 
     @BeforeEach
     void abrirFormularioConDiezUnidades() {
+        jdbc.execute((ConnectionCallback<Void>) conexion -> {
+            assertTrue("jdbc:postgresql://127.0.0.1:55471/stock_1b_it".equals(conexion.getMetaData().getURL()),
+                    "URL ajena al entorno stock-it");
+            return null;
+        });
+        assertEquals("stock_1b_it", jdbc.queryForObject("select current_database()", String.class));
+        assertEquals("inventario_it", jdbc.queryForObject("select current_user", String.class));
         var nombre = "Sintético " + UUID.randomUUID();
-        var id = jdbc.queryForObject("""
+        idFixture = jdbc.queryForObject("""
                 insert into producto(nombre,categoria,stock,minimo,costo) values (?, 'Prueba',10,1,1)
                 returning id_producto
                 """, Integer.class, nombre);
-        formulario = productos.findById(id).orElseThrow();
+        formulario = productos.findById(idFixture).orElseThrow();
+    }
+
+    @AfterEach
+    void eliminarFixture() {
+        if (idFixture != null) {
+            transaccion.executeWithoutResult(tx -> {
+                jdbc.update("delete from movimiento_inventario where id_producto=?", idFixture);
+                jdbc.update("delete from producto where id_producto=?", idFixture);
+            });
+        }
+    }
+
+    @Test
+    void dosSalidasDeSieteCompitenPorDiezUnidades() throws Exception {
+        var pidA = new CompletableFuture<Integer>();
+        var pidB = new CompletableFuture<Integer>();
+        try (var ejecutor = Executors.newFixedThreadPool(2)) {
+            var a = ejecutor.submit(() -> retirarSiete("A", pidA, pidB));
+            var b = ejecutor.submit(() -> retirarSiete("B", pidB, pidA));
+            var resultados = List.of(a.get(25, TimeUnit.SECONDS), b.get(25, TimeUnit.SECONDS));
+            assertEquals(1, resultados.stream().filter(Boolean::booleanValue).count());
+            assertEquals(3, jdbc.queryForObject("select stock from producto where id_producto=?", Integer.class, idFixture));
+            assertEquals(1, historial());
+            assertEquals(resultados.getFirst() ? "A" : "B", jdbc.queryForObject("""
+                    select motivo from movimiento_inventario where id_producto=? and tipo='SALIDA' and cantidad=7
+                    """, String.class, idFixture));
+        }
+    }
+
+    private boolean retirarSiete(String motivo, CompletableFuture<Integer> propio, CompletableFuture<Integer> otro) {
+        try {
+            transaccion.executeWithoutResult(tx -> {
+                jdbc.execute("set local statement_timeout = '15s'");
+                assertEquals("read committed", jdbc.queryForObject("show transaction_isolation", String.class),
+                        "Revisar el aislamiento del entorno stock-it");
+                int titular = pid();
+                propio.complete(titular);
+                int rival = otro.orTimeout(5, TimeUnit.SECONDS).join();
+                assertNotEquals(titular, rival);
+                servicio.registrarMovimiento(formulario, TipoMovimiento.SALIDA, 7, motivo);
+                esperarBloqueo(titular, rival);
+            });
+            return true;
+        } catch (IllegalArgumentException e) {
+            assertEquals("La salida supera el stock disponible.", e.getMessage());
+            return false;
+        }
     }
 
     @Test
@@ -70,13 +128,7 @@ class ProductoStockPostgresIT {
                     }
                 });
                 int editor = pidEdicion.orTimeout(5, TimeUnit.SECONDS).join();
-                long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-                while (!jdbc.queryForObject("select ? = any(pg_blocking_pids(?))",
-                        Boolean.class, pidSalida, editor)) {
-                    assertFalse(resultado.isDone(), "La edición terminó antes de liberar la fila");
-                    assertTrue(System.nanoTime() < limite, "PostgreSQL no confirmó la espera por la fila");
-                    java.util.concurrent.locks.LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(20));
-                }
+                esperarBloqueo(pidSalida, editor);
             });
             resultado.get(10, TimeUnit.SECONDS);
         }
@@ -95,6 +147,21 @@ class ProductoStockPostgresIT {
                 formulario, TipoMovimiento.AJUSTE, 7, "x".repeat(251)));
         assertEquals(10, productos.findById(formulario.getIdProducto()).orElseThrow().getStock());
         assertEquals(0, historial());
+
+        servicio.registrarMovimiento(formulario, TipoMovimiento.SALIDA, 2, "Después del rollback");
+        assertEquals(8, productos.findById(idFixture).orElseThrow().getStock());
+        assertEquals(1, historial());
+        assertEquals(2, jdbc.queryForObject("""
+                select cantidad from movimiento_inventario where id_producto=? and tipo='SALIDA'
+                """, Integer.class, idFixture));
+    }
+
+    private void esperarBloqueo(int titular, int rival) {
+        long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (!jdbc.queryForObject("select ? = any(pg_blocking_pids(?))", Boolean.class, titular, rival)) {
+            assertTrue(System.nanoTime() < limite, "PostgreSQL no confirmó la espera por la fila");
+            java.util.concurrent.locks.LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(20));
+        }
     }
 
     private int pid() {
