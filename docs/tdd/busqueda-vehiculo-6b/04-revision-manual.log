@@ -1,0 +1,25 @@
+15/11/2026 · Correcciones posteriores a las pruebas manuales de 6B
+Maven Wrapper con JAVA_HOME apuntando a Temurin 21.0.12.1. Sin conexión a PostgreSQL.
+
+RED — implementación original
+./mvnw.cmd test '-Dtest=MascaraDocumentoAtencionTest'
+DNI y RUC: expected: <1> but was: <11>
+Después de Ctrl+B: el documento sintético de ocho dígitos quedó duplicado.
+Tests run: 3, Failures: 0, Errors: 3, Skipped: 0
+BUILD FAILURE
+Las tres aserciones del hilo JavaFX se propagaron mediante FutureTask como ExecutionException.
+
+GREEN — filtro corregido
+./mvnw.cmd test '-Dtest=MascaraDocumentoAtencionTest'
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+
+REFACTOR — instalación directa del TextFormatter, prueba de paste() con portapapeles simulado
+./mvnw.cmd package '-Dtest=MascaraDocumentoAtencionTest'
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+
+Regresión final con FXML/CSS y recursos del JAR recién empaquetado
+./mvnw.cmd compile test '-Dtest=MascaraDocumentoAtencionTest,BusquedaCliente*Test,BusquedaVehiculoFormTest,AtencionClientePersistenciaTest,AlmacenFormValidationTest,AlmacenUxFiltrosTest,EstimacionAtencionFormTest,FormValidationSessionListTest,AtencionEdicionTest,AutorizacionServiciosTest,ShortcutUtilsTest' '-Dgatrix.testJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar' '-Dgatrix.resourceJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar'
+Tests run: 140, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS

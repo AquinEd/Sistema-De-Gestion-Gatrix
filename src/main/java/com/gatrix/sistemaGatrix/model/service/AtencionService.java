@@ -36,6 +36,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.function.Function;
 
 @Service
 @RequiredArgsConstructor
@@ -239,7 +241,23 @@ public class AtencionService {
             Empleado operario, List<Servicio> servicios, String observaciones,
             ModoEstimacion modoEstimacion, Integer idClienteRecuperado
     ) {
+        return guardarOrden(editando, nombreCliente, tipoDocumento, nroDocumento, telefono, correo, placa,
+                descripcionVehiculo, modelo, color, tipoVehiculo, fechaHora, fechaHoraEntregaEstimada,
+                operario, servicios, observaciones, modoEstimacion, idClienteRecuperado, null);
+    }
+
+    @Transactional
+    public OrdenAtencion guardarOrden(
+            OrdenAtencion editando, String nombreCliente, TipoDocumento tipoDocumento,
+            String nroDocumento, String telefono, String correo, String placa,
+            String descripcionVehiculo, String modelo, String color, String tipoVehiculo,
+            LocalDateTime fechaHora, LocalDateTime fechaHoraEntregaEstimada,
+            Empleado operario, List<Servicio> servicios, String observaciones,
+            ModoEstimacion modoEstimacion, Integer idClienteRecuperado, Integer idSeleccionado
+    ) {
         accesoService.verificarAcceso(Modulo.ATENCION);
+        if (idSeleccionado != null && idClienteRecuperado == null)
+            throw new IllegalArgumentException("Identifica primero al cliente.");
         validarDatos(
                 nombreCliente,
                 tipoDocumento,
@@ -400,7 +418,7 @@ public class AtencionService {
                 descripcionVehiculo.trim(),
                 modelo == null ? null : modelo.trim(),
                 color == null ? null : color.trim(),
-                tipoVehiculo == null ? null : tipoVehiculo.trim()
+                tipoVehiculo == null ? null : tipoVehiculo.trim(), idSeleccionado
         );
 
         orden.setCliente(cliente);
@@ -518,6 +536,39 @@ public class AtencionService {
         ordenAtencionRepository.save(orden);
     }
 
+    public record FichaVehiculo(Integer id, String placa, String marca, String modelo, String color, String tipo) {
+        static FichaVehiculo de(Vehiculo v) {
+            return new FichaVehiculo(v.getIdVehiculo(), placaVisible(v.getPlaca()), v.getMarca(), v.getModelo(), v.getColor(), v.getTipoVehiculo());
+        }
+        @Override public String toString() {
+            return String.join(" · ", java.util.stream.Stream.of(placa, marca, modelo, color)
+                    .filter(s -> s != null && !s.isBlank()).toList());
+        }
+    }
+
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public List<FichaVehiculo> consultarVehiculos(Integer idCliente, TipoDocumento tipo, String documento, String placa) {
+        accesoService.verificarAcceso(Modulo.ATENCION);
+        String numero = documento == null ? "" : documento.trim();
+        if (idCliente == null || tipo == null || !ValidationUtils.isValidDocumento(tipo.name(), numero))
+            throw new IllegalArgumentException("Identifica primero al cliente.");
+        String exacta = placa == null ? "" : placaVisible(placa.trim());
+        if (!exacta.isEmpty() && !ValidationUtils.isValidPlaca(exacta))
+            throw new IllegalArgumentException("Revisa el formato de la placa.");
+        clienteRecuperado(idCliente, tipo, numero);
+        if (exacta.isEmpty()) {
+            var fichas = vehiculoRepository.findByCliente_IdClienteOrderByPlaca(idCliente).stream()
+                    .map(FichaVehiculo::de).distinct().toList();
+            if (fichas.stream().map(FichaVehiculo::placa).distinct().count() != fichas.size())
+                throw new IllegalArgumentException("Hay placas duplicadas en el registro del cliente.");
+            return fichas;
+        }
+        return buscarPlaca(exacta, vehiculoRepository::readByPlacaIgnoreCase).stream().map(v -> {
+            verificarTitular(v, idCliente);
+            return FichaVehiculo.de(v);
+        }).toList();
+    }
+
     private Cliente resolverCliente(
             String nombreCliente,
             TipoDocumento tipoDocumento,
@@ -527,13 +578,7 @@ public class AtencionService {
             Integer idClienteRecuperado
     ) {
         if (idClienteRecuperado != null) {
-            Cliente recuperado = clienteRepository.findById(idClienteRecuperado)
-                    .orElseThrow(() -> new IllegalArgumentException("El cliente recuperado ya no existe. Busca nuevamente."));
-            if (recuperado.getTipoDocumento() != tipoDocumento
-                    || !java.util.Objects.equals(recuperado.getNroDocumento(), nroDocumento)) {
-                throw new IllegalArgumentException("El documento no corresponde al cliente recuperado. Busca nuevamente.");
-            }
-            return recuperado;
+            return clienteRecuperado(idClienteRecuperado, tipoDocumento, nroDocumento);
         }
         Cliente cliente = clienteRepository
                 .findByTipoDocumentoAndNroDocumento(
@@ -561,27 +606,55 @@ public class AtencionService {
         return clienteRepository.save(cliente);
     }
 
+    private Cliente clienteRecuperado(Integer id, TipoDocumento tipo, String numero) {
+        return clienteRepository.findById(id)
+                .filter(c -> c.getTipoDocumento() == tipo && numero.equals(c.getNroDocumento()))
+                .orElseThrow(() -> new IllegalArgumentException("Busca nuevamente al cliente para verificar su identidad."));
+    }
+
+    public static final class VehiculoDeOtroClienteException extends IllegalArgumentException {
+        public VehiculoDeOtroClienteException() {
+            super("La placa pertenece a un vehículo de otro cliente. Verifique el número de placa ingresado.");
+        }
+    }
+
+    private void verificarTitular(Vehiculo v, Integer idCliente) {
+        if (idCliente == null || v.getCliente() == null || v.getCliente().getIdCliente() == null)
+            throw new IllegalArgumentException("La placa no puede vincularse al cliente actual.");
+        if (!idCliente.equals(v.getCliente().getIdCliente())) throw new VehiculoDeOtroClienteException();
+    }
+
+    private static String placaVisible(String placa) {
+        String mayusculas = placa.toUpperCase(Locale.ROOT);
+        return mayusculas.matches("[A-Z]{3}[0-9]{3}") ? ValidationUtils.formatearPlaca(mayusculas) : mayusculas;
+    }
+
+    private Optional<Vehiculo> buscarPlaca(String placa, Function<String, Optional<Vehiculo>> buscar) {
+        Optional<Vehiculo> exacta = buscar.apply(placa);
+        String visible = placaVisible(placa);
+        if (!ValidationUtils.isValidPlaca(visible)) return exacta;
+        var alternativa = buscar.apply(visible.equals(placa) ? visible.replace("-", "") : visible);
+        if (exacta.isPresent() && alternativa.isPresent())
+            throw new IllegalArgumentException("Hay más de un vehículo registrado con esa placa.");
+        return exacta.or(() -> alternativa);
+    }
+
     private Vehiculo resolverVehiculo(
             Cliente cliente,
             String placa,
             String descripcionVehiculo,
             String modelo,
             String color,
-            String tipoVehiculo
+            String tipoVehiculo, Integer idSeleccionado
     ) {
-        Vehiculo vehiculo = vehiculoRepository
-                .findByPlacaIgnoreCase(placa)
-                .orElseGet(Vehiculo::new);
+        Vehiculo vehiculo = buscarPlaca(placa, vehiculoRepository::findByPlacaIgnoreCase).orElseGet(Vehiculo::new);
 
         // Una placa existente no puede asignarse a otro cliente.
-        if (vehiculo.getIdVehiculo() != null
-                && vehiculo.getCliente() != null
-                && !vehiculo.getCliente()
-                .getIdCliente()
-                .equals(cliente.getIdCliente())) {
-            throw new IllegalArgumentException(
-                    "La placa está registrada a otro cliente."
-            );
+        if (idSeleccionado != null && !idSeleccionado.equals(vehiculo.getIdVehiculo()))
+            throw new IllegalArgumentException("El vehículo seleccionado cambió. Busca nuevamente.");
+        if (vehiculo.getIdVehiculo() != null) {
+            verificarTitular(vehiculo, cliente.getIdCliente());
+            return vehiculo;
         }
 
         vehiculo.setCliente(cliente);
