@@ -276,7 +276,7 @@ public class AtencionService {
             orden = new OrdenAtencion();
         } else {
             orden = ordenAtencionRepository
-                    .findById(editando.getIdOrden())
+                    .findByIdParaEntrega(editando.getIdOrden())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "La orden ya no existe."
                     ));
@@ -509,11 +509,15 @@ public class AtencionService {
         }
 
         OrdenAtencion orden = ordenAtencionRepository
-                .findById(ordenAtencion.getIdOrden())
+                .findByIdParaEntrega(ordenAtencion.getIdOrden())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La orden ya no existe."
                 ));
 
+        finalizarBloqueada(orden);
+    }
+
+    void finalizarBloqueada(OrdenAtencion orden) {
         if (orden.getEstado() == EstadoOrden.FINALIZADA
                 || orden.getEstado() == EstadoOrden.PAGADA
                 || orden.getEstado() == EstadoOrden.ENTREGADA) {

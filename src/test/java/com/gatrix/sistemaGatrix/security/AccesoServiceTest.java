@@ -28,6 +28,8 @@ class AccesoServiceTest {
             else assertThrows(IllegalStateException.class,
                     () -> servicio.verificarAccesoModulo("/views/modulos/" + modulo + ".fxml"));
         }
+        if (cargo == Cargo.OPERARIO) assertDoesNotThrow(() -> servicio.verificarAccesoModulo("/views/modulos/mis-atenciones.fxml"));
+        else assertThrows(AccesoDenegadoException.class, () -> servicio.verificarAccesoModulo("/views/modulos/mis-atenciones.fxml"));
         empleado.setActivo(false);
         assertThrows(IllegalStateException.class, () -> servicio.verificarAccesoModulo("/views/modulos/dashboard.fxml"));
     }

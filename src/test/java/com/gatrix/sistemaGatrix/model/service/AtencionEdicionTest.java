@@ -42,7 +42,7 @@ class AtencionEdicionTest {
                 .vehiculo(autoAnterior).recepcionista(recepcionista).operario(operario)
                 .estado(EstadoOrden.EN_PROCESO).build();
 
-        when(ordenes.findById(5)).thenReturn(Optional.of(orden));
+        when(ordenes.findByIdParaEntrega(5)).thenReturn(Optional.of(orden));
         when(clientes.findByTipoDocumentoAndNroDocumento(TipoDocumento.DNI, "22222222"))
                 .thenReturn(Optional.empty());
         when(clientes.save(any())).thenAnswer(inv -> {

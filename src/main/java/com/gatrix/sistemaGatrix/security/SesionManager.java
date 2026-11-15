@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @Getter
 @Setter
 public class SesionManager {
-    private Usuario usuarioActual;
+    private volatile Usuario usuarioActual;
 
     public boolean haySesionActiva() {
         return usuarioActual != null;

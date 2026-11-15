@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
+<?import java.net.URL?>
+<ScrollPane fx:id="vista" fitToWidth="true" hbarPolicy="NEVER" styleClass="atencion-vista"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.gatrix.sistemaGatrix.controller.modulos.MisAtencionesController">
+    <stylesheets>
+        <URL value="@../../css/finanzas.css"/>
+        <URL value="@../../css/atencion.css"/>
+    </stylesheets>
+    <content>
+        <VBox spacing="16" styleClass="atencion-page">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="Mis atenciones" styleClass="at-titulo"/>
+                    <Label text="Consulta y finaliza los trabajos que tienes asignados." wrapText="true" styleClass="at-subtitulo"/>
+                </VBox>
+            </HBox>
+            <VBox fx:id="filtrosPanel" minWidth="0" spacing="10" styleClass="fin-filter-card">
+                <FlowPane fx:id="filaFiltros" minWidth="0" hgap="10" vgap="10" alignment="BOTTOM_LEFT" rowValignment="BOTTOM">
+                    <VBox fx:id="grupoBusqueda" minWidth="0" prefWidth="270" spacing="4">
+                        <Label text="Buscar órdenes" labelFor="${buscar}" styleClass="fin-field-label"/>
+                        <HBox spacing="6" alignment="CENTER_LEFT" styleClass="fin-search">
+                            <ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/search-gray.png"/></image></ImageView>
+                            <TextField fx:id="buscar" minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS" promptText="Orden, placa o servicio…"/>
+                        </HBox>
+                    </VBox>
+                    <VBox spacing="4" prefWidth="185">
+                        <Label text="Período de ingreso" labelFor="${periodo}" styleClass="fin-field-label"/>
+                        <ComboBox fx:id="periodo" maxWidth="Infinity" accessibleText="Período por fecha de ingreso" styleClass="fin-field"/>
+                    </VBox>
+                    <VBox spacing="4" prefWidth="165">
+                        <Label text="Estado" labelFor="${estadoFiltro}" styleClass="fin-field-label"/>
+                        <ComboBox fx:id="estadoFiltro" maxWidth="Infinity" accessibleText="Filtrar por estado" styleClass="fin-field"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Acciones" styleClass="fin-field-label"/>
+                        <HBox spacing="10">
+                            <Button fx:id="btnLimpiar" text="Limpiar" onAction="#limpiarFiltros" styleClass="fin-clear-btn">
+                                <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/x-gray.png"/></image></ImageView></graphic>
+                                <tooltip><Tooltip text="Volver a Hoy, sin búsqueda ni estado; conserva la ordenación"/></tooltip>
+                            </Button>
+                            <Button fx:id="btnRefrescar" text="Refrescar" onAction="#refrescar" styleClass="fin-refresh-btn">
+                                <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/refresh-purple.png"/></image></ImageView></graphic>
+                                <tooltip><Tooltip text="Actualizar mis asignaciones conservando los filtros"/></tooltip>
+                            </Button>
+                        </HBox>
+                    </VBox>
+                </FlowPane>
+            <HBox fx:id="rango" spacing="8" visible="false" managed="false" alignment="CENTER_LEFT">
+                <DatePicker fx:id="inicio" promptText="Fecha inicial" prefWidth="145"/>
+                <DatePicker fx:id="fin" promptText="Fecha final" prefWidth="145"/>
+                <Button text="Aplicar rango" onAction="#aplicar" styleClass="fin-filter-btn"/>
+            </HBox>
+            </VBox>
+            <FlowPane fx:id="paneles" hgap="16" vgap="16" alignment="TOP_LEFT" rowValignment="TOP">
+            <VBox fx:id="tablaPanel" minWidth="0" spacing="10" styleClass="at-panel">
+                <Label text="Órdenes asignadas" styleClass="at-panel-titulo"/>
+                <TableView fx:id="tabla" prefHeight="304" fixedCellSize="42" styleClass="atencion-table,gatrix-selection-table">
+                    <columns>
+                        <TableColumn fx:id="id" text="Orden"/>
+                        <TableColumn fx:id="ingreso" text="Ingreso" prefWidth="142"/>
+                        <TableColumn fx:id="placa" text="Placa"/>
+                        <TableColumn fx:id="servicios" text="Servicios" prefWidth="165" sortable="false"/>
+                        <TableColumn fx:id="estado" text="Estado" prefWidth="122"/>
+                    </columns>
+                    <placeholder><Label text="Sin atenciones para estos filtros"/></placeholder>
+                </TableView>
+                <HBox spacing="12" alignment="CENTER">
+                    <Button fx:id="anterior" text="‹" accessibleText="Página anterior" onAction="#retroceder" styleClass="at-pagina-boton"/>
+                    <Label fx:id="paginaActual" styleClass="at-nota"/>
+                    <Button fx:id="siguiente" text="›" accessibleText="Página siguiente" onAction="#avanzar" styleClass="at-pagina-boton"/>
+                </HBox>
+            </VBox>
+            <VBox fx:id="detallePanel" maxHeight="-Infinity" minWidth="0" spacing="8" styleClass="at-panel">
+                <Label text="Detalle del trabajo" styleClass="at-panel-titulo"/>
+                <Label fx:id="detalle" styleClass="at-detalle-secundario" wrapText="true" text="Selecciona una atención."/>
+                <Button fx:id="finalizar" text="Finalizar atención" visible="false" managed="false" onAction="#finalizar" styleClass="at-boton-finalizar"/>
+            </VBox>
+            </FlowPane>
+        </VBox>
+    </content>
+</ScrollPane>

@@ -24,7 +24,7 @@ class FinalizarOrdenTest {
             .fechaHoraIngreso(LocalDateTime.now(clock).minusHours(1))
             .fechaHoraEntregaEstimada(LocalDateTime.now(clock).plusHours(1)).total(new BigDecimal("50.00"))
             .operario(Empleado.builder().idEmpleado(4).build()).build();
-    @BeforeEach void preparar() { when(repo.findById(8)).thenReturn(Optional.of(orden)); }
+    @BeforeEach void preparar() { when(repo.findByIdParaEntrega(8)).thenReturn(Optional.of(orden)); }
     @Test void recargaEstadoYConservaResponsableFechasYTotal() {
         var ingreso = orden.getFechaHoraIngreso(); var estimada = orden.getFechaHoraEntregaEstimada();
         var operario = orden.getOperario();

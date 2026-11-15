@@ -45,7 +45,7 @@ class NavegacionPermisosTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"RECEPCIONISTA,almacen", "OPERARIO,atencion", "OPERARIO,finanzas"})
+    @CsvSource({"RECEPCIONISTA,almacen", "OPERARIO,atencion", "OPERARIO,finanzas", "ADMINISTRADOR,mis-atenciones", "RECEPCIONISTA,mis-atenciones"})
     void shellDeniegaSinCargarNiAlterarContenidoOSeleccion(Cargo cargo, String modulo) throws Exception {
         enFx(() -> {
             try (var f = new Vista(cargo)) {
@@ -210,6 +210,171 @@ class NavegacionPermisosTest {
         });
     }
 
+    @Test void misAtencionesNavegaFiltraSeleccionaYConfirmaConLaShellReal() throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(Cargo.OPERARIO)) {
+                var trabajo = new TrabajoAsignado(32, LocalDateTime.now().minusHours(1), null, null,
+                        "ABC-123", "Lavado", EstadoOrden.EN_PROCESO);
+                when(f.trabajos.pagina(any(), anyInt(), anyList())).thenReturn(List.of(trabajo));
+                when(f.trabajos.detalle(32)).thenReturn(trabajo);
+                assertTrue(f.botonShell("btnMisAtenciones").isVisible());
+                assertFalse(f.botonShell("btnAtencion").isManaged());
+                assertTrue(f.botonShell("btnAlmacen").isVisible());
+                f.stage.setOpacity(0);
+                f.stage.show();
+                com.gatrix.sistemaGatrix.util.style.StyleManager.applyModules(f.stage.getScene());
+                f.botonShell("btnMisAtenciones").fire();
+                assertTrue(f.botonShell("btnMisAtenciones").getStyleClass().contains("nav-active"));
+                var root = (javafx.scene.control.ScrollPane)f.host.getChildren().getFirst();
+                var contenido = root.getContent();
+                var tabla = (javafx.scene.control.TableView<?>)contenido.lookup("#tabla");
+                assertTrue(tabla.getStyleClass().contains("gatrix-selection-table"));
+                assertTrue(root.getStylesheets().getLast().endsWith("/atencion.css"));
+                pulsar(200);
+                tabla.getSelectionModel().select(0);
+                pulsar(150);
+                String captura = System.getProperty("gatrix.misAtenciones.capturas");
+                int paso = 0;
+                for (int ancho : new int[]{960, 1280, 0, 960}) {
+                    f.stage.setMaximized(ancho == 0);
+                    if (ancho != 0) { f.stage.setWidth(ancho); f.stage.setHeight(ancho == 960 ? 620 : 900); }
+                    pulsar(200);
+                    if (captura != null) {
+                        var imagen = f.stage.getScene().snapshot(null);
+                        int w = (int)imagen.getWidth(), h = (int)imagen.getHeight();
+                        var rgb = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                        int[] pixeles = new int[w*h];
+                        imagen.getPixelReader().getPixels(0,0,w,h,javafx.scene.image.PixelFormat.getIntArgbInstance(),pixeles,0,w);
+                        rgb.setRGB(0,0,w,h,pixeles,0,w);
+                        javax.imageio.ImageIO.write(rgb, "png", java.nio.file.Path.of(captura, ++paso + "-shell.png").toFile());
+                    }
+                    var panel = contenido.lookup("#filtrosPanel");
+                    var limites = panel.localToScene(panel.getBoundsInLocal());
+                    for (String id : List.of("buscar", "periodo", "estadoFiltro", "btnLimpiar", "btnRefrescar")) {
+                        var nodo = contenido.lookup("#" + id);
+                        var caja = nodo.localToScene(nodo.getBoundsInLocal());
+                        assertTrue(caja.getMinX() >= limites.getMinX() && caja.getMaxX() <= limites.getMaxX(), id);
+                    }
+                }
+                assertEquals(List.of(trabajo), tabla.getItems());
+                tabla.getSelectionModel().select(0);
+                pulsar(150);
+                var boton = (Button)contenido.lookup("#finalizar");
+                assertTrue(boton.isVisible());
+                boton.fire();
+                verify(f.trabajos, never()).finalizar(any(), any());
+                when(f.trabajos.pagina(any(), anyInt(), anyList())).thenReturn(List.of());
+                when(f.alertas.confirmar(any(), anyString(), contains("#32"))).thenAnswer(inv -> {
+                    boton.fire();
+                    return true;
+                });
+                var enHiloFx = new java.util.concurrent.atomic.AtomicBoolean(true);
+                doAnswer(inv -> { enHiloFx.set(Platform.isFxApplicationThread()); return null; })
+                        .when(f.trabajos).finalizar(trabajo, f.usuario);
+                boton.fire();
+                pulsar(200);
+                verify(f.trabajos).finalizar(trabajo, f.usuario);
+                assertFalse(enHiloFx.get(), "Esperar un bloqueo de fila debe liberar el hilo JavaFX");
+                assertTrue(tabla.getItems().isEmpty());
+                assertFalse(boton.isManaged());
+                assertNull(tabla.getSelectionModel().getSelectedItem());
+                var buscar = (javafx.scene.control.TextField)contenido.lookup("#buscar");
+                clearInvocations(f.trabajos);
+                buscar.setText("la");
+                buscar.setText("lavado");
+                pulsar(550);
+                verify(f.trabajos).pagina(argThat(x -> x.texto().equals("lavado")), eq(0), anyList());
+            }
+        });
+    }
+
+    @Test void detalleTardioNoSustituyeLaSeleccionYLasCabecerasOrdenanTodasLasPaginas() throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(Cargo.OPERARIO)) {
+                var filas = java.util.stream.IntStream.rangeClosed(1, 11)
+                        .mapToObj(i -> new TrabajoAsignado(i, LocalDateTime.now(), null, null,
+                                "ABC-123", "Trabajo " + i, EstadoOrden.EN_PROCESO)).toList();
+                when(f.trabajos.pagina(any(), eq(0), anyList())).thenReturn(filas);
+                when(f.trabajos.pagina(any(), eq(1), anyList())).thenReturn(List.of(filas.getLast()));
+                var liberar = new CountDownLatch(1);
+                var iniciada = new CountDownLatch(1);
+                when(f.trabajos.detalle(1)).thenAnswer(inv -> {
+                    iniciada.countDown();
+                    assertTrue(liberar.await(5, TimeUnit.SECONDS));
+                    return filas.getFirst();
+                });
+                when(f.trabajos.detalle(2)).thenReturn(filas.get(1));
+                f.botonShell("btnMisAtenciones").fire();
+                var root = (javafx.scene.control.ScrollPane)f.host.getChildren().getFirst();
+                var tabla = (javafx.scene.control.TableView<?>)root.getContent().lookup("#tabla");
+                pulsar(150);
+                tabla.getSelectionModel().select(0);
+                assertTrue(iniciada.await(2, TimeUnit.SECONDS));
+                tabla.getSelectionModel().select(1);
+                pulsar(150);
+                liberar.countDown();
+                pulsar(150);
+                assertTrue(((javafx.scene.control.Label)root.getContent().lookup("#detalle")).getText().startsWith("#2 "));
+                ((javafx.scene.control.TextField)root.getContent().lookup("#buscar")).setText("trabajo");
+                pulsar(500);
+                var cabecera = tabla.getColumns().get(2);
+                cabecera.setSortType(javafx.scene.control.TableColumn.SortType.DESCENDING);
+                ordenarPor(tabla, 2);
+                pulsar(150);
+                ((Button)root.getContent().lookup("#siguiente")).fire();
+                pulsar(150);
+                assertEquals(List.of(filas.getLast()), tabla.getItems());
+                verify(f.trabajos).pagina(argThat(x -> x.texto().equals("trabajo")), eq(1),
+                        eq(List.of(new com.gatrix.sistemaGatrix.model.repository.TrabajosAsignadosRepository.Orden(
+                                com.gatrix.sistemaGatrix.model.repository.TrabajosAsignadosRepository.Columna.PLACA, false))));
+                assertNull(tabla.getSelectionModel().getSelectedItem());
+                ((Button)root.getContent().lookup("#btnLimpiar")).fire();
+                pulsar(150);
+                assertEquals(10, tabla.getItems().size());
+                f.botonShell("btnDashboard").fire();
+                f.botonShell("btnMisAtenciones").fire();
+                pulsar(150);
+                clearInvocations(f.trabajos);
+                var nueva = (javafx.scene.control.ScrollPane)f.host.getChildren().getFirst();
+                ((Button)nueva.getContent().lookup("#btnRefrescar")).fire();
+                pulsar(150);
+                verify(f.trabajos).pagina(any(), eq(0), anyList());
+            }
+        });
+    }
+
+    private static <T> void ordenarPor(javafx.scene.control.TableView<T> tabla, int columna) {
+        tabla.getSortOrder().setAll(List.of(tabla.getColumns().get(columna)));
+    }
+
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="gatrix.resourceJar", matches=".+")
+    void misAtencionesCargaRecursosRelativosDesdeJar() throws Exception {
+        enFx(() -> {
+            try (var f = new Vista(Cargo.OPERARIO)) {
+                var base = "jar:" + java.nio.file.Path.of(System.getProperty("gatrix.resourceJar")).toAbsolutePath()
+                        .toUri() + "!/BOOT-INF/classes/";
+                var loader = new FXMLLoader(java.net.URI.create(base + "views/modulos/mis-atenciones.fxml").toURL());
+                loader.setControllerFactory(f.contexto::getBean);
+                javafx.scene.control.ScrollPane root = loader.load();
+                assertEquals(List.of(base+"css/finanzas.css", base+"css/atencion.css"), root.getStylesheets());
+                for (var nodo : root.getContent().lookupAll("ImageView")) {
+                    var img = ((javafx.scene.image.ImageView)nodo).getImage();
+                    assertTrue(img.getUrl().startsWith(base));
+                    assertFalse(img.isError());
+                }
+            }
+        });
+    }
+
+    private static void pulsar(int ms) {
+        var clave = new Object();
+        var pausa = new javafx.animation.PauseTransition(javafx.util.Duration.millis(ms));
+        pausa.setOnFinished(e -> Platform.exitNestedEventLoop(clave, null));
+        pausa.play();
+        Platform.enterNestedEventLoop(clave);
+    }
+
     private static String ruta(String modulo) { return "/views/modulos/" + modulo + ".fxml"; }
 
     private static Button boton(Parent root, String texto) {
@@ -228,6 +393,7 @@ class NavegacionPermisosTest {
         final Stage dialogo = new Stage();
         final AlertManager alertas = mock(AlertManager.class);
         final UsuarioRepository usuarios = mock(UsuarioRepository.class);
+        final MisAtencionesService trabajos = mock(MisAtencionesService.class);
         final AtencionService atencion = mock(AtencionService.class);
         final ProductoService productos = mock(ProductoService.class);
         final NotificacionesService notificaciones = mock(NotificacionesService.class);
@@ -245,7 +411,7 @@ class NavegacionPermisosTest {
             shellAnterior = campoNavigator("shell").get(null);
             var sesion = new SesionManager();
             usuario = Usuario.builder().idUsuario(1).activo(true)
-                    .empleado(Empleado.builder().activo(true).cargo(cargo).build()).build();
+                    .empleado(Empleado.builder().activo(true).cargo(cargo).nombres("Usuario").apellidos("Demo").build()).build();
             sesion.setUsuarioActual(usuario);
             when(usuarios.findActualConEmpleado(1)).thenReturn(Optional.of(usuario));
             var acceso = new AccesoService(sesion, usuarios);
@@ -257,6 +423,9 @@ class NavegacionPermisosTest {
             contexto.getBeanFactory().registerSingleton("notificaciones", new NotificacionesController(notificaciones, alertas));
             contexto.getBeanFactory().registerSingleton("almacen", new AlmacenController(productos, mock(JdbcTemplate.class)));
             contexto.getBeanFactory().registerSingleton("servicioAvisos", notificaciones);
+            contexto.getBeanFactory().registerSingleton("trabajos", trabajos);
+            contexto.getBeanFactory().registerSingleton("reloj", java.time.Clock.systemDefaultZone());
+            contexto.register(com.gatrix.sistemaGatrix.controller.modulos.MisAtencionesController.class);
             contexto.register(ShellController.class, LoginController.class,
                     com.gatrix.sistemaGatrix.controller.modulos.FiltrosAlmacenController.class);
             contexto.scan("com.gatrix.sistemaGatrix.util.navigation");

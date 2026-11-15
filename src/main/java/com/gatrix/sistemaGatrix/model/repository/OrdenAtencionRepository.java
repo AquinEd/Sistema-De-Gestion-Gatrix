@@ -109,6 +109,10 @@ public interface OrdenAtencionRepository extends JpaRepository<OrdenAtencion, In
             @Param("idEmpleado") Integer idEmpleado
     );
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from OrdenAtencion o where o.idOrden = :id and o.operario.idEmpleado = :actor")
+    Optional<OrdenAtencion> findPropiaParaFinalizar(@Param("id") int id, @Param("actor") int actor);
+
     // Buscar una orden para registrar su entrega
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""

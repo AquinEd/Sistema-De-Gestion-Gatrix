@@ -50,7 +50,7 @@ public class ShellController {
     @FXML private HBox titleBar;
 
     @FXML
-    private Button btnDashboard, btnAtencion, btnAlmacen,
+    private Button btnDashboard, btnAtencion, btnMisAtenciones, btnAlmacen,
             btnFinanzas, btnEmpleados, btnUsuario;
 
     @FXML
@@ -73,6 +73,7 @@ public class ShellController {
         configurarVisibilidad(btnDashboard, cargo != null);
         configurarVisibilidad(btnAtencion, cargo == Cargo.ADMINISTRADOR || cargo == Cargo.RECEPCIONISTA);
         configurarVisibilidad(btnFinanzas, cargo == Cargo.ADMINISTRADOR || cargo == Cargo.RECEPCIONISTA);
+        configurarVisibilidad(btnMisAtenciones, cargo == Cargo.OPERARIO);
         configurarVisibilidad(btnAlmacen, cargo == Cargo.ADMINISTRADOR || cargo == Cargo.OPERARIO);
         configurarVisibilidad(btnEmpleados, cargo == Cargo.ADMINISTRADOR);
 
@@ -188,6 +189,7 @@ public class ShellController {
         for (Button boton : new Button[]{
                 btnDashboard,
                 btnAtencion,
+                btnMisAtenciones,
                 btnAlmacen,
                 btnFinanzas,
                 btnEmpleados
@@ -199,6 +201,9 @@ public class ShellController {
 
         if (resource.contains("dashboard")) {
             btnDashboard.getStyleClass().add("nav-active");
+
+        } else if (resource.endsWith("/mis-atenciones.fxml")) {
+            btnMisAtenciones.getStyleClass().add("nav-active");
 
         } else if (resource.contains("atencion")) {
             btnAtencion.getStyleClass().add("nav-active");
@@ -222,6 +227,11 @@ public class ShellController {
     @FXML
     private void atencion() {
         showContent("/views/modulos/atencion.fxml");
+    }
+
+    @FXML
+    private void misAtenciones() {
+        showContent("/views/modulos/mis-atenciones.fxml");
     }
 
     @FXML
