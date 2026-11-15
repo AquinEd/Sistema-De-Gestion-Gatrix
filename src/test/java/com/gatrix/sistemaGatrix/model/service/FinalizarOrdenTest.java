@@ -17,15 +17,18 @@ class FinalizarOrdenTest {
     final Clock clock = Clock.fixed(Instant.parse("2026-11-10T17:00:00Z"), ZoneId.of("America/Lima"));
     final AccesoService acceso = mock(AccesoService.class);
     final OrdenAtencionRepository repo = mock(OrdenAtencionRepository.class);
+    final PagoService pagos = mock(PagoService.class);
     final AtencionService servicio = new AtencionService(repo, mock(DetalleOrdenRepository.class),
             mock(EmpleadoRepository.class), mock(ClienteRepository.class), mock(VehiculoRepository.class),
-            mock(ServicioRepository.class), mock(SesionManager.class), mock(PagoService.class), clock, acceso);
+            mock(ServicioRepository.class), mock(SesionManager.class), pagos, clock, acceso);
     final OrdenAtencion orden = OrdenAtencion.builder().idOrden(8).estado(EstadoOrden.EN_PROCESO)
             .fechaHoraIngreso(LocalDateTime.now(clock).minusHours(1))
             .fechaHoraEntregaEstimada(LocalDateTime.now(clock).plusHours(1)).total(new BigDecimal("50.00"))
             .operario(Empleado.builder().idEmpleado(4).build()).build();
     @BeforeEach void preparar() { when(repo.findByIdParaEntrega(8)).thenReturn(Optional.of(orden)); }
-    @Test void recargaEstadoYConservaResponsableFechasYTotal() {
+    @ParameterizedTest @EnumSource(value = EstadoOrden.class, names = {"REGISTRADA", "EN_PROCESO"})
+    void recargaEstadoYConservaResponsableFechasYTotal(EstadoOrden inicial) {
+        orden.setEstado(inicial);
         var ingreso = orden.getFechaHoraIngreso(); var estimada = orden.getFechaHoraEntregaEstimada();
         var operario = orden.getOperario();
         servicio.finalizarOrden(OrdenAtencion.builder().idOrden(8).build());
@@ -36,6 +39,7 @@ class FinalizarOrdenTest {
         assertNull(orden.getFechaHoraEntregaReal()); verify(repo).save(orden);
         assertThrows(IllegalArgumentException.class, () -> servicio.finalizarOrden(orden));
         verify(repo, times(1)).save(any());
+        verifyNoInteractions(pagos);
     }
     @ParameterizedTest @EnumSource(value = EstadoOrden.class, names = {"FINALIZADA", "PAGADA", "ENTREGADA"})
     void rechazaEstadoPersistidoAunqueLaSeleccionEsteDesactualizada(EstadoOrden estado) {

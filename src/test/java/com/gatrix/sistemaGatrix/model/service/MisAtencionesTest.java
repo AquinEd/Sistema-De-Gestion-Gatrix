@@ -30,6 +30,17 @@ class MisAtencionesTest {
         return empleado;
     }
 
+    @Test void asignacionRevocadaNoConsultaDetalleNiGuarda() {
+        identificar(3);
+        when(ordenes.findPropiaParaFinalizar(47, 3)).thenReturn(Optional.empty());
+
+        assertThrows(AccesoDenegadoException.class,
+                () -> servicio.finalizar(fila, sesion.getUsuarioActual()));
+
+        verify(ordenes).findPropiaParaFinalizar(47, 3);
+        verifyNoMoreInteractions(ordenes);
+        verifyNoInteractions(trabajos);
+    }
     @Test void paginaYDetalleUsanEmpleadoPersistidoInclusoConNombresIguales() {
         identificar(3);
         when(trabajos.pagina(3, filtro, LocalDate.now(clock), 1, List.of())).thenReturn(List.of(fila));
