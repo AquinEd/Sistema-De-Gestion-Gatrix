@@ -66,6 +66,7 @@ public class AccesoService {
         DASHBOARD("dashboard", Cargo.values()),
         MIS_ATENCIONES("mis-atenciones", Cargo.OPERARIO),
         ATENCION("atencion", Cargo.ADMINISTRADOR, Cargo.RECEPCIONISTA),
+        CLIENTES_VEHICULOS("clientes-vehiculos", Cargo.ADMINISTRADOR, Cargo.RECEPCIONISTA),
         FINANZAS("finanzas", Cargo.ADMINISTRADOR, Cargo.RECEPCIONISTA),
         ALMACEN("almacen", Cargo.ADMINISTRADOR, Cargo.OPERARIO),
         EMPLEADOS("empleados", Cargo.ADMINISTRADOR);
