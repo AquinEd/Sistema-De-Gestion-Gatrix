@@ -50,6 +50,7 @@ security --> repos : consulta usuario y empleado
 services --> repos
 services --> entities
 repos --> entities
+repos --> services : DTO de consulta (Cliente y Vehículo)
 repos --> jpa : JpaRepository
 jpa ..> pg : persistencia por JDBC
 

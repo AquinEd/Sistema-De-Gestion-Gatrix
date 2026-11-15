@@ -45,7 +45,7 @@ class NavegacionPermisosTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"RECEPCIONISTA,almacen", "OPERARIO,atencion", "OPERARIO,finanzas", "ADMINISTRADOR,mis-atenciones", "RECEPCIONISTA,mis-atenciones"})
+    @CsvSource({"RECEPCIONISTA,almacen", "OPERARIO,atencion", "OPERARIO,finanzas", "OPERARIO,clientes-vehiculos", "ADMINISTRADOR,mis-atenciones", "RECEPCIONISTA,mis-atenciones"})
     void shellDeniegaSinCargarNiAlterarContenidoOSeleccion(Cargo cargo, String modulo) throws Exception {
         enFx(() -> {
             try (var f = new Vista(cargo)) {
@@ -53,6 +53,49 @@ class NavegacionPermisosTest {
                 f.comprobarDenegacion();
             }
         });
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(Cargo.class)
+    void clientesVehiculosMenuRutaYSeleccionActiva(Cargo cargo) throws Exception {
+        enFx(() -> { try(var f = new Vista(cargo)) {
+            var boton = f.botonShell("btnClientesVehiculos");
+            assertEquals(cargo != Cargo.OPERARIO,boton.isVisible());
+            assertEquals(cargo != Cargo.OPERARIO,boton.isManaged());
+            assertTrue(boton.getStyleClass().contains("nav-btn"));
+            if (cargo == Cargo.OPERARIO) {
+                assertFalse(f.shell.showContent(ruta("clientes-vehiculos")));
+                verifyNoInteractions(f.clientes);
+                verify(f.contexto,never()).getBean(com.gatrix.sistemaGatrix.controller.modulos.ClientesVehiculosController.class);
+            } else {
+                boton.fire(); pulsar(200);
+                assertTrue(boton.getStyleClass().contains("nav-active"));
+                assertFalse(f.botonShell("btnDashboard").getStyleClass().contains("nav-active"));
+                assertInstanceOf(javafx.scene.control.ScrollPane.class,f.host.getChildren().getFirst());
+                verify(f.clientes).buscar("",0);
+            }
+        }});
+    }
+
+    @Test void clientesShellMinimaNormalYMaximizadaMantieneNavegacionAccesible() throws Exception {
+        enFx(() -> { try(var f = new Vista(Cargo.ADMINISTRADOR)) {
+            com.gatrix.sistemaGatrix.util.style.StyleManager.applyModules(f.stage.getScene());
+            f.botonShell("btnClientesVehiculos").fire();
+            f.stage.show();
+            for (int ancho : new int[]{960,1280,0,1080,960}) {
+                f.stage.setMaximized(ancho == 0);
+                if (ancho != 0) { f.stage.setWidth(ancho); f.stage.setHeight(ancho == 960 ? 620 : 800); }
+                pulsar(200);
+                var ultimo = f.botonShell("btnFinanzas");
+                var caja = ultimo.localToScene(ultimo.getBoundsInLocal());
+                var scroll = f.stage.getScene().lookup("#menuScroll");
+                assertTrue(caja.getMaxY() <= f.stage.getScene().getHeight() || scroll instanceof javafx.scene.control.ScrollPane,
+                        "El menú completo debe ser visible o desplazable en Shell mínima");
+                var captura = System.getProperty("gatrix.captureDir");
+                if (captura != null && (ancho == 960 || ancho == 0))
+                    ClientesVehiculosTest.guardar(f.stage.getScene().snapshot(null),java.nio.file.Path.of(captura,"shell-"+ancho+".png"));
+            }
+        }});
     }
 
     @ParameterizedTest
@@ -394,6 +437,7 @@ class NavegacionPermisosTest {
         final AlertManager alertas = mock(AlertManager.class);
         final UsuarioRepository usuarios = mock(UsuarioRepository.class);
         final MisAtencionesService trabajos = mock(MisAtencionesService.class);
+        final ClienteConsultaService clientes = mock(ClienteConsultaService.class);
         final AtencionService atencion = mock(AtencionService.class);
         final ProductoService productos = mock(ProductoService.class);
         final NotificacionesService notificaciones = mock(NotificacionesService.class);
@@ -424,6 +468,9 @@ class NavegacionPermisosTest {
             contexto.getBeanFactory().registerSingleton("almacen", new AlmacenController(productos, mock(JdbcTemplate.class)));
             contexto.getBeanFactory().registerSingleton("servicioAvisos", notificaciones);
             contexto.getBeanFactory().registerSingleton("trabajos", trabajos);
+            when(clientes.buscar(anyString(),anyInt())).thenReturn(org.springframework.data.domain.Page.empty());
+            contexto.getBeanFactory().registerSingleton("clientes", clientes);
+            contexto.register(com.gatrix.sistemaGatrix.controller.modulos.ClientesVehiculosController.class);
             contexto.getBeanFactory().registerSingleton("reloj", java.time.Clock.systemDefaultZone());
             contexto.register(com.gatrix.sistemaGatrix.controller.modulos.MisAtencionesController.class);
             contexto.register(ShellController.class, LoginController.class,

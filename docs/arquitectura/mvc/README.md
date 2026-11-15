@@ -7,3 +7,10 @@ Azul identifica la vista, ocre los controladores y verde el modelo. Una flecha c
 En VS Code, abre el archivo `.puml` con la extensión **PlantUML** de jebbs y ejecuta **PlantUML: Preview Current Diagram** desde la paleta de comandos. Para renderizado local, configura Java y Graphviz según tu instalación.
 
 Actualiza el diagrama cuando se muevan paquetes o vistas, cambie la fábrica de controladores o se modifiquen las dependencias entre UI, servicios, seguridad, exportación y persistencia. Contrasta cada flecha con los imports, el cargador FXML o la configuración de persistencia correspondientes.
+
+La consulta 6D incorpora `ClientesVehiculosController` en `controller.modulos` y
+`/views/modulos/clientes-vehiculos.fxml`. `ClienteConsultaService` autoriza cada
+lectura con `Modulo.CLIENTES_VEHICULOS`; los repositorios construyen los records
+de lectura declarados en `model.service`. El controlador recibe una página de
+resúmenes o una ficha con detalle y vehículos, sin entidades ni relaciones LAZY.
+La paginación se ejecuta mediante `Pageable` en Spring Data JPA.

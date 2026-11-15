@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
+<ScrollPane fx:id="vista" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.gatrix.sistemaGatrix.controller.modulos.ClientesVehiculosController"
+            fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll,emp-scroll"
+            stylesheets="@../../css/finanzas.css,@../../css/empleados.css">
+    <content>
+        <VBox spacing="14" styleClass="emp-page" minWidth="0">
+            <VBox spacing="4">
+                <Label text="Clientes y vehículos" styleClass="emp-page-title" wrapText="true"/>
+                <Label text="Consulta los datos de clientes y sus vehículos registrados." styleClass="emp-subtitle" wrapText="true"/>
+            </VBox>
+            <FlowPane fx:id="filtros" hgap="10" vgap="10" rowValignment="BOTTOM" styleClass="fin-filter-card">
+                <VBox fx:id="grupoBusqueda" spacing="4" minWidth="0">
+                    <Label text="Buscar cliente" labelFor="$buscar" styleClass="fin-field-label"/>
+                    <HBox alignment="CENTER_LEFT" spacing="6" styleClass="fin-search">
+                        <ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/search-gray.png"/></image></ImageView>
+                        <TextField fx:id="buscar" promptText="Nombre, razón social o documento" minWidth="0" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                </VBox>
+                <Button fx:id="btnLimpiar" text="Limpiar" onAction="#limpiar" styleClass="fin-clear-btn">
+                    <graphic><ImageView fitWidth="16" fitHeight="16"><image><Image url="@../../images/icons/gatrix/x-gray.png"/></image></ImageView></graphic>
+                </Button>
+                <Button fx:id="btnRefrescar" text="Refrescar" onAction="#refrescar" styleClass="fin-refresh-btn">
+                    <graphic><ImageView fitWidth="16" fitHeight="16"><image><Image url="@../../images/icons/gatrix/refresh-purple.png"/></image></ImageView></graphic>
+                </Button>
+            </FlowPane>
+            <FlowPane fx:id="paneles" hgap="12" vgap="12" rowValignment="TOP">
+                <VBox fx:id="tablaPanel" minWidth="0" maxHeight="-Infinity" spacing="0" styleClass="emp-table-card">
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="emp-card-heading">
+                        <Label text="Listado de clientes" styleClass="emp-section-title"/>
+                        <Label fx:id="resultados" text="0 clientes" styleClass="emp-count-pill"/>
+                    </HBox>
+                    <TableView fx:id="tabla" minWidth="0" prefHeight="406" fixedCellSize="46" styleClass="emp-table,gatrix-selection-table">
+                        <placeholder><Label text="No hay clientes que coincidan con la búsqueda." wrapText="true" styleClass="emp-small-muted"/></placeholder>
+                        <columns>
+                            <TableColumn fx:id="nombre" text="Nombre o razón social" minWidth="220" prefWidth="340"/>
+                            <TableColumn fx:id="documento" text="Documento" minWidth="160" prefWidth="190"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="8" alignment="CENTER_RIGHT" styleClass="emp-pagination">
+                        <Label text="Orden alfabético" styleClass="emp-small-muted"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="anterior" text="‹" accessibleText="Página anterior" onAction="#retroceder" styleClass="emp-page-button"/>
+                        <Label fx:id="paginaActual" text="1 / 1" styleClass="emp-page-indicator"/>
+                        <Button fx:id="siguiente" text="›" accessibleText="Página siguiente" onAction="#avanzar" styleClass="emp-page-button"/>
+                    </HBox>
+                </VBox>
+                <VBox fx:id="detallePanel" minWidth="0" maxHeight="-Infinity" spacing="12" styleClass="emp-detail-card">
+                    <HBox styleClass="emp-detail-heading"><Label text="Cliente seleccionado" styleClass="emp-section-title"/></HBox>
+                    <Label fx:id="detalleNombre" text="Selecciona un cliente" wrapText="true" styleClass="emp-detail-name"/>
+                    <Label fx:id="detalleDocumento" text="—" wrapText="true" styleClass="emp-detail-value"/>
+                    <VBox spacing="4"><Label text="Teléfono" styleClass="emp-small-muted"/><Label fx:id="telefono" text="—" wrapText="true" styleClass="emp-detail-value"/></VBox>
+                    <VBox spacing="4"><Label text="Correo" styleClass="emp-small-muted"/><Label fx:id="correo" text="—" wrapText="true" styleClass="emp-detail-value"/></VBox>
+                    <Separator/>
+                    <Label text="Vehículos registrados" styleClass="emp-detail-subheading"/>
+                    <VBox fx:id="vehiculos" spacing="8"/>
+                </VBox>
+            </FlowPane>
+        </VBox>
+    </content>
+</ScrollPane>

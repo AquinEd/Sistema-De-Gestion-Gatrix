@@ -71,6 +71,21 @@ class ConsultasCompartidasHqlTest {
                         }
                     }
                 }
+                for (var repositorio : new Class<?>[]{ClienteRepository.class, VehiculoRepository.class}) {
+                    for (var metodo : repositorio.getDeclaredMethods()) {
+                        var query = metodo.getAnnotation(Query.class);
+                        if (query == null) continue;
+                        var seleccion = session.createSelectionQuery(query.value());
+                        if (metodo.getName().equals("consultarPagina")) {
+                            seleccion.setParameter("nombre", "%ana!%%");
+                            seleccion.setParameter("documento", "%123%");
+                            seleccion.setFirstResult(15).setMaxResults(15);
+                            assertEquals(15, seleccion.getMaxResults());
+                            assertEquals(15, seleccion.getFirstResult());
+                            assertDoesNotThrow(() -> session.createSelectionQuery(query.countQuery(), Long.class));
+                        } else seleccion.setParameter("id", 7);
+                    }
+                }
             }
             assertEquals(10, compiladas);
         } finally {
