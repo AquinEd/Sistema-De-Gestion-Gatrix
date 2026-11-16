@@ -1,5 +1,10 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
+import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
+import static com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario.texto;
+import java.util.Arrays;
+import java.util.List;
+
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 
@@ -199,12 +204,13 @@ public class EmpleadoFormController implements DialogController {
 
     @FXML
     private void cancelar() {
-        stage.close();
+        DescarteFormulario.solicitar(stage);
     }
 
     @Override
     public void setDialogStage(Stage stage) {
         this.stage = stage;
+        DescarteFormulario.instalar(stage, this::estadoEditable, alertManager::confirmar);
         stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> validation.close());
     }
 
@@ -214,5 +220,11 @@ public class EmpleadoFormController implements DialogController {
             case RECEPCIONISTA -> "Recepcionista";
             case OPERARIO -> "Operario";
         };
+    }
+
+    private List<?> estadoEditable() {
+        return Arrays.asList(texto(dni), texto(nombres), texto(apellidos), cargo.getValue(),
+                activo.isSelected(), asociarCuenta.isSelected(), texto(nombreUsuario),
+                clave.getLength() > 0, cuentaActiva.isSelected());
     }
 }

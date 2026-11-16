@@ -1,5 +1,9 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
+import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
+import static com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario.texto;
+import java.util.Arrays;
+
 import com.gatrix.sistemaGatrix.controller.AlmacenAvisos;
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
@@ -195,13 +199,19 @@ public class ProductoFormController implements DialogController {
         error.setText("");
         stage.close();
     }
-    @FXML private void cancelar() { cerrar(); }
+    @FXML private void cancelar() { DescarteFormulario.solicitar(stage); }
     @Override public void setDialogStage(Stage stage) {
         this.stage = stage;
+        DescarteFormulario.instalar(stage, this::estadoEditable, AlmacenAvisos::confirmar);
         FormValidationSession sesion = validation;
         stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> {
             sesion.close();
             error.setText("");
         });
+    }
+
+    private List<?> estadoEditable() {
+        return Arrays.asList(texto(nombre), categoria.getValue(), stock.isEditable() ? texto(stock) : null,
+                texto(minimo), texto(costo), texto(proveedor));
     }
 }

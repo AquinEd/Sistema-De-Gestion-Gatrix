@@ -121,7 +121,7 @@ class AlmacenFormValidationTest {
                 enFx(() -> {
                     assertFalse(v.mensaje(id).isVisible());
                     assertEquals("", v.mensaje(id).getText());
-                    v.invocar("cancelar");
+                    v.stage.close();
                 });
             }
         } finally { enFx(f::close); }
@@ -131,6 +131,7 @@ class AlmacenFormValidationTest {
         enFx(() -> {
             try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
                 var m = f.movimiento();
+                m.stage.show();
                 m.combo("tipo").setValue(TipoMovimiento.SALIDA);
                 m.combo("producto").setValue(f.producto);
                 m.texto("cantidad").setText("6");
@@ -145,6 +146,8 @@ class AlmacenFormValidationTest {
                         .when(f.servicio).registrarMovimiento(any(), any(), anyInt(), anyString());
                 m.invocar("guardar");
                 assertEquals("No se pudo registrar el movimiento.", m.error());
+                assertTrue(m.stage.isShowing());
+                assertEquals("6", m.texto("cantidad").getText());
                 assertFalse(m.mensaje("cantidad").isVisible());
                 avisos.verify(() -> AlmacenAvisos.error(m.stage, "Error de inventario", "No se pudo registrar el movimiento."));
             }
@@ -188,7 +191,7 @@ class AlmacenFormValidationTest {
                     for (int y = 0; y < salida.getHeight(); y++)
                         for (int x = 0; x < salida.getWidth(); x++) salida.setRGB(x, y, imagen.getPixelReader().getArgb(x, y));
                     javax.imageio.ImageIO.write(salida, "png", new java.io.File("target/" + formulario + "-4b.png"));
-                    v.invocar("cancelar");
+                    v.stage.close();
                 }
                 avisos.verifyNoInteractions();
             }
@@ -369,6 +372,7 @@ class AlmacenFormValidationTest {
         enFx(() -> {
             try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
                 var vista = f.movimiento();
+                vista.stage.show();
                 vista.combo("tipo").setValue(TipoMovimiento.AJUSTE);
                 vista.combo("producto").setValue(f.producto);
                 vista.texto("cantidad").setText("2147483647");
@@ -379,6 +383,8 @@ class AlmacenFormValidationTest {
                 vista.invocar("guardar");
                 verify(f.servicio).registrarMovimiento(f.producto, TipoMovimiento.AJUSTE,
                         Integer.MAX_VALUE, "m".repeat(250));
+                assertFalse(vista.stage.isShowing());
+                avisos.verify(() -> AlmacenAvisos.confirmar(any(), eq("Descartar cambios"), anyString()), never());
             }
         });
     }
@@ -460,6 +466,64 @@ class AlmacenFormValidationTest {
         } finally { enFx(f::close); }
     }
 
+    @Test void cancelarYCierreExternoCompartenDecisionSinEscrituras() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
+                for (String formulario : List.of("producto-form", "movimiento-inventario")) {
+                    for (boolean revertir : List.of(false, true)) {
+                        Vista v = f.cargar(formulario);
+                        v.stage.show();
+                        clearInvocations(f.servicio);
+                        TextField campo = v.texto(formulario.equals("producto-form") ? "nombre" : "cantidad");
+                        String inicial = campo.getText();
+                        campo.setText("23");
+                        var cancelar = v.stage.getScene().getRoot().lookupAll(".button").stream()
+                                .filter(javafx.scene.control.Button.class::isInstance)
+                                .map(javafx.scene.control.Button.class::cast)
+                                .filter(b -> "Cancelar".equals(b.getText())).findFirst().orElseThrow();
+                        cancelar.fire();
+                        assertTrue(v.stage.isShowing());
+                        assertEquals("23", campo.getText());
+                        if (revertir) campo.setText(inicial);
+                        avisos.when(() -> AlmacenAvisos.confirmar(eq(v.stage), eq("Descartar cambios"), anyString()))
+                                .thenReturn(true);
+                        v.stage.fireEvent(new javafx.stage.WindowEvent(v.stage, javafx.stage.WindowEvent.WINDOW_CLOSE_REQUEST));
+                        assertFalse(v.stage.isShowing());
+                        avisos.verify(() -> AlmacenAvisos.confirmar(eq(v.stage), eq("Descartar cambios"), anyString()),
+                                times(revertir ? 1 : 2));
+                        verifyNoInteractions(f.servicio);
+                    }
+                }
+            }
+        });
+    }
+
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "gatrix.resourceJar", matches = ".+")
+    void formulariosEmpaquetadosAbrenYCierranSinCambios() throws Exception {
+        String base = "jar:" + java.nio.file.Path.of(System.getProperty("gatrix.resourceJar")).toAbsolutePath().toUri()
+                + "!/BOOT-INF/classes/";
+        enFx(() -> {
+            try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
+                for (String nombre : List.of("producto-form", "movimiento-inventario")) {
+                    var url = java.net.URI.create(base + "views/formularios/" + nombre + ".fxml").toURL();
+                    Vista vista = f.cargar(url);
+                    if (vista.controller() instanceof ProductoFormController producto) producto.configure(f.producto, null);
+                    var scene = vista.stage.getScene();
+                    scene.getStylesheets().setAll(base + "css/general.css", base + "css/modules.css", base + "css/forms.css");
+                    for (String css : scene.getStylesheets()) {
+                        try (var stream = java.net.URI.create(css).toURL().openStream()) { assertTrue(stream.read() >= 0); }
+                    }
+                    vista.stage.show();
+                    scene.getRoot().applyCss();
+                    vista.invocar("cancelar");
+                    assertFalse(vista.stage.isShowing());
+                }
+                avisos.verifyNoInteractions();
+            }
+        });
+    }
+
     private static void esperarDebounce() throws Exception {
         var latch = new CountDownLatch(1);
         enFx(() -> {
@@ -501,7 +565,10 @@ class AlmacenFormValidationTest {
         }
         Vista movimiento() throws Exception { return cargar("movimiento-inventario"); }
         Vista cargar(String nombre) throws Exception {
-            var loader = new FXMLLoader(getClass().getResource("/views/formularios/" + nombre + ".fxml"));
+            return cargar(getClass().getResource("/views/formularios/" + nombre + ".fxml"));
+        }
+        Vista cargar(java.net.URL recurso) throws Exception {
+            var loader = new FXMLLoader(recurso);
             loader.setControllerFactory(context::getBean);
             Parent root = loader.load();
             var stage = new Stage(javafx.stage.StageStyle.TRANSPARENT);
