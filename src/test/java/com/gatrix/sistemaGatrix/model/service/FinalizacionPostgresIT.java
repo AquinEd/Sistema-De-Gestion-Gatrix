@@ -56,7 +56,7 @@ class FinalizacionPostgresIT {
         assertEquals("atencion_it", jdbc.queryForObject("select current_user", String.class));
         when(sesion.getUsuarioActual()).thenAnswer(inv -> actor.get());
         identificar(2);
-        id = guardar(null, 3, LocalDateTime.now().minusDays(2)).getIdOrden();
+        id = guardar(null, 3, null).getIdOrden();
     }
 
     private OrdenAtencion guardar(OrdenAtencion anterior, int operario, LocalDateTime ingreso) {
