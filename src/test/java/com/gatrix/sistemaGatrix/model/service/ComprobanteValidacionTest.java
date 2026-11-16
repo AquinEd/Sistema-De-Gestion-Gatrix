@@ -9,7 +9,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -76,22 +75,17 @@ class ComprobanteValidacionTest extends DatosDePruebaComprobante {
     }
 
     @Test void reexportacionConservaIdentidadFechaYNoInsertaNiModificaPago() {
-        var fecha = LocalDateTime.of(2026, 1, 1, 12, 0);
-        when(comprobantes.findByPago_IdPago(1)).thenReturn(Optional.of(Comprobante.builder()
-                .tipo(TipoComprobante.BOLETA).serie("BI01").numero(1).fechaEmision(fecha)
-                .montoTotal(new BigDecimal("10.00")).build()));
-        for (int i = 0; i < 2; i++) {
-            var datos = service.emitirOConsultar(1, TipoComprobante.BOLETA);
-            assertEquals("BI01-00000001", datos.serieNumero());
-            assertEquals(fecha, datos.fecha());
-            assertEquals(0, BigDecimal.TEN.compareTo(datos.total()));
-        }
+        var original = service.emitirOConsultar(1, TipoComprobante.BOLETA);
+        var captor = org.mockito.ArgumentCaptor.forClass(Comprobante.class);
+        verify(comprobantes).saveAndFlush(captor.capture());
+        when(comprobantes.findByPago_IdPago(1)).thenReturn(Optional.of(captor.getValue()));
+        assertEquals(original, service.emitirOConsultar(1, TipoComprobante.BOLETA));
         assertThrows(IllegalArgumentException.class, () -> service.emitirOConsultar(1, TipoComprobante.FACTURA));
-        verify(comprobantes, never()).saveAndFlush(any());
+        verify(comprobantes, times(1)).saveAndFlush(any());
         verify(pagos, never()).save(any());
     }
 
-    @Test void reexportacionNoDebePresentarOtroImporteComoOriginal() {
+    @Test void legadoSinInstantaneaBloqueaReexportacion() {
         when(comprobantes.findByPago_IdPago(1)).thenReturn(Optional.of(Comprobante.builder()
                 .tipo(TipoComprobante.BOLETA).serie("BI01").numero(1).montoTotal(new BigDecimal("20")).build()));
         assertThrows(IllegalArgumentException.class, () -> service.emitirOConsultar(1, TipoComprobante.BOLETA));

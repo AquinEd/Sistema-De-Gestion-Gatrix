@@ -65,7 +65,8 @@ public final class DialogManager {
             if (configure != null) {
                 configure.accept(controller);
             }
-            if (version != Navigator.versionVista() || Navigator.bloqueaCargas()) {
+            if (version != Navigator.versionVista() || Navigator.bloqueaCargas()
+                    || (controller instanceof DialogController dc && !dc.permiteApertura())) {
                 dialog.close();
                 return null;
             }
