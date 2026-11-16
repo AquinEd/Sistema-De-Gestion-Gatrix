@@ -56,6 +56,59 @@ class ProductoServiceTest {
         verify(movimientos, times(1)).save(any());
     }
 
+    private Producto abrirFormulario() {
+        return Producto.builder().idProducto(shampoo.getIdProducto()).nombre(shampoo.getNombre())
+                .categoria(shampoo.getCategoria()).minimo(shampoo.getMinimo())
+                .costo(shampoo.getCosto()).proveedor(shampoo.getProveedor()).build();
+    }
+
+    private void simularFilaVigente() {
+        when(productos.findByIdParaMovimiento(1)).thenReturn(Optional.of(shampoo));
+        when(productos.saveAndFlush(shampoo)).thenReturn(shampoo);
+    }
+
+    // Caracterizaciones 7A.4: ambas aperturas preceden al primer guardado.
+    @Test
+    void edicionesDelMismoNombreAceptanElUltimoSinAvisar() {
+        simularFilaVigente();
+        Producto a = abrirFormulario();
+        Producto b = abrirFormulario();
+        a.setNombre("Gel");
+        servicio.guardarProducto(a);
+        assertEquals("Gel", shampoo.getNombre());
+        b.setNombre("Cera");
+        servicio.guardarProducto(b);
+        assertEquals("Cera", shampoo.getNombre());
+        verify(productos, times(2)).saveAndFlush(shampoo);
+    }
+
+    @Test
+    void editarSoloElMinimoReponeLosOtrosValoresDelFormularioObsoleto() {
+        simularFilaVigente();
+        Producto a = abrirFormulario();
+        Producto b = abrirFormulario();
+        a.setNombre("Gel");
+        a.setCategoria("Insumos");
+        a.setCosto(BigDecimal.TEN);
+        a.setProveedor("Norte");
+        servicio.guardarProducto(a);
+        assertEquals("Gel", shampoo.getNombre());
+        assertEquals("Insumos", shampoo.getCategoria());
+        assertEquals(BigDecimal.TEN, shampoo.getCosto());
+        assertEquals("Norte", shampoo.getProveedor());
+
+        b.setMinimo(7);
+        servicio.guardarProducto(b);
+        assertEquals("Shampoo", shampoo.getNombre());
+        assertEquals(7, shampoo.getMinimo());
+        assertEquals("Limpieza", shampoo.getCategoria());
+        assertEquals(new BigDecimal("12.00"), shampoo.getCosto());
+        assertNull(shampoo.getProveedor());
+        verify(productos, times(2)).findByIdParaMovimiento(1);
+        verify(productos, times(2)).saveAndFlush(shampoo);
+        verifyNoInteractions(movimientos);
+    }
+
     @Test
     void ajusteGuardaLaCantidadAbsolutaEnElHistorial() {
         when(productos.findByIdParaMovimiento(1)).thenReturn(Optional.of(shampoo));
