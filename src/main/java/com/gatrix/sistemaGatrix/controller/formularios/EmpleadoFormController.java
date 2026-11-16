@@ -18,6 +18,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import lombok.RequiredArgsConstructor;
@@ -44,10 +45,17 @@ public class EmpleadoFormController implements DialogController {
     private Stage stage;
     private EmpleadoVista editando;
     private Runnable despuesGuardar;
+    private boolean cargandoDni;
 
     @FXML
     public void initialize() {
         validation = validationFactory.create();
+        dni.setTextFormatter(new TextFormatter<String>(change -> {
+            if (cargandoDni || !change.isContentChange()) return change;
+            // Un dato histórico inválido se muestra intacto y puede borrarse para corregirlo.
+            if (change.getText().isEmpty()) return change;
+            return change.getControlNewText().matches("[0-9]{0,8}") ? change : null;
+        }));
 
         cargo.getItems().setAll(Cargo.values());
         cargo.setCellFactory(c -> new ListCell<>() {
@@ -76,7 +84,7 @@ public class EmpleadoFormController implements DialogController {
     private void configurarValidacion() {
         // Todas estas comprobaciones son locales: no llaman repositorios ni servicios.
         validation.validateOnBlur(dni, "DNI",
-                campo -> ValidationUtils.isValidDni(campo.getText().trim()),
+                campo -> ValidationUtils.isValidDni(campo.getText()),
                 "Ingresa exactamente 8 dígitos.");
         validation.validateOnBlur(nombres, "Nombres",
                 campo -> ValidationUtils.notEmpty(campo.getText())
@@ -120,7 +128,12 @@ public class EmpleadoFormController implements DialogController {
         despuesGuardar = alGuardar;
         titulo.setText(empleado == null ? "Registrar empleado" : "Editar empleado");
         if (empleado != null) {
-            dni.setText(empleado.dni());
+            cargandoDni = true;
+            try {
+                dni.setText(empleado.dni());
+            } finally {
+                cargandoDni = false;
+            }
             nombres.setText(empleado.nombres());
             apellidos.setText(empleado.apellidos());
             cargo.setValue(empleado.cargo());
