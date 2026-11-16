@@ -49,6 +49,13 @@ class AtencionClientePersistenciaTest {
                 null, operario, List.of(lavado), "", ModoEstimacion.AUTOMATICA, id);
     }
 
+    @Test void guardarPropagaElFalloDeEscrituraDelDetalle() {
+        var fallo = new org.springframework.dao.DataIntegrityViolationException("Detalle rechazado");
+        when(detalles.saveAllAndFlush(anyList())).thenThrow(fallo);
+        assertSame(fallo, assertThrows(org.springframework.dao.DataIntegrityViolationException.class,
+                () -> guardar(null, true)));
+    }
+
     @Test void reutilizarPlacaNoEditaFichaMaestra() {
         when(clientes.findById(42)).thenReturn(Optional.of(existente));
         var auto = Vehiculo.builder().idVehiculo(9).cliente(existente).placa("ABC-123").marca("Original").build();
