@@ -91,12 +91,11 @@ public class BoletaInternaController implements DialogController {
             vistaValida = true;
             return vista;
         } catch (RuntimeException e) {
-            // Al guardar, el manejador exterior clasifica el fallo y muestra un solo aviso.
             if (!notificarErrorTecnico && !(e instanceof IllegalArgumentException)) throw e;
             if (!Navigator.tratarAutorizacion(e)) {
-                mensajeImpresion.setText(e.getMessage());
+                mensajeImpresion.setText(e instanceof IllegalArgumentException ? e.getMessage() : "Revisa la conexión e intenta consultar de nuevo.");
                 if (!(e instanceof IllegalArgumentException)) {
-                    alertManager.error(dialogStage, "No se pudo consultar el comprobante", e.getMessage());
+                    alertManager.error(dialogStage, "No se pudo consultar el comprobante", mensajeImpresion.getText());
                 }
             }
             return null;
@@ -132,7 +131,15 @@ public class BoletaInternaController implements DialogController {
         try {
             mensajeImpresion.setText("");
             accesoService.verificarAccesoModulo("/views/modulos/finanzas.fxml");
-            DatosComprobante vista = actualizarVista(false);
+            DatosComprobante vista;
+            try {
+                vista = actualizarVista(false);
+            } catch (RuntimeException e) {
+                if (!Navigator.tratarAutorizacion(e)) {
+                    mostrarError("No se pudo consultar el comprobante", "Revisa la conexión y vuelve a consultar el pago.");
+                }
+                return;
+            }
             if (vista == null) {
                 if (!mensajeImpresion.getText().isBlank()) {
                     alertManager.advertencia(dialogStage, "No se puede exportar el comprobante", mensajeImpresion.getText());
@@ -141,7 +148,7 @@ public class BoletaInternaController implements DialogController {
             }
             if (!alertManager.confirmar(dialogStage, "Guardar comprobante interno",
                     vista.emitido() ? "Se reexportará el comprobante existente. ¿Deseas continuar?"
-                            : "Se registrará el comprobante interno al guardar el Word. ¿Deseas continuar?")) return;
+                            : "Se registrará el comprobante interno antes de guardar el Word. ¿Deseas continuar?")) return;
             FileChooser chooser = new FileChooser();
             chooser.setTitle("Guardar comprobante interno como Word");
             chooser.setInitialFileName("Gatrix-" + vista.tipo() + "-OP-"
@@ -150,13 +157,19 @@ public class BoletaInternaController implements DialogController {
                     new FileChooser.ExtensionFilter("Documento Word (*.docx)", "*.docx"));
             File archivo = chooser.showSaveDialog(dialogStage);
             if (archivo == null) return;
+            var destino = archivo.toPath();
+            if (java.nio.file.Files.exists(destino) && !alertManager.confirmar(dialogStage,
+                    "Reemplazar archivo Word", "El archivo ya existe. ¿Deseas reemplazarlo?")) return;
             accesoService.verificarAccesoModulo("/views/modulos/finanzas.fxml");
-            DatosComprobante emitido = exportacionService.exportar(idPago, vista.tipo(), archivo.toPath());
+            DatosComprobante emitido = exportacionService.exportar(idPago, vista.tipo(), destino);
             pintar(emitido);
             tipoComprobante.setDisable(true);
             mensajeImpresion.setText("Archivo Word guardado. Ábrelo en Word para imprimirlo cuando desees.");
-        } catch (java.io.IOException | SecurityException e) {
-            mostrarError("No se pudo guardar el archivo", "Revisa la carpeta, los permisos y si el documento está abierto. " + e.getMessage());
+        } catch (java.io.IOException e) {
+            tipoComprobante.setDisable(true);
+            mostrarError("No se pudo guardar el archivo", "El comprobante permanece registrado. Revisa el destino y vuelve a exportarlo.");
+        } catch (java.nio.file.InvalidPathException e) {
+            mostrarError("Destino inválido", "Elige otro archivo para guardar el Word.");
         } catch (IllegalArgumentException e) {
             vistaValida = false;
             mensajeImpresion.setText(e.getMessage());
@@ -166,9 +179,9 @@ public class BoletaInternaController implements DialogController {
             if (e instanceof org.springframework.dao.DataAccessException
                     || e instanceof org.springframework.transaction.TransactionException) {
                 mostrarError("No se pudo confirmar la emisión",
-                        "No se confirmó la operación. Si se creó un Word, no lo uses hasta verificar el comprobante registrado. " + e.getMessage());
+                        "Verifica el comprobante registrado para este pago antes de volver a exportar.");
             } else {
-                mostrarError("No se pudo exportar", e.getMessage());
+                mostrarError("No se pudo exportar", "Verifica el registro del pago antes de volver a intentar.");
             }
         } finally {
             enOperacion = false;

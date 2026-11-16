@@ -1,67 +1,109 @@
 package com.gatrix.sistemaGatrix.model.service;
 
-import com.gatrix.sistemaGatrix.model.entity.TipoComprobante;
 import com.gatrix.sistemaGatrix.finanzas.export.ComprobanteWordExporter;
+import com.gatrix.sistemaGatrix.model.entity.Comprobante;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.aop.framework.ProxyFactory;
-import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.*;
 import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
 import org.springframework.transaction.interceptor.TransactionInterceptor;
-import org.springframework.transaction.support.SimpleTransactionStatus;
+import org.springframework.transaction.support.*;
+
 import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Files;
-import org.junit.jupiter.api.io.TempDir;
-import org.springframework.transaction.TransactionSystemException;
+import java.nio.file.*;
+import java.util.Optional;
+
+import static com.gatrix.sistemaGatrix.model.entity.TipoComprobante.BOLETA;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-/** Verifica el interceptor Spring con un transaction manager simulado, no PostgreSQL. */
-class ComprobanteExportacionTest {
+class ComprobanteExportacionTest extends DatosDePruebaComprobante {
     @TempDir Path carpeta;
+    final Gestor manager = new Gestor();
+    final ComprobanteWordExporter word = mock(ComprobanteWordExporter.class);
+    final ComprobanteExportacionService exportacion = proxy(new ComprobanteExportacionService(proxy(service), word));
 
-    /** Caracterización: un rollback de PostgreSQL no deshace el archivo ya publicado. */
-    @Test void falloDeCommitPuedeDejarArchivoPublicado() throws Exception {
-        var comprobantes = mock(ComprobanteService.class);
-        var exporter = mock(ComprobanteWordExporter.class);
-        var manager = mock(PlatformTransactionManager.class);
-        when(manager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
-        doThrow(new TransactionSystemException("Commit fallido simulado")).when(manager).commit(any());
+    @SuppressWarnings("unchecked")
+    private <T> T proxy(T target) {
+        var factory = new ProxyFactory(target);
+        factory.addAdvice(new TransactionInterceptor(manager, new AnnotationTransactionAttributeSource()));
+        return (T) factory.getProxy();
+    }
+
+    @Test void falloDeCommitNoPublicaArchivo() throws Exception {
         Path destino = carpeta.resolve("comprobante.docx");
-        doAnswer(inv -> { Files.writeString(destino, "archivo publicado simulado"); return null; })
-                .when(exporter).guardar(eq(destino), any());
-        var proxy = new ProxyFactory(new ComprobanteExportacionService(comprobantes, exporter));
-        proxy.addAdvice(new TransactionInterceptor(manager, new AnnotationTransactionAttributeSource()));
-        var service = (ComprobanteExportacionService) proxy.getProxy();
-        assertThrows(TransactionSystemException.class, () -> service.exportar(1, TipoComprobante.BOLETA, destino));
-        assertTrue(Files.exists(destino));
+        Files.writeString(destino, "original");
+        manager.fallar = true;
+        assertThrows(TransactionSystemException.class, () -> exportacion.exportar(1, BOLETA, destino));
+        verifyNoInteractions(word);
+        verify(comprobantes).saveAndFlush(any());
+        assertEquals(1, manager.intentos);
+        assertEquals("original", Files.readString(destino));
     }
 
-    @Test void errorDePersistenciaNoInvocaEscritura() throws Exception {
-        var comprobantes = mock(ComprobanteService.class);
-        var exporter = mock(ComprobanteWordExporter.class);
-        when(comprobantes.emitirOConsultar(anyInt(), any()))
-                .thenThrow(new org.springframework.dao.DataIntegrityViolationException("Fallo simulado"));
-        var service = new ComprobanteExportacionService(comprobantes, exporter);
-        assertThrows(org.springframework.dao.DataAccessException.class,
-                () -> service.exportar(1, TipoComprobante.BOLETA, carpeta.resolve("no-creado.docx")));
-        verifyNoInteractions(exporter);
+    @Test void falloEnFlushNoPublica() {
+        doThrow(new DataIntegrityViolationException("simulado")).when(comprobantes).saveAndFlush(any());
+        assertThrows(DataIntegrityViolationException.class,
+                () -> exportacion.exportar(1, BOLETA, carpeta.resolve("fallo.docx")));
+        verifyNoInteractions(word);
+        assertEquals(0, manager.intentos);
+        assertEquals(1, manager.rollbacks);
     }
 
-    @Test void errorDeEscrituraRevierteLaTransaccionDeEmision() throws Exception {
-        var comprobantes = mock(ComprobanteService.class);
-        var exporter = mock(ComprobanteWordExporter.class);
-        var manager = mock(PlatformTransactionManager.class);
-        var status = new SimpleTransactionStatus();
-        when(manager.getTransaction(any())).thenReturn(status);
-        var target = new ComprobanteExportacionService(comprobantes, exporter);
-        var proxy = new ProxyFactory(target);
-        proxy.addAdvice(new TransactionInterceptor(manager, new AnnotationTransactionAttributeSource()));
-        var service = (ComprobanteExportacionService) proxy.getProxy();
-        Path destino = Path.of("comprobante.docx");
-        doThrow(new IOException("Disco no disponible")).when(exporter).guardar(eq(destino), any());
-        assertThrows(IOException.class, () -> service.exportar(1, TipoComprobante.BOLETA, destino));
-        verify(manager).rollback(status);
-        verify(manager, never()).commit(any());
+    @Test void validacionNoEmiteNiPublica() {
+        assertThrows(IllegalArgumentException.class,
+                () -> exportacion.exportar(1, null, carpeta.resolve("invalido.docx")));
+        verify(comprobantes, never()).saveAndFlush(any());
+        verifyNoInteractions(word);
+    }
+
+    @Test void rechazaTransaccionExteriorAntesDeEmitir() {
+        new TransactionTemplate(manager).executeWithoutResult(status -> {
+            assertThrows(IllegalTransactionStateException.class,
+                    () -> exportacion.exportar(1, BOLETA, carpeta.resolve("exterior.docx")));
+            verifyNoInteractions(comprobantes, word);
+        });
+    }
+
+    @Test void archivoFallidoTrasCommitPermiteReexportarLaMismaEmision() throws Exception {
+        Path destino = carpeta.resolve("comprobante.docx");
+        var registrado = org.mockito.ArgumentCaptor.forClass(Comprobante.class);
+        doAnswer(inv -> {
+            assertEquals(1, manager.confirmados);
+            assertFalse(TransactionSynchronizationManager.isActualTransactionActive());
+            throw new IOException("disco");
+        }).doCallRealMethod().when(word).guardar(eq(destino), any());
+        assertThrows(IOException.class, () -> exportacion.exportar(1, BOLETA, destino));
+        assertFalse(Files.exists(destino));
+        assertEquals(0, manager.rollbacks);
+        verify(comprobantes).saveAndFlush(registrado.capture());
+        Comprobante fila = registrado.getValue();
+        when(comprobantes.findByPago_IdPago(1)).thenReturn(Optional.of(fila));
+        var resultado = exportacion.exportar(1, BOLETA, destino);
+        assertEquals(BOLETA, resultado.tipo());
+        assertEquals("BI01-00000001", resultado.serieNumero());
+        assertEquals(fila.getFechaEmision(), resultado.fecha());
+        assertEquals(2, manager.confirmados);
+        assertTrue(Files.size(destino) > 0);
+        verify(comprobantes, times(1)).saveAndFlush(any());
+        verify(pagos, never()).save(any());
+    }
+
+    /** Spring gestiona propagación y limpieza; solo se simula el recurso transaccional. */
+    static class Gestor extends AbstractPlatformTransactionManager {
+        boolean activa, fallar;
+        int intentos, confirmados, rollbacks;
+        protected Object doGetTransaction() { return this; }
+        protected boolean isExistingTransaction(Object tx) { return activa; }
+        protected void doBegin(Object tx, TransactionDefinition definition) { activa = true; }
+        protected void doCommit(DefaultTransactionStatus status) {
+            intentos++;
+            if (fallar) throw new TransactionSystemException("respuesta perdida");
+            confirmados++;
+        }
+        protected void doRollback(DefaultTransactionStatus status) { rollbacks++; }
+        protected void doCleanupAfterCompletion(Object tx) { activa = false; }
     }
 }

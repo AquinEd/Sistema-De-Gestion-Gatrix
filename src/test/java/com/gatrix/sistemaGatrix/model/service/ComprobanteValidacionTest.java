@@ -14,14 +14,14 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class ComprobanteValidacionTest {
+class DatosDePruebaComprobante {
     final PagoRepository pagos = mock(PagoRepository.class);
     final DetalleOrdenRepository detalles = mock(DetalleOrdenRepository.class);
     final ComprobanteRepository comprobantes = mock(ComprobanteRepository.class);
     final ComprobanteService service = new ComprobanteService(pagos, detalles, comprobantes, mock(AccesoService.class));
     final Cliente cliente = Cliente.builder().tipoDocumento(TipoDocumento.RUC).nroDocumento("20123456789").build();
     final Pago pago;
-    ComprobanteValidacionTest() {
+    DatosDePruebaComprobante() {
         var orden = OrdenAtencion.builder().idOrden(2).cliente(cliente)
                 .vehiculo(Vehiculo.builder().placa("ABC123").build()).build();
         pago = Pago.builder().idPago(1).ordenAtencion(orden).estadoPago(EstadoPago.CONFIRMADO)
@@ -35,7 +35,9 @@ class ComprobanteValidacionTest {
             return inv.getArgument(0);
         }).when(comprobantes).saveAndFlush(any());
     }
+}
 
+class ComprobanteValidacionTest extends DatosDePruebaComprobante {
     @ParameterizedTest @NullAndEmptySource
     @ValueSource(strings = {"12345678", "abcdefghijk", "           ", "2012345678x", "２０１２３４５６７８９"})
     void facturaConTipoRucPeroNumeroInvalidoNoSeEmite(String documento) {

@@ -58,7 +58,7 @@ El paquete raíz es `com.gatrix.sistemaGatrix`, bajo `src/main/java/com/gatrix/s
 
 **Almacén.** Al editar catálogo, recarga el producto con el mismo bloqueo pesimista que los movimientos. Copia nombre, categoría, mínimo, costo y proveedor; conserva el stock de la fila bloqueada. Un alta con saldo positivo registra una ENTRADA de apertura. ENTRADA suma, SALIDA descuenta sin exceder las existencias y AJUSTE fija el saldo a la cantidad positiva indicada. Stock e historial se escriben en la misma transacción. Conserva las restricciones numéricas y el control de desbordamiento. El repositorio compara nombres con `LOWER(TRIM(nombre))` y excluye el ID actual al editar. El SQL V4.6 declara el índice único equivalente sobre `lower(btrim(nombre))`; verifica su instalación antes de atribuir esa garantía a una base concreta.
 
-**Finanzas.** Registra un pago completo sobre una orden FINALIZADA. La comprobación de importe usa `BigDecimal.compareTo`. `ComprobanteService` distingue vista previa y emisión o consulta del comprobante existente. `ComprobanteExportacionService` coordina emisión y escritura Word con rollback ante excepción. El DOCX es un comprobante de control interno; la emisión electrónica ante SUNAT queda fuera de este flujo.
+**Finanzas.** Registra un pago completo sobre una orden FINALIZADA. La comprobación de importe usa `BigDecimal.compareTo`. `ComprobanteService` distingue vista previa y emisión o consulta del comprobante existente. `ComprobanteExportacionService` exige una llamada sin transacción exterior y publica el Word después del commit de emisión. El DOCX es un comprobante de control interno; la emisión electrónica ante SUNAT queda fuera de este flujo.
 
 ## Pruebas, base de datos y Git
 
