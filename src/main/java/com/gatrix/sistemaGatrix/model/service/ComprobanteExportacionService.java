@@ -5,6 +5,7 @@ import com.gatrix.sistemaGatrix.model.service.ComprobanteService.DatosComprobant
 import com.gatrix.sistemaGatrix.finanzas.export.ComprobanteWordExporter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -15,14 +16,15 @@ public class ComprobanteExportacionService {
     private final ComprobanteService comprobanteService;
     private final ComprobanteWordExporter wordExporter;
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(propagation = Propagation.NEVER)
     public DatosComprobante exportar(Integer idPago, TipoComprobante tipo, Path destino) throws IOException {
-        // La escritura falla antes del commit y provoca rollback. El movimiento atómico del
-        // archivo NO participa en PostgreSQL: un fallo de commit posterior requiere revisión.
-        // No borrar ni restaurar aquí el destino: podría ser un documento previo del usuario
-        // y el resultado de un commit con conexión perdida puede ser desconocido.
+        // Sin transacción exterior, el proxy REQUIRED de emisión confirma antes de retornar.
         DatosComprobante datos = comprobanteService.emitirOConsultar(idPago, tipo);
-        wordExporter.guardar(destino, datos);
+        try {
+            wordExporter.guardar(destino, datos);
+        } catch (RuntimeException e) {
+            throw new IOException("Falló la publicación del Word.", e);
+        }
         return datos;
     }
 }

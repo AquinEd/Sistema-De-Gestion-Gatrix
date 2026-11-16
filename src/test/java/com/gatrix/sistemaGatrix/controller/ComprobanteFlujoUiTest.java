@@ -143,7 +143,13 @@ class ComprobanteFlujoUiTest {
                     throw new java.io.IOException("Archivo abierto");
                 });
                 f.guardar();
-                verify(f.alertas).error(isNull(), contains("archivo"), anyString());
+                verify(f.alertas).error(isNull(), contains("archivo"), contains("permanece registrado"));
+                assertFalse(f.mensaje().getText().contains("guardado"));
+                doThrow(new org.springframework.transaction.TransactionSystemException("SQL privado"))
+                        .when(f.exporter).exportar(anyInt(), any(), any());
+                f.guardar();
+                verify(f.alertas).error(isNull(), contains("confirmar"), contains("Verifica el comprobante"));
+                assertFalse(f.mensaje().getText().contains("SQL privado"));
                 assertFalse(f.mensaje().getText().contains("guardado"));
                 doReturn(datos()).when(f.exporter).exportar(anyInt(), any(), any());
                 f.guardar();
@@ -152,6 +158,24 @@ class ComprobanteFlujoUiTest {
         });
     }
 
+    @Test void reemplazoRequiereConfirmacion(@org.junit.jupiter.api.io.TempDir java.nio.file.Path carpeta) throws Exception {
+        var destino = java.nio.file.Files.writeString(carpeta.resolve("previo.docx"), "original");
+        enFx(() -> {
+            try (var f = new Formulario(); var selector = mockConstruction(FileChooser.class, (m, c) -> {
+                when(m.getExtensionFilters()).thenReturn(javafx.collections.FXCollections.observableArrayList());
+                when(m.showSaveDialog(any())).thenReturn(destino.toFile());
+            })) {
+                f.configurar();
+                when(f.alertas.confirmar(any(), anyString(), anyString())).thenReturn(true, false, true, true);
+                f.guardar();
+                verifyNoInteractions(f.exporter);
+                assertEquals("original", java.nio.file.Files.readString(destino));
+                when(f.exporter.exportar(5, TipoComprobante.BOLETA, destino)).thenReturn(datos());
+                f.guardar();
+                verify(f.exporter).exportar(5, TipoComprobante.BOLETA, destino);
+            }
+        });
+    }
     private static DatosComprobante datos() {
         return datos(TipoComprobante.BOLETA, false);
     }
