@@ -1,6 +1,7 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
 import com.gatrix.sistemaGatrix.controller.formularios.EmpleadoFormController;
+import com.gatrix.sistemaGatrix.empleados.export.EmpleadosCsv;
 
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService;
 import com.gatrix.sistemaGatrix.model.service.EmpleadoGestionService.AtencionVista;
@@ -20,6 +21,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.context.annotation.Scope;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -36,6 +38,7 @@ import java.util.Locale;
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
+@Slf4j
 public class EmpleadosController {
 
     private static final int TAMANO_PAGINA = 8;
@@ -425,23 +428,13 @@ public class EmpleadosController {
         if (archivo == null) {
             return;
         }
-        List<String> lineas = new ArrayList<>();
-        lineas.add("Código;DNI;Nombres;Apellidos;Cargo;Estado;Usuario;Estado cuenta");
-        for (EmpleadoVista e : filtrados) {
-            lineas.add(String.join(";", csv(e.codigo()), csv(e.dni()), csv(e.nombres()),
-                    csv(e.apellidos()), csv(formatearCargo(e)), csv(e.activo() ? "Activo" : "Inactivo"),
-                    csv(e.nombreUsuario()), csv(!e.tieneCuenta() ? "Sin cuenta" :
-                            e.usuarioActivo() ? "Habilitada" : "Deshabilitada")));
-        }
         try {
-            Files.writeString(archivo.toPath(), "\uFEFF" + String.join("\r\n", lineas), StandardCharsets.UTF_8);
+            Files.writeString(archivo.toPath(), EmpleadosCsv.serializar(filtrados), StandardCharsets.UTF_8);
         } catch (Exception ex) {
+            // No registrar ruta, mensaje de excepción ni contenido: pueden contener datos personales.
+            log.error("Fallo al exportar CSV de empleados ({})", ex.getClass().getSimpleName());
             mostrarAlerta("Error al exportar", "No se pudo guardar el archivo CSV.");
         }
-    }
-
-    private String csv(String valor) {
-        return "\"" + (valor == null ? "" : valor.replace("\"", "\"\"")) + "\"";
     }
 
     private Label etiquetaInfo(String mensaje) {
