@@ -137,12 +137,14 @@ class EstimacionAtencionFormTest {
         enFx(f -> {
             f.controller.configure(f.orden(EstadoOrden.EN_PROCESO), null);
             f.stage.show();
+            ((TextArea) f.stage.getScene().lookup("#observaciones")).setText("Cambio guardado");
             tecla(f.stage.getScene(), KeyCode.ENTER);
             verify(f.acceso).verificarAccesoModulo("/views/modulos/atencion.fxml");
             verify(f.atencion).guardarOrden(any(), anyString(), any(), anyString(), anyString(), anyString(),
                     anyString(), anyString(), anyString(), anyString(), anyString(), any(), any(), any(),
                     anyList(), anyString(), any());
             assertFalse(f.stage.isShowing());
+            verify(f.context.getBean(AlertManager.class), never()).confirmar(any(), eq("Descartar cambios"), anyString());
             tecla(f.stage.getScene(), KeyCode.ENTER);
             verifyNoMoreInteractions(f.atencion);
         });
@@ -170,6 +172,50 @@ class EstimacionAtencionFormTest {
             tecla(f.stage.getScene(), KeyCode.ESCAPE);
             assertFalse(f.stage.isShowing());
             verifyNoInteractions(f.atencion);
+        });
+    }
+
+    @Test void cancelarEscapeYCierreExternoPreservanLaMismaOrden() throws Exception {
+        enFx(f -> {
+            f.controller.configure(f.orden(EstadoOrden.EN_PROCESO), null);
+            f.controller.setDialogStage(f.stage);
+            f.stage.show();
+            var alertas = f.context.getBean(AlertManager.class);
+            var notas = (TextArea) f.stage.getScene().lookup("#observaciones");
+            String inicial = notas.getText();
+            notas.setText("Trabajo pendiente");
+            tecla(f.stage.getScene(), KeyCode.ESCAPE);
+            f.stage.getScene().getRoot().lookupAll(".button").stream().filter(Button.class::isInstance)
+                    .map(Button.class::cast).filter(b -> "Cancelar".equals(b.getText())).findFirst().orElseThrow().fire();
+            f.stage.fireEvent(new javafx.stage.WindowEvent(f.stage, javafx.stage.WindowEvent.WINDOW_CLOSE_REQUEST));
+            assertTrue(f.stage.isShowing());
+            assertEquals("Trabajo pendiente", notas.getText());
+            notas.setText(inicial);
+            tecla(f.stage.getScene(), KeyCode.ESCAPE);
+            assertFalse(f.stage.isShowing());
+            verify(alertas, times(3)).confirmar(eq(f.stage), eq("Descartar cambios"), anyString());
+            verifyNoInteractions(f.atencion);
+        });
+    }
+
+    @Test void falloAlGuardarPermiteSeguirEditandoODescartar() throws Exception {
+        enFx(f -> {
+            f.controller.configure(f.orden(EstadoOrden.EN_PROCESO), null);
+            f.stage.show();
+            var notas = (TextArea) f.stage.getScene().lookup("#observaciones");
+            notas.setText("Conservar esta nota");
+            doThrow(new IllegalStateException("Error de prueba")).when(f.atencion).guardarOrden(
+                    any(), anyString(), any(), anyString(), anyString(), anyString(), anyString(), anyString(),
+                    anyString(), anyString(), anyString(), any(), any(), any(), anyList(), anyString(), any());
+            f.guardar.fire();
+            assertTrue(f.stage.isShowing());
+            assertEquals("Conservar esta nota", notas.getText());
+            assertEquals("Error de prueba", ((Label) f.stage.getScene().lookup("#error")).getText());
+            var alertas = f.context.getBean(AlertManager.class);
+            verify(alertas, never()).confirmar(any(), eq("Descartar cambios"), anyString());
+            when(alertas.confirmar(eq(f.stage), eq("Descartar cambios"), anyString())).thenReturn(true);
+            tecla(f.stage.getScene(), KeyCode.ESCAPE);
+            assertFalse(f.stage.isShowing());
         });
     }
 

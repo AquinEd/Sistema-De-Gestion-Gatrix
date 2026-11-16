@@ -1,5 +1,10 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
+import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
+import static com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario.texto;
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
 import com.gatrix.sistemaGatrix.atencion.calculation.EstimacionAtencionCalculator;
 import com.gatrix.sistemaGatrix.atencion.calculation.ModoEstimacion;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
@@ -835,7 +840,7 @@ public class AtencionFormController implements DialogController {
     }
 
     @FXML private void cancelar(){
-        if (stage != null) stage.close();
+        if (stage != null) DescarteFormulario.solicitar(stage);
     }
 
     private void quitarAtajoPlaca() {
@@ -853,11 +858,23 @@ public class AtencionFormController implements DialogController {
         documento.removeEventFilter(KeyEvent.KEY_PRESSED, buscarConTeclado);
         documento.removeEventFilter(KeyEvent.KEY_RELEASED, liberarTeclaBusqueda);
         this.stage = s;
+        DescarteFormulario.instalar(s, this::estadoEditable, alertManager::confirmar);
         cerrado = false;
         teclaBusquedaPulsada = false;
         documento.addEventFilter(KeyEvent.KEY_PRESSED, buscarConTeclado);
         documento.addEventFilter(KeyEvent.KEY_RELEASED, liberarTeclaBusqueda);
         s.addEventHandler(WindowEvent.WINDOW_HIDDEN, cerrarFormulario);
         atajos = ShortcutUtils.configurarAtajosDialogo(s, this::guardar, this::cancelar);
+    }
+
+    private List<?> estadoEditable() {
+        boolean manual = ajusteManual.isSelected();
+        return Arrays.asList(texto(cliente), texto(telefono), texto(documento), tipoDocumento.getValue(),
+                texto(correo), texto(placa), texto(vehiculo), texto(modelo), texto(color), texto(tipoVehiculo),
+                clienteRecuperado == null ? null : clienteRecuperado.getIdCliente(), seleccionado == null ? null : seleccionado.id(),
+                operario.getValue() == null ? null : operario.getValue().getIdEmpleado(), texto(hora),
+                servicios.getSelectionModel().getSelectedItems().stream().map(Servicio::getIdServicio).collect(Collectors.toSet()),
+                manual, manual ? fechaEntrega.getValue() : null, manual ? texto(horaEntrega) : null,
+                texto(observaciones));
     }
 }
