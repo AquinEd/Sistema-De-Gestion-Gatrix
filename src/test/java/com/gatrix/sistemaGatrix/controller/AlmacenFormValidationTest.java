@@ -287,6 +287,22 @@ class AlmacenFormValidationTest {
         });
     }
 
+    @Test void formularioAbiertoConservaNombreAnteriorAunqueLaListaYaIncluyaElNuevo() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
+                var vista = f.producto();
+                ((ProductoFormController) vista.controller()).configure(f.producto, null);
+                var actualizado = Producto.builder().idProducto(1).nombre("Gel").build();
+                when(f.servicio.listarProductos()).thenReturn(List.of(actualizado));
+                vista.texto("minimo").setText("3");
+                avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
+                vista.invocar("guardar");
+                verify(f.servicio).guardarProducto(argThat(p -> p.getIdProducto() == 1
+                        && "Champú".equals(p.getNombre()) && p.getMinimo() == 3));
+            }
+        });
+    }
+
     @Test void refrescoFallidoNoMuestraErrorDeGuardadoNiPermiteReintento() throws Exception {
         enFx(() -> {
             try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
