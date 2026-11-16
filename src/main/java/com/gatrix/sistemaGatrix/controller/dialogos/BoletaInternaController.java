@@ -7,6 +7,7 @@ import com.gatrix.sistemaGatrix.security.AccesoService;
 
 import com.gatrix.sistemaGatrix.model.entity.Pago;
 import com.gatrix.sistemaGatrix.model.entity.TipoComprobante;
+import com.gatrix.sistemaGatrix.model.service.ComprobanteLegadoException;
 import com.gatrix.sistemaGatrix.model.service.ComprobanteService;
 import com.gatrix.sistemaGatrix.model.service.ComprobanteService.DatosComprobante;
 import com.gatrix.sistemaGatrix.model.service.ComprobanteExportacionService;
@@ -53,6 +54,7 @@ public class BoletaInternaController implements DialogController {
     private boolean actualizandoTipo;
     private boolean enOperacion;
     private boolean vistaValida;
+    private boolean legado;
 
     @FXML
     public void initialize() {
@@ -60,7 +62,7 @@ public class BoletaInternaController implements DialogController {
         tipoComprobante.getSelectionModel().select(TipoComprobante.BOLETA);
         btnGuardarWord.setDisable(true);
         tipoComprobante.valueProperty().addListener((observado, anterior, actual) -> {
-            if (!actualizandoTipo && !enOperacion) actualizarVista(true);
+            if (!actualizandoTipo && !enOperacion && !legado) actualizarVista(true);
         });
     }
 
@@ -90,6 +92,9 @@ public class BoletaInternaController implements DialogController {
             mensajeImpresion.setText("");
             vistaValida = true;
             return vista;
+        } catch (ComprobanteLegadoException e) {
+            mostrarLegado();
+            return null;
         } catch (RuntimeException e) {
             if (!notificarErrorTecnico && !(e instanceof IllegalArgumentException)) throw e;
             if (!Navigator.tratarAutorizacion(e)) {
@@ -125,7 +130,7 @@ public class BoletaInternaController implements DialogController {
 
     @FXML
     private void guardarWord() {
-        if (enOperacion) return;
+        if (enOperacion || legado) return;
         enOperacion = true;
         btnGuardarWord.setDisable(true);
         try {
@@ -141,7 +146,7 @@ public class BoletaInternaController implements DialogController {
                 return;
             }
             if (vista == null) {
-                if (!mensajeImpresion.getText().isBlank()) {
+                if (!legado && !mensajeImpresion.getText().isBlank()) {
                     alertManager.advertencia(dialogStage, "No se puede exportar el comprobante", mensajeImpresion.getText());
                 }
                 return;
@@ -170,6 +175,8 @@ public class BoletaInternaController implements DialogController {
             mostrarError("No se pudo guardar el archivo", "El comprobante permanece registrado. Revisa el destino y vuelve a exportarlo.");
         } catch (java.nio.file.InvalidPathException e) {
             mostrarError("Destino inválido", "Elige otro archivo para guardar el Word.");
+        } catch (ComprobanteLegadoException e) {
+            mostrarLegado();
         } catch (IllegalArgumentException e) {
             vistaValida = false;
             mensajeImpresion.setText(e.getMessage());
@@ -187,6 +194,26 @@ public class BoletaInternaController implements DialogController {
             enOperacion = false;
             btnGuardarWord.setDisable(!vistaValida);
         }
+    }
+
+    private void mostrarLegado() {
+        legado = true;
+        vistaValida = false;
+        String titulo = "Comprobante antiguo sin información histórica";
+        String detalle = "Este comprobante fue emitido antes de incorporar el almacenamiento de datos históricos "
+                + "y no dispone de una instantánea original.\n\n"
+                + "No es posible garantizar una reexportación fiel de sus datos. "
+                + "Si conservas el archivo Word original, utilízalo como referencia.\n\n"
+                + "El comprobante registrado y sus datos de emisión permanecerán sin cambios.";
+        // Durante configure, DialogManager todavía no ha mostrado el Stage del comprobante.
+        var owner = dialogStage != null && !dialogStage.isShowing() ? dialogStage.getOwner() : dialogStage;
+        alertManager.advertencia(owner, titulo, detalle);
+        if (dialogStage != null && dialogStage.isShowing()) cerrar();
+    }
+
+    @Override
+    public boolean permiteApertura() {
+        return !legado;
     }
 
     private void mostrarError(String titulo, String detalle) {

@@ -149,6 +149,7 @@ CREATE TABLE comprobante (
     numero INTEGER NOT NULL,
     fecha_emision TIMESTAMP NOT NULL,
     monto_total NUMERIC(10,2) NOT NULL,
+    instantanea BYTEA,
     CONSTRAINT uq_comprobante_pago UNIQUE (id_pago),
     CONSTRAINT uq_comprobante_numero UNIQUE (tipo, serie, numero),
     CONSTRAINT fk_comprobante_pago FOREIGN KEY (id_pago)

@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@ToString(exclude = "pago")
+@ToString(exclude = {"pago", "instantanea"})
 public class Comprobante {
 
     @Id
@@ -55,10 +55,23 @@ public class Comprobante {
     @Column(name = "monto_total", nullable = false, precision = 10, scale = 2)
     private BigDecimal montoTotal;
 
+    @Column(name = "instantanea", columnDefinition = "bytea", updatable = false)
+    @Setter(AccessLevel.NONE)
+    private byte[] instantanea;
+
+    public void conservarInstantanea(byte[] valor) {
+        if (instantanea != null) throw new IllegalStateException("El comprobante ya tiene instantánea.");
+        instantanea = valor.clone();
+    }
+
+    public byte[] getInstantanea() {
+        return instantanea == null ? null : instantanea.clone();
+    }
+
     @PrePersist
     public void prePersist() {
-        if (this.fechaEmision == null) {
-            this.fechaEmision = LocalDateTime.now();
+        if (instantanea == null || fechaEmision == null) {
+            throw new IllegalStateException("Una nueva emisión requiere fecha e instantánea.");
         }
     }
 }

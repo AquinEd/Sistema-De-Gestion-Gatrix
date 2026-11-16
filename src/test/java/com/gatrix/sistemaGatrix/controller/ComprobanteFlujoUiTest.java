@@ -6,6 +6,8 @@ import com.gatrix.sistemaGatrix.model.service.*;
 import com.gatrix.sistemaGatrix.model.service.ComprobanteService.DatosComprobante;
 import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
+import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
+import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.*;
@@ -27,6 +29,58 @@ class ComprobanteFlujoUiTest {
         assertTrue(listo.await(20, TimeUnit.SECONDS));
     }
 
+    @Test void legadoMuestraUnAvisoSinAbrirElFormulario() throws Exception {
+        enFx(() -> {
+            try (var f = new Formulario()) {
+                var finanzas = new javafx.stage.Stage();
+                var filas = mock(com.gatrix.sistemaGatrix.model.repository.ComprobanteRepository.class);
+                var pagos = mock(com.gatrix.sistemaGatrix.model.repository.PagoRepository.class);
+                var detalles = mock(com.gatrix.sistemaGatrix.model.repository.DetalleOrdenRepository.class);
+                var real = new ComprobanteService(pagos, detalles, filas, mock(AccesoService.class));
+                var legado = Comprobante.builder().idComprobante(10).tipo(TipoComprobante.BOLETA).build();
+                when(filas.findByPago_IdPago(5)).thenReturn(java.util.Optional.of(legado));
+                when(f.service.vistaPrevia(5, TipoComprobante.BOLETA))
+                        .thenAnswer(inv -> real.vistaPrevia(5, TipoComprobante.BOLETA));
+                finanzas.setScene(new javafx.scene.Scene(new javafx.scene.layout.Pane(), 900, 600));
+                finanzas.show();
+                var anterior = (org.springframework.context.ApplicationContext)
+                        org.springframework.test.util.ReflectionTestUtils.getField(DialogManager.class, "applicationContext");
+                try (var nav = mockStatic(Navigator.class)) {
+                    nav.when(Navigator::stage).thenReturn(finanzas);
+                    DialogManager.setApplicationContext(f.context);
+                    var abierto = DialogManager.<BoletaInternaController>show("/views/dialogos/boleta-interna.fxml",
+                            c -> c.configure(Pago.builder().idPago(5).build()));
+                    verify(f.alertas).advertencia(eq(finanzas), eq("Comprobante antiguo sin información histórica"),
+                            contains("Word original"));
+                    assertNull(abierto, "Tras la advertencia no debe abrirse el formulario");
+                    assertTrue(finanzas.isShowing());
+                    assertFalse(javafx.stage.Window.getWindows().stream()
+                            .anyMatch(w -> w instanceof javafx.stage.Stage stage && stage.getOwner() == finanzas));
+                } finally {
+                    DialogManager.setApplicationContext(anterior);
+                    finanzas.close();
+                }
+                verify(filas).findByPago_IdPago(5);
+                verifyNoMoreInteractions(filas, f.alertas);
+                verifyNoInteractions(pagos, detalles, f.exporter);
+                assertNull(legado.getInstantanea());
+            }
+        });
+    }
+    @Test void legadoDetectadoAlRevalidarGuardarAvisaUnaVezSinAbrirSelector() throws Exception {
+        enFx(() -> {
+            try (var f = new Formulario(); var selector = mockConstruction(FileChooser.class)) {
+                f.configurar();
+                when(f.service.vistaPrevia(5, TipoComprobante.BOLETA)).thenThrow(new ComprobanteLegadoException());
+                f.guardar();
+                verify(f.alertas).advertencia(any(), contains("Comprobante antiguo"), contains("Word original"));
+                verifyNoMoreInteractions(f.alertas);
+                assertTrue(selector.constructed().isEmpty());
+                assertTrue(f.boton().isDisabled());
+                verifyNoInteractions(f.exporter);
+            }
+        });
+    }
     @Test void tipoYReceptorActualizanBotonSinConsultasDuplicadas() throws Exception {
         enFx(() -> {
             try (var f = new Formulario()) {
