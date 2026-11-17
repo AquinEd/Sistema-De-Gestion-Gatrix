@@ -206,7 +206,8 @@ class FinanzasAccionesFiltrosTest {
             when(v.service.listarOrdenesPendientesPago()).thenReturn(java.util.List.of(orden));
             var acceso = mock(com.gatrix.sistemaGatrix.security.AccesoService.class);
             v.context.registerBean(com.gatrix.sistemaGatrix.controller.formularios.PagoFormController.class,
-                    () -> new com.gatrix.sistemaGatrix.controller.formularios.PagoFormController(acceso, v.service));
+                    () -> new com.gatrix.sistemaGatrix.controller.formularios.PagoFormController(acceso, v.service,
+                            mock(com.gatrix.sistemaGatrix.util.alert.AlertManager.class)));
             var loader = new javafx.fxml.FXMLLoader(getClass().getResource("/views/formularios/pago-form.fxml"));
             loader.setControllerFactory(v.context::getBean);
             javafx.scene.Parent root = loader.load();
