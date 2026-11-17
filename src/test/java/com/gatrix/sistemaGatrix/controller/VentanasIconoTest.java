@@ -25,7 +25,7 @@ class VentanasIconoTest {
             Stage stage = new Stage();
             try (var context = new GenericApplicationContext()) {
                 var service = mock(PagoService.class);
-                context.registerBean(PagoFormController.class, () -> new PagoFormController(mock(AccesoService.class), service));
+                context.registerBean(PagoFormController.class, () -> new PagoFormController(mock(AccesoService.class), service, mock(AlertManager.class)));
                 context.refresh();
                 stage.setScene(new Scene(new StackPane(), 960, 620));
                 Navigator.init(stage); stage.show();
