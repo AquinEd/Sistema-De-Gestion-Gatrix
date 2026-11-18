@@ -1,3 +1,8 @@
+> NOTA HISTÓRICA 7D.2: las rutas antiguas de scripts citadas aquí se retiraron del árbol actual.
+> Se recuperan con `git show a3e1b60:RUTA`. Este informe conserva resultados de su etapa;
+> sus comandos ya no son instrucciones de instalación vigentes. Consultar el README principal
+> para los dos SQL académicos actuales. No existe actualización automatizada de bases antiguas.
+
 # Inventario de scripts y propuesta 7D.2
 
 Inventario del 18/11/2026. Había **38 archivos versionados** en `scripts/` al

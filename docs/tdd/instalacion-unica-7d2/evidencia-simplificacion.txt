@@ -1,0 +1,133 @@
+7D.2 — NUEVOS REQUISITOS ACADÉMICOS — 18/11/2026, America/Lima
+
+Directorio: C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix
+Rama inicial/final: chore/instalacion-unica-7d2
+HEAD inicial/final: a3e1b60f12cca6afda961cd7d6af218a34326439
+Inicio: cambios de la primera propuesta presentes, sin staging; no se descartaron.
+Sin nueva rama, commit ni push. Ninguna conexión o ejecución SQL contra PostgreSQL.
+No se borraron/modificaron bases de prueba existentes ni se usó la base habitual.
+
+AUDITORÍA ANTES DE CAMBIAR SQL
+Rama/HEAD/estado/worktree y AGENTS.md; entidades JPA y clave embebida; DDL V4.6,
+canónico inicial, dependencias de scripts/tests/herramientas, SecurityConfig,
+EmpleadoGestionService, PerfilController y flujo de edición de Empleados.
+README.md principal no existía: se creó el tutorial solicitado.
+Consumidores a sustituir: InstalacionUnicaTest, EsquemaFechaEntregaTest y auditor Python.
+
+ENTORNO
+JAVA_HOME=C:/Users/Eduardo/.jdks/temurin-21.0.12.1
+MAVEN_USER_HOME=C:/Users/Eduardo/.m2
+./mvnw.cmd -v: Apache Maven 3.9.16, Java 21.0.12.1 Eclipse Adoptium, Windows 11 amd64.
+Wrapper offline, dependencias existentes; no se instalaron herramientas adicionales.
+
+RED ANTES DE MODIFICAR EL INSTALADOR
+./mvnw.cmd -o test '-Dtest=InstalacionAcademicaTest'
+target/7d2-simple-red.log: 8 pruebas, 7 fallos, 0 errores, 0 omitidas;
+BUILD FAILURE; 15.692 s; finalizó 13:25:36 -05:00.
+Fallos: variables por editar; falta administrador; falta BCrypt; falta segundo SQL;
+árbol con muchos archivos/subdirectorios; verificador SQL adicional; dos archivos
+atómicos no disponibles. El catálogo exacto ya pasa.
+Este RED no se confunde con una avería de entorno o fallo PostgreSQL.
+
+BCRYPT REAL
+Utilidad Java temporal local en target/GenerarHashesAcademicos.java:
+new SecurityConfig().passwordEncoder(), encode y matches para admin1234 y cuatro
+demo1234. No arrancó Spring ni abrió datasource. Cinco hashes aleatorios BCrypt
+con factor 10, incluidos en los dos SQL.
+Primer intento de la utilidad: faltaba spring-core en su classpath manual; se
+corrigió usando los JAR ya disponibles, sin instalar dependencias. No fue RED TDD.
+InstalacionAcademicaTest extrae el hash insertado de admin, ejecuta
+passwordEncoder.matches("admin1234", hashInsertado)==true y rechaza "incorrecta".
+Extrae también los cuatro hashes demo y comprueba matches("demo1234", hash).
+
+GREEN
+./mvnw.cmd -o test '-Dtest=InstalacionAcademicaTest,InstalacionUnicaTest,EsquemaFechaEntregaTest'
+target/7d2-simple-green.log: 16 pruebas, 0 fallos/errores/omisiones;
+BUILD SUCCESS; 16.861 s; 13:31:39 -05:00.
+8 académicas, 4 contratos JPA/V4.6 y 4 temporales/fechas.
+Ninguna lee SQL histórico eliminado. El contrato V4.6 queda en propiedades SHA-256
+sin SQL ejecutable; JPA se comprueba independientemente por reflexión.
+
+COMPILACIÓN Y EMPAQUETADO
+./mvnw.cmd -o compile package '-DskipTests'
+target/7d2-simple-package.log: BUILD SUCCESS; 4.576 s; 13:32:43 -05:00.
+JAR: target/sistemaGatrix-0.0.1-SNAPSHOT.jar, Spring Boot 4.1.1.
+No se modificó código Java de producción ni FXML/CSS/imágenes.
+
+REGRESIÓN COMPLETA SIN DATASOURCE
+./mvnw.cmd -o test '-Dtest=*Test,!SistemaGatrixApplicationTests,EmpleadoMascarasJarIT,EmpleadosFiltrosJarIT,FinanzasJarIT,PagoJarIT' '-Dgatrix.testJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar' '-Dgatrix.resourceJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar' '-DargLine=-javaagent:C:/Users/Eduardo/.m2/repository/org/mockito/mockito-core/5.23.0/mockito-core-5.23.0.jar'
+target/7d2-simple-regresion.log: 846 pruebas, 0 fallos, 0 errores, 0 omitidas;
+BUILD SUCCESS; 2:32 min; 13:35:17 -05:00.
+Incluye 7B/7C, Atención, Almacén/stock con mocks, Finanzas/pagos/Word/comprobantes,
+Empleados, autorización y recursos reales FXML/CSS/imágenes desde JAR con fábrica Spring.
+Excluye SistemaGatrixApplicationTests y las tres IT PostgreSQL dependientes de base.
+Antes de la suite: copia y SHA-256 de 84 PNG versionados. Tras la suite: solo siete
+salidas regeneradas restituidas y verificados los 84 hashes. No quedan imágenes alteradas.
+
+REFACTOR Y CIERRE
+Se simplificaron tests, auditor de desarrollo y documentación; se retiraron rutas,
+generadores y verificadores anteriores. Se preservaron informes y resultados históricos.
+./mvnw.cmd -o test '-Dtest=InstalacionAcademicaTest,InstalacionUnicaTest,EsquemaFechaEntregaTest,ConsultasCompartidasHqlTest'
+target/7d2-simple-refactor.log: 17 pruebas, 0 fallos/errores/omisiones;
+BUILD SUCCESS; 17.128 s; 13:37:38 -05:00.
+Incluye metadatos/HQL con proveedor de conexiones explícitamente vacío. No sumar
+conteos focales y regresión, porque se solapan. El refactor posterior al pase amplio
+solo simplifica el lector de hashes y el auditor estático de fixtures, sin cambiar SQL.
+
+BARRERA ESTÁTICA / SIMULACIÓN, NO INSTALACIÓN
+python docs/tdd/instalacion-unica-7d2/verificar_estatico.py
+Ejecutado con Python del runtime local mediante ruta absoluta.
+target/7d2-simple-estatico.log:
+OK: dos SQL sin parámetros ni borrado; sentencias de nivel superior: [62, 6].
+OK: 12 tablas/79 columnas, 24 CHECK, 11 índices explícitos, cuatro funciones/triggers.
+OK: contrato CSV independiente, documentos/cargos/referencias/stock/importes/cronología.
+SIMULACIÓN: cinco filas en diez tablas, dos pagos, cero comprobantes tras 01+02.
+Cuatro mutaciones rechazadas: DNI duplicado, cargo inválido, stock negativo y pago
+asociado a estado sin pago. Se analizan las tuplas reales del segundo SQL.
+LÍMITE: no es parser PostgreSQL/PLpgSQL, no resuelve objetos ni ejecuta SQL/constraints/triggers.
+
+COMPARACIÓN FINAL CON V4.6 Y MEJORAS POSTERIORES
+Lectura independiente de git show a3e1b60:scripts/db/v4.6/01_creacion_desde_cero.sql.
+55/55 definiciones cotejadas: 12 tablas, 24 CHECK, 11 índices, 4 funciones, 4 triggers.
+Ignora solo comentarios/espacios y deltas explícitos: instantanea BYTEA de 7B.3 y
+retirada de ON DELETE CASCADE por requisito del usuario. La FK queda como NO ACTION;
+se conserva la integridad y se rechaza borrar órdenes con detalles.
+12 PK, 10 UNIQUE y 12 FK conservadas, subtotal STORED, precision/nullable/identity.
+Ninguna función, CHECK, índice o trigger vigente eliminado para reducir líneas.
+comparacion-esquema.md documenta cada objeto y lo histórico excluido.
+
+RETIRADA DE HISTÓRICOS
+41 archivos versionados retirados mediante git rm sobre inventario explícito,
+validando que cada ruta resuelta permaneciera dentro de scripts/ y excluyendo 01/02.
+El sandbox inicialmente denegó index.lock; la operación Git autorizada se completó
+con acceso al índice y este se devolvió sin staging. No hubo rechazo de auto-review.
+El verificador SQL adicional no versionado de la primera propuesta también se retiró.
+Ningún DROP ni acción sobre PostgreSQL. La ruta automatizada de actualización de bases
+antiguas se retira expresamente; los dos archivos no actualizan instalaciones previas.
+archivos-retirados.md lista cada archivo y las dependencias sustituidas.
+
+ESTADO FINAL
+scripts/ tiene exactamente 01_instalacion_desde_cero.sql y 02_datos_prueba.sql,
+sin subdirectorios, ocultos, generadores ni otros archivos. Solo esos dos .sql
+fuera de target/ en el árbol actual. Informes TDD anteriores conservados y aclarados;
+enlaces operativos actuales apuntan únicamente a estos dos SQL.
+Misma rama/HEAD, índice sin staging, sin commit/push. git diff --check satisfactorio.
+Conteo final Git: 8 archivos versionados modificados, 41 eliminados y 25 nuevos
+(incluidos informes históricos preservados). Ningún cambio bajo src/main.
+25 enlaces locales del README principal y los informes 7D.2 resueltos.
+Textos cambiados/nuevos sin espacios finales ni marcadores de conflicto.
+Auditor repetido tras simplificar su código en target/7d2-simple-estatico-final.log:
+mismo resultado satisfactorio. Los 84 hashes de capturas históricas siguen iguales.
+
+SHA-256 FINALES
+eddf3fad1770648e487da1308ce951b930c3db8c538a9eb5510dffd9ec59261c
+scripts/01_instalacion_desde_cero.sql
+db087b12351458321c3f9d3d4e5280fd8dd3365e372beff16633eb8024e08eb9
+scripts/02_datos_prueba.sql
+
+PENDIENTES REALES
+Ejecutar ambos archivos desde pgAdmin en una base nueva autorizada, comprobar
+Hibernate validate, login real y cambio de clave, conteos, restricciones/índices/
+triggers, acciones de módulos, emisión con instantánea real y reexportación Word,
+rechazo de segunda ejecución y rollback/concurrencia reales. No se probaron usando
+ni destruyendo las bases existentes. Guía manual en README principal y README 7D.2.

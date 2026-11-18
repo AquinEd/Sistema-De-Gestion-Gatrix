@@ -1,0 +1,108 @@
+ANTECEDENTE HISTÓRICO: primera propuesta 7D.2, superada. No es instrucción operativa actual.
+
+7D.2 — Evidencia nueva del 18/11/2026 (America/Lima)
+
+Repositorio: C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix
+Rama inicial/final: chore/instalacion-unica-7d2
+HEAD inicial/final: a3e1b60f12cca6afda961cd7d6af218a34326439
+git status --short inicial: vacío.
+AGENTS.md y documentación obligatoria leídos; matriz entregada en chat antes de editar.
+Sin conexión PostgreSQL, SQL ejecutado, DDL, migraciones, staging, commit ni push.
+
+ENTORNO
+JAVA_HOME=C:/Users/Eduardo/.jdks/temurin-21.0.12.1
+MAVEN_USER_HOME=C:/Users/Eduardo/.m2
+./mvnw.cmd -v: Maven 3.9.16; Java 21.0.12.1, Eclipse Adoptium, Windows 11 amd64.
+Maven offline (-o), dependencias existentes. Mockito 5.23.0 como javaagent explícito.
+C:/Program Files/PostgreSQL/18/bin/psql.exe --version: PostgreSQL 18.3.
+No se invocó psql con conexión ni se arrancó PostgreSQL.
+Python del runtime local: pglast=False, sqlparse=False, pytest=False.
+No se instalaron dependencias. No se atribuye a esta ejecución el parser histórico V4.6.
+
+RED REAL ANTES DE CREAR LOS SQL
+./mvnw.cmd -o test '-Dtest=InstalacionUnicaTest'
+target/7d2-red.log: 6 pruebas, 5 fallos, 0 errores, 0 omitidas; BUILD FAILURE; 17.040 s.
+Cinco aserciones explícitas: falta instalador canónico / falta verificador independiente.
+Caracterización de histórico/V4.6/7B.3 pasa. No es fallo de entorno ni prueba de PostgreSQL.
+
+PRIMER GREEN Y DIAGNÓSTICO DEL LECTOR DE TEST
+./mvnw.cmd -o test '-Dtest=InstalacionUnicaTest,EsquemaFechaEntregaTest'
+target/7d2-green.log: 11 pruebas, 1 fallo, 0 errores, 0 omitidas; BUILD FAILURE; 12.231 s.
+El valor capturado BYTEA, incluía CR final. Se normalizó con strip en el lector de columnas.
+No se cambió el contrato SQL por esa diferencia de fin de línea.
+target/7d2-green-corregido.log: mismo comando, 11 pruebas, 0 fallos/errores/omisiones;
+BUILD SUCCESS; 16.977 s.
+
+COMPILACIÓN Y EMPAQUETADO
+./mvnw.cmd -o compile package '-DskipTests'
+target/7d2-package.log: BUILD SUCCESS; 5.539 s.
+JAR: target/sistemaGatrix-0.0.1-SNAPSHOT.jar, repackaged con Spring Boot 4.1.1.
+No hay cambios Java/FXML/CSS de producción en esta etapa.
+
+REGRESIÓN AMPLIA SIN DATASOURCE
+./mvnw.cmd -o test '-Dtest=*Test,!SistemaGatrixApplicationTests,EmpleadoMascarasJarIT,EmpleadosFiltrosJarIT,FinanzasJarIT,PagoJarIT' '-Dgatrix.testJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar' '-Dgatrix.resourceJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar' '-DargLine=-javaagent:C:/Users/Eduardo/.m2/repository/org/mockito/mockito-core/5.23.0/mockito-core-5.23.0.jar'
+target/7d2-regresion.log: 841 pruebas, 0 fallos/errores/omisiones; BUILD SUCCESS; 2:48 min.
+Incluye recursos reales FXML/CSS/imágenes desde JAR, JavaFX con fábrica Spring,
+Atención, stock con mocks, pagos, comprobantes/Word/7B.3, autorización, 7C.1–7C.4 y 7D.1.
+Excluye contexto SpringBoot con datasource y todas las IT PostgreSQL.
+
+REFACTOR Y COBERTURA ADICIONAL DE CLAVES JPA
+./mvnw.cmd -o test '-Dtest=InstalacionUnicaTest,EsquemaFechaEntregaTest,ConsultasCompartidasHqlTest'
+target/7d2-refactor.log: 12 pruebas, 0 fallos/errores/omisiones; BUILD SUCCESS; 8.684 s.
+Se amplió después el contraste independiente de PK/FK/UNIQUE contra anotaciones JPA reales.
+target/7d2-refactor-final.log: 13 pruebas, 0 fallos/errores/omisiones; BUILD SUCCESS; 16.910 s.
+Metadatos Hibernate/HQL con UserSuppliedConnectionProviderImpl, sin conexión.
+Se separaron CSV/barrera estática/verificador de instalación; históricos intactos.
+Revisión final: expectativa CHECK BETWEEN representada como >=/<= en el verificador.
+Después de esa revisión:
+./mvnw.cmd -o test '-Dtest=InstalacionUnicaTest,EsquemaFechaEntregaTest'
+target/7d2-cierre.log: 12 pruebas, 0 fallos/errores/omisiones; BUILD SUCCESS; 11.442 s.
+
+REGRESIÓN FINAL TRAS AMPLIAR PRUEBAS
+Mismo comando completo de regresión amplia indicado arriba.
+target/7d2-regresion-final.log: 842 pruebas, 0 fallos/errores/omisiones;
+BUILD SUCCESS; 2:32 min; finalizó 18/11/2026 12:47:05 -05:00.
+No sumar estos conteos con los anteriores: se solapan.
+
+BARRERA ESTÁTICA SIN DEPENDENCIAS
+python docs/tdd/instalacion-unica-7d2/verificar_estatico.py
+Se usó Python del runtime local mediante ruta absoluta; no el alias WindowsApps de python.
+target/7d2-estatico.log:
+OK estructural: 64 sentencias de instalación; 23 de verificación; 12 tablas/79 columnas.
+OK: 24 CHECK, 11 índices explícitos, 4 funciones/4 triggers; dos INSERT de catálogos.
+OK: CSV y VALUES del verificador coinciden; tres mutaciones de escritura rechazadas.
+LÍMITE: análisis léxico/estructural, sin parser PostgreSQL/PLpgSQL, ejecución ni equivalencia certificada.
+Repetido sobre los archivos finales en target/7d2-estatico-final.log, mismo resultado.
+
+AUDITORÍA Y PRESERVACIÓN
+Inventario contrastado con archivos físicos: 42/42 clasificados.
+Tres archivos definen doce tablas de esquema; uno es canónico, otros dos son antecedentes.
+34 claves: 12 PK + 10 UNIQUE + 12 FK, aparte del índice único normalizado de producto.
+git diff --exit-code HEAD sobre los SQL, generadores y contratos históricos: código 0.
+No se ejecutaron generar_base.py, ensamblar.py ni revisar.py históricos.
+Referencias entrantes agrupadas por los 42 destinos y consumidores versionados/nuevos.
+Antes de suites: respaldo y SHA-256 de 84 PNG versionados en target/7d2-capturas-previas/.
+Tras cada suite: solo siete capturas regeneradas restituidas desde ese respaldo;
+84/84 hashes originales comprobados. Ninguna imagen histórica queda modificada.
+
+ACEPTACIÓN REAL PENDIENTE
+README sección 10 contiene procedimiento completo: crear base aislada autorizada,
+confirmar identidad, configurar copias privadas, instalación completa y verificación,
+bootstrap autorizado fuera del instalador, perfil aislado con ddl-auto=validate,
+login por cargos, Atención/stock/pago/emisión con instantánea, cuatro fechas,
+ausencia de antigua y segunda ejecución rechazada sin modificar datos.
+Ensayos adicionales: identidad inválida, esquema no vacío, fallo/rollback y actualización
+de origen reconocido. No se autorizan ni ejecutan en esta entrega.
+
+ESTADO GIT AL CIERRE
+Misma rama y HEAD; cuatro archivos versionados modificados y diez archivos nuevos,
+sin staging. git diff --check: satisfactorio. Enlaces locales y 42 entradas del
+inventario comprobados. Sin SQL histórico modificado, borrados, traslados, commit ni push.
+Comprobación adicional: 14 archivos cambiados/nuevos, 40 enlaces locales resueltos,
+sin espacios finales ni marcadores de conflicto; índice Git vacío.
+
+SHA-256 DE LOS SQL FINALES (antes de personalizar guardas en una copia privada)
+5a65e8a8cd8a5cd658c26f40ff5537725492b9a60436f895c7474a083204d415
+scripts/01_instalacion_desde_cero.sql
+4ca88950a0c641354d0141c070b2cc6dccda675a149076a7d7d8ec7dcc285e3d
+docs/tdd/instalacion-unica-7d2/02_verificacion_instalacion.sql

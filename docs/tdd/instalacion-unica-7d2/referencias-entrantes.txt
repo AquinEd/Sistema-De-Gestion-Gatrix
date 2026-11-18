@@ -1,0 +1,307 @@
+ANTECEDENTE HISTÓRICO: primera propuesta 7D.2, superada. No es instrucción operativa actual.
+
+7D.2 — Referencias entrantes, 18/11/2026. Solo lectura de archivos versionados y nuevos del repositorio.
+Incluye documentación/evidencia histórica; no se actualizaron enlaces históricos.
+Criterio: ruta completa/sufijo, nombre de archivo no genérico y enlaces Markdown resueltos.
+Las rutas construidas dinámicamente requieren además la revisión manual de los generadores.
+
+scripts/01_instalacion_desde_cero.sql
+  docs/tdd/instalacion-unica-7d2/README.md:13,317,478
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:15
+  docs/tdd/instalacion-unica-7d2/verificar_estatico.py:100
+  src/test/java/com/gatrix/sistemaGatrix/model/service/InstalacionUnicaTest.java:19
+  AGENTS.md:69
+  docs/tdd/comprobantes-historico-7b3/README.md:42
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:293
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:17,87
+  scripts/README.md:4
+  scripts/db/v4.6/README.md:4
+
+scripts/db/7b3/01_instantanea_comprobante.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:19,65
+  src/test/java/com/gatrix/sistemaGatrix/model/service/InstalacionUnicaTest.java:55
+  docs/tdd/comprobantes-historico-7b3/README.md:44,70
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:108
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:13,100
+  scripts/README.md:30
+
+scripts/db/7d1/00_preflight.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:20,32
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:65,130,259
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:14,26,99
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:17
+  scripts/db/v4.6/migraciones/README.md:21
+  scripts/db/v4.6/validacion/ensamblar.py:75
+  scripts/db/v4.6/validacion/revisar.py:30
+  src/test/java/com/gatrix/sistemaGatrix/model/service/EsquemaFechaEntregaTest.java:63,64
+
+scripts/db/7d1/01_retirar_fecha_hora_entrega.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:21,66
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:136,274
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:15
+  src/test/java/com/gatrix/sistemaGatrix/model/service/EsquemaFechaEntregaTest.java:77,79
+
+scripts/db/v4.6/00_diagnostico_previo.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:22
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:64
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:16
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:5,6
+  scripts/db/v4.6/README.md:30,40
+  scripts/db/v4.6/migraciones/00_preflight.sql:1
+  scripts/db/v4.6/migraciones/README.md:20
+  scripts/db/v4.6/validacion/ensamblar.py:75
+  scripts/db/v4.6/validacion/revisar.py:29,30
+
+scripts/db/v4.6/01_creacion_desde_cero.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:23
+  src/test/java/com/gatrix/sistemaGatrix/model/service/InstalacionUnicaTest.java:44,89
+  docs/tdd/busqueda-cliente-6a/README.md:33
+  docs/tdd/comprobantes-historico-7b3/README.md:44
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:63,105
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:17,54
+  docs/tdd/validaciones-guardado-7c4/README.md:18
+  scripts/README.md:39
+  scripts/db/v4.6/README.md:31,41,50
+  scripts/db/v4.6/validacion/generar_base.py:117
+  src/test/java/com/gatrix/sistemaGatrix/model/service/EsquemaFechaEntregaTest.java:36
+
+scripts/db/v4.6/02_datos_catalogos.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:24
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:18
+  scripts/db/v4.6/README.md:32,42
+  scripts/db/v4.6/validacion/generar_base.py:164
+
+scripts/db/v4.6/03_demo_pequena.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:25
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:19
+  scripts/db/v4.6/README.md:33,44
+  scripts/db/v4.6/validacion/ensamblar.py:163
+
+scripts/db/v4.6/04_demo_mediana.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:26
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:20
+  scripts/db/v4.6/README.md:33
+  scripts/db/v4.6/validacion/ensamblar.py:164
+
+scripts/db/v4.6/05_demo_grande.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:27
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:21
+  scripts/db/v4.6/README.md:33
+  scripts/db/v4.6/validacion/ensamblar.py:165
+
+scripts/db/v4.6/06_verificacion_postinstalacion.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:28
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:22
+  scripts/db/v4.6/README.md:34,45
+  scripts/db/v4.6/validacion/ensamblar.py:159
+  scripts/db/v4.6/validacion/revisar.py:30
+
+scripts/db/v4.6/comun/coherencia_datos.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:41
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:35
+  scripts/db/v4.6/validacion/ensamblar.py:106,118,179
+
+scripts/db/v4.6/comun/contrato_claves.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:38
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:32
+  scripts/db/v4.6/validacion/ensamblar.py:48
+
+scripts/db/v4.6/comun/contrato_estructura.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:39
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:33
+  scripts/db/v4.6/validacion/ensamblar.py:87,118
+  scripts/db/v4.6/validacion/generar_base.py:148
+
+scripts/db/v4.6/comun/contrato_estructura_antigua.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:40
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:34
+  scripts/db/v4.6/validacion/ensamblar.py:76
+  scripts/db/v4.6/validacion/generar_base.py:149
+
+scripts/db/v4.6/comun/demo_cuerpo.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:42
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:36
+  scripts/db/v4.6/validacion/ensamblar.py:179
+
+scripts/db/v4.6/comun/funciones_triggers.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:43
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:37
+  scripts/db/v4.6/validacion/ensamblar.py:106
+  scripts/db/v4.6/validacion/generar_base.py:102
+
+scripts/db/v4.6/comun/indice_producto.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:44
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:38
+  scripts/db/v4.6/validacion/ensamblar.py:106,113
+
+scripts/db/v4.6/comun/indices_consulta.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:45
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:39
+  scripts/db/v4.6/validacion/ensamblar.py:70
+
+scripts/db/v4.6/comun/not_null.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:46
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:40
+  scripts/db/v4.6/validacion/ensamblar.py:106
+  scripts/db/v4.6/validacion/generar_base.py:151
+
+scripts/db/v4.6/comun/preflight_objetos.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:47
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:41
+  scripts/db/v4.6/validacion/ensamblar.py:74,76,87
+
+scripts/db/v4.6/comun/restricciones_adicionales.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:48
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:42
+  scripts/db/v4.6/validacion/ensamblar.py:106
+  scripts/db/v4.6/validacion/generar_base.py:91
+
+scripts/db/v4.6/comun/retirar_check_antiguo.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:49
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:68
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:43
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:19
+  scripts/db/v4.6/validacion/ensamblar.py:106
+
+scripts/db/v4.6/DISCREPANCIAS.md
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:31
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:71
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:25
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:18
+  scripts/db/v4.6/README.md:18
+  scripts/db/v4.6/migraciones/README.md:3
+
+scripts/db/v4.6/MATRIZ_JPA.md
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:30
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:24
+  scripts/db/v4.6/README.md:18
+
+scripts/db/v4.6/migraciones/00_preflight.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:20,32
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:65,130,259
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:14,26,99
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:17
+  scripts/db/v4.6/migraciones/README.md:21
+  scripts/db/v4.6/validacion/ensamblar.py:75
+  scripts/db/v4.6/validacion/revisar.py:30
+  src/test/java/com/gatrix/sistemaGatrix/model/service/EsquemaFechaEntregaTest.java:63,64
+
+scripts/db/v4.6/migraciones/01_migracion_estructura.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:33,60
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:66
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:27
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:16
+  scripts/db/v4.6/migraciones/README.md:22
+  scripts/db/v4.6/validacion/ensamblar.py:73,74
+  scripts/db/v4.6/validacion/generar_base.py:171
+
+scripts/db/v4.6/migraciones/02_migracion_datos.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:34,60
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:67
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:28
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:15
+  scripts/db/v4.6/migraciones/README.md:23
+
+scripts/db/v4.6/migraciones/03_funciones_triggers_indices.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:35,61
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:68
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:29
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:13,14
+  scripts/db/v4.6/migraciones/README.md:24
+  scripts/db/v4.6/validacion/ensamblar.py:110
+
+scripts/db/v4.6/migraciones/04_verificacion_final.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:36,62
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:30,99
+  scripts/db/v4.6/migraciones/README.md:25
+  scripts/db/v4.6/validacion/ensamblar.py:160
+  scripts/db/v4.6/validacion/revisar.py:30
+
+scripts/db/v4.6/migraciones/README.md
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:37
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:31
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:12
+  scripts/README.md:28
+  scripts/db/v4.6/README.md:50
+
+scripts/db/v4.6/README.md
+  docs/tdd/instalacion-unica-7d2/README.md:475
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:29,82
+  docs/tdd/comprobantes-historico-7b3/README.md:44
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:23,75
+  scripts/db/v4.6/migraciones/README.md:3
+
+scripts/db/v4.6/validacion/contrato_columnas.csv
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:53
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:47
+  scripts/db/v4.6/validacion/generar_base.py:68
+  scripts/db/v4.6/validacion/revisar.py:35
+
+scripts/db/v4.6/validacion/ensamblar.py
+  docs/tdd/instalacion-unica-7d2/README.md:455
+  docs/tdd/instalacion-unica-7d2/evidencia-tdd.txt:76
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:51,88
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:70
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:45,77,95
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:10,11
+  scripts/README.md:41
+
+scripts/db/v4.6/validacion/generar_base.py
+  docs/tdd/instalacion-unica-7d2/README.md:455
+  docs/tdd/instalacion-unica-7d2/evidencia-tdd.txt:76
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:50,87
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:69
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:44,76,95
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:7,8,9
+  scripts/README.md:40
+
+scripts/db/v4.6/validacion/PLAN_ACEPTACION.md
+  docs/tdd/instalacion-unica-7d2/README.md:437
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:54
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:48,78
+  scripts/db/v4.6/README.md:18
+
+scripts/db/v4.6/validacion/resultado-estatico.txt
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:56
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:50
+  scripts/db/v4.6/validacion/RESULTADO.md:13
+
+scripts/db/v4.6/validacion/RESULTADO.md
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:55
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:49,78
+  scripts/db/v4.6/README.md:111
+
+scripts/db/v4.6/validacion/revisar.py
+  docs/tdd/instalacion-unica-7d2/evidencia-tdd.txt:76
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:52,89
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:46,78
+  scripts/README.md:42
+  scripts/db/v4.6/validacion/RESULTADO.md:10
+  scripts/db/v4.6/validacion/revisar.py:3
+
+scripts/README.md
+  docs/tdd/instalacion-unica-7d2/README.md:28,475
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:81
+  AGENTS.md:69
+  docs/tdd/comprobantes-historico-7b3/README.md:43
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:110,301
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:4,80
+  scripts/db/v4.6/README.md:5
+
+scripts/script-inicial-prueba.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:17,87
+  src/test/java/com/gatrix/sistemaGatrix/model/service/InstalacionUnicaTest.java:43
+  docs/tdd/comprobantes-historico-7b3/README.md:43,70
+  docs/tdd/esquema-fecha-entrega-7d1/README.md:62
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:11,44,54,96
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:1,2,3,4,20
+  docs/tdd/estimacion-atencion/README.md:9
+  scripts/README.md:38
+  scripts/db/v4.6/validacion/generar_base.py:35
+
+scripts/V4_5_duracion_servicios.sql
+  docs/tdd/instalacion-unica-7d2/inventario-scripts.md:18
+  AGENTS.md:69
+  docs/tdd/esquema-fecha-entrega-7d1/inventario-scripts.md:12,70
+  docs/tdd/esquema-fecha-entrega-7d1/referencias-originales.txt:20
+  docs/tdd/estimacion-atencion/README.md:3,9

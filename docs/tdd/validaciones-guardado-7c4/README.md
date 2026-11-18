@@ -1,3 +1,8 @@
+> NOTA HISTÓRICA 7D.2: las rutas antiguas de scripts citadas aquí se retiraron del árbol actual.
+> Se recuperan con `git show a3e1b60:RUTA`. Este informe conserva resultados de su etapa;
+> sus comandos ya no son instrucciones de instalación vigentes. Consultar el README principal
+> para los dos SQL académicos actuales. No existe actualización automatizada de bases antiguas.
+
 # 7C.4 — Validaciones y errores posteriores al guardado
 
 ## 1. Auditoría inicial
