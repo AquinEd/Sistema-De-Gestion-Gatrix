@@ -1,0 +1,93 @@
+7D.1 — Evidencia nueva del 18/11/2026, America/Lima
+
+Directorio: C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix
+Rama: chore/esquema-fecha-entrega-7d1
+HEAD inicial y final: e645d4528e6420726290551e15881c1c325a2491
+Estado inicial: git status --short vacío.
+AGENTS.md leído. No se crea rama ni se hace staging, commit o push.
+
+Entorno comprobado mediante ./mvnw.cmd -v:
+Apache Maven 3.9.16
+Java 21.0.12.1, Eclipse Adoptium
+JAVA_HOME=C:/Users/Eduardo/.jdks/temurin-21.0.12.1
+MAVEN_USER_HOME=C:/Users/Eduardo/.m2
+Ejecuciones Maven offline (-o), sin añadir dependencias.
+Comandos completos y selección de clases en README.md, sección 9.
+
+EXPLORACIÓN PREVIA (no se presenta como defecto funcional)
+target/7d1-red.log
+./mvnw.cmd -o test '-Dtest=EsquemaFechaEntregaTest'
+Tests run: 5, Failures: 0, Errors: 2, Skipped: 0
+NoSuchFile para los dos SQL todavía ausentes. Las tres caracterizaciones pasan.
+Se agregan aserciones de existencia para expresar el contrato deliberado.
+
+RED REPRODUCIBLE DEL ENTREGABLE NUEVO, antes de crear los SQL
+target/7d1-red-contrato.log
+./mvnw.cmd -o test '-Dtest=EsquemaFechaEntregaTest'
+Tests run: 5, Failures: 2, Errors: 0, Skipped: 0
+BUILD FAILURE; 18.701 s
+Falta el preflight de solo lectura ==> expected: <true> but was: <false>
+Falta la propuesta de retirada protegida ==> expected: <true> but was: <false>
+No existe RED del instalador V4.6: ya omite la columna antigua y mantiene las cuatro fechas.
+No existe RED de comportamiento Java ni RED contra PostgreSQL.
+
+GREEN FOCALIZADO
+target/7d1-green-focal.log
+Tests run: 282, Failures: 0, Errors: 0, Skipped: 1
+BUILD SUCCESS; 44.889 s
+Las cinco pruebas nuevas pasan. Incluye Atención, fechas/precisión/edición histórica,
+finalización/entrega, persistencia con mocks, HQL sin conexiones, pago/comprobantes.
+La omitida de AtencionVistaTest necesita gatrix.testJar; se habilita en regresión final.
+
+COMPILACIÓN Y EMPAQUETADO
+target/7d1-package.log
+./mvnw.cmd -o compile package '-DskipTests'
+BUILD SUCCESS; 6.412 s
+target/sistemaGatrix-0.0.1-SNAPSHOT.jar
+No se arrancó el JAR contra una base.
+
+REGRESIÓN COMPLETA SIN DATASOURCE, con propiedades JAR
+target/7d1-regresion.log
+Tests run: 835, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS; 02:36 min; fin 2026-11-18T12:00:42-05:00
+77 clases; 835 casos cotejados con las líneas de resumen por clase.
+Incluye EsquemaFechaEntregaTest, todos los *Test y los cuatro JarIT seleccionados.
+Excluye SistemaGatrixApplicationTests y los IT PostgreSQL.
+
+Subconjuntos incluidos en las 835 (no ejecuciones adicionales):
+ComprobanteHistoricoTest: 13, cero fallos/errores/omitidas.
+ComprobanteValidacionTest: 16; ComprobanteExportacionTest: 5;
+ComprobanteFlujoUiTest: 10; ComprobanteWordExporterTest: 9.
+FinanzasAccionesFiltrosTest: 9; FinanzasEncabezadoTest: 1;
+FinanzasFiltrosTest: 5; FinanzasFormRegressionTest: 4; FinanzasJarIT: 1.
+PagoServiceCaracterizacionTest: 14; PagoCicloVidaTest: 23; PagoJarIT: 1.
+EmpleadoMascarasTest: 7; EmpleadoMascarasJarIT: 1; DescarteEmpleadoTest: 5.
+GuardadoFormularioTest: 58; LimitesEdicionFormularioTest: 14;
+ProductoFlujoLimitesTest: 8; FronteraGuardadoTest: 3; LimitesGuardadoServiceTest: 24.
+Todos estos subconjuntos: cero fallos, errores y omitidas.
+
+REFACTOR / REVISIÓN FINAL DEL SQL
+Se refuerza identidad de tabla tras el lock y rechazo de marcadores NULL.
+target/7d1-refactor.log
+./mvnw.cmd -o test '-Dtest=EsquemaFechaEntregaTest'
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS; 3.948 s; fin 2026-11-18T12:02:52-05:00
+No cambió código Java de producción; no se repite una regresión ajena a este ajuste estático.
+
+LÍMITES
+No se abre conexión a PostgreSQL, no se ejecutan consultas ni DDL/migraciones.
+No se prueba Hibernate validate contra una base nueva ni existente.
+Los tests nuevos caracterizan JPA/SQL y controles estáticos; no prueban semántica
+PL/pgSQL, objetos instalados, rollback, locks, timeout ni integridad en PostgreSQL real.
+pglast no disponible; no se instala ni se reutiliza como propia la evidencia V4.6.
+La retirada queda bloqueada por defecto y rechaza todo valor antiguo no nulo.
+
+RECURSOS HISTÓRICOS Y GIT
+84 PNG versionados respaldados con SHA-256 en target/7d1-snapshots/manifest.json.
+7 salidas regeneradas por tests restauradas desde ese respaldo y cotejadas por hash.
+Detalle local: target/7d1-capturas-restauradas.txt. No quedan PNG modificados.
+git diff --check: correcto.
+Comprobación adicional de espacios finales sobre todos los archivos nuevos: correcta.
+No hay cambios Java/FXML/CSS de producción, SQL histórico ni configuración local.
+Estado: un README histórico modificado y ocho archivos nuevos, sin staging.
+No hay commit, push ni migraciones ejecutadas. Lista exacta en README.md, sección 13.
