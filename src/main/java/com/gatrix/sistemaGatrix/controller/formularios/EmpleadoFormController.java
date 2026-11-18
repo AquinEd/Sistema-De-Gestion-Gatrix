@@ -1,6 +1,8 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
 import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
+import com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario;
+import lombok.extern.slf4j.Slf4j;
 import static com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario.texto;
 import java.util.Arrays;
 import java.util.List;
@@ -16,6 +18,7 @@ import com.gatrix.sistemaGatrix.util.validation.FormValidationSession;
 import com.gatrix.sistemaGatrix.util.validation.FormValidationSessionFactory;
 import com.gatrix.sistemaGatrix.util.validation.FormValidator;
 import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
+import com.gatrix.sistemaGatrix.util.validation.LimitesDatos;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -31,6 +34,7 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
@@ -48,6 +52,7 @@ public class EmpleadoFormController implements DialogController {
 
     private FormValidationSession validation;
     private Stage stage;
+    private boolean guardando, registrado, cerrado;
     private EmpleadoVista editando;
     private Runnable despuesGuardar;
     private boolean cargandoDni;
@@ -117,10 +122,10 @@ public class EmpleadoFormController implements DialogController {
                     String texto = campo.getText() == null ? "" : campo.getText();
                     boolean cuentaNueva = editando == null || !editando.tieneCuenta();
                     // Campo vacío en una cuenta existente = conservar la contraseña anterior.
-                    boolean valida = !texto.isBlank() && texto.length() >= 8;
+                    boolean valida = !texto.isBlank() && texto.length() >= 8 && LimitesDatos.cabeEnBcrypt(texto);
                     return cuentaNueva ? valida : texto.isEmpty() || valida;
                 },
-                "La clave necesita 8 caracteres y no puede contener solo espacios; en edición déjala vacía para conservarla.");
+                "La contraseña necesita al menos 8 caracteres, no puede ser solo espacios ni superar 72 bytes en UTF-8; en edición déjala vacía para conservarla.");
 
         validation.neutralWhenValid(nombreUsuario, () -> !asociarCuenta.isSelected());
         validation.neutralWhenValid(clave,
@@ -165,8 +170,14 @@ public class EmpleadoFormController implements DialogController {
         }
     }
 
-    @FXML
-    private void guardar() {
+    @FXML private void guardar() {
+        if (stage == null || guardando || registrado || cerrado) return;
+        guardando = true;
+        try { guardarCambios(); }
+        finally { guardando = false; }
+    }
+
+    private void guardarCambios() {
         error.setText("");
 
         FormValidator.ValidationResult resultado = validation.validateAll();
@@ -180,25 +191,38 @@ public class EmpleadoFormController implements DialogController {
 
         try {
             // El servicio mantiene las validaciones de negocio y permisos.
+            GuardadoFormulario.exigirSinTransaccion();
             empleadoGestionService.guardarEmpleado(
                     editando == null ? null : editando.idEmpleado(),
                     dni.getText(), nombres.getText(), apellidos.getText(), cargo.getValue(),
                     activo.isSelected(), asociarCuenta.isSelected(), nombreUsuario.getText(),
                     clave.getText(), cuentaActiva.isSelected()
             );
-            if (despuesGuardar != null) {
-                despuesGuardar.run();
-            }
-            stage.close();
         } catch (IllegalArgumentException | IllegalStateException ex) {
             if (Navigator.tratarAutorizacion(ex)) return;
             error.setText(ex.getMessage());
             alertManager.advertencia(stage, "No se pudo guardar el empleado", ex.getMessage());
+            return;
         } catch (Exception ex) {
             if (Navigator.tratarAutorizacion(ex)) return;
-            error.setText("No se pudo guardar el empleado.");
-            alertManager.error(stage, "Error al guardar",
-                    "No se pudo guardar el empleado. Comprueba los datos y vuelve a intentar.");
+            log.warn("Resultado de guardar empleado no confirmado ({})", ex.getClass().getName());
+            error.setText(GuardadoFormulario.resultadoNoConfirmado("el guardado del empleado"));
+            alertManager.error(stage, "Guardado sin confirmar",
+                    error.getText());
+            return;
+        }
+        registrado = true;
+        DescarteFormulario.marcarGuardado(stage);
+        try {
+            if (despuesGuardar != null) despuesGuardar.run();
+        } catch (RuntimeException ex) {
+            if (!Navigator.tratarAutorizacion(ex)) {
+                log.warn("Empleado registrado; fallo al actualizar Empleados ({})", ex.getClass().getName());
+                alertManager.advertencia(stage, "Empleado guardado",
+                        "El empleado se registró, pero no se pudo actualizar Empleados. Usa Refrescar para volver a cargarlo.");
+            }
+        } finally {
+            stage.close();
         }
     }
 
@@ -211,7 +235,11 @@ public class EmpleadoFormController implements DialogController {
     public void setDialogStage(Stage stage) {
         this.stage = stage;
         DescarteFormulario.instalar(stage, this::estadoEditable, alertManager::confirmar);
-        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> validation.close());
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> {
+            cerrado = true;
+            despuesGuardar = null;
+            validation.close();
+        });
     }
 
     private String nombreCargo(Cargo cargo) {

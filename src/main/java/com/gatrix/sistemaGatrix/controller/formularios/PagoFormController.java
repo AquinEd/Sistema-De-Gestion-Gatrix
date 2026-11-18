@@ -2,6 +2,8 @@ package com.gatrix.sistemaGatrix.controller.formularios;
 
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
+import com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario;
+import lombok.extern.slf4j.Slf4j;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 
@@ -20,6 +22,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
+import javafx.stage.Window;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -28,6 +31,7 @@ import org.springframework.stereotype.Component;
 import java.util.Arrays;
 import java.util.List;
 
+@Slf4j
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
@@ -71,6 +75,7 @@ public class PagoFormController implements DialogController {
         error.setText("");
 
         try {
+            GuardadoFormulario.exigirSinTransaccion();
             accesoService.verificarAccesoModulo("/views/modulos/finanzas.fxml");
             pagoService.registrarPago(
                     orden.getValue(),
@@ -83,17 +88,28 @@ public class PagoFormController implements DialogController {
             return;
         } catch (Exception e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            mostrarError("No se pudo registrar el pago.");
+            log.warn("Resultado de registrar pago no confirmado ({})", e.getClass().getName());
+            mostrarError(GuardadoFormulario.resultadoNoConfirmado("el registro del pago"));
             return;
         } finally {
             guardando = false;
         }
 
         registrado = true;
+        DescarteFormulario.marcarGuardado(stage);
+        Window propietario = stage.getOwner();
         Runnable alGuardar = done;
         // El pago ya se registró: cerrar directamente y liberar antes de refrescar Finanzas.
         stage.close();
-        if (alGuardar != null) alGuardar.run();
+        try {
+            if (alGuardar != null) alGuardar.run();
+        } catch (RuntimeException e) {
+            if (!Navigator.tratarAutorizacion(e)) {
+                log.warn("Pago registrado; fallo al actualizar Finanzas ({})", e.getClass().getName());
+                alertManager.advertencia(propietario, "Pago registrado",
+                        "El pago se registró, pero no se pudo actualizar Finanzas. Usa Refrescar para volver a cargarlo.");
+            }
+        }
     }
 
     private void configurarOrdenCombo() {

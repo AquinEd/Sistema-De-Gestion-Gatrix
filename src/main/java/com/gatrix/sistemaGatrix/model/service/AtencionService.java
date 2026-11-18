@@ -24,6 +24,7 @@ import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
 import com.gatrix.sistemaGatrix.atencion.calculation.ModoEstimacion;
 import com.gatrix.sistemaGatrix.atencion.calculation.EstimacionAtencionCalculator;
 import jakarta.transaction.Transactional;
+import com.gatrix.sistemaGatrix.util.validation.LimitesDatos;
 import com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.*;
 import com.gatrix.sistemaGatrix.model.repository.OrdenAtencionConsulta.Conteos;
 import lombok.RequiredArgsConstructor;
@@ -269,6 +270,11 @@ public class AtencionService {
                 servicios,
                 observaciones
         );
+        LimitesDatos.longitud(nroDocumento, 15, "El documento");
+        LimitesDatos.longitud(correo, 100, "El correo");
+        LimitesDatos.longitud(modelo, 50, "El modelo");
+        LimitesDatos.longitud(color, 30, "El color");
+        LimitesDatos.longitud(tipoVehiculo, 30, "El tipo de vehículo");
 
         OrdenAtencion orden;
 
@@ -295,6 +301,9 @@ public class AtencionService {
         }
 
         LocalDateTime ahora = LocalDateTime.now(clock);
+        if (orden.getIdOrden() == null && fechaHora != null && fechaHora.isBefore(ahora.minusMinutes(1))) {
+            throw new IllegalArgumentException("El ingreso de una atención nueva no puede ser anterior al margen de un minuto.");
+        }
 
 
         Empleado recepcionista = resolverRecepcionista(orden);
@@ -383,6 +392,9 @@ public class AtencionService {
             throw new IllegalArgumentException(
                     "La atención debe tener un importe total mayor a cero."
             );
+        }
+        if (!LimitesDatos.decimalExacto(total, 10, 2)) {
+            throw new IllegalArgumentException("El total de la atención admite hasta 8 enteros y 2 decimales, sin redondeo.");
         }
 
         if (serviciosGestionados.stream().anyMatch(servicio -> servicio.getDuracionEstimadaMinutos() == null
@@ -768,8 +780,8 @@ public class AtencionService {
             );
         }
 
-        if (ValidationUtils.notEmpty(telefono)
-                && !ValidationUtils.isValidTelefono(
+        if (!ValidationUtils.notEmpty(telefono)
+                || !ValidationUtils.isValidTelefono(
                 telefono.trim()
         )) {
             throw new IllegalArgumentException(

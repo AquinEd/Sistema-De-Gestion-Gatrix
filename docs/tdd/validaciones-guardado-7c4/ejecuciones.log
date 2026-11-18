@@ -1,0 +1,151 @@
+7C.4 - Evidencia de ejecuciones reales, 17/11/2026, America/Lima
+Java: Eclipse Temurin 21.0.12.1; Maven Wrapper 3.9.16; JavaFX 21.0.6; Spring Boot 4.1.1.
+Comandos exactos y distincion entre RED, caracterizacion, fixtures y GREEN: README.md.
+Resumen sin argumentos de entidades, datos de campos ni stack traces. Logs originales locales bajo target/.
+
+red-7c4.log
+[ERROR] Tests run: 51, Failures: 35, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  24.282 s
+[INFO] Finished at: 2026-11-17T18:09:32-05:00
+
+green-7c4.log
+[INFO] BUILD FAILURE
+[INFO] Total time:  8.395 s
+[INFO] Finished at: 2026-11-17T18:12:04-05:00
+
+green-corregido-7c4.log
+[INFO] Tests run: 51, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  21.401 s
+[INFO] Finished at: 2026-11-17T18:13:01-05:00
+
+red-ui-7c4.log
+[ERROR] Tests run: 7, Failures: 7, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  14.800 s
+[INFO] Finished at: 2026-11-17T18:13:58-05:00
+
+focal-7c4.log
+[ERROR] Tests run: 206, Failures: 1, Errors: 0, Skipped: 1
+[INFO] BUILD FAILURE
+[INFO] Total time:  37.135 s
+[INFO] Finished at: 2026-11-17T18:15:10-05:00
+
+focal-corregido-7c4.log
+[INFO] Tests run: 206, Failures: 0, Errors: 0, Skipped: 1
+[INFO] BUILD SUCCESS
+[INFO] Total time:  40.058 s
+[INFO] Finished at: 2026-11-17T18:16:21-05:00
+
+regresion-7c4.log
+[ERROR] Tests run: 796, Failures: 3, Errors: 7, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  02:32 min
+[INFO] Finished at: 2026-11-17T18:19:40-05:00
+
+refactor-7c4.log
+[INFO] Tests run: 237, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  37.002 s
+[INFO] Finished at: 2026-11-17T18:21:33-05:00
+
+red-clave-7c4.log
+[ERROR] Tests run: 13, Failures: 4, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  15.496 s
+[INFO] Finished at: 2026-11-17T18:22:47-05:00
+
+green-clave-7c4.log
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  21.862 s
+[INFO] Finished at: 2026-11-17T18:23:41-05:00
+
+red-autorizacion-7c4.log
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  15.200 s
+[INFO] Finished at: 2026-11-17T18:24:21-05:00
+
+focal-final-7c4.log
+[INFO] Tests run: 250, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  36.856 s
+[INFO] Finished at: 2026-11-17T18:25:25-05:00
+
+package-final-7c4.log
+[INFO] BUILD SUCCESS
+[INFO] Total time:  4.474 s
+[INFO] Finished at: 2026-11-17T18:26:38-05:00
+
+regresion-final-7c4.log
+[INFO] Tests run: 807, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:23 min
+[INFO] Finished at: 2026-11-17T18:29:03-05:00
+Capturas historicas restauradas desde respaldo con SHA-256: 4
+
+Verificacion final:
+git diff --check: sin incidencias.
+git diff --cached --name-only: vacio.
+Rama: fix/validaciones-guardado-7c4
+HEAD: 630d9f9c855a5ebd09fdf527de0a844002bf2a11
+Versionados modificados: 15; archivos nuevos: 7.
+Sin commit, push, cambios de rama ni PostgreSQL real.
+
+Correcciones posteriores a aceptacion manual - 18/11/2026, America/Lima
+Java 21.0.12.1, Maven Wrapper 3.9.16, sin datasource. Comandos en README.md.
+Primer RED: error de fixture corregido antes de tocar produccion; RED confirmado: 9 fallos funcionales y 0 errores.
+
+aceptacion-red-7c4.log
+[ERROR] Tests run: 43, Failures: 9, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  38.023 s
+[INFO] Finished at: 2026-11-18T11:22:13-05:00
+
+aceptacion-red-confirmado-7c4.log
+[ERROR] Tests run: 43, Failures: 9, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  27.557 s
+[INFO] Finished at: 2026-11-18T11:23:13-05:00
+FINANZAS ancho=804 maximizada=false separacionTituloAcciones=12.0
+FINANZAS ancho=884 maximizada=false separacionTituloAcciones=12.0
+FINANZAS ancho=1350 maximizada=false separacionTituloAcciones=12.0
+FINANZAS ancho=1584 maximizada=false separacionTituloAcciones=12.0
+FINANZAS ancho=1920 maximizada=true separacionTituloAcciones=12.0
+
+aceptacion-green-7c4.log
+[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  23.629 s
+[INFO] Finished at: 2026-11-18T11:24:31-05:00
+FINANZAS ancho=804 maximizada=false separacionTituloAcciones=101.0
+FINANZAS ancho=884 maximizada=false separacionTituloAcciones=181.0
+FINANZAS ancho=1350 maximizada=false separacionTituloAcciones=647.0
+FINANZAS ancho=1584 maximizada=false separacionTituloAcciones=881.0
+FINANZAS ancho=1920 maximizada=true separacionTituloAcciones=1217.0
+
+aceptacion-focal-7c4.log
+[INFO] Tests run: 289, Failures: 0, Errors: 0, Skipped: 2
+[INFO] BUILD SUCCESS
+[INFO] Total time:  43.581 s
+[INFO] Finished at: 2026-11-18T11:27:24-05:00
+
+aceptacion-package-7c4.log
+[INFO] BUILD SUCCESS
+[INFO] Total time:  14.429 s
+[INFO] Finished at: 2026-11-18T11:28:03-05:00
+
+aceptacion-regresion-7c4.log
+[INFO] Tests run: 830, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:32 min
+[INFO] Finished at: 2026-11-18T11:30:38-05:00
+
+PNG historicos restaurados desde respaldo inicial verificado: 7
+Resto de modificaciones previas de 7C.4 preservado por SHA-256.
+Finanzas.fxml: identico fuera del encabezado al archivo local recibido.
+git diff --check y espacios finales de nuevos: sin incidencias.
+Estado final 18/11: 17 versionados modificados, 10 nuevos, sin staging.
+Rama y HEAD sin cambios; sin commit, push ni PostgreSQL.

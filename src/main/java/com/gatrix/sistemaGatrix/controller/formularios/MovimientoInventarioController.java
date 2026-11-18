@@ -1,6 +1,8 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
 import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
+import com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario;
+import lombok.extern.slf4j.Slf4j;
 import static com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario.texto;
 import java.util.Arrays;
 import java.util.List;
@@ -26,6 +28,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.context.annotation.Scope;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 
+@Slf4j
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
@@ -40,6 +43,7 @@ public class MovimientoInventarioController implements DialogController {
     @FXML private Label tipoError, productoError, cantidadError, motivoError;
 
     private Stage stage;
+    private boolean guardando, registrado, cerrado;
     private Runnable alGuardar;
     private FormValidationSession validation;
 
@@ -92,6 +96,13 @@ public class MovimientoInventarioController implements DialogController {
     public void configure(Runnable alGuardar) { this.alGuardar = alGuardar; }
 
     @FXML private void guardar() {
+        if (stage == null || guardando || registrado || cerrado) return;
+        guardando = true;
+        try { guardarCambios(); }
+        finally { guardando = false; }
+    }
+
+    private void guardarCambios() {
         error.setText("");
         try {
             FormValidator.ValidationResult resultado = validation.validateAll();
@@ -104,19 +115,35 @@ public class MovimientoInventarioController implements DialogController {
             if (!AlmacenAvisos.confirmar(stage, "Confirmar movimiento",
                     "¿Registrar " + tipo.getValue() + " de " + unidades
                     + " unidades de «" + producto.getValue().getNombre() + "»?")) return;
+            GuardadoFormulario.exigirSinTransaccion();
             productoService.registrarMovimiento(producto.getValue(), tipo.getValue(), unidades,
                     motivo.getText() == null ? "" : motivo.getText().strip());
-            if (alGuardar != null) alGuardar.run();
-            cerrar();
         } catch (IllegalArgumentException e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             error.setText(e.getMessage());
             Animator.shake(error);
             AlmacenAvisos.advertencia(stage, "Revisa el movimiento", e.getMessage());
+            return;
         } catch (RuntimeException e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            error.setText("No se pudo registrar el movimiento.");
+            log.warn("Resultado de registrar movimiento no confirmado ({})", e.getClass().getName());
+            error.setText(GuardadoFormulario.resultadoNoConfirmado("el registro del movimiento"));
             Animator.shake(error);
-            AlmacenAvisos.error(stage, "Error de inventario", "No se pudo registrar el movimiento.");
+            AlmacenAvisos.error(stage, "Error de inventario", error.getText());
+            return;
+        }
+        registrado = true;
+        DescarteFormulario.marcarGuardado(stage);
+        try {
+            if (alGuardar != null) alGuardar.run();
+        } catch (RuntimeException e) {
+            if (!Navigator.tratarAutorizacion(e)) {
+                log.warn("Movimiento guardado; fallo al actualizar Almacén ({})", e.getClass().getName());
+                AlmacenAvisos.advertencia(stage, "Movimiento guardado",
+                        "El movimiento se guardó, pero no se pudo actualizar Almacén. Usa Refrescar para volver a cargarlo.");
+            }
+        } finally {
+            cerrar();
         }
     }
 
@@ -131,6 +158,8 @@ public class MovimientoInventarioController implements DialogController {
         DescarteFormulario.instalar(stage, this::estadoEditable, AlmacenAvisos::confirmar);
         FormValidationSession sesion = validation;
         stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> {
+            cerrado = true;
+            alGuardar = null;
             sesion.close();
             error.setText("");
         });

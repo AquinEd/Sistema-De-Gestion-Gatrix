@@ -18,6 +18,32 @@ class EmpleadoClaveTest {
     final EmpleadoGestionService service = new EmpleadoGestionService(empleados, usuarios,
             mock(OrdenAtencionRepository.class), encoder, mock(SesionManager.class), mock(AccesoService.class));
 
+    @ParameterizedTest @ValueSource(strings = {"a", "á"})
+    void claveSobreLimiteRealBcryptSeRechazaAntesDeEscribir(String caracter) {
+        var real = new SecurityConfig().passwordEncoder();
+        String clave = caracter.repeat(caracter.equals("a") ? 73 : 37);
+        // Caracteriza la restricción del encoder real, independiente de la validación del servicio.
+        assertThrows(IllegalArgumentException.class, () -> real.encode(clave));
+        when(encoder.encode(anyString())).thenAnswer(inv -> real.encode(inv.getArgument(0)));
+        var error = assertThrows(IllegalArgumentException.class, () -> guardar(null, clave));
+        verify(empleados, never()).save(any());
+        verify(usuarios, never()).save(any());
+        assertTrue(error.getMessage().contains("contraseña"));
+        verifyNoInteractions(encoder);
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"a", "á"})
+    void claveDe72BytesSeCifraSinTruncar(String caracter) {
+        Usuario usuario = prepararCuenta();
+        var real = new SecurityConfig().passwordEncoder();
+        String clave = caracter.repeat(caracter.equals("a") ? 72 : 36);
+        when(encoder.encode(clave)).thenAnswer(inv -> real.encode(clave));
+        guardar(2, clave);
+        assertTrue(real.matches(clave, usuario.getClaveHash()));
+        verify(encoder).encode(clave);
+        verify(usuarios).save(usuario);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"", "        ", "\t\t\t\t\t\t\t\t"})
     void nuevaCuentaRechazaClaveVaciaOBlancaSinEscribir(String clave) {

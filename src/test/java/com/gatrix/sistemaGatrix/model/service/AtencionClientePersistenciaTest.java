@@ -21,8 +21,9 @@ class AtencionClientePersistenciaTest {
     final ServicioRepository catalogo = mock(ServicioRepository.class);
     final SesionManager sesion = new SesionManager();
     final AccesoService acceso = mock(AccesoService.class);
+    final Clock reloj = Clock.fixed(Instant.parse("2026-11-17T15:00:00Z"), ZoneId.of("America/Lima"));
     final AtencionService servicio = new AtencionService(ordenes, detalles, empleados, clientes,
-            vehiculos, catalogo, sesion, mock(PagoService.class), Clock.systemUTC(), acceso);
+            vehiculos, catalogo, sesion, mock(PagoService.class), reloj, acceso);
     final Empleado operario = Empleado.builder().idEmpleado(2).cargo(Cargo.OPERARIO).activo(true).build();
     final Servicio lavado = Servicio.builder().idServicio(3).activo(true).precioBase(BigDecimal.TEN)
             .duracionEstimadaMinutos(30).build();
@@ -42,10 +43,10 @@ class AtencionClientePersistenciaTest {
 
     OrdenAtencion guardar(Integer id, boolean flujoAnterior) {
         if (flujoAnterior) return servicio.guardarOrden(null, "Manual", TipoDocumento.DNI, " 12345678 ",
-                "999999999", "manual@ejemplo.com", "ABC-123", "Toyota", "", "", "", LocalDateTime.now(),
+                "999999999", "manual@ejemplo.com", "ABC-123", "Toyota", "", "", "", LocalDateTime.now(reloj),
                 null, operario, List.of(lavado), "", ModoEstimacion.AUTOMATICA);
         return servicio.guardarOrden(null, "Manual", TipoDocumento.DNI, " 12345678 ",
-                "999999999", "manual@ejemplo.com", "ABC-123", "Toyota", "", "", "", LocalDateTime.now(),
+                "999999999", "manual@ejemplo.com", "ABC-123", "Toyota", "", "", "", LocalDateTime.now(reloj),
                 null, operario, List.of(lavado), "", ModoEstimacion.AUTOMATICA, id);
     }
 
@@ -122,7 +123,7 @@ class AtencionClientePersistenciaTest {
         when(vehiculos.findByPlacaIgnoreCase("ABC-123")).thenReturn(Optional.of(Vehiculo.builder()
                 .idVehiculo(10).cliente(existente).placa("ABC-123").build()));
         assertThrows(IllegalArgumentException.class, () -> servicio.guardarOrden(null, "Manual", TipoDocumento.DNI,
-                "12345678", "", "", "ABC-123", "Marca", "", "", "", LocalDateTime.now(), null,
+                "12345678", "999999999", "", "ABC-123", "Marca", "", "", "", LocalDateTime.now(reloj), null,
                 operario, List.of(lavado), "", ModoEstimacion.AUTOMATICA, 42, 9));
         verify(vehiculos, never()).save(any());
         verify(ordenes, never()).saveAndFlush(any());

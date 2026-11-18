@@ -6,6 +6,7 @@ import javafx.scene.control.TextFormatter;
 
 import java.time.format.DateTimeFormatter;
 import java.util.function.Predicate;
+import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 
 public final class ValidationUtils {
@@ -115,6 +116,17 @@ public final class ValidationUtils {
 
     private static void resetField(TextField field) {
         field.setTextFormatter(null);
+    }
+
+    /** Rechaza la edición completa; una precarga explícita conserva históricos sin recortarlos. */
+    public static void applyLengthLimit(TextField field, int maximum, BooleanSupplier loading) {
+        field.setTextFormatter(new TextFormatter<String>(change -> {
+            if (!change.isContentChange() || loading.getAsBoolean()) return change;
+            if (change.getControlNewText().length() <= maximum) return change;
+            // Un histórico excesivo puede borrarse parcialmente para corregirlo.
+            return change.getText().isEmpty()
+                    && change.getControlNewText().length() < change.getControlText().length() ? change : null;
+        }));
     }
 
     public static String formatearPlaca(String texto) {

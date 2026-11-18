@@ -1,6 +1,8 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
 import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
+import com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario;
+import lombok.extern.slf4j.Slf4j;
 import static com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario.texto;
 import java.util.Arrays;
 import java.util.stream.Collectors;
@@ -14,6 +16,7 @@ import com.gatrix.sistemaGatrix.util.validation.FormValidationSession;
 import com.gatrix.sistemaGatrix.util.validation.FormValidationSessionFactory;
 import com.gatrix.sistemaGatrix.util.validation.FormValidator;
 import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
+import com.gatrix.sistemaGatrix.util.validation.LimitesDatos;
 
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
@@ -47,6 +50,7 @@ import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 
+@Slf4j
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
@@ -73,6 +77,7 @@ public class AtencionFormController implements DialogController {
     @FXML private Label estadoCliente;
 
     private Stage stage;
+    private boolean guardando, registrado;
     private ShortcutUtils.Registro atajos;
     private OrdenAtencion editando;
     private Runnable onSaved;
@@ -118,6 +123,7 @@ public class AtencionFormController implements DialogController {
     };
     private final EventHandler<WindowEvent> cerrarFormulario = evento -> {
         cerrado = true;
+        onSaved = null;
         if (consultaVehiculo != null) consultaVehiculo.cancel(true);
         quitarAtajoPlaca();
         versionDocumento++;
@@ -276,9 +282,15 @@ public class AtencionFormController implements DialogController {
         if (!vigente.getAsBoolean()) return;
         placa.setText(ficha.placa());
         vehiculo.setText(valor(ficha.marca()));
-        modelo.setText(valor(ficha.modelo()));
+        boolean cargandoAntes = cargandoFormulario;
+        cargandoFormulario = true;
+        try {
+            modelo.setText(valor(ficha.modelo()));
+            tipoVehiculo.setText(valor(ficha.tipo()));
+        } finally {
+            cargandoFormulario = cargandoAntes;
+        }
         color.setText(valor(ficha.color()));
-        tipoVehiculo.setText(valor(ficha.tipo()));
         seleccionado = ficha;
         camposVehiculoEditables(false);
         validation.validateFields(placa, vehiculo, modelo, color, tipoVehiculo);
@@ -459,6 +471,8 @@ public class AtencionFormController implements DialogController {
     private void setupValidation() {
         ValidationUtils.applyPlacaMask(placa, validation);
         ValidationUtils.applyTelefonoMask(telefono);
+        ValidationUtils.applyLengthLimit(modelo, 50, () -> cargandoFormulario);
+        ValidationUtils.applyLengthLimit(tipoVehiculo, 30, () -> cargandoFormulario);
 
         validation.observe(tipoDocumento.valueProperty(), (obs, old, nuevo) -> {
             actualizarMascaraDocumento(nuevo);
@@ -707,9 +721,30 @@ public class AtencionFormController implements DialogController {
         horaEntrega.setText(entregaEstimada == null ? "" : entregaEstimada.format(ValidationUtils.HORA_FORMATTER));
     }
 
-    @FXML private void guardar(){
+    @FXML private void guardar() {
+        if (stage == null || guardando || registrado) return;
+        guardando = true;
+        try { guardarCambios(); }
+        finally { guardando = false; }
+    }
+
+    private void guardarCambios() {
         if (ordenCerrada() || cerrado || busquedaCliente != null || consultaVehiculo != null) return;
         error.setText("");
+
+        // Los formatos opcionales conservan sus advertencias; exceder una columna sí bloquea.
+        try {
+            LimitesDatos.longitud(cliente.getText(), 150, "El nombre del cliente");
+            LimitesDatos.longitud(vehiculo.getText(), 50, "La marca del vehículo");
+            LimitesDatos.longitud(correo.getText(), 100, "El correo");
+            LimitesDatos.longitud(modelo.getText(), 50, "El modelo");
+            LimitesDatos.longitud(color.getText(), 30, "El color");
+            LimitesDatos.longitud(tipoVehiculo.getText(), 30, "El tipo de vehículo");
+            LimitesDatos.longitud(observaciones.getText(), 250, "Las observaciones");
+        } catch (IllegalArgumentException e) {
+            mostrarError(e.getMessage());
+            return;
+        }
 
         FormValidator.ValidationResult result = validation.validateAll();
         if (!result.isValid()) {
@@ -723,6 +758,7 @@ public class AtencionFormController implements DialogController {
         }
 
         try {
+            GuardadoFormulario.exigirSinTransaccion();
             accesoService.verificarAccesoModulo("/views/modulos/atencion.fxml");
             List<Servicio> serviciosSeleccionados = new ArrayList<>(
                     servicios.getSelectionModel().getSelectedItems()
@@ -737,51 +773,63 @@ public class AtencionFormController implements DialogController {
 
             if (seleccionado != null && clienteRecuperado != null) {
                 atencionService.guardarOrden(editando, cliente.getText().trim(), tipoDocumento.getValue(),
-                        documento.getText().trim(), telefono.getText().trim(), correo.getText().trim(),
-                        placa.getText().trim(), vehiculo.getText().trim(), modelo.getText().trim(),
-                        color.getText().trim(), tipoVehiculo.getText().trim(), fechaHora,
+                        documento.getText().trim(), telefono.getText().trim(), texto(correo).trim(),
+                        placa.getText().trim(), vehiculo.getText().trim(), texto(modelo).trim(),
+                        texto(color).trim(), texto(tipoVehiculo).trim(), fechaHora,
                         fechaHoraEntregaEstimada, operario.getValue(), serviciosSeleccionados,
-                        observaciones.getText().trim(), modoEstimacionActual(), clienteRecuperado.getIdCliente(), seleccionado.id());
+                        texto(observaciones).trim(), modoEstimacionActual(), clienteRecuperado.getIdCliente(), seleccionado.id());
             } else if (clienteRecuperado != null) {
                 atencionService.guardarOrden(editando, cliente.getText().trim(), tipoDocumento.getValue(),
-                        documento.getText().trim(), telefono.getText().trim(), correo.getText().trim(),
-                        placa.getText().trim(), vehiculo.getText().trim(), modelo.getText().trim(),
-                        color.getText().trim(), tipoVehiculo.getText().trim(), fechaHora,
+                        documento.getText().trim(), telefono.getText().trim(), texto(correo).trim(),
+                        placa.getText().trim(), vehiculo.getText().trim(), texto(modelo).trim(),
+                        texto(color).trim(), texto(tipoVehiculo).trim(), fechaHora,
                         fechaHoraEntregaEstimada, operario.getValue(), serviciosSeleccionados,
-                        observaciones.getText().trim(), modoEstimacionActual(), clienteRecuperado.getIdCliente());
+                        texto(observaciones).trim(), modoEstimacionActual(), clienteRecuperado.getIdCliente());
             } else atencionService.guardarOrden(
                     editando,
                     cliente.getText().trim(),
                     tipoDocumento.getValue(),
                     documento.getText().trim(),
                     telefono.getText().trim(),
-                    correo.getText().trim(),
+                    texto(correo).trim(),
                     placa.getText().trim(),
                     vehiculo.getText().trim(),
-                    modelo.getText().trim(),
-                    color.getText().trim(),
-                    tipoVehiculo.getText().trim(),
+                    texto(modelo).trim(),
+                    texto(color).trim(),
+                    texto(tipoVehiculo).trim(),
                     fechaHora,
                     fechaHoraEntregaEstimada,
                     operario.getValue(),
                     serviciosSeleccionados,
-                    observaciones.getText().trim(),
+                    texto(observaciones).trim(),
                     modoEstimacionActual()
             );
 
-            if (onSaved != null) {
-                onSaved.run();
-            }
-
-            if (stage != null) stage.close();
         } catch (IllegalArgumentException | IllegalStateException e) {
             if (Navigator.tratarAutorizacion(e)) return;
             mostrarError(e.getMessage());
+            return;
         } catch (DataIntegrityViolationException e) {
             mostrarError("Hay un conflicto con los datos registrados. Revisa el documento y la placa e intenta nuevamente.");
+            return;
         } catch (Exception e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            mostrarError("No se pudo guardar la atención. Revisa los datos ingresados.");
+            log.warn("Resultado de guardar atención no confirmado ({})", e.getClass().getName());
+            mostrarError(GuardadoFormulario.resultadoNoConfirmado("el guardado de la atención"), "Guardado sin confirmar");
+            return;
+        }
+        registrado = true;
+        DescarteFormulario.marcarGuardado(stage);
+        try {
+            if (onSaved != null) onSaved.run();
+        } catch (RuntimeException e) {
+            if (!Navigator.tratarAutorizacion(e)) {
+                log.warn("Atención registrada; fallo al actualizar Atención ({})", e.getClass().getName());
+                alertManager.advertencia(stage, "Atención guardada",
+                        "La atención se registró, pero no se pudo actualizar Atención. Usa Refrescar para volver a cargarla.");
+            }
+        } finally {
+            if (stage != null) stage.close();
         }
     }
 
@@ -832,11 +880,15 @@ public class AtencionFormController implements DialogController {
     }
 
     private void mostrarError(String mensaje) {
+        mostrarError(mensaje, "No se pudo guardar la atención");
+    }
+
+    private void mostrarError(String mensaje, String tituloAlerta) {
         String texto = mensaje == null || mensaje.isBlank()
                 ? "Revisa los datos ingresados." : mensaje;
         error.setText(texto);
         Animator.shake(error);
-        alertManager.error(stage, "No se pudo guardar la atención", texto);
+        alertManager.error(stage, tituloAlerta, texto);
     }
 
     @FXML private void cancelar(){

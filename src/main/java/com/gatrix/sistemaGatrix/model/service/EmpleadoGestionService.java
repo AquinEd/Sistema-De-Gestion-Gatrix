@@ -9,6 +9,7 @@ import com.gatrix.sistemaGatrix.model.repository.OrdenAtencionRepository;
 import com.gatrix.sistemaGatrix.model.repository.UsuarioRepository;
 import com.gatrix.sistemaGatrix.security.SesionManager;
 import com.gatrix.sistemaGatrix.security.AccesoService;
+import com.gatrix.sistemaGatrix.util.validation.LimitesDatos;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -169,6 +170,9 @@ public class EmpleadoGestionService {
         String clave = claveNueva == null ? "" : claveNueva;
 
         if (asociarCuenta) {
+            if (!LimitesDatos.cabeEnBcrypt(clave)) {
+                throw new IllegalArgumentException("La contraseña no debe superar 72 bytes en UTF-8.");
+            }
             if (usuarioLimpio.length() < 4
                     || usuarioLimpio.length() > 30
                     || !usuarioLimpio.matches("[A-Za-z0-9._-]+")) {

@@ -11,6 +11,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
+import com.gatrix.sistemaGatrix.util.validation.LimitesDatos;
 
 import java.util.List;
 
@@ -36,6 +37,7 @@ public class ProductoService {
         }
 
         String nombre = producto.getNombre().trim();
+        LimitesDatos.longitud(nombre, 120, "El nombre del producto");
         Integer id = producto.getIdProducto();
 
         boolean duplicado = id == null ?
@@ -66,6 +68,9 @@ public class ProductoService {
             throw new IllegalArgumentException(
                     "El costo no puede ser negativo."
             );
+        }
+        if (!LimitesDatos.decimalExacto(producto.getCosto(), 12, 2)) {
+            throw new IllegalArgumentException("El costo admite hasta 10 enteros y 2 decimales, sin redondeo.");
         }
 
         if (producto.getProveedor() != null
@@ -133,6 +138,7 @@ public class ProductoService {
         if (cantidad <= 0) {
             throw new IllegalArgumentException("La cantidad debe ser mayor a cero.");
         }
+        LimitesDatos.longitud(motivo, 250, "El motivo");
 
         Producto productoGestionado = bloquearProducto(producto.getIdProducto());
 

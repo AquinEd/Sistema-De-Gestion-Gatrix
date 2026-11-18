@@ -1,6 +1,8 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
 import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
+import com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario;
+import lombok.extern.slf4j.Slf4j;
 import static com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario.texto;
 import java.util.Arrays;
 
@@ -29,6 +31,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
+@Slf4j
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @RequiredArgsConstructor
@@ -41,12 +44,15 @@ public class ProductoFormController implements DialogController {
     @FXML private ComboBox<String> categoria;
 
     private Stage stage;
+    private boolean guardando, registrado, cerrado;
+    private boolean cargandoNombre;
     private Integer idEditando;
     private Runnable alGuardar;
     private FormValidationSession validation;
 
     @FXML
     public void initialize() {
+        ValidationUtils.applyLengthLimit(nombre, 120, () -> cargandoNombre);
         Set<String> categorias = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         categorias.addAll(List.of("Químicos", "Accesorios", "Consumibles", "Herramientas"));
         productoService.listarProductos().stream().map(Producto::getCategoria)
@@ -100,7 +106,9 @@ public class ProductoFormController implements DialogController {
         this.alGuardar = done;
         titulo.setText(producto == null ? "Nuevo producto" : "Editar producto");
         if (producto != null) {
-            nombre.setText(producto.getNombre());
+            cargandoNombre = true;
+            try { nombre.setText(producto.getNombre()); }
+            finally { cargandoNombre = false; }
             if (producto.getCategoria() != null && !categoria.getItems().contains(producto.getCategoria()))
                 categoria.getItems().add(producto.getCategoria());
             categoria.setValue(producto.getCategoria());
@@ -113,6 +121,13 @@ public class ProductoFormController implements DialogController {
     }
 
     @FXML private void guardar() {
+        if (stage == null || guardando || registrado || cerrado) return;
+        guardando = true;
+        try { guardarCambios(); }
+        finally { guardando = false; }
+    }
+
+    private void guardarCambios() {
         error.setText("");
         try {
             FormValidator.ValidationResult resultado = validation.validateAll();
@@ -149,22 +164,29 @@ public class ProductoFormController implements DialogController {
             p.setCosto(precio);
             p.setProveedor(proveedor.getText() == null || proveedor.getText().isBlank()
                     ? null : proveedor.getText().strip());
+            GuardadoFormulario.exigirSinTransaccion();
             productoService.guardarProducto(p);
         } catch (IllegalArgumentException e) {
+            if (Navigator.tratarAutorizacion(e)) return;
             mostrarError(e.getMessage(), true);
             return;
         } catch (RuntimeException e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            mostrarError("No se pudo guardar el producto. Comprueba la conexión y vuelve a intentarlo.", false);
+            log.warn("Resultado de guardar producto no confirmado ({})", e.getClass().getName());
+            mostrarError(GuardadoFormulario.resultadoNoConfirmado("el guardado del producto"), false);
             return;
         }
+        registrado = true;
+        DescarteFormulario.marcarGuardado(stage);
         // La transacción ya terminó: un fallo de presentación no autoriza reintentar la escritura.
         try {
             if (alGuardar != null) alGuardar.run();
         } catch (RuntimeException e) {
-            if (!Navigator.tratarAutorizacion(e))
+            if (!Navigator.tratarAutorizacion(e)) {
+                log.warn("Producto guardado; fallo al actualizar Almacén ({})", e.getClass().getName());
                 AlmacenAvisos.advertencia(stage, "Producto guardado",
                         "El producto se guardó, pero no se pudo actualizar Almacén. Usa Refrescar para volver a cargarlo.");
+            }
         } finally {
             cerrar();
         }
@@ -205,6 +227,8 @@ public class ProductoFormController implements DialogController {
         DescarteFormulario.instalar(stage, this::estadoEditable, AlmacenAvisos::confirmar);
         FormValidationSession sesion = validation;
         stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> {
+            cerrado = true;
+            alGuardar = null;
             sesion.close();
             error.setText("");
         });

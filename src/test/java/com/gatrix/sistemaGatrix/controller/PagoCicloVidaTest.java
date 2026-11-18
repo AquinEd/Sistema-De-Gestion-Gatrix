@@ -337,7 +337,8 @@ class PagoCicloVidaTest {
             assertSame(f.a, v.orden().getValue());
             assertSame(f.efectivo, v.metodo().getValue());
             assertEquals(" OP-A ", v.texto("nroOperacion").getText());
-            assertEquals(tecnico ? "No se pudo registrar el pago." : "Operación inválida", v.error().getText());
+            assertEquals(tecnico ? com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario.resultadoNoConfirmado("el registro del pago")
+                    : "Operación inválida", v.error().getText());
             v.boton("Cancelar").fire();
             assertTrue(v.stage.isShowing());
             assertFalse(v.error().getText().isEmpty());

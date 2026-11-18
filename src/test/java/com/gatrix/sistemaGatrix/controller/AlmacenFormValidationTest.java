@@ -80,6 +80,8 @@ class AlmacenFormValidationTest {
                     assertTrue(((Control) p.loader.getNamespace().get(id)).getStyleClass().contains(FormValidator.ERROR_CLASS));
                 }
                 assertFalse(p.mensaje("proveedor").isVisible());
+                // Inyecta un histórico inválido para probar la validación independientemente del filtro de edición.
+                p.texto("nombre").setTextFormatter(null);
                 p.texto("nombre").setText("n".repeat(121));
                 p.invocar("guardar");
                 assertSame(p.combo("categoria"), p.stage.getScene().getFocusOwner(),
@@ -145,11 +147,11 @@ class AlmacenFormValidationTest {
                 doThrow(new RuntimeException("Fallo técnico sintético"))
                         .when(f.servicio).registrarMovimiento(any(), any(), anyInt(), anyString());
                 m.invocar("guardar");
-                assertEquals("No se pudo registrar el movimiento.", m.error());
+                assertEquals(com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario.resultadoNoConfirmado("el registro del movimiento"), m.error());
                 assertTrue(m.stage.isShowing());
                 assertEquals("6", m.texto("cantidad").getText());
                 assertFalse(m.mensaje("cantidad").isVisible());
-                avisos.verify(() -> AlmacenAvisos.error(m.stage, "Error de inventario", "No se pudo registrar el movimiento."));
+                avisos.verify(() -> AlmacenAvisos.error(m.stage, "Error de inventario", m.error()));
             }
         });
     }
@@ -206,6 +208,8 @@ class AlmacenFormValidationTest {
                 comprobarErrorProducto(f, vista, "nombre", "Completa el nombre y la categoría del producto.");
                 vista.texto("nombre").setText("   ");
                 comprobarErrorProducto(f, vista, "nombre", "Completa el nombre y la categoría del producto.");
+                // Esta prueba ejercita validateAll incluso si se omite el filtro de edición.
+                vista.texto("nombre").setTextFormatter(null);
                 vista.texto("nombre").setText("n".repeat(121));
                 vista.combo("categoria").setValue("Químicos");
                 comprobarErrorProducto(f, vista, "nombre", "El nombre no puede superar 120 caracteres.");
