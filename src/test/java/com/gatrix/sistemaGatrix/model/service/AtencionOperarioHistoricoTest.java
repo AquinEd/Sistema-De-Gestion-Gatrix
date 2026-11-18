@@ -93,7 +93,7 @@ class AtencionOperarioHistoricoTest {
     private OrdenAtencion editar(OrdenAtencion editando, Empleado operario, Servicio servicio) {
         return this.servicio.guardarOrden(
                 editando, "Ana Mendoza", TipoDocumento.DNI, "12345678",
-                null, null, "ABC123", "Toyota", null, null, null,
+                "999999999", null, "ABC123", "Toyota", null, null, null,
                 LocalDateTime.now(), null, operario, List.of(servicio), null, com.gatrix.sistemaGatrix.atencion.calculation.ModoEstimacion.CONSERVAR
         );
     }
@@ -115,6 +115,7 @@ class AtencionOperarioHistoricoTest {
                 .nombreRazon("Ana Mendoza")
                 .tipoDocumento(TipoDocumento.DNI)
                 .nroDocumento("12345678")
+                .telefono("999999999")
                 .build();
         Vehiculo vehiculo = Vehiculo.builder()
                 .idVehiculo(7)

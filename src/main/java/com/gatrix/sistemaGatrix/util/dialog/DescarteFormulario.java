@@ -20,6 +20,7 @@ public final class DescarteFormulario implements EventHandler<WindowEvent> {
     private final Confirmacion confirmar;
     private List<?> inicial;
     private boolean preguntando;
+    private boolean guardado;
 
     private DescarteFormulario(Stage stage, Supplier<List<?>> estado, Confirmacion confirmar) {
         this.stage = stage;
@@ -46,7 +47,7 @@ public final class DescarteFormulario implements EventHandler<WindowEvent> {
             stage.getProperties().remove(DescarteFormulario.class);
         } else if (preguntando) {
             evento.consume();
-        } else if (inicial != null && !inicial.equals(estado.get())) {
+        } else if (!guardado && inicial != null && !inicial.equals(estado.get())) {
             preguntando = true;
             try {
                 if (!confirmar.preguntar(stage, "Descartar cambios", "¿Deseas descartar los cambios sin guardar?")) {
@@ -60,6 +61,13 @@ public final class DescarteFormulario implements EventHandler<WindowEvent> {
 
     public static void solicitar(Stage stage) {
         stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST));
+    }
+
+    /** Solo después del retorno satisfactorio del servicio transaccional. */
+    public static void marcarGuardado(Stage stage) {
+        if (stage != null && stage.getProperties().get(DescarteFormulario.class) instanceof DescarteFormulario registro) {
+            registro.guardado = true;
+        }
     }
 
     /** JavaFX muestra el mismo campo vacío después de setText(null) y de clear(). */
