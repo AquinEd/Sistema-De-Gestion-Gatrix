@@ -27,6 +27,13 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     List<AvisoStock> findAvisosBajoStock();
 
     List<Producto> findAllByOrderByNombreAsc();
+
+    @Query("select p.categoria from Producto p order by p.nombre asc")
+    List<String> findCategoriasEnOrdenDeNombre();
+
+    @Query("select p.nombre from Producto p where :idExcluir is null or p.idProducto <> :idExcluir")
+    List<String> findNombresExcluyendo(@Param("idExcluir") Integer idExcluir);
+
     @Query("""
         SELECT COUNT(p) > 0
         FROM Producto p

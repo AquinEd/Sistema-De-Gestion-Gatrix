@@ -1,0 +1,432 @@
+archivo=20-abrir-producto.txt
+operacion=abrir-producto
+volumen=20
+consultas=2
+entidades=22
+tiempoOperacionNs=370295500
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.categoria,p1_0.costo,p1_0.minimo,p1_0.nombre,p1_0.proveedor,p1_0.stock from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 order by p1_0.nombre
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=SELECT p FROM Producto p ORDER BY p.nombre asc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-atencion-filtros.txt
+operacion=atencion-filtros
+volumen=20
+consultas=5
+entidades=66
+tiempoOperacionNs=75009700
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? and oa1_0.estado=? and exists(select do1_0.id_orden,do1_0.id_servicio from medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden do1_0 where do1_0.id_orden=oa1_0.id_orden and do1_0.id_servicio=?) and (lower(c1_0.nombre_razon) like ? escape '!' or lower(c1_0.nro_documento) like ? escape '!' or lower(c1_0.telefono) like ? escape '!' or lower(v1_0.placa) like ? escape '!')
+1 x select oa1_0.id_orden from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? and oa1_0.estado=? and exists(select do1_0.id_orden,do1_0.id_servicio from medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden do1_0 where do1_0.id_orden=oa1_0.id_orden and do1_0.id_servicio=?) and (lower(c1_0.nombre_razon) like ? escape '!' or lower(c1_0.nro_documento) like ? escape '!' or lower(c1_0.telefono) like ? escape '!' or lower(v1_0.placa) like ? escape '!') order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=2; totalMs=0; minMs=0; maxMs=0; consulta=select count(o), count(distinct c.idCliente), sum(case when o.estado = com.gatrix.sistemaGatrix.model.entity.EstadoOrden.EN_PROCESO then 1 else 0 end), sum(case when o.estado in (com.gatrix.sistemaGatrix.model.entity.EstadoOrden.FINALIZADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.PAGADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.ENTREGADA) then 1 else 0 end) from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin and o.estado = :estado and exists (select d from DetalleOrden d where d.ordenAtencion = o and d.servicio.idServicio = :servicio) and (lower(c.nombreRazon) like :texto escape '!' or lower(c.nroDocumento) like :texto escape '!' or lower(c.telefono) like :texto escape '!' or lower(v.placa) like :texto escape '!')
+ejecuciones=1; totalMs=9; minMs=9; maxMs=9; consulta=select distinct o from OrdenAtencion o where o.idOrden in :ids
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select o.idOrden from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin and o.estado = :estado and exists (select d from DetalleOrden d where d.ordenAtencion = o and d.servicio.idServicio = :servicio) and (lower(c.nombreRazon) like :texto escape '!' or lower(c.nroDocumento) like :texto escape '!' or lower(c.telefono) like :texto escape '!' or lower(v.placa) like :texto escape '!') order by o.fechaHoraIngreso desc, o.idOrden desc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-atencion-pagina.txt
+operacion=atencion-pagina
+volumen=20
+consultas=5
+entidades=66
+tiempoOperacionNs=72904600
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select oa1_0.id_orden from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=2; totalMs=0; minMs=0; maxMs=0; consulta=select count(o), count(distinct c.idCliente), sum(case when o.estado = com.gatrix.sistemaGatrix.model.entity.EstadoOrden.EN_PROCESO then 1 else 0 end), sum(case when o.estado in (com.gatrix.sistemaGatrix.model.entity.EstadoOrden.FINALIZADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.PAGADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.ENTREGADA) then 1 else 0 end) from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin
+ejecuciones=1; totalMs=6; minMs=6; maxMs=6; consulta=select distinct o from OrdenAtencion o where o.idOrden in :ids
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select o.idOrden from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin order by o.fechaHoraIngreso desc, o.idOrden desc
+ejecuciones=1; totalMs=1; minMs=1; maxMs=1; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-atencion-siguiente.txt
+operacion=atencion-siguiente
+volumen=20
+consultas=5
+entidades=66
+tiempoOperacionNs=19812600
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select oa1_0.id_orden from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=2; totalMs=0; minMs=0; maxMs=0; consulta=select count(o), count(distinct c.idCliente), sum(case when o.estado = com.gatrix.sistemaGatrix.model.entity.EstadoOrden.EN_PROCESO then 1 else 0 end), sum(case when o.estado in (com.gatrix.sistemaGatrix.model.entity.EstadoOrden.FINALIZADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.PAGADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.ENTREGADA) then 1 else 0 end) from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin
+ejecuciones=1; totalMs=4; minMs=4; maxMs=4; consulta=select distinct o from OrdenAtencion o where o.idOrden in :ids
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select o.idOrden from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin order by o.fechaHoraIngreso desc, o.idOrden desc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-dashboard.txt
+operacion=dashboard
+volumen=20
+consultas=8
+entidades=8
+tiempoOperacionNs=19398000
+SQL (multiplicidad; parámetros no registrados):
+4 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select count(oa1_0.id_orden) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 where oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select count(oa1_0.id_orden) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 where oa1_0.estado=? and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select count(p1_0.id_producto) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 where p1_0.stock<=p1_0.minimo
+1 x select coalesce(sum(p1_0.monto),0) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.pago p1_0 where p1_0.estado_pago=? and p1_0.fecha_hora>=? and p1_0.fecha_hora<?
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select coalesce(sum(p.monto), 0) from Pago p where p.estadoPago = :estado and p.fechaHora >= :desde and p.fechaHora < :hasta
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select count(o) from OrdenAtencion o where o.estado = :estado and o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select count(o) from OrdenAtencion o where o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select count(p) from Producto p where p.stock <= p.minimo
+ejecuciones=4; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-duplicado-excluyendo.txt
+operacion=duplicado-excluyendo
+volumen=20
+consultas=1
+entidades=0
+tiempoOperacionNs=3561100
+SQL (multiplicidad; parámetros no registrados):
+1 x select count(p1_0.id_producto)>0 from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 where lower(trim(BOTH from p1_0.nombre))=lower(trim(BOTH from ?)) and p1_0.id_producto<>?
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=SELECT COUNT(p) > 0 FROM Producto p WHERE LOWER(TRIM(p.nombre)) = LOWER(TRIM(:nombre)) AND p.idProducto <> :idExcluir
+
+archivo=20-duplicado-formulario.txt
+operacion=duplicado-formulario
+volumen=20
+consultas=2
+entidades=22
+tiempoOperacionNs=341991500
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.categoria,p1_0.costo,p1_0.minimo,p1_0.nombre,p1_0.proveedor,p1_0.stock from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 order by p1_0.nombre
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=3; minMs=3; maxMs=3; consulta=SELECT p FROM Producto p ORDER BY p.nombre asc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-duplicado-repositorio.txt
+operacion=duplicado-repositorio
+volumen=20
+consultas=1
+entidades=0
+tiempoOperacionNs=8596400
+SQL (multiplicidad; parámetros no registrados):
+1 x select count(p1_0.id_producto)>0 from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 where lower(trim(BOTH from p1_0.nombre))=lower(trim(BOTH from ?))
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=SELECT COUNT(p) > 0 FROM Producto p WHERE LOWER(TRIM(p.nombre)) = LOWER(TRIM(:nombre))
+
+archivo=20-empleados.txt
+operacion=empleados
+volumen=20
+consultas=12
+entidades=30
+tiempoOperacionNs=52368400
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0
+9 x select e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres from medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 where e1_0.id_empleado=?
+1 x select e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres from medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 order by e1_0.apellidos,e1_0.nombres
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=1; minMs=1; maxMs=1; consulta=[CRITERIA] select e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres from medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 order by e1_0.apellidos,e1_0.nombres
+ejecuciones=1; totalMs=13; minMs=13; maxMs=13; consulta=[CRITERIA] select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-notificaciones.txt
+operacion=notificaciones
+volumen=20
+consultas=3
+entidades=2
+tiempoOperacionNs=13861600
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.nombre,p1_0.stock,p1_0.minimo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 where p1_0.stock<=p1_0.minimo order by p1_0.stock
+1 x select oa1_0.id_orden,oa1_0.fecha_hora_ingreso,c1_0.nombre_razon from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where oa1_0.estado=? and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select o.idOrden as idOrden, o.fechaHoraIngreso as fechaHoraIngreso, c.nombreRazon as nombreCliente from OrdenAtencion o left join o.cliente c where o.estado = :estado and o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta order by o.fechaHoraIngreso asc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select p.idProducto as idProducto, p.nombre as nombre, p.stock as stock, p.minimo as minimo from Producto p where p.stock <= p.minimo order by p.stock asc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-pagos.txt
+operacion=pagos
+volumen=20
+consultas=2
+entidades=18
+tiempoOperacionNs=8733500
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_pago,p1_0.estado_pago,p1_0.fecha_hora,p1_0.id_metodo,mp1_0.id_metodo,mp1_0.nombre,p1_0.monto,p1_0.nro_operacion,p1_0.id_orden,oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,oa1_0.id_recepcionista,oa1_0.total,oa1_0.id_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.pago p1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.metodo_pago mp1_0 on mp1_0.id_metodo=p1_0.id_metodo join medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 on oa1_0.id_orden=p1_0.id_orden join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente order by p1_0.fecha_hora desc
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=1; minMs=1; maxMs=1; consulta=select p from Pago p order by p.fechaHora desc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-pendientes-pago.txt
+operacion=pendientes-pago
+volumen=20
+consultas=12
+entidades=127
+tiempoOperacionNs=215893000
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo order by oa1_0.fecha_hora_ingreso desc
+10 x select p1_0.id_pago from medicion_70cfdaa168cf4c84b3a72b130869a7bf.pago p1_0 where p1_0.id_orden=? fetch first ? rows only
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=10; totalMs=0; minMs=0; maxMs=0; consulta=SELECT p.idPago FROM Pago p WHERE p.ordenAtencion.idOrden = :idOrden
+ejecuciones=1; totalMs=32; minMs=32; maxMs=32; consulta=select distinct o from OrdenAtencion o order by o.fechaHoraIngreso desc
+ejecuciones=1; totalMs=23; minMs=23; maxMs=23; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-productos.txt
+operacion=productos
+volumen=20
+consultas=2
+entidades=22
+tiempoOperacionNs=9453800
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.categoria,p1_0.costo,p1_0.minimo,p1_0.nombre,p1_0.proveedor,p1_0.stock from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 order by p1_0.nombre
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=1; minMs=1; maxMs=1; consulta=SELECT p FROM Producto p ORDER BY p.nombre asc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-total-ingresos.txt
+operacion=total-ingresos
+volumen=20
+consultas=2
+entidades=18
+tiempoOperacionNs=11470300
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_pago,p1_0.estado_pago,p1_0.fecha_hora,p1_0.id_metodo,mp1_0.id_metodo,mp1_0.nombre,p1_0.monto,p1_0.nro_operacion,p1_0.id_orden,oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,oa1_0.id_recepcionista,oa1_0.total,oa1_0.id_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.pago p1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.metodo_pago mp1_0 on mp1_0.id_metodo=p1_0.id_metodo join medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 on oa1_0.id_orden=p1_0.id_orden join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente order by p1_0.fecha_hora desc
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=2; minMs=2; maxMs=2; consulta=select p from Pago p order by p.fechaHora desc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=20-ultimas-atenciones.txt
+operacion=ultimas-atenciones
+volumen=20
+consultas=2
+entidades=42
+tiempoOperacionNs=17397200
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,oa1_0.id_recepcionista,oa1_0.total,oa1_0.id_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where oa1_0.id_recepcionista=? or oa1_0.id_operario=? order by oa1_0.fecha_hora_ingreso desc
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=7; minMs=7; maxMs=7; consulta=select o from OrdenAtencion o join fetch o.cliente where o.recepcionista.idEmpleado = :idEmpleado or o.operario.idEmpleado = :idEmpleado order by o.fechaHoraIngreso desc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-abrir-producto.txt
+operacion=abrir-producto
+volumen=200
+consultas=2
+entidades=202
+tiempoOperacionNs=35974100
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.categoria,p1_0.costo,p1_0.minimo,p1_0.nombre,p1_0.proveedor,p1_0.stock from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 order by p1_0.nombre
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=2; minMs=2; maxMs=2; consulta=SELECT p FROM Producto p ORDER BY p.nombre asc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-atencion-filtros.txt
+operacion=atencion-filtros
+volumen=200
+consultas=5
+entidades=66
+tiempoOperacionNs=23247600
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? and oa1_0.estado=? and exists(select do1_0.id_orden,do1_0.id_servicio from medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden do1_0 where do1_0.id_orden=oa1_0.id_orden and do1_0.id_servicio=?) and (lower(c1_0.nombre_razon) like ? escape '!' or lower(c1_0.nro_documento) like ? escape '!' or lower(c1_0.telefono) like ? escape '!' or lower(v1_0.placa) like ? escape '!')
+1 x select oa1_0.id_orden from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? and oa1_0.estado=? and exists(select do1_0.id_orden,do1_0.id_servicio from medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden do1_0 where do1_0.id_orden=oa1_0.id_orden and do1_0.id_servicio=?) and (lower(c1_0.nombre_razon) like ? escape '!' or lower(c1_0.nro_documento) like ? escape '!' or lower(c1_0.telefono) like ? escape '!' or lower(v1_0.placa) like ? escape '!') order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=2; totalMs=0; minMs=0; maxMs=0; consulta=select count(o), count(distinct c.idCliente), sum(case when o.estado = com.gatrix.sistemaGatrix.model.entity.EstadoOrden.EN_PROCESO then 1 else 0 end), sum(case when o.estado in (com.gatrix.sistemaGatrix.model.entity.EstadoOrden.FINALIZADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.PAGADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.ENTREGADA) then 1 else 0 end) from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin and o.estado = :estado and exists (select d from DetalleOrden d where d.ordenAtencion = o and d.servicio.idServicio = :servicio) and (lower(c.nombreRazon) like :texto escape '!' or lower(c.nroDocumento) like :texto escape '!' or lower(c.telefono) like :texto escape '!' or lower(v.placa) like :texto escape '!')
+ejecuciones=1; totalMs=3; minMs=3; maxMs=3; consulta=select distinct o from OrdenAtencion o where o.idOrden in :ids
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select o.idOrden from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin and o.estado = :estado and exists (select d from DetalleOrden d where d.ordenAtencion = o and d.servicio.idServicio = :servicio) and (lower(c.nombreRazon) like :texto escape '!' or lower(c.nroDocumento) like :texto escape '!' or lower(c.telefono) like :texto escape '!' or lower(v.placa) like :texto escape '!') order by o.fechaHoraIngreso desc, o.idOrden desc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-atencion-pagina.txt
+operacion=atencion-pagina
+volumen=200
+consultas=5
+entidades=66
+tiempoOperacionNs=21439900
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select oa1_0.id_orden from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=2; totalMs=0; minMs=0; maxMs=0; consulta=select count(o), count(distinct c.idCliente), sum(case when o.estado = com.gatrix.sistemaGatrix.model.entity.EstadoOrden.EN_PROCESO then 1 else 0 end), sum(case when o.estado in (com.gatrix.sistemaGatrix.model.entity.EstadoOrden.FINALIZADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.PAGADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.ENTREGADA) then 1 else 0 end) from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin
+ejecuciones=1; totalMs=3; minMs=3; maxMs=3; consulta=select distinct o from OrdenAtencion o where o.idOrden in :ids
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select o.idOrden from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin order by o.fechaHoraIngreso desc, o.idOrden desc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-atencion-siguiente.txt
+operacion=atencion-siguiente
+volumen=200
+consultas=5
+entidades=66
+tiempoOperacionNs=19967100
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select oa1_0.id_orden from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=2; totalMs=0; minMs=0; maxMs=0; consulta=select count(o), count(distinct c.idCliente), sum(case when o.estado = com.gatrix.sistemaGatrix.model.entity.EstadoOrden.EN_PROCESO then 1 else 0 end), sum(case when o.estado in (com.gatrix.sistemaGatrix.model.entity.EstadoOrden.FINALIZADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.PAGADA, com.gatrix.sistemaGatrix.model.entity.EstadoOrden.ENTREGADA) then 1 else 0 end) from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin
+ejecuciones=1; totalMs=3; minMs=3; maxMs=3; consulta=select distinct o from OrdenAtencion o where o.idOrden in :ids
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select o.idOrden from OrdenAtencion o left join o.cliente c left join o.vehiculo v where 1=1 and o.fechaHoraIngreso >= :inicio and o.fechaHoraIngreso < :fin order by o.fechaHoraIngreso desc, o.idOrden desc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-dashboard.txt
+operacion=dashboard
+volumen=200
+consultas=8
+entidades=8
+tiempoOperacionNs=19553900
+SQL (multiplicidad; parámetros no registrados):
+4 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select count(oa1_0.id_orden) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 where oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select count(oa1_0.id_orden) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 where oa1_0.estado=? and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select count(p1_0.id_producto) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 where p1_0.stock<=p1_0.minimo
+1 x select coalesce(sum(p1_0.monto),0) from medicion_70cfdaa168cf4c84b3a72b130869a7bf.pago p1_0 where p1_0.estado_pago=? and p1_0.fecha_hora>=? and p1_0.fecha_hora<?
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select coalesce(sum(p.monto), 0) from Pago p where p.estadoPago = :estado and p.fechaHora >= :desde and p.fechaHora < :hasta
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select count(o) from OrdenAtencion o where o.estado = :estado and o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select count(o) from OrdenAtencion o where o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select count(p) from Producto p where p.stock <= p.minimo
+ejecuciones=4; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-duplicado-excluyendo.txt
+operacion=duplicado-excluyendo
+volumen=200
+consultas=1
+entidades=0
+tiempoOperacionNs=2373300
+SQL (multiplicidad; parámetros no registrados):
+1 x select count(p1_0.id_producto)>0 from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 where lower(trim(BOTH from p1_0.nombre))=lower(trim(BOTH from ?)) and p1_0.id_producto<>?
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=SELECT COUNT(p) > 0 FROM Producto p WHERE LOWER(TRIM(p.nombre)) = LOWER(TRIM(:nombre)) AND p.idProducto <> :idExcluir
+
+archivo=200-duplicado-formulario.txt
+operacion=duplicado-formulario
+volumen=200
+consultas=2
+entidades=202
+tiempoOperacionNs=14719000
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.categoria,p1_0.costo,p1_0.minimo,p1_0.nombre,p1_0.proveedor,p1_0.stock from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 order by p1_0.nombre
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=3; minMs=3; maxMs=3; consulta=SELECT p FROM Producto p ORDER BY p.nombre asc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-duplicado-repositorio.txt
+operacion=duplicado-repositorio
+volumen=200
+consultas=1
+entidades=0
+tiempoOperacionNs=2572500
+SQL (multiplicidad; parámetros no registrados):
+1 x select count(p1_0.id_producto)>0 from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 where lower(trim(BOTH from p1_0.nombre))=lower(trim(BOTH from ?))
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=SELECT COUNT(p) > 0 FROM Producto p WHERE LOWER(TRIM(p.nombre)) = LOWER(TRIM(:nombre))
+
+archivo=200-empleados.txt
+operacion=empleados
+volumen=200
+consultas=102
+entidades=300
+tiempoOperacionNs=66494300
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0
+99 x select e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres from medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 where e1_0.id_empleado=?
+1 x select e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres from medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 order by e1_0.apellidos,e1_0.nombres
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=1; minMs=1; maxMs=1; consulta=[CRITERIA] select e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres from medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 order by e1_0.apellidos,e1_0.nombres
+ejecuciones=1; totalMs=54; minMs=54; maxMs=54; consulta=[CRITERIA] select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-notificaciones.txt
+operacion=notificaciones
+volumen=200
+consultas=3
+entidades=2
+tiempoOperacionNs=11600600
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.nombre,p1_0.stock,p1_0.minimo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 where p1_0.stock<=p1_0.minimo order by p1_0.stock
+1 x select oa1_0.id_orden,oa1_0.fecha_hora_ingreso,c1_0.nombre_razon from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where oa1_0.estado=? and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select o.idOrden as idOrden, o.fechaHoraIngreso as fechaHoraIngreso, c.nombreRazon as nombreCliente from OrdenAtencion o left join o.cliente c where o.estado = :estado and o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta order by o.fechaHoraIngreso asc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select p.idProducto as idProducto, p.nombre as nombre, p.stock as stock, p.minimo as minimo from Producto p where p.stock <= p.minimo order by p.stock asc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-pagos.txt
+operacion=pagos
+volumen=200
+consultas=2
+entidades=153
+tiempoOperacionNs=16150600
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_pago,p1_0.estado_pago,p1_0.fecha_hora,p1_0.id_metodo,mp1_0.id_metodo,mp1_0.nombre,p1_0.monto,p1_0.nro_operacion,p1_0.id_orden,oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,oa1_0.id_recepcionista,oa1_0.total,oa1_0.id_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.pago p1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.metodo_pago mp1_0 on mp1_0.id_metodo=p1_0.id_metodo join medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 on oa1_0.id_orden=p1_0.id_orden join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente order by p1_0.fecha_hora desc
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=7; minMs=7; maxMs=7; consulta=select p from Pago p order by p.fechaHora desc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-pendientes-pago.txt
+operacion=pendientes-pago
+volumen=200
+consultas=102
+entidades=1207
+tiempoOperacionNs=229263300
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_70cfdaa168cf4c84b3a72b130869a7bf.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_70cfdaa168cf4c84b3a72b130869a7bf.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo order by oa1_0.fecha_hora_ingreso desc
+100 x select p1_0.id_pago from medicion_70cfdaa168cf4c84b3a72b130869a7bf.pago p1_0 where p1_0.id_orden=? fetch first ? rows only
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=100; totalMs=0; minMs=0; maxMs=0; consulta=SELECT p.idPago FROM Pago p WHERE p.ordenAtencion.idOrden = :idOrden
+ejecuciones=1; totalMs=126; minMs=126; maxMs=126; consulta=select distinct o from OrdenAtencion o order by o.fechaHoraIngreso desc
+ejecuciones=1; totalMs=1; minMs=1; maxMs=1; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-productos.txt
+operacion=productos
+volumen=200
+consultas=2
+entidades=202
+tiempoOperacionNs=14354500
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.categoria,p1_0.costo,p1_0.minimo,p1_0.nombre,p1_0.proveedor,p1_0.stock from medicion_70cfdaa168cf4c84b3a72b130869a7bf.producto p1_0 order by p1_0.nombre
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=9; minMs=9; maxMs=9; consulta=SELECT p FROM Producto p ORDER BY p.nombre asc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-total-ingresos.txt
+operacion=total-ingresos
+volumen=200
+consultas=2
+entidades=153
+tiempoOperacionNs=23578300
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_pago,p1_0.estado_pago,p1_0.fecha_hora,p1_0.id_metodo,mp1_0.id_metodo,mp1_0.nombre,p1_0.monto,p1_0.nro_operacion,p1_0.id_orden,oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,oa1_0.id_recepcionista,oa1_0.total,oa1_0.id_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.pago p1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.metodo_pago mp1_0 on mp1_0.id_metodo=p1_0.id_metodo join medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 on oa1_0.id_orden=p1_0.id_orden join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente order by p1_0.fecha_hora desc
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=9; minMs=9; maxMs=9; consulta=select p from Pago p order by p.fechaHora desc
+ejecuciones=1; totalMs=4; minMs=4; maxMs=4; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+
+archivo=200-ultimas-atenciones.txt
+operacion=ultimas-atenciones
+volumen=200
+consultas=2
+entidades=402
+tiempoOperacionNs=34268900
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_70cfdaa168cf4c84b3a72b130869a7bf.usuario u1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,oa1_0.id_recepcionista,oa1_0.total,oa1_0.id_vehiculo from medicion_70cfdaa168cf4c84b3a72b130869a7bf.orden_atencion oa1_0 join medicion_70cfdaa168cf4c84b3a72b130869a7bf.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where oa1_0.id_recepcionista=? or oa1_0.id_operario=? order by oa1_0.fecha_hora_ingreso desc
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=25; minMs=25; maxMs=25; consulta=select o from OrdenAtencion o join fetch o.cliente where o.recepcionista.idEmpleado = :idEmpleado or o.operario.idEmpleado = :idEmpleado order by o.fechaHoraIngreso desc
+ejecuciones=1; totalMs=2; minMs=2; maxMs=2; consulta=select u from Usuario u where u.idUsuario = :idUsuario
+

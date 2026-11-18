@@ -1,0 +1,80 @@
+7E1 pendientes-pago        N=20 SQL=12 entidades=127
+7E1 empleados              N=20 SQL=12 entidades=30
+7E1 ultimas-atenciones     N=20 SQL=2 entidades=42
+7E1 total-ingresos         N=20 SQL=2 entidades=18
+7E1 duplicado-repositorio  N=20 SQL=1 entidades=0
+7E1 duplicado-excluyendo   N=20 SQL=1 entidades=0
+7E1 productos              N=20 SQL=2 entidades=22
+7E1 atencion-pagina        N=20 SQL=5 entidades=66
+7E1 atencion-siguiente     N=20 SQL=5 entidades=66
+7E1 atencion-filtros       N=20 SQL=5 entidades=66
+7E1 pagos                  N=20 SQL=2 entidades=18
+7E1 notificaciones         N=20 SQL=3 entidades=2
+7E1 dashboard              N=20 SQL=8 entidades=8
+7E1 abrir-producto         N=20 SQL=2 entidades=22
+7E1 duplicado-formulario   N=20 SQL=2 entidades=22
+7E1 pendientes-pago        N=200 SQL=102 entidades=1207
+7E1 empleados              N=200 SQL=102 entidades=300
+7E1 ultimas-atenciones     N=200 SQL=2 entidades=402
+7E1 total-ingresos         N=200 SQL=2 entidades=153
+7E1 duplicado-repositorio  N=200 SQL=1 entidades=0
+7E1 duplicado-excluyendo   N=200 SQL=1 entidades=0
+7E1 productos              N=200 SQL=2 entidades=202
+7E1 atencion-pagina        N=200 SQL=5 entidades=66
+7E1 atencion-siguiente     N=200 SQL=5 entidades=66
+7E1 atencion-filtros       N=200 SQL=5 entidades=66
+7E1 pagos                  N=200 SQL=2 entidades=153
+7E1 notificaciones         N=200 SQL=3 entidades=2
+7E1 dashboard              N=200 SQL=8 entidades=8
+7E1 abrir-producto         N=200 SQL=2 entidades=202
+7E1 duplicado-formulario   N=200 SQL=2 entidades=202
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 7.765 s <<< FAILURE! -- in com.gatrix.sistemaGatrix.model.service.ConsultasRendimientoPostgresIT
+Multiple Failures (7 failures)
+	org.opentest4j.AssertionFailedError: Una autorizaci�n + una selecci�n, sin consulta por orden ==> expected: <2> but was: <12>
+	org.opentest4j.AssertionFailedError: Una autorizaci�n + una proyecci�n, sin N+1 EAGER ==> expected: <2> but was: <12>
+	org.opentest4j.AssertionFailedError: Solo usuario y empleado de autorizaci�n ==> expected: <2> but was: <30>
+	org.opentest4j.AssertionFailedError: Como m�ximo tres �rdenes y tres clientes m�s autorizaci�n ==> expected: <true> but was: <false>
+	org.opentest4j.AssertionFailedError: expected: <2> but was: <18>
+	org.opentest4j.AssertionFailedError: Categor�as sin hidratar productos ==> expected: <2> but was: <22>
+	org.opentest4j.AssertionFailedError: Nombres sin hidratar productos ==> expected: <2> but was: <22>
+	Suppressed: org.opentest4j.AssertionFailedError: Una autorizaci�n + una selecci�n, sin consulta por orden ==> expected: <2> but was: <12>
+	Suppressed: org.opentest4j.AssertionFailedError: Una autorizaci�n + una proyecci�n, sin N+1 EAGER ==> expected: <2> but was: <12>
+	Suppressed: org.opentest4j.AssertionFailedError: Solo usuario y empleado de autorizaci�n ==> expected: <2> but was: <30>
+	Suppressed: org.opentest4j.AssertionFailedError: Como m�ximo tres �rdenes y tres clientes m�s autorizaci�n ==> expected: <true> but was: <false>
+	Suppressed: org.opentest4j.AssertionFailedError: expected: <2> but was: <18>
+	Suppressed: org.opentest4j.AssertionFailedError: Categor�as sin hidratar productos ==> expected: <2> but was: <22>
+	Suppressed: org.opentest4j.AssertionFailedError: Nombres sin hidratar productos ==> expected: <2> but was: <22>
+Multiple Failures (7 failures)
+	org.opentest4j.AssertionFailedError: Una autorizaci�n + una selecci�n, sin consulta por orden ==> expected: <2> but was: <102>
+	org.opentest4j.AssertionFailedError: Una autorizaci�n + una proyecci�n, sin N+1 EAGER ==> expected: <2> but was: <102>
+	org.opentest4j.AssertionFailedError: Solo usuario y empleado de autorizaci�n ==> expected: <2> but was: <300>
+	org.opentest4j.AssertionFailedError: Como m�ximo tres �rdenes y tres clientes m�s autorizaci�n ==> expected: <true> but was: <false>
+	org.opentest4j.AssertionFailedError: expected: <2> but was: <153>
+	org.opentest4j.AssertionFailedError: Categor�as sin hidratar productos ==> expected: <2> but was: <202>
+	org.opentest4j.AssertionFailedError: Nombres sin hidratar productos ==> expected: <2> but was: <202>
+	Suppressed: org.opentest4j.AssertionFailedError: Una autorizaci�n + una selecci�n, sin consulta por orden ==> expected: <2> but was: <102>
+	Suppressed: org.opentest4j.AssertionFailedError: Una autorizaci�n + una proyecci�n, sin N+1 EAGER ==> expected: <2> but was: <102>
+	Suppressed: org.opentest4j.AssertionFailedError: Solo usuario y empleado de autorizaci�n ==> expected: <2> but was: <300>
+	Suppressed: org.opentest4j.AssertionFailedError: Como m�ximo tres �rdenes y tres clientes m�s autorizaci�n ==> expected: <true> but was: <false>
+	Suppressed: org.opentest4j.AssertionFailedError: expected: <2> but was: <153>
+	Suppressed: org.opentest4j.AssertionFailedError: Categor�as sin hidratar productos ==> expected: <2> but was: <202>
+	Suppressed: org.opentest4j.AssertionFailedError: Nombres sin hidratar productos ==> expected: <2> but was: <202>
+[ERROR]   ConsultasRendimientoPostgresIT.presupuestosSqlYResultadosConVolumenCreciente:207 Multiple Failures (7 failures)
+	org.opentest4j.AssertionFailedError: Una autorizaci�n + una selecci�n, sin consulta por orden ==> expected: <2> but was: <12>
+	org.opentest4j.AssertionFailedError: Una autorizaci�n + una proyecci�n, sin N+1 EAGER ==> expected: <2> but was: <12>
+	org.opentest4j.AssertionFailedError: Solo usuario y empleado de autorizaci�n ==> expected: <2> but was: <30>
+	org.opentest4j.AssertionFailedError: Como m�ximo tres �rdenes y tres clientes m�s autorizaci�n ==> expected: <true> but was: <false>
+	org.opentest4j.AssertionFailedError: expected: <2> but was: <18>
+	org.opentest4j.AssertionFailedError: Categor�as sin hidratar productos ==> expected: <2> but was: <22>
+	org.opentest4j.AssertionFailedError: Nombres sin hidratar productos ==> expected: <2> but was: <22>
+[ERROR]   ConsultasRendimientoPostgresIT.presupuestosSqlYResultadosConVolumenCreciente:207 Multiple Failures (7 failures)
+	org.opentest4j.AssertionFailedError: Una autorizaci�n + una selecci�n, sin consulta por orden ==> expected: <2> but was: <102>
+	org.opentest4j.AssertionFailedError: Una autorizaci�n + una proyecci�n, sin N+1 EAGER ==> expected: <2> but was: <102>
+	org.opentest4j.AssertionFailedError: Solo usuario y empleado de autorizaci�n ==> expected: <2> but was: <300>
+	org.opentest4j.AssertionFailedError: Como m�ximo tres �rdenes y tres clientes m�s autorizaci�n ==> expected: <true> but was: <false>
+	org.opentest4j.AssertionFailedError: expected: <2> but was: <153>
+	org.opentest4j.AssertionFailedError: Categor�as sin hidratar productos ==> expected: <2> but was: <202>
+	org.opentest4j.AssertionFailedError: Nombres sin hidratar productos ==> expected: <2> but was: <202>
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  18.130 s

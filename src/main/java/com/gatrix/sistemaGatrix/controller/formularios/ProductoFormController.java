@@ -27,7 +27,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -55,7 +54,7 @@ public class ProductoFormController implements DialogController {
         ValidationUtils.applyLengthLimit(nombre, 120, () -> cargandoNombre);
         Set<String> categorias = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         categorias.addAll(List.of("Químicos", "Accesorios", "Consumibles", "Herramientas"));
-        productoService.listarProductos().stream().map(Producto::getCategoria)
+        productoService.listarCategoriasParaFormulario().stream()
                 .filter(s -> s != null && !s.isBlank()).forEach(categorias::add);
         categoria.getItems().setAll(categorias);
         ValidationUtils.applyNumericMask(stock, 10);
@@ -148,11 +147,7 @@ public class ProductoFormController implements DialogController {
             if (!AlmacenAvisos.confirmar(stage, "Confirmar producto", "¿Deseas " + accion + " «" + nombreLimpio + "»?"))
                 return;
 
-            String normalizado = nombreLimpio.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
-            boolean duplicado = productoService.listarProductos().stream().anyMatch(p ->
-                    !p.getIdProducto().equals(idEditando)
-                    && p.getNombre().strip().replaceAll("\\s+", " ")
-                            .toLowerCase(Locale.ROOT).equals(normalizado));
+            boolean duplicado = productoService.existeNombreParaFormulario(nombreLimpio, idEditando);
             if (duplicado) throw new IllegalArgumentException("Ya existe un producto con ese nombre.");
 
             Producto p = new Producto();

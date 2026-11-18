@@ -14,6 +14,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public interface PagoRepository extends JpaRepository<Pago, Integer> {
+    @Query("select coalesce(sum(p.monto), 0) from Pago p where p.estadoPago = :estado")
+    BigDecimal sumarPorEstado(@Param("estado") EstadoPago estado);
+
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @Query("""
             select p.idPago as id, p.fechaHora as fecha, p.ordenAtencion.idOrden as referencia

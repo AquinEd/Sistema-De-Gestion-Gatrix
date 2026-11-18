@@ -279,8 +279,7 @@ class AlmacenFormValidationTest {
                 assertFalse(vista.texto("stock").isEditable());
                 vista.texto("stock").clear();
                 vista.texto("nombre").setText(" Otro ");
-                when(f.servicio.listarProductos()).thenReturn(List.of(f.producto,
-                        Producto.builder().idProducto(2).nombre("OTRO").build()));
+                when(f.servicio.existeNombreParaFormulario("Otro", 1)).thenReturn(true);
                 avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
                 vista.invocar("guardar");
                 assertEquals("Ya existe un producto con ese nombre.", vista.error());
@@ -290,6 +289,7 @@ class AlmacenFormValidationTest {
                 avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
                 vista.invocar("guardar");
                 verify(f.servicio).guardarProducto(argThat(p -> p.getStock() == null && p.getIdProducto() == 1));
+                verify(f.servicio).existeNombreParaFormulario("Champú", 1);
             }
         });
     }
@@ -299,8 +299,8 @@ class AlmacenFormValidationTest {
             try (var f = new Fixture(); var avisos = mockStatic(AlmacenAvisos.class)) {
                 var vista = f.producto();
                 ((ProductoFormController) vista.controller()).configure(f.producto, null);
-                var actualizado = Producto.builder().idProducto(1).nombre("Gel").build();
-                when(f.servicio.listarProductos()).thenReturn(List.of(actualizado));
+                // El nombre vigente de la misma fila se excluye en la consulta del servicio.
+                when(f.servicio.existeNombreParaFormulario("Champú", 1)).thenReturn(false);
                 vista.texto("minimo").setText("3");
                 avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
                 vista.invocar("guardar");
