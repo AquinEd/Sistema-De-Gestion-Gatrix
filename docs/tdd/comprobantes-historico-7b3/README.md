@@ -1,3 +1,8 @@
+> NOTA HISTÓRICA 7D.2: las rutas antiguas de scripts citadas aquí se retiraron del árbol actual.
+> Se recuperan con `git show a3e1b60:RUTA`. Este informe conserva resultados de su etapa;
+> sus comandos ya no son instrucciones de instalación vigentes. Consultar el README principal
+> para los dos SQL académicos actuales. No existe actualización automatizada de bases antiguas.
+
 # 7B.3 · Datos de emisión del comprobante interno
 
 **7B.3 requiere la columna `public.comprobante.instantanea`. El script inicial actualizado ya la incluye. Las instalaciones que carecen de ella requieren la migración.** El documento sigue siendo de control interno. La fidelidad buscada abarca los datos, independientemente del empaquetado DOCX o futuras plantillas.
@@ -39,8 +44,9 @@ El coordinador de 7B.2 mantiene NEVER y delega en el proxy REQUIRED. Un error de
 
 | Estado del esquema | Acción para 7B.3 |
 |---|---|
-| Antecedente histórico [script-inicial-prueba.sql](../../../scripts/script-inicial-prueba.sql) | Incluye `instantanea BYTEA`, pero **no es un instalador compatible con todo el modelo vigente**: conserva `fecha_hora_entrega` y faltan las tres fechas separadas. No usar para instalaciones nuevas; consultar la [ruta aclarada en 7D.1](../../../scripts/README.md). La presencia de `instantanea` solo permite omitir su adición, no otras actualizaciones necesarias. |
-| Base existente con public.comprobante y sin la columna | Completar y verificar los prerrequisitos de [V4.6](../../../scripts/db/v4.6/README.md). Aplicar una sola vez la [migración aditiva 7B.3](../../../scripts/db/7b3/01_instantanea_comprobante.sql). Esta ruta también corresponde a una base nueva creada con el [script histórico V4.6](../../../scripts/db/v4.6/01_creacion_desde_cero.sql), que todavía crea la tabla sin instantanea. |
+| Instalación nueva de la versión actual (7D.2) | Usar exclusivamente el [instalador canónico](../../../scripts/01_instalacion_desde_cero.sql). Incluye directamente `instantanea BYTEA` nullable sin default. No aplicar después la migración 7B.3. La ejecución real queda pendiente de la [aceptación aislada 7D.2](../instalacion-unica-7d2/README.md). |
+| Antecedente histórico script-inicial-prueba.sql (antecedente: `git show a3e1b60:scripts/script-inicial-prueba.sql`) | Incluye `instantanea BYTEA`, pero **no es un instalador compatible con todo el modelo vigente**: conserva `fecha_hora_entrega` y faltan las tres fechas separadas. No usar para instalaciones nuevas; consultar la ruta aclarada en 7D.1 (antecedente: `git show a3e1b60:scripts/README.md`). La presencia de `instantanea` solo permite omitir su adición, no otras actualizaciones necesarias. |
+| Base existente con public.comprobante y sin la columna | Completar y verificar los prerrequisitos de V4.6 (antecedente: `git show a3e1b60:scripts/db/v4.6/README.md`). Aplicar una sola vez la migración aditiva 7B.3 (antecedente: `git show a3e1b60:scripts/db/7b3/01_instantanea_comprobante.sql`). Esta ruta también corresponde a una base nueva creada con el script histórico V4.6 (antecedente: `git show a3e1b60:scripts/db/v4.6/01_creacion_desde_cero.sql`), que todavía crea la tabla sin instantanea. |
 
 Ambos caminos definen la misma columna PostgreSQL, de tipo `bytea`, nullable y sin valor predeterminado. La [entidad Comprobante](../../../src/main/java/com/gatrix/sistemaGatrix/model/entity/Comprobante.java) la mapea a `byte[]` con `columnDefinition = "bytea"` y `updatable = false`. La nulabilidad permite leer comprobantes legados. Para las nuevas emisiones, el callback JPA exige la instantánea antes de insertar. Esta equivalencia se refiere a la columna de 7B.3.
 

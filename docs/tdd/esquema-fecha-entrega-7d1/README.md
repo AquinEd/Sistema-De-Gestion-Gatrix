@@ -1,3 +1,8 @@
+> NOTA HISTÓRICA 7D.2: las rutas antiguas de scripts citadas aquí se retiraron del árbol actual.
+> Se recuperan con `git show a3e1b60:RUTA`. Este informe conserva resultados de su etapa;
+> sus comandos ya no son instrucciones de instalación vigentes. Consultar el README principal
+> para los dos SQL académicos actuales. No existe actualización automatizada de bases antiguas.
+
 # 7D.1 — Auditoría y retirada controlada de fecha_hora_entrega
 
 ## 1. Contexto, alcance y punto de partida
@@ -107,7 +112,7 @@ antigua y conserva los tres CHECK temporales vigentes. No necesita 7D.1.
 La coherencia temporal JPA/DDL se caracteriza sin conexión. Para **todo** el
 modelo actual, V4.6 además necesita `db/7b3/01_instantanea_comprobante.sql`
 cuando falte `comprobante.instantanea`, como ya documentaba 7B.3. No se agrega esa
-columna a otros scripts en esta etapa. Seguir [scripts/README.md](../../../scripts/README.md).
+columna a otros scripts en esta etapa. Seguir scripts/README.md (antecedente: `git show a3e1b60:scripts/README.md`).
 
 El histórico tiene `instantanea` pero no las tres fechas nuevas ni la duración;
 no es alternativa equivalente. Se corrige su recomendación en el README de
@@ -127,13 +132,13 @@ exacta que podría volver a desplegarse y el respaldo disponible.
 
 ## 6. SQL preparado y verificaciones previas/posteriores
 
-- [00_preflight.sql](../../../scripts/db/7d1/00_preflight.sql): exclusivamente
+- 00_preflight.sql (antecedente: `git show a3e1b60:scripts/db/7d1/00_preflight.sql`): exclusivamente
   lecturas en transacción REPEATABLE READ READ ONLY, timeout 60 s; identidad de
   conexión, estructura/tipos/defaults, herencia/RLS, conteo/rango/detalle de valores
   antiguos, dependencias transitivas y objetos SQL. El resultado
   `objetivo_configurado` debe ser true. Cualquier error o resultado inesperado
   obliga a detenerse; este archivo no aprueba la migración.
-- [01_retirar_fecha_hora_entrega.sql](../../../scripts/db/7d1/01_retirar_fecha_hora_entrega.sql):
+- 01_retirar_fecha_hora_entrega.sql (antecedente: `git show a3e1b60:scripts/db/7d1/01_retirar_fecha_hora_entrega.sql`):
   **NO EJECUTADO, REQUIERE APROBACIÓN MANUAL**. Base exacta y dos referencias de
   evidencia deben configurarse en copia privada. BEGIN/COMMIT, lock timeout 5 s,
   statement timeout 60 s, ACCESS EXCLUSIVE; verifica identidad estable de tabla,

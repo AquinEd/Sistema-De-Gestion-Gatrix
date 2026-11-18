@@ -1,3 +1,8 @@
+> NOTA HISTÓRICA 7D.2: las rutas antiguas de scripts citadas aquí se retiraron del árbol actual.
+> Se recuperan con `git show a3e1b60:RUTA`. Este informe conserva resultados de su etapa;
+> sus comandos ya no son instrucciones de instalación vigentes. Consultar el README principal
+> para los dos SQL académicos actuales. No existe actualización automatizada de bases antiguas.
+
 # V4.5 — Estimación automática de Atención
 
 Trabajo del 24/10/2026, America/Lima (UTC-05:00), en feature/alertas-v4. El HEAD inicial consta en baseline.txt. Antes de trabajar solo existía un cambio ajeno sin seguimiento: scripts/V4_5_duracion_servicios.sql. Se preservó íntegro; su hash inicial está en migracion-original.sha256. No se hicieron commits ni operaciones de integración Git.
