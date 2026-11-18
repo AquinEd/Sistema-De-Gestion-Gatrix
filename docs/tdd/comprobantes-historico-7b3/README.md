@@ -39,7 +39,7 @@ El coordinador de 7B.2 mantiene NEVER y delega en el proxy REQUIRED. Un error de
 
 | Estado del esquema | Acción para 7B.3 |
 |---|---|
-| Base nueva creada en el esquema public con el [script inicial actualizado](../../../scripts/script-inicial-prueba.sql) | La sentencia CREATE TABLE comprobante ya incluye `instantanea BYTEA`. Omitir la migración 7B.3 y verificar la columna. |
+| Antecedente histórico [script-inicial-prueba.sql](../../../scripts/script-inicial-prueba.sql) | Incluye `instantanea BYTEA`, pero **no es un instalador compatible con todo el modelo vigente**: conserva `fecha_hora_entrega` y faltan las tres fechas separadas. No usar para instalaciones nuevas; consultar la [ruta aclarada en 7D.1](../../../scripts/README.md). La presencia de `instantanea` solo permite omitir su adición, no otras actualizaciones necesarias. |
 | Base existente con public.comprobante y sin la columna | Completar y verificar los prerrequisitos de [V4.6](../../../scripts/db/v4.6/README.md). Aplicar una sola vez la [migración aditiva 7B.3](../../../scripts/db/7b3/01_instantanea_comprobante.sql). Esta ruta también corresponde a una base nueva creada con el [script histórico V4.6](../../../scripts/db/v4.6/01_creacion_desde_cero.sql), que todavía crea la tabla sin instantanea. |
 
 Ambos caminos definen la misma columna PostgreSQL, de tipo `bytea`, nullable y sin valor predeterminado. La [entidad Comprobante](../../../src/main/java/com/gatrix/sistemaGatrix/model/entity/Comprobante.java) la mapea a `byte[]` con `columnDefinition = "bytea"` y `updatable = false`. La nulabilidad permite leer comprobantes legados. Para las nuevas emisiones, el callback JPA exige la instantánea antes de insertar. Esta equivalencia se refiere a la columna de 7B.3.
