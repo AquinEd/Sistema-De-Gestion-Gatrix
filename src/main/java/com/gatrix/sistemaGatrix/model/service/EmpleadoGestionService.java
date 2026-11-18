@@ -11,16 +11,13 @@ import com.gatrix.sistemaGatrix.security.SesionManager;
 import com.gatrix.sistemaGatrix.security.AccesoService;
 import com.gatrix.sistemaGatrix.util.validation.LimitesDatos;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -69,40 +66,7 @@ public class EmpleadoGestionService {
     public List<EmpleadoVista> listarEmpleados() {
         verificarAdministrador();
 
-        Map<Integer, Usuario> usuarios = usuarioRepository.findAll()
-                .stream()
-                .filter(u -> u.getEmpleado() != null)
-                .collect(Collectors.toMap(
-                        u -> u.getEmpleado().getIdEmpleado(),
-                        Function.identity()
-                ));
-
-        return empleadoRepository
-                .findAll(Sort.by("apellidos", "nombres"))
-                .stream()
-                .map(empleado -> {
-                    Usuario usuario = usuarios.get(
-                            empleado.getIdEmpleado()
-                    );
-
-                    return new EmpleadoVista(
-                            empleado.getIdEmpleado(),
-                            empleado.getDni(),
-                            empleado.getNombres(),
-                            empleado.getApellidos(),
-                            empleado.getCargo(),
-                            Boolean.TRUE.equals(empleado.getActivo()),
-                            usuario == null
-                                    ? null
-                                    : usuario.getNombreUsuario(),
-                            usuario != null
-                                    && Boolean.TRUE.equals(usuario.getActivo()),
-                            usuario == null
-                                    ? null
-                                    : usuario.getUltimoAcceso()
-                    );
-                })
-                .toList();
+        return empleadoRepository.findVistasOrdenadas();
     }
 
     @Transactional(readOnly = true)
@@ -114,9 +78,8 @@ public class EmpleadoGestionService {
         }
 
         return ordenAtencionRepository
-                .findPorEmpleadoConCliente(idEmpleado)
+                .findPorEmpleadoConCliente(idEmpleado, PageRequest.of(0, 3))
                 .stream()
-                .limit(3)
                 .map(orden -> new AtencionVista(
                         orden.getIdOrden(),
                         orden.getCliente().getNombreRazon(),

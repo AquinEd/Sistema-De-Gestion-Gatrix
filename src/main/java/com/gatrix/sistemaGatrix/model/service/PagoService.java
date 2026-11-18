@@ -57,17 +57,12 @@ public class PagoService {
 
     public List<OrdenAtencion> listarOrdenesPendientesPago() {
         accesoService.verificarAcceso(Modulo.FINANZAS);
-        return ordenAtencionRepository.findAllConDetalle().stream()
-                .filter(orden -> orden.getEstado() == EstadoOrden.FINALIZADA)
-                .filter(orden -> !pagoRepository.existsByOrdenAtencion_IdOrden(orden.getIdOrden()))
-                .toList();
+        return ordenAtencionRepository.findPendientesPagoConDetalle();
     }
 
     public BigDecimal totalIngresos() {
-        return listarPagos().stream()
-                .filter(PagoService::esPagoConfirmado)
-                .map(Pago::getMonto)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        accesoService.verificarAcceso(Modulo.FINANZAS);
+        return pagoRepository.sumarPorEstado(EstadoPago.CONFIRMADO);
     }
 
     public BigDecimal totalIngresosHoy() {

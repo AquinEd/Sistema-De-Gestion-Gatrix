@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import com.gatrix.sistemaGatrix.util.validation.LimitesDatos;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +26,23 @@ public class ProductoService {
     public List<Producto> listarProductos() {
         accesoService.verificarAcceso(Modulo.ALMACEN);
         return productoRepository.findAllByOrderByNombreAsc();
+    }
+
+    public List<String> listarCategoriasParaFormulario() {
+        accesoService.verificarAcceso(Modulo.ALMACEN);
+        return productoRepository.findCategoriasEnOrdenDeNombre();
+    }
+
+    public boolean existeNombreParaFormulario(String nombre, Integer idExcluir) {
+        accesoService.verificarAcceso(Modulo.ALMACEN);
+        String normalizado = normalizarNombreFormulario(nombre);
+        // Conserva strip Unicode y la compresión de espacios de la UI, distintos de LOWER(TRIM).
+        return productoRepository.findNombresExcluyendo(idExcluir).stream()
+                .anyMatch(actual -> normalizarNombreFormulario(actual).equals(normalizado));
+    }
+
+    private String normalizarNombreFormulario(String nombre) {
+        return nombre.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 
     @Transactional

@@ -1,0 +1,316 @@
+archivo=20-abrir-producto.txt
+operacion=abrir-producto
+volumen=20
+consultas=2
+entidades=2
+tiempoOperacionNs=383235600
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.categoria from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 order by p1_0.nombre
+
+archivo=20-atencion-filtros.txt
+operacion=atencion-filtros
+volumen=20
+consultas=5
+entidades=66
+tiempoOperacionNs=55648500
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? and oa1_0.estado=? and exists(select do1_0.id_orden,do1_0.id_servicio from medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden do1_0 where do1_0.id_orden=oa1_0.id_orden and do1_0.id_servicio=?) and (lower(c1_0.nombre_razon) like ? escape '!' or lower(c1_0.nro_documento) like ? escape '!' or lower(c1_0.telefono) like ? escape '!' or lower(v1_0.placa) like ? escape '!')
+1 x select oa1_0.id_orden from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? and oa1_0.estado=? and exists(select do1_0.id_orden,do1_0.id_servicio from medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden do1_0 where do1_0.id_orden=oa1_0.id_orden and do1_0.id_servicio=?) and (lower(c1_0.nombre_razon) like ? escape '!' or lower(c1_0.nro_documento) like ? escape '!' or lower(c1_0.telefono) like ? escape '!' or lower(v1_0.placa) like ? escape '!') order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+
+archivo=20-atencion-pagina.txt
+operacion=atencion-pagina
+volumen=20
+consultas=5
+entidades=66
+tiempoOperacionNs=69128100
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select oa1_0.id_orden from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+
+archivo=20-atencion-siguiente.txt
+operacion=atencion-siguiente
+volumen=20
+consultas=5
+entidades=66
+tiempoOperacionNs=22958000
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select oa1_0.id_orden from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+
+archivo=20-dashboard.txt
+operacion=dashboard
+volumen=20
+consultas=8
+entidades=8
+tiempoOperacionNs=24640200
+SQL (multiplicidad; parámetros no registrados):
+4 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select count(oa1_0.id_orden) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 where oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select count(oa1_0.id_orden) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 where oa1_0.estado=? and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select count(p1_0.id_producto) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 where p1_0.stock<=p1_0.minimo
+1 x select coalesce(sum(p1_0.monto),0) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.pago p1_0 where p1_0.estado_pago=? and p1_0.fecha_hora>=? and p1_0.fecha_hora<?
+
+archivo=20-duplicado-excluyendo.txt
+operacion=duplicado-excluyendo
+volumen=20
+consultas=1
+entidades=0
+tiempoOperacionNs=2119800
+SQL (multiplicidad; parámetros no registrados):
+1 x select count(p1_0.id_producto)>0 from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 where lower(trim(BOTH from p1_0.nombre))=lower(trim(BOTH from ?)) and p1_0.id_producto<>?
+
+archivo=20-duplicado-formulario.txt
+operacion=duplicado-formulario
+volumen=20
+consultas=2
+entidades=2
+tiempoOperacionNs=284644500
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.nombre from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 where ? is null or p1_0.id_producto<>?
+
+archivo=20-duplicado-repositorio.txt
+operacion=duplicado-repositorio
+volumen=20
+consultas=1
+entidades=0
+tiempoOperacionNs=3269000
+SQL (multiplicidad; parámetros no registrados):
+1 x select count(p1_0.id_producto)>0 from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 where lower(trim(BOTH from p1_0.nombre))=lower(trim(BOTH from ?))
+
+archivo=20-empleados.txt
+operacion=empleados
+volumen=20
+consultas=2
+entidades=2
+tiempoOperacionNs=19429600
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select e1_0.id_empleado,e1_0.dni,e1_0.nombres,e1_0.apellidos,e1_0.cargo,e1_0.activo,u1_0.nombre_usuario,coalesce(u1_0.activo,false),u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 on u1_0.id_empleado=e1_0.id_empleado order by e1_0.apellidos,e1_0.nombres
+
+archivo=20-notificaciones.txt
+operacion=notificaciones
+volumen=20
+consultas=3
+entidades=2
+tiempoOperacionNs=19870300
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.nombre,p1_0.stock,p1_0.minimo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 where p1_0.stock<=p1_0.minimo order by p1_0.stock
+1 x select oa1_0.id_orden,oa1_0.fecha_hora_ingreso,c1_0.nombre_razon from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where oa1_0.estado=? and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso
+
+archivo=20-pagos.txt
+operacion=pagos
+volumen=20
+consultas=2
+entidades=18
+tiempoOperacionNs=14632300
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_pago,p1_0.estado_pago,p1_0.fecha_hora,p1_0.id_metodo,mp1_0.id_metodo,mp1_0.nombre,p1_0.monto,p1_0.nro_operacion,p1_0.id_orden,oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,oa1_0.id_recepcionista,oa1_0.total,oa1_0.id_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.pago p1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.metodo_pago mp1_0 on mp1_0.id_metodo=p1_0.id_metodo join medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 on oa1_0.id_orden=p1_0.id_orden join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente order by p1_0.fecha_hora desc
+
+archivo=20-pendientes-pago.txt
+operacion=pendientes-pago
+volumen=20
+consultas=2
+entidades=37
+tiempoOperacionNs=127113800
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.estado='FINALIZADA' and not exists(select p1_0.id_pago from medicion_564daf9739c94a8d9ea51c5b3c58a26f.pago p1_0 where p1_0.id_orden=oa1_0.id_orden) order by oa1_0.fecha_hora_ingreso desc
+
+archivo=20-productos.txt
+operacion=productos
+volumen=20
+consultas=2
+entidades=22
+tiempoOperacionNs=16302200
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.categoria,p1_0.costo,p1_0.minimo,p1_0.nombre,p1_0.proveedor,p1_0.stock from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 order by p1_0.nombre
+
+archivo=20-total-ingresos.txt
+operacion=total-ingresos
+volumen=20
+consultas=2
+entidades=2
+tiempoOperacionNs=5328300
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select coalesce(sum(p1_0.monto),0) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.pago p1_0 where p1_0.estado_pago=?
+
+archivo=20-ultimas-atenciones.txt
+operacion=ultimas-atenciones
+volumen=20
+consultas=2
+entidades=8
+tiempoOperacionNs=11861300
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,oa1_0.id_recepcionista,oa1_0.total,oa1_0.id_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where oa1_0.id_recepcionista=? or oa1_0.id_operario=? order by oa1_0.fecha_hora_ingreso desc fetch first ? rows only
+
+archivo=200-abrir-producto.txt
+operacion=abrir-producto
+volumen=200
+consultas=2
+entidades=2
+tiempoOperacionNs=24428900
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.categoria from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 order by p1_0.nombre
+
+archivo=200-atencion-filtros.txt
+operacion=atencion-filtros
+volumen=200
+consultas=5
+entidades=66
+tiempoOperacionNs=28958200
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? and oa1_0.estado=? and exists(select do1_0.id_orden,do1_0.id_servicio from medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden do1_0 where do1_0.id_orden=oa1_0.id_orden and do1_0.id_servicio=?) and (lower(c1_0.nombre_razon) like ? escape '!' or lower(c1_0.nro_documento) like ? escape '!' or lower(c1_0.telefono) like ? escape '!' or lower(v1_0.placa) like ? escape '!')
+1 x select oa1_0.id_orden from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? and oa1_0.estado=? and exists(select do1_0.id_orden,do1_0.id_servicio from medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden do1_0 where do1_0.id_orden=oa1_0.id_orden and do1_0.id_servicio=?) and (lower(c1_0.nombre_razon) like ? escape '!' or lower(c1_0.nro_documento) like ? escape '!' or lower(c1_0.telefono) like ? escape '!' or lower(v1_0.placa) like ? escape '!') order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+
+archivo=200-atencion-pagina.txt
+operacion=atencion-pagina
+volumen=200
+consultas=5
+entidades=66
+tiempoOperacionNs=28536900
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select oa1_0.id_orden from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+
+archivo=200-atencion-siguiente.txt
+operacion=atencion-siguiente
+volumen=200
+consultas=5
+entidades=66
+tiempoOperacionNs=24176400
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+2 x select count(oa1_0.id_orden),count(distinct c1_0.id_cliente),sum(case when oa1_0.estado='EN_PROCESO' then 1 else 0 end),sum(case when oa1_0.estado in ('FINALIZADA','PAGADA','ENTREGADA') then 1 else 0 end) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select oa1_0.id_orden from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 where 1=1 and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso desc,oa1_0.id_orden desc offset ? rows fetch first ? rows only
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.id_orden in (?,?,?,?,?,?,?,?,?,?)
+
+archivo=200-dashboard.txt
+operacion=dashboard
+volumen=200
+consultas=8
+entidades=8
+tiempoOperacionNs=24681000
+SQL (multiplicidad; parámetros no registrados):
+4 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select count(oa1_0.id_orden) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 where oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select count(oa1_0.id_orden) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 where oa1_0.estado=? and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select count(p1_0.id_producto) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 where p1_0.stock<=p1_0.minimo
+1 x select coalesce(sum(p1_0.monto),0) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.pago p1_0 where p1_0.estado_pago=? and p1_0.fecha_hora>=? and p1_0.fecha_hora<?
+
+archivo=200-duplicado-excluyendo.txt
+operacion=duplicado-excluyendo
+volumen=200
+consultas=1
+entidades=0
+tiempoOperacionNs=2136500
+SQL (multiplicidad; parámetros no registrados):
+1 x select count(p1_0.id_producto)>0 from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 where lower(trim(BOTH from p1_0.nombre))=lower(trim(BOTH from ?)) and p1_0.id_producto<>?
+
+archivo=200-duplicado-formulario.txt
+operacion=duplicado-formulario
+volumen=200
+consultas=2
+entidades=2
+tiempoOperacionNs=10880800
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.nombre from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 where ? is null or p1_0.id_producto<>?
+
+archivo=200-duplicado-repositorio.txt
+operacion=duplicado-repositorio
+volumen=200
+consultas=1
+entidades=0
+tiempoOperacionNs=2256500
+SQL (multiplicidad; parámetros no registrados):
+1 x select count(p1_0.id_producto)>0 from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 where lower(trim(BOTH from p1_0.nombre))=lower(trim(BOTH from ?))
+
+archivo=200-empleados.txt
+operacion=empleados
+volumen=200
+consultas=2
+entidades=2
+tiempoOperacionNs=10651300
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select e1_0.id_empleado,e1_0.dni,e1_0.nombres,e1_0.apellidos,e1_0.cargo,e1_0.activo,u1_0.nombre_usuario,coalesce(u1_0.activo,false),u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 on u1_0.id_empleado=e1_0.id_empleado order by e1_0.apellidos,e1_0.nombres
+
+archivo=200-notificaciones.txt
+operacion=notificaciones
+volumen=200
+consultas=3
+entidades=2
+tiempoOperacionNs=12813600
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.nombre,p1_0.stock,p1_0.minimo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 where p1_0.stock<=p1_0.minimo order by p1_0.stock
+1 x select oa1_0.id_orden,oa1_0.fecha_hora_ingreso,c1_0.nombre_razon from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where oa1_0.estado=? and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<? order by oa1_0.fecha_hora_ingreso
+
+archivo=200-pagos.txt
+operacion=pagos
+volumen=200
+consultas=2
+entidades=153
+tiempoOperacionNs=38758500
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_pago,p1_0.estado_pago,p1_0.fecha_hora,p1_0.id_metodo,mp1_0.id_metodo,mp1_0.nombre,p1_0.monto,p1_0.nro_operacion,p1_0.id_orden,oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,oa1_0.id_recepcionista,oa1_0.total,oa1_0.id_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.pago p1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.metodo_pago mp1_0 on mp1_0.id_metodo=p1_0.id_metodo join medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 on oa1_0.id_orden=p1_0.id_orden join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente order by p1_0.fecha_hora desc
+
+archivo=200-pendientes-pago.txt
+operacion=pendientes-pago
+volumen=200
+consultas=2
+entidades=307
+tiempoOperacionNs=61581200
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select distinct oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,d1_0.id_orden,d1_0.id_servicio,d1_0.cantidad,d1_0.precio_aplicado,s1_0.id_servicio,s1_0.activo,s1_0.descripcion,s1_0.duracion_estimada_minutos,s1_0.nombre,s1_0.precio_base,d1_0.subtotal,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,o1_0.id_empleado,o1_0.activo,o1_0.apellidos,o1_0.cargo,o1_0.dni,o1_0.nombres,oa1_0.id_recepcionista,r1_0.id_empleado,r1_0.activo,r1_0.apellidos,r1_0.cargo,r1_0.dni,r1_0.nombres,oa1_0.total,oa1_0.id_vehiculo,v1_0.id_vehiculo,v1_0.id_cliente,v1_0.color,v1_0.marca,v1_0.modelo,v1_0.placa,v1_0.tipo_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.detalle_orden d1_0 on oa1_0.id_orden=d1_0.id_orden left join medicion_564daf9739c94a8d9ea51c5b3c58a26f.servicio s1_0 on s1_0.id_servicio=d1_0.id_servicio join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado o1_0 on o1_0.id_empleado=oa1_0.id_operario join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado r1_0 on r1_0.id_empleado=oa1_0.id_recepcionista join medicion_564daf9739c94a8d9ea51c5b3c58a26f.vehiculo v1_0 on v1_0.id_vehiculo=oa1_0.id_vehiculo where oa1_0.estado='FINALIZADA' and not exists(select p1_0.id_pago from medicion_564daf9739c94a8d9ea51c5b3c58a26f.pago p1_0 where p1_0.id_orden=oa1_0.id_orden) order by oa1_0.fecha_hora_ingreso desc
+
+archivo=200-productos.txt
+operacion=productos
+volumen=200
+consultas=2
+entidades=202
+tiempoOperacionNs=21695700
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.categoria,p1_0.costo,p1_0.minimo,p1_0.nombre,p1_0.proveedor,p1_0.stock from medicion_564daf9739c94a8d9ea51c5b3c58a26f.producto p1_0 order by p1_0.nombre
+
+archivo=200-total-ingresos.txt
+operacion=total-ingresos
+volumen=200
+consultas=2
+entidades=2
+tiempoOperacionNs=5502400
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select coalesce(sum(p1_0.monto),0) from medicion_564daf9739c94a8d9ea51c5b3c58a26f.pago p1_0 where p1_0.estado_pago=?
+
+archivo=200-ultimas-atenciones.txt
+operacion=ultimas-atenciones
+volumen=200
+consultas=2
+entidades=8
+tiempoOperacionNs=15806300
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_564daf9739c94a8d9ea51c5b3c58a26f.usuario u1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select oa1_0.id_orden,oa1_0.id_cliente,c1_0.id_cliente,c1_0.correo,c1_0.nombre_razon,c1_0.nro_documento,c1_0.telefono,c1_0.tipo_documento,oa1_0.estado,oa1_0.fecha_hora_entrega_estimada,oa1_0.fecha_hora_entrega_real,oa1_0.fecha_hora_finalizacion,oa1_0.fecha_hora_ingreso,oa1_0.observaciones,oa1_0.id_operario,oa1_0.id_recepcionista,oa1_0.total,oa1_0.id_vehiculo from medicion_564daf9739c94a8d9ea51c5b3c58a26f.orden_atencion oa1_0 join medicion_564daf9739c94a8d9ea51c5b3c58a26f.cliente c1_0 on c1_0.id_cliente=oa1_0.id_cliente where oa1_0.id_recepcionista=? or oa1_0.id_operario=? order by oa1_0.fecha_hora_ingreso desc fetch first ? rows only
+

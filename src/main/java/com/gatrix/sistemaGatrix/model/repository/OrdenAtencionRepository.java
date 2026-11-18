@@ -83,6 +83,15 @@ public interface OrdenAtencionRepository extends JpaRepository<OrdenAtencion, In
     @Query("select distinct o from OrdenAtencion o order by o.fechaHoraIngreso desc")
     List<OrdenAtencion> findAllConDetalle();
 
+    @EntityGraph(attributePaths = {"cliente", "vehiculo", "recepcionista", "operario", "detalles", "detalles.servicio"})
+    @Query("""
+            select distinct o from OrdenAtencion o
+            where o.estado = com.gatrix.sistemaGatrix.model.entity.EstadoOrden.FINALIZADA
+              and not exists (select p.idPago from Pago p where p.ordenAtencion = o)
+            order by o.fechaHoraIngreso desc
+            """)
+    List<OrdenAtencion> findPendientesPagoConDetalle();
+
     @EntityGraph(attributePaths = {
             "cliente",
             "vehiculo",
@@ -106,7 +115,7 @@ public interface OrdenAtencionRepository extends JpaRepository<OrdenAtencion, In
             order by o.fechaHoraIngreso desc
             """)
     List<OrdenAtencion> findPorEmpleadoConCliente(
-            @Param("idEmpleado") Integer idEmpleado
+            @Param("idEmpleado") Integer idEmpleado, Pageable limite
     );
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
