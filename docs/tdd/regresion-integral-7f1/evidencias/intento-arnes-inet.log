@@ -1,0 +1,5 @@
+Intento del arnés, no RED de producción. PostgreSQL inet::text devolvió máscara /32; se corrigió a host(inet_server_addr()).
+Salida completa local: target/7f1-intentos/inet-completo.log
+org.opentest4j.AssertionFailedError: expected: <127.0.0.1> but was: <127.0.0.1/32>
+[ERROR] Tests run: 27, Failures: 0, Errors: 27, Skipped: 0
+[INFO] Total time:  11.454 s

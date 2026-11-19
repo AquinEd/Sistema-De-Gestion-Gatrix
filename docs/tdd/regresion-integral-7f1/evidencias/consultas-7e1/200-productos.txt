@@ -1,0 +1,11 @@
+operacion=productos
+volumen=200
+consultas=2
+entidades=202
+tiempoOperacionNs=22654800
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_1bb078bca7e94411aa40c7884623398d.usuario u1_0 join medicion_1bb078bca7e94411aa40c7884623398d.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select p1_0.id_producto,p1_0.categoria,p1_0.costo,p1_0.minimo,p1_0.nombre,p1_0.proveedor,p1_0.stock from medicion_1bb078bca7e94411aa40c7884623398d.producto p1_0 order by p1_0.nombre
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=16; minMs=16; maxMs=16; consulta=SELECT p FROM Producto p ORDER BY p.nombre asc
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario

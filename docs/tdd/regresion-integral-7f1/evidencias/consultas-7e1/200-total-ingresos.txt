@@ -1,0 +1,11 @@
+operacion=total-ingresos
+volumen=200
+consultas=2
+entidades=2
+tiempoOperacionNs=6081200
+SQL (multiplicidad; parámetros no registrados):
+1 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_1bb078bca7e94411aa40c7884623398d.usuario u1_0 join medicion_1bb078bca7e94411aa40c7884623398d.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select coalesce(sum(p1_0.monto),0) from medicion_1bb078bca7e94411aa40c7884623398d.pago p1_0 where p1_0.estado_pago=?
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select coalesce(sum(p.monto), 0) from Pago p where p.estadoPago = :estado
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select u from Usuario u where u.idUsuario = :idUsuario

@@ -1,0 +1,5 @@
+Único cambio de Invoke-Regresion.ps1: guarda de rama.
+Resto del script: idéntico carácter por carácter a la copia anterior a esta revisión.
+Sin cambios: directorio UUID nuevo, puerto libre, loopback, initdb, Identity7f1, data_directory, CREATE DATABASE, base vacía, comentarios, carga SQL y apagado propio.
+Verificación de ramas: AST de la guarda real; lectura Git sustituida en seis casos.
+No se cambió la rama del worktree; no se ejecutó DDL, Maven ni conexión PostgreSQL en esta revisión.

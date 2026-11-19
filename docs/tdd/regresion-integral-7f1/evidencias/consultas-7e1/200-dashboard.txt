@@ -1,0 +1,17 @@
+operacion=dashboard
+volumen=200
+consultas=8
+entidades=8
+tiempoOperacionNs=24283100
+SQL (multiplicidad; parámetros no registrados):
+4 x select u1_0.id_usuario,u1_0.activo,u1_0.clave_hash,u1_0.id_empleado,e1_0.id_empleado,e1_0.activo,e1_0.apellidos,e1_0.cargo,e1_0.dni,e1_0.nombres,u1_0.fecha_creacion,u1_0.nombre_usuario,u1_0.ultimo_acceso from medicion_1bb078bca7e94411aa40c7884623398d.usuario u1_0 join medicion_1bb078bca7e94411aa40c7884623398d.empleado e1_0 on e1_0.id_empleado=u1_0.id_empleado where u1_0.id_usuario=?
+1 x select count(oa1_0.id_orden) from medicion_1bb078bca7e94411aa40c7884623398d.orden_atencion oa1_0 where oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select count(oa1_0.id_orden) from medicion_1bb078bca7e94411aa40c7884623398d.orden_atencion oa1_0 where oa1_0.estado=? and oa1_0.fecha_hora_ingreso>=? and oa1_0.fecha_hora_ingreso<?
+1 x select count(p1_0.id_producto) from medicion_1bb078bca7e94411aa40c7884623398d.producto p1_0 where p1_0.stock<=p1_0.minimo
+1 x select coalesce(sum(p1_0.monto),0) from medicion_1bb078bca7e94411aa40c7884623398d.pago p1_0 where p1_0.estado_pago=? and p1_0.fecha_hora>=? and p1_0.fecha_hora<?
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select coalesce(sum(p.monto), 0) from Pago p where p.estadoPago = :estado and p.fechaHora >= :desde and p.fechaHora < :hasta
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select count(o) from OrdenAtencion o where o.estado = :estado and o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select count(o) from OrdenAtencion o where o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=select count(p) from Producto p where p.stock <= p.minimo
+ejecuciones=4; totalMs=1; minMs=0; maxMs=1; consulta=select u from Usuario u where u.idUsuario = :idUsuario

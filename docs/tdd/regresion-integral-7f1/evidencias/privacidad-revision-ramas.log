@@ -1,0 +1,15 @@
+Revisión de privacidad del conjunto publicable docs/tdd/regresion-integral-7f1/evidencias.
+Archivos textuales revisados: 68
+BCrypt: 0
+ClavePrivada: 0
+Token: 0
+CredencialAsignada: 0
+Correo: 0
+DestinoPostgresAjeno: 0
+RutaPersonal: 0
+UsuarioArranque: 0
+finanzas-1600.png: chunks IHDR, IDAT, IEND
+login-tras-logout.png: chunks IHDR, IDAT, IEND
+Revisión visual: Login sin credenciales; Finanzas con datos de fixture sintético.
+Anonimización: 19 archivos textuales; antes 113 líneas con rutas personales y 10 con usuario de arranque.
+Sin eliminación de evidencia. Limpieza definitiva reservada para 7F.3.

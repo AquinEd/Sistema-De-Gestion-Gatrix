@@ -1,0 +1,32 @@
+Fecha: 2026-11-19T11:15:36.5139024-05:00
+Rama: test/regresion-integral-7f1
+HEAD: fbb43f5fe4dd49933e15646e5d878abfaa08ef93
+Puertos 55471/55472/55473/55481/55491: sin listeners
+Procesos Java de suite/smoke: ninguno
+Casos únicos finales: 918; todos aprobados
+91 clases de pruebas cubiertas; 3 auxiliares
+JAR bytes: 71822353
+JAR SHA256: 1F7590865B561DBC9B35CB71383DE0E744E777CCB94E2B4F25FD89B3010E9900
+Sin commit ni push. Sin staging.
+git diff --check: OK
+SQL académicos: sin cambios respecto a HEAD
+ M AGENTS.md
+ M README.md
+ M pom.xml
+ M src/test/java/com/gatrix/sistemaGatrix/model/service/FinalizacionPostgresIT.java
+ M src/test/java/com/gatrix/sistemaGatrix/model/service/ProductoStockPostgresIT.java
+?? docs/tdd/regresion-integral-7f1/
+?? src/test/java/com/gatrix/sistemaGatrix/controller/DistribucionAcademicaJarIT.java
+?? src/test/java/com/gatrix/sistemaGatrix/model/service/RegresionIntegralPostgresIT.java
+Enlaces relativos del informe: OK
+Inventario: 91 clases con casos en resultados finales; sin clases pendientes
+Categorías exclusivas: 391 unitarias/contratos; 463 JavaFX; 21 JAR; 42 PostgreSQL; 1 contexto PostgreSQL
+Búsqueda de hashes de contraseña, claves de conexión o destinos PostgreSQL ajenos en evidencia textual: 0 coincidencias
+
+Revisión puntual de ramas:
+Guarda: 6 casos aprobados; RED anterior con 1 fallo para main.
+Todo el script salvo la guarda: idéntico a la copia previa a la revisión.
+Sin ejecución de Java/Maven/PostgreSQL ni modificación de bases en esta revisión.
+Privacidad: 19 archivos anonimizados; capturas sin credenciales reales ni metadatos adicionales.
+Sin eliminar evidencias; limpieza definitiva aplazada a 7F.3.
+Enlaces del informe y git diff --check: OK.

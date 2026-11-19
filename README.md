@@ -81,6 +81,12 @@ El arranque debe superar Hibernate validate y mostrar Login. Ante un error,
 comprueba la conexión y el resultado completo del primer SQL; no ejecutes una
 limpieza automática ni cambies a otra base del equipo para sortearlo.
 
-Esta entrega tiene verificación automatizada sin datasource. **La instalación real
-en PostgreSQL y la aceptación manual en pgAdmin siguen pendientes.** El detalle
-de contratos, datos y pruebas está en el [informe 7D.2](docs/tdd/instalacion-unica-7d2/README.md).
+El JAR excluye `application-dev.properties` del equipo que lo compila. Para
+ejecutarlo en otro equipo, proporciona `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`
+en su entorno, o una configuración externa de Spring Boot. El archivo local
+del código fuente sigue disponible para `spring-boot:run`.
+
+La instalación real y la regresión PostgreSQL en clústeres locales efímeros se
+registran en el [informe 7F.1](docs/tdd/regresion-integral-7f1/README.md).
+La aceptación manual en pgAdmin y en el equipo de destino sigue pendiente.
+Los antecedentes de contratos y datos están en el [informe 7D.2](docs/tdd/instalacion-unica-7d2/README.md).

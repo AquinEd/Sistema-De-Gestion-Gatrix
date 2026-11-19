@@ -1,0 +1,9 @@
+operacion=duplicado-excluyendo
+volumen=200
+consultas=1
+entidades=0
+tiempoOperacionNs=2461000
+SQL (multiplicidad; parámetros no registrados):
+1 x select count(p1_0.id_producto)>0 from medicion_1bb078bca7e94411aa40c7884623398d.producto p1_0 where lower(trim(BOTH from p1_0.nombre))=lower(trim(BOTH from ?)) and p1_0.id_producto<>?
+Tiempos Hibernate QueryStatistics (ms; incluyen materialización ORM, no tiempo exclusivo del servidor):
+ejecuciones=1; totalMs=0; minMs=0; maxMs=0; consulta=SELECT COUNT(p) > 0 FROM Producto p WHERE LOWER(TRIM(p.nombre)) = LOWER(TRIM(:nombre)) AND p.idProducto <> :idExcluir
