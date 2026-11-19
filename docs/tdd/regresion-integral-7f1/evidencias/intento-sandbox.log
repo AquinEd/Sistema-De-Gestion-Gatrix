@@ -1,0 +1,42 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.gatrix:sistemaGatrix >----------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ sistemaGatrix ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 114 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ sistemaGatrix ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 115 source files with javac [debug parameters release 21] to target\classes
+[INFO] /C:/Users/<USUARIO_LOCAL>/GitHub-Proyectos/sistemaGatrix/src/main/java/com/gatrix/sistemaGatrix/controller/dialogos/HistorialProductoController.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/<USUARIO_LOCAL>/GitHub-Proyectos/sistemaGatrix/src/main/java/com/gatrix/sistemaGatrix/controller/dialogos/HistorialProductoController.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Users/<USUARIO_LOCAL>/GitHub-Proyectos/sistemaGatrix/src/main/java/com/gatrix/sistemaGatrix/controller/modulos/FinanzasController.java: C:\Users\<USUARIO_LOCAL>\GitHub-Proyectos\sistemaGatrix\src\main\java\com\gatrix\sistemaGatrix\controller\modulos\FinanzasController.java uses unchecked or unsafe operations.
+[INFO] /C:/Users/<USUARIO_LOCAL>/GitHub-Proyectos/sistemaGatrix/src/main/java/com/gatrix/sistemaGatrix/controller/modulos/FinanzasController.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ sistemaGatrix ---
+[INFO] Copying 2 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ sistemaGatrix ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 92 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] /C:/Users/<USUARIO_LOCAL>/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/model/service/ComprobanteExportacionTest.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/<USUARIO_LOCAL>/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/model/service/ComprobanteExportacionTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Users/<USUARIO_LOCAL>/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/controller/BusquedaClienteFormTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/<USUARIO_LOCAL>/GitHub-Proyectos/sistemaGatrix/src/test/java/com/gatrix/sistemaGatrix/controller/BusquedaClienteFormTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ sistemaGatrix ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.gatrix.sistemaGatrix.config.ClockConfigTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\<USUARIO_LOCAL>\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release

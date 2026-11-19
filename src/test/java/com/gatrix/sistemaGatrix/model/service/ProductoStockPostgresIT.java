@@ -4,6 +4,7 @@ import com.gatrix.sistemaGatrix.model.entity.Producto;
 import com.gatrix.sistemaGatrix.model.entity.TipoMovimiento;
 import com.gatrix.sistemaGatrix.model.repository.ProductoRepository;
 import com.gatrix.sistemaGatrix.security.AccesoService;
+import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,9 +32,21 @@ import static org.junit.jupiter.api.Assertions.*;
         "spring.datasource.username=inventario_it",
         "spring.datasource.password=${GATRIX_STOCK_IT_PASSWORD}",
         "spring.jpa.hibernate.ddl-auto=none",
-        "spring.sql.init.mode=never"
+        "spring.sql.init.mode=never",
+        "spring.jpa.properties.hibernate.session_factory.statement_inspector=" +
+                "com.gatrix.sistemaGatrix.model.service.ProductoStockPostgresIT$FalloHistorial"
 })
-class ProductoStockPostgresIT {
+public class ProductoStockPostgresIT {
+    /** Falla el INSERT real, conservando los parámetros JDBC y la validación de entrada. */
+    public static class FalloHistorial implements StatementInspector {
+        static final ThreadLocal<Boolean> activo = ThreadLocal.withInitial(() -> false);
+        @Override public String inspect(String sql) {
+            if (activo.get() && sql.startsWith("insert into movimiento_inventario ")) {
+                return sql.replaceFirst("\\?", "(cast(? as integer) / 0)");
+            }
+            return sql;
+        }
+    }
     @Autowired ProductoService servicio;
     @Autowired ProductoRepository productos;
     @Autowired JdbcTemplate jdbc;
@@ -143,8 +156,14 @@ class ProductoStockPostgresIT {
 
     @Test
     void falloAlInsertarHistorialRevierteElStock() {
-        assertThrows(DataIntegrityViolationException.class, () -> servicio.registrarMovimiento(
-                formulario, TipoMovimiento.AJUSTE, 7, "x".repeat(251)));
+        FalloHistorial.activo.set(true);
+        try {
+            var error = assertThrows(DataIntegrityViolationException.class, () -> servicio.registrarMovimiento(
+                    formulario, TipoMovimiento.AJUSTE, 7, "Fallo SQL sintético"));
+            Throwable cause = error;
+            while (cause != null && !(cause instanceof java.sql.SQLException)) cause = cause.getCause();
+            assertEquals("22012", assertInstanceOf(java.sql.SQLException.class, cause).getSQLState());
+        } finally { FalloHistorial.activo.remove(); }
         assertEquals(10, productos.findById(formulario.getIdProducto()).orElseThrow().getStock());
         assertEquals(0, historial());
 

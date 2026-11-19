@@ -1,0 +1,7 @@
+OK: test/regresion-integral-7f1; permitida=True
+FALLO: main; permitida=False; esperado=True
+OK: feature/no-autorizada; permitida=False
+OK: main-extra; permitida=False
+OK: MAIN; permitida=False
+OK: (HEAD separado / rama vacía); permitida=False
+Casos: 6; fallos: 1; conexiones PostgreSQL: 0

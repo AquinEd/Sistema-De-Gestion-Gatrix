@@ -61,7 +61,7 @@ class FinalizacionPostgresIT {
 
     private OrdenAtencion guardar(OrdenAtencion anterior, int operario, LocalDateTime ingreso) {
         return general.guardarOrden(anterior, "Cliente sintético", TipoDocumento.DNI, "12345678",
-                null, null, "TST-001", "Prueba", null, null, null, ingreso, null,
+                "999123456", null, "TST-001", "Prueba", null, null, null, ingreso, null,
                 Empleado.builder().idEmpleado(operario).build(),
                 List.of(Servicio.builder().idServicio(1).build()), null,
                 anterior == null ? ModoEstimacion.AUTOMATICA : ModoEstimacion.CONSERVAR, 1, 1);
