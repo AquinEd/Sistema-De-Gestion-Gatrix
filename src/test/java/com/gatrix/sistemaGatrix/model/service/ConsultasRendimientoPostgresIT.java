@@ -73,7 +73,8 @@ class ConsultasRendimientoPostgresIT {
     @EnableJpaRepositories(basePackageClasses = ProductoRepository.class)
     @Import({ProductoService.class, PagoService.class, EmpleadoGestionService.class, AtencionService.class,
             AccesoService.class, SesionManager.class, NotificacionesService.class, ValidationConfig.class,
-            FormValidationSessionFactory.class, ProductoFormController.class})
+            FormValidationSessionFactory.class, ProductoFormController.class,
+            com.gatrix.sistemaGatrix.util.concurrent.FxExecutor.class})
     static class Config {
         @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
         @Bean java.time.Clock clock() { return java.time.Clock.fixed(java.time.Instant.parse("2026-11-18T15:00:00Z"), java.time.ZoneId.of("America/Lima")); }
@@ -195,7 +196,8 @@ class ConsultasRendimientoPostgresIT {
         // Mismo formulario FXML, confirmación modal simulada; repositorios, autorización y SQL reales.
         var vista = medir("abrir-producto", n, () -> fx(() -> {
             var loader = new FXMLLoader(getClass().getResource("/views/formularios/producto-form.fxml"));
-            loader.setControllerFactory(contexto::getBean); loader.load(); return loader;
+            loader.setControllerFactory(contexto::getBean); loader.load();
+            com.gatrix.sistemaGatrix.controller.FxTestSupport.await(loader.getController()); return loader;
         }));
         var duplicado = medir("duplicado-formulario", n, () -> fx(() -> {
             var loader = vista.valor();
@@ -207,6 +209,7 @@ class ConsultasRendimientoPostgresIT {
             try (var modales = mockStatic(AlmacenAvisos.class)) {
                 modales.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
                 var guardar = ProductoFormController.class.getDeclaredMethod("guardar"); guardar.setAccessible(true); guardar.invoke(controller);
+                com.gatrix.sistemaGatrix.controller.FxTestSupport.await(controller);
                 String error = ((Label)loader.getNamespace().get("error")).getText();
                 // Cerrar también una ventana nunca mostrada libera la sesión de validación explícitamente.
                 stage.fireEvent(new javafx.stage.WindowEvent(stage, javafx.stage.WindowEvent.WINDOW_HIDDEN));

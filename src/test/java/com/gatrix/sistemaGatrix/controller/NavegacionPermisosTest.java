@@ -68,7 +68,7 @@ class NavegacionPermisosTest {
                 verifyNoInteractions(f.clientes);
                 verify(f.contexto,never()).getBean(com.gatrix.sistemaGatrix.controller.modulos.ClientesVehiculosController.class);
             } else {
-                boton.fire(); pulsar(200);
+                boton.fire(); FxTestSupport.awaitAll(); pulsar(200);
                 assertTrue(boton.getStyleClass().contains("nav-active"));
                 assertFalse(f.botonShell("btnDashboard").getStyleClass().contains("nav-active"));
                 assertInstanceOf(javafx.scene.control.ScrollPane.class,f.host.getChildren().getFirst());
@@ -80,7 +80,7 @@ class NavegacionPermisosTest {
     @Test void clientesShellMinimaNormalYMaximizadaMantieneNavegacionAccesible() throws Exception {
         enFx(() -> { try(var f = new Vista(Cargo.ADMINISTRADOR)) {
             com.gatrix.sistemaGatrix.util.style.StyleManager.applyModules(f.stage.getScene());
-            f.botonShell("btnClientesVehiculos").fire();
+            f.botonShell("btnClientesVehiculos").fire(); FxTestSupport.awaitAll();
             f.stage.show();
             for (int ancho : new int[]{960,1280,0,1080,960}) {
                 f.stage.setMaximized(ancho == 0);
@@ -133,7 +133,7 @@ class NavegacionPermisosTest {
         enFx(() -> {
             try (var f = new Vista(Cargo.ADMINISTRADOR)) {
                 Parent root = f.notificaciones();
-                boton(root, "Ver producto").fire();
+                boton(root, "Ver producto").fire(); FxTestSupport.awaitAll();
                 assertFalse(f.dialogo.isShowing());
                 assertNotSame(f.contenido, f.host.getChildren().getFirst());
                 assertTrue(f.botonShell("btnAlmacen").getStyleClass().contains("nav-active"));
@@ -191,7 +191,7 @@ class NavegacionPermisosTest {
                 var abrir = boton(root, "Ver producto");
                 when(f.notificaciones.consultar()).thenReturn(new NotificacionesService.Resumen(
                         List.of(), List.of(), java.util.Set.of(AccesoService.Modulo.ALMACEN), java.time.LocalDate.now()));
-                abrir.fire();
+                abrir.fire(); FxTestSupport.awaitAll();
                 f.comprobarVistaIntacta();
                 assertTrue(f.dialogo.isShowing());
                 verify(f.alertas).advertencia(any(), eq("Aviso actualizado"), anyString());
@@ -213,14 +213,15 @@ class NavegacionPermisosTest {
     }
 
     @Test
-    void falloDeInicializacionConservaVistaYDialogoYSeInformaComoError() throws Exception {
+    void falloDeCargaAsincronaSeInformaComoErrorEnElModuloAbierto() throws Exception {
         enFx(() -> {
             try (var f = new Vista(Cargo.ADMINISTRADOR)) {
                 Parent root = f.notificaciones();
                 when(f.productos.listarProductos()).thenThrow(new IllegalStateException("Inicialización simulada"));
                 assertDoesNotThrow(() -> boton(root, "Ver producto").fire());
-                assertTrue(f.dialogo.isShowing());
-                f.comprobarVistaIntacta();
+                FxTestSupport.awaitAll();
+                assertFalse(f.dialogo.isShowing());
+                assertNotSame(f.contenido, f.host.getChildren().getFirst());
                 verify(f.alertas).error(eq(f.stage), anyString(), anyString());
                 verify(f.alertas, never()).advertencia(any(), anyString(), anyString());
             }
@@ -266,7 +267,7 @@ class NavegacionPermisosTest {
                 f.stage.setOpacity(0);
                 f.stage.show();
                 com.gatrix.sistemaGatrix.util.style.StyleManager.applyModules(f.stage.getScene());
-                f.botonShell("btnMisAtenciones").fire();
+                f.botonShell("btnMisAtenciones").fire(); FxTestSupport.awaitAll();
                 assertTrue(f.botonShell("btnMisAtenciones").getStyleClass().contains("nav-active"));
                 var root = (javafx.scene.control.ScrollPane)f.host.getChildren().getFirst();
                 var contenido = root.getContent();
@@ -304,17 +305,17 @@ class NavegacionPermisosTest {
                 pulsar(150);
                 var boton = (Button)contenido.lookup("#finalizar");
                 assertTrue(boton.isVisible());
-                boton.fire();
+                boton.fire(); FxTestSupport.awaitAll();
                 verify(f.trabajos, never()).finalizar(any(), any());
                 when(f.trabajos.pagina(any(), anyInt(), anyList())).thenReturn(List.of());
                 when(f.alertas.confirmar(any(), anyString(), contains("#32"))).thenAnswer(inv -> {
-                    boton.fire();
+                    boton.fire(); FxTestSupport.awaitAll();
                     return true;
                 });
                 var enHiloFx = new java.util.concurrent.atomic.AtomicBoolean(true);
                 doAnswer(inv -> { enHiloFx.set(Platform.isFxApplicationThread()); return null; })
                         .when(f.trabajos).finalizar(trabajo, f.usuario);
-                boton.fire();
+                boton.fire(); FxTestSupport.awaitAll();
                 pulsar(200);
                 verify(f.trabajos).finalizar(trabajo, f.usuario);
                 assertFalse(enHiloFx.get(), "Esperar un bloqueo de fila debe liberar el hilo JavaFX");
@@ -347,7 +348,7 @@ class NavegacionPermisosTest {
                     return filas.getFirst();
                 });
                 when(f.trabajos.detalle(2)).thenReturn(filas.get(1));
-                f.botonShell("btnMisAtenciones").fire();
+                f.botonShell("btnMisAtenciones").fire(); FxTestSupport.awaitAll();
                 var root = (javafx.scene.control.ScrollPane)f.host.getChildren().getFirst();
                 var tabla = (javafx.scene.control.TableView<?>)root.getContent().lookup("#tabla");
                 pulsar(150);
@@ -364,22 +365,22 @@ class NavegacionPermisosTest {
                 cabecera.setSortType(javafx.scene.control.TableColumn.SortType.DESCENDING);
                 ordenarPor(tabla, 2);
                 pulsar(150);
-                ((Button)root.getContent().lookup("#siguiente")).fire();
+                ((Button)root.getContent().lookup("#siguiente")).fire(); FxTestSupport.awaitAll();
                 pulsar(150);
                 assertEquals(List.of(filas.getLast()), tabla.getItems());
                 verify(f.trabajos).pagina(argThat(x -> x.texto().equals("trabajo")), eq(1),
                         eq(List.of(new com.gatrix.sistemaGatrix.model.repository.TrabajosAsignadosRepository.Orden(
                                 com.gatrix.sistemaGatrix.model.repository.TrabajosAsignadosRepository.Columna.PLACA, false))));
                 assertNull(tabla.getSelectionModel().getSelectedItem());
-                ((Button)root.getContent().lookup("#btnLimpiar")).fire();
+                ((Button)root.getContent().lookup("#btnLimpiar")).fire(); FxTestSupport.awaitAll();
                 pulsar(150);
                 assertEquals(10, tabla.getItems().size());
-                f.botonShell("btnDashboard").fire();
-                f.botonShell("btnMisAtenciones").fire();
+                f.botonShell("btnDashboard").fire(); FxTestSupport.awaitAll();
+                f.botonShell("btnMisAtenciones").fire(); FxTestSupport.awaitAll();
                 pulsar(150);
                 clearInvocations(f.trabajos);
                 var nueva = (javafx.scene.control.ScrollPane)f.host.getChildren().getFirst();
-                ((Button)nueva.getContent().lookup("#btnRefrescar")).fire();
+                ((Button)nueva.getContent().lookup("#btnRefrescar")).fire(); FxTestSupport.awaitAll();
                 pulsar(150);
                 verify(f.trabajos).pagina(any(), eq(0), anyList());
             }
@@ -399,7 +400,7 @@ class NavegacionPermisosTest {
                         .toUri() + "!/BOOT-INF/classes/";
                 var loader = new FXMLLoader(java.net.URI.create(base + "views/modulos/mis-atenciones.fxml").toURL());
                 loader.setControllerFactory(f.contexto::getBean);
-                javafx.scene.control.ScrollPane root = loader.load();
+                javafx.scene.control.ScrollPane root = loader.load(); FxTestSupport.await(loader.getController());
                 assertEquals(List.of(base+"css/finanzas.css", base+"css/atencion.css"), root.getStylesheets());
                 for (var nodo : root.getContent().lookupAll("ImageView")) {
                     var img = ((javafx.scene.image.ImageView)nodo).getImage();
@@ -463,9 +464,9 @@ class NavegacionPermisosTest {
             contexto.getBeanFactory().registerSingleton("acceso", acceso);
             contexto.getBeanFactory().registerSingleton("alertas", alertas);
             contexto.getBeanFactory().registerSingleton("auth", mock(AuthService.class));
-            contexto.getBeanFactory().registerSingleton("dashboard", new DashboardController(atencion, productos, mock(PagoService.class), alertas, mock(com.gatrix.sistemaGatrix.model.service.ActividadRecienteService.class)));
+            contexto.getBeanFactory().registerSingleton("dashboard", new DashboardController(atencion, productos, mock(PagoService.class), alertas, mock(com.gatrix.sistemaGatrix.model.service.ActividadRecienteService.class), FxTestSupport.executor()));
             contexto.getBeanFactory().registerSingleton("notificaciones", new NotificacionesController(notificaciones, alertas));
-            contexto.getBeanFactory().registerSingleton("almacen", new AlmacenController(productos, mock(JdbcTemplate.class)));
+            contexto.getBeanFactory().registerSingleton("almacen", new AlmacenController(productos, mock(JdbcTemplate.class), FxTestSupport.executor(), alertas));
             contexto.getBeanFactory().registerSingleton("servicioAvisos", notificaciones);
             contexto.getBeanFactory().registerSingleton("trabajos", trabajos);
             when(clientes.buscar(anyString(),anyInt())).thenReturn(org.springframework.data.domain.Page.empty());
@@ -476,13 +477,13 @@ class NavegacionPermisosTest {
             contexto.register(ShellController.class, LoginController.class,
                     com.gatrix.sistemaGatrix.controller.modulos.FiltrosAlmacenController.class);
             contexto.scan("com.gatrix.sistemaGatrix.util.navigation");
-            contexto.refresh();
+            FxTestSupport.register(contexto); contexto.refresh();
             assertTrue(contexto.isPrototype("shellController"));
             Navigator.init(stage);
             Navigator.setApplicationContext(contexto);
             loader = new FXMLLoader(getClass().getResource("/views/global/shell.fxml"));
             loader.setControllerFactory(contexto::getBean);
-            Parent root = loader.load();
+            Parent root = loader.load(); FxTestSupport.await(loader.getController());
             shell = loader.getController();
             campoNavigator("shell").set(null, shell);
             stage.setScene(new Scene(root));
@@ -510,7 +511,7 @@ class NavegacionPermisosTest {
                     .estado(EstadoOrden.REGISTRADA).fechaHoraIngreso(LocalDateTime.now()).build()));
             var notificaciones = new FXMLLoader(getClass().getResource("/views/dialogos/notificaciones.fxml"));
             notificaciones.setControllerFactory(contexto::getBean);
-            Parent root = notificaciones.load();
+            Parent root = notificaciones.load(); FxTestSupport.await(notificaciones.getController());
             ((NotificacionesController) notificaciones.getController()).setDialogStage(dialogo);
             dialogo.setScene(new Scene(root));
             dialogo.setOpacity(0);

@@ -41,7 +41,7 @@ class FinanzasFormRegressionTest {
                 var controller = new EmpleadoFormController(service, factory, alertas);
                 var loader = new FXMLLoader(getClass().getResource("/views/formularios/empleado-form.fxml"));
                 loader.setControllerFactory(tipo -> controller);
-                loader.load();
+                loader.load(); FxTestSupport.await(loader.getController());
                 Stage stage = new Stage();
                 controller.setDialogStage(stage);
                 controller.configure(null, null);
@@ -67,18 +67,21 @@ class FinanzasFormRegressionTest {
             var service = mock(ComprobanteService.class);
             var exporter = mock(ComprobanteExportacionService.class);
             var alertas = mock(AlertManager.class);
-            var controller = new BoletaInternaController(mock(AccesoService.class), service, exporter, alertas);
+            var controller = new BoletaInternaController(mock(AccesoService.class), service, exporter, alertas, FxTestSupport.executor());
             var loader = new FXMLLoader(getClass().getResource("/views/dialogos/boleta-interna.fxml"));
             loader.setControllerFactory(tipo -> controller);
-            loader.load();
+            loader.load(); FxTestSupport.await(loader.getController());
             when(service.vistaPrevia(anyInt(), any())).thenThrow(new IllegalArgumentException("RUC inválido"));
             controller.configure(Pago.builder().idPago(5).build());
+            FxTestSupport.await(controller);
             ((ComboBox<TipoComprobante>) loader.getNamespace().get("tipoComprobante")).setValue(TipoComprobante.FACTURA);
+            FxTestSupport.await(controller);
             try (var chooser = mockConstruction(FileChooser.class, (mock, context) ->
                     when(mock.getExtensionFilters()).thenReturn(javafx.collections.FXCollections.observableArrayList()))) {
                 var guardar = BoletaInternaController.class.getDeclaredMethod("guardarWord");
                 guardar.setAccessible(true);
                 guardar.invoke(controller);
+                FxTestSupport.await(controller);
                 assertTrue(chooser.constructed().isEmpty(), "Validar antes de abrir el selector de destino");
                 verify(service, never()).emitirOConsultar(anyInt(), any());
                 verifyNoInteractions(exporter);
@@ -104,7 +107,7 @@ class FinanzasFormRegressionTest {
             var controller = new NotificacionesController(notificaciones, mock(AlertManager.class));
             var loader = new FXMLLoader(getClass().getResource("/views/dialogos/notificaciones.fxml"));
             loader.setControllerFactory(tipo -> controller);
-            javafx.scene.Parent root = loader.load();
+            javafx.scene.Parent root = loader.load(); FxTestSupport.await(loader.getController());
             Stage stage = new Stage();
             stage.setScene(new javafx.scene.Scene(root));
             controller.setDialogStage(stage);
@@ -112,7 +115,7 @@ class FinanzasFormRegressionTest {
                 root.applyCss();
                 Button abrir = (Button) root.lookup(".gx-alert-link");
                 assertNotNull(abrir);
-                abrir.fire();
+                abrir.fire(); FxTestSupport.awaitAll();
                 navegador.verify(() -> Navigator.showModule("/views/modulos/almacen.fxml", 37));
             } finally { stage.close(); }
         });
@@ -134,6 +137,7 @@ class FinanzasFormRegressionTest {
                             Object[] args = java.util.Arrays.stream(constructor.getParameterTypes())
                                     .map(dependencia -> {
                                         if (dependencia == java.time.Clock.class) return (Object) java.time.Clock.systemDefaultZone();
+                                        if (dependencia == com.gatrix.sistemaGatrix.util.concurrent.FxExecutor.class) return FxTestSupport.executor();
                                         if (dependencia == FormValidationSessionFactory.class) {
                                             var factory = mock(FormValidationSessionFactory.class);
                                             when(factory.create()).thenAnswer(inv -> new FormValidationSession());
@@ -145,6 +149,7 @@ class FinanzasFormRegressionTest {
                         } catch (ReflectiveOperationException ex) { throw new RuntimeException(ex); }
                     });
                     assertNotNull(loader.load(), vista);
+                    FxTestSupport.await(loader.getController());
                 }
             } finally { stage.close(); }
         });

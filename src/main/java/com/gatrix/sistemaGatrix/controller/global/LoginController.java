@@ -87,6 +87,10 @@ public class LoginController {
         }
 
         limpiar();
+        if (Navigator.hayEscriturasPendientes()) {
+            errorUsuario.setText("Espera la confirmación de la operación pendiente antes de iniciar otra sesión.");
+            return;
+        }
 
         String usuario = txtUsuario.getText().trim();
         String password = txtPassword.getText();

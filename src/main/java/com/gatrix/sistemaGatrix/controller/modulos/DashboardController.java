@@ -1,5 +1,9 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
+import com.gatrix.sistemaGatrix.util.concurrent.FxRequest;
+import com.gatrix.sistemaGatrix.util.WindowUtil;
+
 import com.gatrix.sistemaGatrix.model.service.AtencionService;
 import com.gatrix.sistemaGatrix.model.service.PagoService;
 import com.gatrix.sistemaGatrix.model.service.ProductoService;
@@ -36,12 +40,18 @@ public class DashboardController {
     private final PagoService pagoService;
     private final AlertManager alertManager;
     private final ActividadRecienteService actividadService;
+    private final FxExecutor executor;
+    private FxRequest consulta;
+    private FxRequest actividad;
 
     @FXML private Label servicios,productos,ingresos, programadas;
     @FXML private TilePane listaActividad;
     @FXML private Label estadoActividad;
 
     @FXML public void initialize(){
+        consulta = new FxRequest(executor);
+        actividad = new FxRequest(executor);
+        WindowUtil.onDiscard(listaActividad, () -> { consulta.close(); actividad.close(); });
         configurarDistribucionActividad();
         actualizar();
     }
@@ -62,29 +72,31 @@ public class DashboardController {
     public void actualizar() {
         limpiarActividad();
         limpiarIndicadores();
-        try {
-            long serviciosHoy = atencionService.contarServiciosHoy();
-            long bajoStock = productoService.contarProductosBajoStock();
-            var ingresosHoy = pagoService.totalIngresosHoy();
-            long programadasHoy = atencionService.contarOrdenesProgramadasHoy();
-            servicios.setText(String.valueOf(serviciosHoy));
-            productos.setText(String.valueOf(bajoStock));
-            ingresos.setText(String.format("S/ %.2f", ingresosHoy));
-            programadas.setText(String.valueOf(programadasHoy));
-        } catch (AccesoDenegadoException e) {
-            if (Navigator.tratarAutorizacion(e)) return;
-            alertManager.advertencia(Navigator.stage(), "Acceso restringido", e.getMessage());
-            return;
-        } catch (RuntimeException e) {
+        mostrarEstado("Cargando Dashboard…");
+        actividad.discard();
+        var atenciones = atencionService; var stock = productoService; var pagos = pagoService;
+        consulta.read(() -> new Indicadores(atenciones.contarServiciosHoy(), stock.contarProductosBajoStock(),
+                pagos.totalIngresosHoy(), atenciones.contarOrdenesProgramadasHoy()), d -> {
+            servicios.setText(String.valueOf(d.servicios()));
+            productos.setText(String.valueOf(d.stock()));
+            ingresos.setText(String.format("S/ %.2f", d.ingresos()));
+            programadas.setText(String.valueOf(d.programadas()));
+            actualizarActividad();
+        }, e -> {
             limpiarIndicadores();
+            limpiarActividad();
             if (Navigator.tratarAutorizacion(e)) return;
+            if (e instanceof AccesoDenegadoException) {
+                alertManager.advertencia(Navigator.stage(), "Acceso restringido", e.getMessage());
+                return;
+            }
             log.error("No se pudieron consultar los indicadores de Dashboard", e);
             alertManager.error(Navigator.stage(), "No se pudo actualizar Dashboard",
                     "No fue posible consultar los indicadores. Inténtalo de nuevo.");
-            return;
-        }
-        actualizarActividad();
+        });
     }
+
+    private record Indicadores(long servicios, long stock, java.math.BigDecimal ingresos, long programadas) {}
 
     private void limpiarActividad() {
         listaActividad.getChildren().clear();
@@ -94,13 +106,14 @@ public class DashboardController {
     }
 
     private void actualizarActividad() {
-        try {
-            var eventos = actividadService.consultar();
+        var servicio = actividadService;
+        actividad.read(servicio::consultar, eventos -> {
+            limpiarActividad();
             for (var evento : eventos) {
                 listaActividad.getChildren().add(crearTarjetaActividad(evento));
             }
             if (eventos.isEmpty()) mostrarEstado("No hay actividad reciente visible para tu cargo.");
-        } catch (RuntimeException e) {
+        }, e -> {
             limpiarActividad();
             if (Navigator.tratarAutorizacion(e)) return;
             if (e instanceof AccesoDenegadoException) {
@@ -110,7 +123,7 @@ public class DashboardController {
                 mostrarEstado("No se pudo cargar la actividad reciente. Vuelve a abrir Dashboard para reintentar.");
                 log.error("No se pudo consultar la actividad de Dashboard", e);
             }
-        }
+        });
     }
 
     private VBox crearTarjetaActividad(ActividadRecienteService.Actividad evento) {

@@ -39,16 +39,17 @@ class FinanzasFiltrosTest {
         fx(() -> {
             try (var context = new GenericApplicationContext()) {
                 var service = mock(PagoService.class);
-                context.registerBean(FinanzasController.class, () -> new FinanzasController(service, mock(AlertManager.class), java.time.Clock.systemDefaultZone()));
-                context.refresh();
+                context.registerBean(FinanzasController.class, () -> new FinanzasController(service, mock(AlertManager.class), java.time.Clock.systemDefaultZone(), FxTestSupport.executor()));
+                FxTestSupport.register(context); context.refresh();
                 var loader = new FXMLLoader(getClass().getResource("/views/modulos/finanzas.fxml"));
                 loader.setControllerFactory(context::getBean);
-                loader.load();
+                loader.load(); FxTestSupport.await(loader.getController());
                 ((ComboBox<Periodo>) loader.getNamespace().get("periodo")).setValue(Periodo.PERSONALIZADO);
                 ((DatePicker) loader.getNamespace().get("fechaInicio")).setValue(LocalDate.of(2026, 11, 14));
                 ((DatePicker) loader.getNamespace().get("fechaFin")).setValue(LocalDate.of(2026, 11, 13));
                 clearInvocations(service);
                 context.getBean(FinanzasController.class).actualizar();
+                FxTestSupport.awaitAll();
                 verify(service, times(1)).listarPagos();
                 verify(service, times(1)).listarMetodosPago();
                 verifyNoMoreInteractions(service);
@@ -67,11 +68,11 @@ class FinanzasFiltrosTest {
             assertTrue(v.tabla().getItems().stream().anyMatch(p -> p.getFechaHora().getYear() == 2020));
             v.periodo(Periodo.PERSONALIZADO);
             v.fecha("fechaInicio").setValue(HOY); v.fecha("fechaFin").setValue(HOY);
-            v.boton("btnFiltrar").fire();
+            v.boton("btnFiltrar").fire(); FxTestSupport.awaitAll();
             assertEquals(3, v.tabla().getItems().size(), "Incluye medianoche y último nanosegundo");
             v.fecha("fechaInicio").setValue(null); v.fecha("fechaFin").setValue(LocalDate.of(2020,1,1));
             assertTrue(v.boton("btnFiltrar").isDisabled(), "5G.1 requiere ambas fechas");
-            v.boton("btnFiltrar").fire(); assertEquals(3, v.tabla().getItems().size(), "Borrador incompleto no sustituye el rango aplicado");
+            v.boton("btnFiltrar").fire(); FxTestSupport.awaitAll(); assertEquals(3, v.tabla().getItems().size(), "Borrador incompleto no sustituye el rango aplicado");
         }});
     }
 
@@ -86,7 +87,7 @@ class FinanzasFiltrosTest {
             v.texto().setText("an"); v.texto().setText("ANA");
             assertEquals(1, v.tabla().getItems().size());
             verifyNoInteractions(v.service);
-            v.boton("btnRefrescar").fire();
+            v.boton("btnRefrescar").fire(); FxTestSupport.awaitAll();
             verify(v.service, times(1)).listarPagos();
             verify(v.service, times(1)).listarMetodosPago();
             v.comprobar(null, null, 1);
@@ -94,7 +95,7 @@ class FinanzasFiltrosTest {
             assertEquals("Efectivo", v.combo("metodoFiltro").getValue());
             assertEquals("Confirmado", v.combo("estadoFiltro").getValue());
             clearInvocations(v.service);
-            v.boton("btnLimpiar").fire();
+            v.boton("btnLimpiar").fire(); FxTestSupport.awaitAll();
             v.comprobar(null, null, 7);
             assertEquals(Periodo.TODAS, v.combo("periodo").getValue());
             assertEquals("", v.texto().getText());
@@ -104,7 +105,7 @@ class FinanzasFiltrosTest {
             v.<String>combo("estadoFiltro").setValue("Confirmado");
             assertEquals(1, v.tabla().getItems().size());
             v.texto().clear(); v.<String>combo("estadoFiltro").setValue("Pendiente");
-            v.boton("btnFiltrar").fire();
+            v.boton("btnFiltrar").fire(); FxTestSupport.awaitAll();
             assertEquals(1, v.tabla().getItems().size()); assertEquals("S/ 0.00", v.label("mCaja").getText());
             assertEquals("S/ 0.00", v.label("mIngresos").getText(), "Contrato original: hoy intersecta filtros actuales");
             verifyNoInteractions(v.service);
@@ -118,7 +119,7 @@ class FinanzasFiltrosTest {
             Pago seleccion = v.tabla().getItems().getFirst();
             v.tabla().getSelectionModel().select(seleccion);
             assertSame(seleccion, v.tabla().getSelectionModel().getSelectedItem());
-            v.boton("btnRefrescar").fire();
+            v.boton("btnRefrescar").fire(); FxTestSupport.awaitAll();
             assertEquals(List.of(columna), v.tabla().getSortOrder());
             assertEquals("Ana", v.tabla().getItems().getFirst().getOrdenAtencion().getCliente().getNombreRazon());
             assertTrue(v.tabla().getStyleClass().contains("gatrix-selection-table"));
@@ -178,8 +179,8 @@ class FinanzasFiltrosTest {
                     .monto(BigDecimal.TEN).metodoPago(i==5 ? yape : efectivo).nroOperacion(i==4 ? "HIST-2020" : "OP-"+i)
                     .ordenAtencion(OrdenAtencion.builder().idOrden(i+1).cliente(Cliente.builder().nombreRazon(i==4 ? "Histórico" : "Ana").build()).build()).build());
             when(service.listarPagos()).thenReturn(pagos);
-            context.registerBean(FinanzasController.class, () -> new FinanzasController(service, mock(AlertManager.class), CLOCK));
-            context.refresh(); loader.setControllerFactory(context::getBean); root = loader.load();
+            context.registerBean(FinanzasController.class, () -> new FinanzasController(service, mock(AlertManager.class), CLOCK, FxTestSupport.executor()));
+            FxTestSupport.register(context); context.refresh(); loader.setControllerFactory(context::getBean); root = loader.load(); FxTestSupport.await(loader.getController());
         }
         TableView<Pago> tabla() { return (TableView<Pago>) loader.getNamespace().get("tabla"); }
         <T> ComboBox<T> combo(String id) { return (ComboBox<T>) loader.getNamespace().get(id); }
@@ -192,7 +193,7 @@ class FinanzasFiltrosTest {
             assertEquals(desde, fecha("fechaInicio").getValue()); assertEquals(hasta, fecha("fechaFin").getValue());
             assertEquals(cantidad, tabla().getItems().size());
         }
-        public void close() { boton("btnLimpiar").fire(); context.close(); }
+        public void close() { boton("btnLimpiar").fire(); FxTestSupport.awaitAll(); context.close(); }
     }
 
     static void fx(Accion accion) throws Exception {

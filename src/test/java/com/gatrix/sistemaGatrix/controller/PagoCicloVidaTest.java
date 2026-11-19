@@ -51,7 +51,7 @@ class PagoCicloVidaTest {
             var segunda = f.abrir(f.b);
             segunda.metodo().setValue(f.efectivo);
             segunda.texto("nroOperacion").setText("OP-B");
-            primera.boton("Registrar pago").fire();
+            primera.boton("Registrar pago").fire(); FxTestSupport.awaitAll();
             verify(f.service, never()).registrarPago(any(), any(), any());
             assertTrue(segunda.stage.isShowing());
             assertEquals(0, f.callbacks.get());
@@ -110,7 +110,7 @@ class PagoCicloVidaTest {
                 case "metodo" -> v.metodo().setValue(f.efectivo);
                 case "nroOperacion" -> v.texto(campo).setText(" OP-001 ");
             }
-            v.boton("Cancelar").fire();
+            v.boton("Cancelar").fire(); FxTestSupport.awaitAll();
             assertTrue(v.stage.isShowing(), "No debe perder la edición si se elige seguir editando");
             verify(f.alerts).confirmar(eq(v.stage), eq("Descartar cambios"), anyString());
             switch (campo) {
@@ -118,7 +118,7 @@ class PagoCicloVidaTest {
                 case "metodo" -> { assertSame(f.efectivo, v.metodo().getValue()); v.metodo().setValue(null); }
                 case "nroOperacion" -> { assertEquals(" OP-001 ", v.texto(campo).getText()); v.texto(campo).clear(); }
             }
-            v.boton("Cancelar").fire();
+            v.boton("Cancelar").fire(); FxTestSupport.awaitAll();
             assertFalse(v.stage.isShowing());
             verifyNoMoreInteractions(f.alerts);
             verify(f.service, never()).registrarPago(any(), any(), any());
@@ -182,12 +182,12 @@ class PagoCicloVidaTest {
                     assertEquals(Modality.WINDOW_MODAL, alerta.getModality());
                     var pane = (DialogPane) alerta.getScene().getRoot();
                     var tipo = pane.getButtonTypes().stream().filter(b -> respuesta.equals(b.getText())).findFirst().orElseThrow();
-                    ((Button) pane.lookupButton(tipo)).fire();
+                    ((Button) pane.lookupButton(tipo)).fire(); FxTestSupport.awaitAll();
                     respondido.set(true);
                 } catch (Throwable ex) { fallo.set(ex); }
                 finally { dialogos.forEach(Stage::hide); }
             });
-            v.boton("Cancelar").fire();
+            v.boton("Cancelar").fire(); FxTestSupport.awaitAll();
             if (fallo.get() != null) throw new AssertionError(fallo.get());
             assertTrue(respondido.get());
             assertEquals(respuesta.equals("No"), v.stage.isShowing());
@@ -217,9 +217,9 @@ class PagoCicloVidaTest {
                 v.orden().setValue(seleccion);
                 v.metodo().setValue(f.efectivo);
                 v.texto("nroOperacion").setText(" OP-" + seleccion.getIdOrden() + " ");
-                v.boton("Registrar pago").fire();
+                v.boton("Registrar pago").fire(); FxTestSupport.awaitAll();
                 assertFalse(v.stage.isShowing());
-                v.boton("Registrar pago").fire(); // Evento tardío de la ventana ya cerrada.
+                v.boton("Registrar pago").fire(); FxTestSupport.awaitAll(); // Evento tardío de la ventana ya cerrada.
             }
             verify(f.service, times(2)).registrarPago(f.a, f.efectivo, "OP-1");
             verify(f.service, times(1)).registrarPago(f.b, f.efectivo, "OP-2");
@@ -234,10 +234,10 @@ class PagoCicloVidaTest {
             v.metodo().setValue(f.efectivo);
             var entradas = new AtomicInteger();
             when(f.service.registrarPago(any(), any(), any())).thenAnswer(inv -> {
-                if (entradas.incrementAndGet() == 1) v.boton("Registrar pago").fire();
+                if (entradas.incrementAndGet() == 1) v.boton("Registrar pago").fire(); FxTestSupport.awaitAll();
                 return Pago.builder().idPago(7).build();
             });
-            v.boton("Registrar pago").fire();
+            v.boton("Registrar pago").fire(); FxTestSupport.awaitAll();
             verify(f.service).registrarPago(f.b, f.efectivo, "");
             assertEquals(1, f.callbacks.get());
             assertFalse(v.stage.isShowing());
@@ -253,14 +253,14 @@ class PagoCicloVidaTest {
                 v.texto("nroOperacion").setText("OP-" + i);
                 // Reinstalar el mismo Stage no duplica los manejadores compartidos.
                 v.controller.setDialogStage(v.stage);
-                v.boton("Cancelar").fire();
+                v.boton("Cancelar").fire(); FxTestSupport.awaitAll();
                 assertNull(Fixture.stageDe(v.controller));
                 var callback = PagoFormController.class.getDeclaredField("done");
                 callback.setAccessible(true);
                 assertNull(callback.get(v.controller));
                 v.orden().setValue(f.b);
                 assertEquals("Cliente A", v.texto("cliente").getText());
-                v.boton("Registrar pago").fire();
+                v.boton("Registrar pago").fire(); FxTestSupport.awaitAll();
             }
             verify(f.alerts, times(3)).confirmar(any(), eq("Descartar cambios"), anyString());
             verify(f.service, never()).registrarPago(any(), any(), any());
@@ -277,7 +277,7 @@ class PagoCicloVidaTest {
             var permiso = new com.gatrix.sistemaGatrix.security.AccesoDenegadoException("Permiso revocado");
             if (desdeServicio) doThrow(new RuntimeException(permiso)).when(f.service).registrarPago(any(), any(), any());
             else doThrow(permiso).when(f.acceso).verificarAccesoModulo(anyString());
-            v.boton("Registrar pago").fire();
+            v.boton("Registrar pago").fire(); FxTestSupport.awaitAll();
             assertTrue(v.stage.isShowing());
             assertEquals("OP-B", v.texto("nroOperacion").getText());
             assertEquals("", v.error().getText());
@@ -291,16 +291,16 @@ class PagoCicloVidaTest {
     @Test void llamadaRealDeFinanzasAbrePagoYRefrescaUnaVezConFiltrosConservados() throws Exception {
         fx(() -> { try (var f = new Fixture()) {
             f.context.registerBean(com.gatrix.sistemaGatrix.controller.modulos.FinanzasController.class,
-                    () -> new com.gatrix.sistemaGatrix.controller.modulos.FinanzasController(f.service, f.alerts, CLOCK));
+                    () -> new com.gatrix.sistemaGatrix.controller.modulos.FinanzasController(f.service, f.alerts, CLOCK, FxTestSupport.executor()));
             var loader = new javafx.fxml.FXMLLoader(getClass().getResource("/views/modulos/finanzas.fxml"));
             loader.setControllerFactory(f.context::getBean);
-            javafx.scene.Parent root = loader.load();
+            javafx.scene.Parent root = loader.load(); FxTestSupport.await(loader.getController());
             f.owner.setScene(new Scene(root, 960, 620));
             ((ComboBox<com.gatrix.sistemaGatrix.controller.modulos.FinanzasController.Periodo>) loader.getNamespace().get("periodo"))
                     .setValue(com.gatrix.sistemaGatrix.controller.modulos.FinanzasController.Periodo.HOY);
             ((ComboBox<String>) loader.getNamespace().get("estadoFiltro")).setValue("Confirmado");
             ((ComboBox<String>) loader.getNamespace().get("metodoFiltro")).setValue("Efectivo");
-            ((Button) root.lookup(".fin-action-primary")).fire();
+            ((Button) root.lookup(".fin-action-primary")).fire(); FxTestSupport.awaitAll();
             Stage dialogo = Window.getWindows().stream().filter(w -> w instanceof Stage s && s.getOwner() == f.owner)
                     .map(Stage.class::cast).findFirst().orElseThrow();
             ((ComboBox<OrdenAtencion>) dialogo.getScene().lookup("#orden")).setValue(f.b);
@@ -310,7 +310,7 @@ class PagoCicloVidaTest {
                     .estadoPago(EstadoPago.CONFIRMADO).monto(f.b.getTotal()).fechaHora(HOY.atTime(12, 0)).build();
             when(f.service.listarPagos()).thenReturn(List.of(pago));
             clearInvocations(f.service);
-            ((Button) dialogo.getScene().lookup(".primary-btn")).fire();
+            ((Button) dialogo.getScene().lookup(".primary-btn")).fire(); FxTestSupport.awaitAll();
             verify(f.service).registrarPago(f.b, f.efectivo, "OP-B");
             verify(f.service).listarPagos();
             verify(f.service).listarMetodosPago();
@@ -332,21 +332,21 @@ class PagoCicloVidaTest {
             RuntimeException fallo = tecnico ? new RuntimeException("Fallo sintético")
                     : new IllegalArgumentException("Operación inválida");
             when(f.service.registrarPago(any(), any(), any())).thenThrow(fallo);
-            v.boton("Registrar pago").fire();
+            v.boton("Registrar pago").fire(); FxTestSupport.awaitAll();
             assertTrue(v.stage.isShowing());
             assertSame(f.a, v.orden().getValue());
             assertSame(f.efectivo, v.metodo().getValue());
             assertEquals(" OP-A ", v.texto("nroOperacion").getText());
             assertEquals(tecnico ? com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario.resultadoNoConfirmado("el registro del pago")
                     : "Operación inválida", v.error().getText());
-            v.boton("Cancelar").fire();
+            v.boton("Cancelar").fire(); FxTestSupport.awaitAll();
             assertTrue(v.stage.isShowing());
             assertFalse(v.error().getText().isEmpty());
             assertEquals(0, f.callbacks.get());
             doReturn(Pago.builder().idPago(7).build()).when(f.service).registrarPago(any(), any(), any());
             v.orden().setValue(f.b);
             v.texto("nroOperacion").setText("OP-B");
-            v.boton("Registrar pago").fire();
+            v.boton("Registrar pago").fire(); FxTestSupport.awaitAll();
             verify(f.service).registrarPago(f.b, f.efectivo, "OP-B");
             assertFalse(v.stage.isShowing());
             assertEquals(1, f.callbacks.get());
@@ -359,7 +359,7 @@ class PagoCicloVidaTest {
 
     private static void cerrar(Vista v, boolean externo) {
         if (externo) v.stage.fireEvent(new WindowEvent(v.stage, WindowEvent.WINDOW_CLOSE_REQUEST));
-        else v.boton("Cancelar").fire();
+        else v.boton("Cancelar").fire(); FxTestSupport.awaitAll();
     }
 
     static class Fixture implements AutoCloseable {
@@ -383,7 +383,7 @@ class PagoCicloVidaTest {
                     () -> new com.gatrix.sistemaGatrix.util.navigation.AutorizacionUi(
                             mock(com.gatrix.sistemaGatrix.security.SesionManager.class), alerts));
             context.register(PagoFormController.class);
-            context.refresh();
+            FxTestSupport.register(context); context.refresh();
             Navigator.setApplicationContext(context);
             DialogManager.setApplicationContext(context);
             owner.setScene(new Scene(new StackPane(), 960, 620));

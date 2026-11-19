@@ -1,5 +1,7 @@
 package com.gatrix.sistemaGatrix;
 
+import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
+
 import com.gatrix.sistemaGatrix.util.dialog.DialogManager;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import com.gatrix.sistemaGatrix.util.navigation.AutorizacionUi;
@@ -40,6 +42,9 @@ public class JavaFxApplication extends Application {
 
     @Override
     public void stop() {
-        if (applicationContext != null) this.applicationContext.close();
+        if (applicationContext != null) {
+            applicationContext.getBean(FxExecutor.class).close();
+            this.applicationContext.close();
+        }
     }
 }

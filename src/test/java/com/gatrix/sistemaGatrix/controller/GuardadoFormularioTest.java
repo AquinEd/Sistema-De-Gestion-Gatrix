@@ -278,10 +278,10 @@ class GuardadoFormularioTest {
             context.registerBean(Clock.class, () -> Clock.fixed(Instant.parse("2026-11-17T15:00:00Z"), ZoneId.of("America/Lima")));
             context.register(ValidationConfig.class, FormValidationSessionFactory.class, ProductoFormController.class,
                     MovimientoInventarioController.class, AtencionFormController.class, EmpleadoFormController.class, PagoFormController.class);
-            context.refresh();
+            FxTestSupport.register(context); context.refresh();
             loader = new FXMLLoader(recurso);
             loader.setControllerFactory(context::getBean);
-            Parent root = loader.load(); controller = loader.getController();
+            Parent root = loader.load(); FxTestSupport.await(loader.getController()); controller = loader.getController();
             stage.setScene(new Scene(root, 900, 600)); ((DialogController) controller).setDialogStage(stage);
         }
         void configurar(Runnable callback) {
@@ -316,7 +316,8 @@ class GuardadoFormularioTest {
         }
         String error() { return ((Label) loader.getNamespace().get("error")).getText(); }
         void guardar() {
-            try { var m = controller.getClass().getDeclaredMethod("guardar"); m.setAccessible(true); m.invoke(controller); }
+            try { boolean pendiente = FxTestSupport.isBusy(controller); var m = controller.getClass().getDeclaredMethod("guardar"); m.setAccessible(true); m.invoke(controller);
+                if (!pendiente) FxTestSupport.await(controller); }
             catch (InvocationTargetException e) { if (e.getCause() instanceof RuntimeException r) throw r; throw new AssertionError(e.getCause()); }
             catch (ReflectiveOperationException e) { throw new AssertionError(e); }
         }

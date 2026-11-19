@@ -29,7 +29,7 @@ class ComprobanteFlujoUiTest {
         assertTrue(listo.await(20, TimeUnit.SECONDS));
     }
 
-    @Test void legadoMuestraUnAvisoSinAbrirElFormulario() throws Exception {
+    @Test void legadoCierraLaVistaDeCargaYMuestraUnSoloAviso() throws Exception {
         enFx(() -> {
             try (var f = new Formulario()) {
                 var finanzas = new javafx.stage.Stage();
@@ -50,9 +50,10 @@ class ComprobanteFlujoUiTest {
                     DialogManager.setApplicationContext(f.context);
                     var abierto = DialogManager.<BoletaInternaController>show("/views/dialogos/boleta-interna.fxml",
                             c -> c.configure(Pago.builder().idPago(5).build()));
+                    FxTestSupport.await(abierto);
                     verify(f.alertas).advertencia(eq(finanzas), eq("Comprobante antiguo sin información histórica"),
                             contains("Word original"));
-                    assertNull(abierto, "Tras la advertencia no debe abrirse el formulario");
+                    assertNotNull(abierto, "La consulta comienza con una vista de carga");
                     assertTrue(finanzas.isShowing());
                     assertFalse(javafx.stage.Window.getWindows().stream()
                             .anyMatch(w -> w instanceof javafx.stage.Stage stage && stage.getOwner() == finanzas));
@@ -88,14 +89,14 @@ class ComprobanteFlujoUiTest {
                 assertFalse(f.boton().isDisabled());
                 when(f.service.vistaPrevia(5, TipoComprobante.FACTURA))
                         .thenThrow(new IllegalArgumentException("RUC inválido"));
-                f.tipo().setValue(TipoComprobante.FACTURA);
+                f.tipo().setValue(TipoComprobante.FACTURA); FxTestSupport.awaitAll();
                 assertTrue(f.boton().isDisabled());
                 doReturn(datos(TipoComprobante.FACTURA, false)).when(f.service)
                         .vistaPrevia(5, TipoComprobante.FACTURA);
                 f.configurar(); // Receptor corregido a RUC válido y recargado.
                 assertEquals(TipoComprobante.FACTURA, f.tipo().getValue());
                 assertFalse(f.boton().isDisabled());
-                f.tipo().setValue(TipoComprobante.BOLETA);
+                f.tipo().setValue(TipoComprobante.BOLETA); FxTestSupport.awaitAll();
                 assertFalse(f.boton().isDisabled());
                 when(f.service.vistaPrevia(5, TipoComprobante.BOLETA))
                         .thenThrow(new IllegalArgumentException("Datos incompletos"));
@@ -143,6 +144,7 @@ class ComprobanteFlujoUiTest {
                 f.configurar();
                 when(f.alertas.confirmar(any(), anyString(), anyString())).thenAnswer(inv -> {
                     assertTrue(f.boton().isDisabled());
+                    assertTrue(f.tipo().isDisabled());
                     verify(f.service, times(2)).vistaPrevia(5, TipoComprobante.BOLETA);
                     f.guardar();
                     verify(f.service, times(2)).vistaPrevia(5, TipoComprobante.BOLETA);
@@ -207,7 +209,9 @@ class ComprobanteFlujoUiTest {
                 assertFalse(f.mensaje().getText().contains("guardado"));
                 doReturn(datos()).when(f.exporter).exportar(anyInt(), any(), any());
                 f.guardar();
-                assertTrue(f.mensaje().getText().contains("guardado"));
+                assertFalse(f.mensaje().getText().contains("guardado"));
+                verify(f.exporter, times(2)).exportar(anyInt(), any(), any());
+                assertTrue(f.boton().isDisabled(), "Un commit incierto exige verificar el registro antes de reenviar");
             }
         });
     }
@@ -253,13 +257,13 @@ class ComprobanteFlujoUiTest {
             context.registerBean(ComprobanteExportacionService.class, () -> exporter);
             context.registerBean(AlertManager.class, () -> alertas);
             context.registerBean(BoletaInternaController.class);
-            context.refresh();
+            FxTestSupport.register(context); context.refresh();
             loader.setControllerFactory(context::getBean);
-            loader.load();
+            loader.load(); FxTestSupport.await(loader.getController());
             controller = loader.getController();
             when(service.vistaPrevia(5, TipoComprobante.BOLETA)).thenReturn(datos());
         }
-        void configurar() { controller.configure(Pago.builder().idPago(5).build()); }
+        void configurar() { controller.configure(Pago.builder().idPago(5).build()); FxTestSupport.await(controller); }
         Button boton() {
             // Identificar el botón actual incluso antes de agregar su fx:id.
             var root = (javafx.scene.layout.Pane) loader.getRoot();
@@ -272,9 +276,11 @@ class ComprobanteFlujoUiTest {
         }
         Label mensaje() { return (Label) loader.getNamespace().get("mensajeImpresion"); }
         void guardar() throws Exception {
+            boolean pendiente = FxTestSupport.isBusy(controller);
             var metodo = BoletaInternaController.class.getDeclaredMethod("guardarWord");
             metodo.setAccessible(true);
             metodo.invoke(controller);
+            if (!pendiente) FxTestSupport.await(controller);
         }
         public void close() { context.close(); }
     }

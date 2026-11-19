@@ -77,13 +77,13 @@ class TablasSeleccionTest {
                 assertSame(seleccion, f.tabla.getSelectionModel().getSelectedItem());
                 layout(f.root);
                 capturar(f.root, modulo);
-                f.actualizar();
+                f.actualizar(); FxTestSupport.awaitAll();
                 Object trasRefresco = f.tabla.getSelectionModel().getSelectedItem();
                 assertTrue(trasRefresco == null || f.tabla.getItems().contains(trasRefresco));
                 if (!modulo.equals("finanzas")) assertSame(seleccion, trasRefresco);
                 layout(f.root);
                 f.vaciar.run();
-                f.actualizar();
+                f.actualizar(); FxTestSupport.awaitAll();
                 layout(f.root);
                 assertTrue(f.tabla.getItems().isEmpty());
                 assertNull(f.tabla.getSelectionModel().getSelectedItem());
@@ -106,14 +106,14 @@ class TablasSeleccionTest {
                 assertEquals(Cursor.HAND, ver.getCursor());
                 var cambios = new java.util.concurrent.atomic.AtomicInteger();
                 f.tabla.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> cambios.incrementAndGet());
-                ver.fire();
+                ver.fire(); FxTestSupport.awaitAll();
                 assertEquals(1, cambios.get());
                 assertEquals(1, f.tabla.getSelectionModel().getSelectedIndex());
                 layout(f.root);
                 for (var leyenda : fila.lookupAll(".emp-cell-caption"))
                     assertEquals(Color.web("#42536a"), ((Label)leyenda).getTextFill());
                 try (var dialogos = mockStatic(com.gatrix.sistemaGatrix.util.dialog.DialogManager.class)) {
-                    editar.fire();
+                    editar.fire(); FxTestSupport.awaitAll();
                     dialogos.verify(() -> com.gatrix.sistemaGatrix.util.dialog.DialogManager.show(
                             eq("/views/formularios/empleado-form.fxml"), any()), times(1));
                     dialogos.verifyNoMoreInteractions();
@@ -294,6 +294,7 @@ class TablasSeleccionTest {
             var args = new ArrayList<>();
             for (var dependencia : constructor.getParameterTypes()) {
                 if (dependencia == Clock.class) { args.add(Clock.systemDefaultZone()); continue; }
+                if (dependencia == com.gatrix.sistemaGatrix.util.concurrent.FxExecutor.class) { args.add(FxTestSupport.executor()); continue; }
                 args.add(mock(dependencia, inv -> switch (inv.getMethod().getName()) {
                     case "listarOrdenes" -> List.copyOf(ordenes);
                     case "consultar" -> {
@@ -312,8 +313,8 @@ class TablasSeleccionTest {
             controller = constructor.newInstance(args.toArray());
             contexto.registerBean(tipo, () -> controller);
             contexto.registerBean(com.gatrix.sistemaGatrix.controller.modulos.FiltrosAlmacenController.class);
-            contexto.refresh();
-            Parent contenido = loader.load();
+            FxTestSupport.register(contexto); contexto.refresh();
+            Parent contenido = loader.load(); FxTestSupport.await(loader.getController());
             tabla = (TableView<?>)loader.getNamespace().get("tabla");
             root = new BorderPane(contenido, null, null, salida, null);
             var scene = new Scene(root, 1440, 1000);
@@ -356,10 +357,10 @@ class TablasSeleccionTest {
         @SuppressWarnings("unchecked") Historial() throws Exception {
             when(servicio.listarMovimientos(any())).thenReturn(List.of(movimiento));
             contexto.registerBean(HistorialProductoController.class, () -> controller);
-            contexto.refresh();
+            FxTestSupport.register(contexto); contexto.refresh();
             var loader = new FXMLLoader(getClass().getResource("/views/dialogos/historial-producto.fxml"));
             loader.setControllerFactory(contexto::getBean);
-            root = loader.load();
+            root = loader.load(); FxTestSupport.await(loader.getController());
             tabla = (TableView<MovimientoInventario>)loader.getNamespace().get("tabla");
             controller.configure(Producto.builder().nombre("Producto sintético").build());
             controller.setDialogStage(stage);

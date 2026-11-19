@@ -1,5 +1,10 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
+import com.gatrix.sistemaGatrix.util.concurrent.FxRequest;
+import com.gatrix.sistemaGatrix.util.WindowUtil;
+import com.gatrix.sistemaGatrix.util.alert.AlertManager;
+
 import com.gatrix.sistemaGatrix.util.navigation.DestinoNotificacion;
 import com.gatrix.sistemaGatrix.controller.dialogos.HistorialProductoController;
 import com.gatrix.sistemaGatrix.controller.formularios.MovimientoInventarioController;
@@ -41,6 +46,10 @@ import java.util.Locale;
 public class AlmacenController implements DestinoNotificacion {
     private final ProductoService productoService;
     private final JdbcTemplate jdbcTemplate;
+    private final FxExecutor executor;
+    private final AlertManager alertManager;
+    private FxRequest consulta;
+    private Integer avisoPendiente;
 
     @FXML private ScrollPane scrollAlmacen;
     @FXML private ScrollPane scrollAlertas, scrollMovimientos;
@@ -70,6 +79,8 @@ public class AlmacenController implements DestinoNotificacion {
 
     @FXML
     public void initialize() {
+        consulta = new FxRequest(executor);
+        WindowUtil.onDiscard(scrollAlmacen, consulta::close);
         buscar = panelFiltrosController.getBusqueda();
         panelFiltrosController.configurarAcciones(this::limpiarFiltros, this::refrescar);
         colProducto.setCellValueFactory(c -> new SimpleStringProperty(texto(c.getValue().getNombre())));
@@ -195,22 +206,65 @@ public class AlmacenController implements DestinoNotificacion {
     }
 
     public void actualizar() {
+        mProductos.setText("…");
+        var servicio = productoService;
+        var jdbc = jdbcTemplate;
+        consulta.read(() -> consultarDatos(servicio, jdbc),
+                this::presentar, e -> {
+                    avisoPendiente = null;
+                    if (Navigator.tratarAutorizacion(e)) {
+                        limpiarDatos();
+                        return;
+                    }
+                    mProductos.setText("—");
+                    alertManager.error(Navigator.stage(),
+                            "Error de inventario", "No se pudo actualizar Almacén. Vuelve a intentarlo.");
+                });
+    }
+
+    private record Datos(List<Producto> productos, long movimientos, List<Movimiento> recientes, RuntimeException errorMovimientos) {}
+
+    private static Datos consultarDatos(ProductoService servicio, JdbcTemplate jdbc) {
+        var productos = servicio.listarProductos();
+        long movimientos = servicio.contarMovimientos();
+        try { return new Datos(productos, movimientos, leerMovimientos(jdbc), null); }
+        catch (RuntimeException e) { return new Datos(productos, movimientos, List.of(), e); }
+    }
+
+    private void limpiarDatos() {
+        datos.clear(); tabla.getSelectionModel().clearSelection(); mostrarDetalle(null);
+        for (Label indicador : List.of(mProductos, mBajo, mMovimientos, mCategorias, cantidadAlertas)) indicador.setText("—");
+        listaMovimientos.getChildren().clear(); listaAlertas.getChildren().clear();
+    }
+
+    private void presentar(Datos resultado) {
+        if (resultado.errorMovimientos() != null && Navigator.tratarAutorizacion(resultado.errorMovimientos())) {
+            avisoPendiente = null; limpiarDatos(); return;
+        }
         Integer seleccion = tabla.getSelectionModel().getSelectedItem() == null ? null
                 : tabla.getSelectionModel().getSelectedItem().getIdProducto();
-        datos.setAll(productoService.listarProductos());
+        datos.setAll(resultado.productos());
         mProductos.setText(String.valueOf(datos.size()));
         mBajo.setText(String.valueOf(datos.stream().filter(p -> nivel(p) != Nivel.NORMAL).count()));
-        mMovimientos.setText(String.valueOf(productoService.contarMovimientos()));
+        mMovimientos.setText(String.valueOf(resultado.movimientos()));
         mCategorias.setText(String.valueOf(datos.stream().map(Producto::getCategoria)
                 .filter(c -> c != null && !c.isBlank()).distinct().count()));
         panelFiltrosController.actualizarOpciones(datos);
         actualizarAlertas();
-        actualizarMovimientos();
+        if (resultado.errorMovimientos() == null) actualizarMovimientos(resultado.recientes());
+        else listaMovimientos.getChildren().setAll(mensajeVacio("fas-exclamation-circle", "No se pudieron cargar movimientos", "#df5265"));
         tabla.getSelectionModel().clearSelection();
         if (seleccion != null) datos.stream()
                 .filter(p -> seleccion.equals(p.getIdProducto()) && criterios != null && criterios.acepta(p) && filtroBusqueda.getPredicate().test(p))
                 .findFirst().ifPresent(tabla.getSelectionModel()::select);
         tabla.refresh();
+        if (avisoPendiente != null) {
+            Integer id = avisoPendiente;
+            avisoPendiente = null;
+            if (!seleccionarProductoAvisado(id))
+                alertManager.advertencia(Navigator.stage(),
+                        "Aviso actualizado", "El registro ya no está disponible para este aviso.");
+        }
         if (tabla.getScene() != null) Navigator.actualizarIndicadorAvisos();
     }
 
@@ -246,18 +300,20 @@ public class AlmacenController implements DestinoNotificacion {
         }
     }
 
-    private void actualizarMovimientos() {
-        listaMovimientos.getChildren().clear();
+    private static List<Movimiento> leerMovimientos(JdbcTemplate jdbc) {
         // Consulta de lectura: no altera datos, limita a los cuatro más recientes.
         String sql = "SELECT p.nombre AS producto, m.tipo, m.cantidad, m.fecha_hora " +
                 "FROM movimiento_inventario m JOIN producto p ON p.id_producto=m.id_producto " +
                 "ORDER BY m.fecha_hora DESC, m.id_movimiento DESC LIMIT 4";
-        try {
-            List<Movimiento> movimientos = jdbcTemplate.query(sql, (rs, i) -> {
+        return jdbc.query(sql, (rs, i) -> {
                 Timestamp timestamp = rs.getTimestamp("fecha_hora");
                 return new Movimiento(rs.getString("producto"), rs.getString("tipo"),
                         rs.getInt("cantidad"), timestamp == null ? null : timestamp.toLocalDateTime());
-            });
+        });
+    }
+
+    private void actualizarMovimientos(List<Movimiento> movimientos) {
+        listaMovimientos.getChildren().clear();
             if (movimientos.isEmpty()) {
                 listaMovimientos.getChildren().add(mensajeVacio("fas-history", "Sin movimientos registrados", "#8ea4bb"));
                 return;
@@ -289,11 +345,6 @@ public class AlmacenController implements DestinoNotificacion {
                 tarjeta.setStyle("-fx-background-color: #fafbfd; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #eaf0f6; -fx-padding: 8;");
                 listaMovimientos.getChildren().add(tarjeta);
             }
-        } catch (RuntimeException e) {
-            if (Navigator.tratarAutorizacion(e)) return;
-            System.err.println("Almacén: no se pudieron cargar movimientos: " + e.getMessage());
-            listaMovimientos.getChildren().add(mensajeVacio("fas-exclamation-circle", "No se pudieron cargar movimientos", "#df5265"));
-        }
     }
 
     private HBox mensajeVacio(String figura, String mensaje, String color) {
@@ -338,6 +389,14 @@ public class AlmacenController implements DestinoNotificacion {
     }
     @Override
     public boolean seleccionarAviso(Integer id) {
+        if (consulta.isBusy()) {
+            avisoPendiente = id;
+            return true;
+        }
+        return seleccionarProductoAvisado(id);
+    }
+
+    private boolean seleccionarProductoAvisado(Integer id) {
         tabla.getSelectionModel().clearSelection();
         var producto = datos.stream().filter(p -> id.equals(p.getIdProducto()) && p.getStock() <= p.getMinimo())
                 .findFirst().orElse(null);
@@ -360,7 +419,7 @@ public class AlmacenController implements DestinoNotificacion {
         try { actualizar(); }
         catch (RuntimeException e) {
             if (!Navigator.tratarAutorizacion(e))
-                com.gatrix.sistemaGatrix.controller.AlmacenAvisos.error(Navigator.stage(),
+                alertManager.error(Navigator.stage(),
                         "Error de inventario", "No se pudo actualizar Almacén. Vuelve a intentarlo.");
         }
     }

@@ -1,0 +1,27 @@
+7E.2 — Verificación final (sin datasource)
+
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: C:\Users\Eduardo\.m2\wrapper\dists\apache-maven-3.9.16\0daed3be3ebd1c706f0e69e8b07c6b73f5cc4ea3dfce72a8d0ec2e849ca2ddb0
+Java version: 21.0.12.1, vendor: Eclipse Adoptium, runtime: C:\Users\Eduardo\.jdks\temurin-21.0.12.1
+Default locale: es_PE, platform encoding: UTF-8
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+
+RED lecturas: Tests run: 6, Failures: 6, Errors: 0, Skipped: 0
+RED escrituras: Tests run: 2, Failures: 2, Errors: 0, Skipped: 0
+RED de caracterización en refactor intermedio: Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+Refactor focalizado: Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+Regresión definitiva: Tests run: 863, Failures: 0, Errors: 0, Skipped: 9
+Excepciones no capturadas de FX: 0
+Recursos JAR: Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+Excepciones no capturadas de FX: 0
+Reproducción sobre HEAD original: Tests run: 8, Failures: 8, Errors: 0, Skipped: 0
+
+Compilar: ./mvnw.cmd -o compile → BUILD SUCCESS
+Empaquetar: ./mvnw.cmd -o package -DskipTests → BUILD SUCCESS
+Regresión: ./mvnw.cmd -o test -Dtest=*Test,!SistemaGatrixApplicationTests -Dsurefire.forkedProcessTimeoutInSeconds=240
+JAR: selección y propiedades exactas en README.md, sección 11.
+Baseline: ./mvnw.cmd -o -f target/7e2-baseline/pom.xml test -Dtest=FxThreadAuditTest,FxWriteAuditTest -Dsurefire.forkedProcessTimeoutInSeconds=90
+Los fallos de los tres RED y de la reproducción original son intencionalmente observados; no son ejecuciones GREEN.
+
+git diff --check: sin errores.
+No se ejecutó contexto Spring Boot, PostgreSQL, instalación ni migración. Sin commit ni push.

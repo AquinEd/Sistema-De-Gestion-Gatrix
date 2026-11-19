@@ -49,7 +49,7 @@ class AlmacenUxFiltrosTest {
                 verifyNoInteractions(f.servicio, f.jdbc);
                 f.tabla.getSelectionModel().select(f.champu);
                 ordenar(f, "colProducto", TableColumn.SortType.ASCENDING);
-                f.boton("btnRefrescar").fire();
+                f.boton("btnRefrescar").fire(); FxTestSupport.awaitAll();
                 verify(f.servicio, times(1)).listarProductos();
                 verify(f.servicio, times(1)).contarMovimientos();
                 verify(f.servicio, never()).contarCategorias();
@@ -58,7 +58,7 @@ class AlmacenUxFiltrosTest {
                 assertFalse(f.tabla.getSortOrder().isEmpty());
                 assertFalse(f.boton("btnHistorial").isDisabled());
                 clearInvocations(f.servicio, f.jdbc);
-                f.boton("btnLimpiar").fire();
+                f.boton("btnLimpiar").fire(); FxTestSupport.awaitAll();
                 assertEquals(3, f.tabla.getItems().size());
                 assertEquals("", f.texto("buscar").getText());
                 for (String id : List.of("stockDesde", "stockHasta", "costoDesde", "costoHasta"))
@@ -80,7 +80,7 @@ class AlmacenUxFiltrosTest {
             for (int i = 0; i < 3; i++) {
                 fx(() -> {
                     clearInvocations(f.servicio, f.jdbc);
-                    f.boton("btnRefrescar").fire();
+                    f.boton("btnRefrescar").fire(); FxTestSupport.awaitAll();
                 });
                 esperarPulso();
                 fx(() -> {
@@ -98,7 +98,7 @@ class AlmacenUxFiltrosTest {
             fx(() -> {
                 comprobarSeleccionVisible(f.combo("categoria"), "Accesorios");
                 assertEquals(List.of(f.cepillo), f.tabla.getItems());
-                f.boton("btnLimpiar").fire();
+                f.boton("btnLimpiar").fire(); FxTestSupport.awaitAll();
             });
             esperarPulso();
             fx(() -> {
@@ -130,7 +130,7 @@ class AlmacenUxFiltrosTest {
                 f.texto("buscar").setText("champ");
                 f.texto("stockDesde").setText("2"); f.texto("stockHasta").setText("8");
                 f.texto("costoDesde").setText("12,29"); f.texto("costoHasta").setText("12.30");
-                f.boton("btnRefrescar").fire();
+                f.boton("btnRefrescar").fire(); FxTestSupport.awaitAll();
             });
             esperarPulso();
             fx(() -> {
@@ -198,7 +198,7 @@ class AlmacenUxFiltrosTest {
                         "Químicos", 5, "12.30", "Proveedor"));
                 productos.add(f.cepillo);
                 when(f.servicio.listarProductos()).thenReturn(productos);
-                f.boton("btnRefrescar").fire();
+                f.boton("btnRefrescar").fire(); FxTestSupport.awaitAll();
                 f.texto("buscar").setText("producto");
                 f.combo("categoria").setValue("Químicos");
                 f.combo("estado").setValue("Disponible");
@@ -262,14 +262,14 @@ class AlmacenUxFiltrosTest {
                 f.texto("stockHasta").setText("5");
                 assertTrue(f.tabla.getItems().isEmpty());
                 assertFalse(f.mensaje("stockError").getText().isEmpty());
-                f.boton("btnRefrescar").fire();
+                f.boton("btnRefrescar").fire(); FxTestSupport.awaitAll();
                 verifyNoInteractions(f.servicio, f.jdbc);
                 f.texto("stockDesde").clear();
                 assertEquals(2, f.tabla.getItems().size());
                 f.texto("stockHasta").setText("2147483648");
                 assertTrue(f.tabla.getItems().isEmpty());
                 assertTrue(f.mensaje("stockError").getText().contains("no válida"));
-                f.boton("btnLimpiar").fire();
+                f.boton("btnLimpiar").fire(); FxTestSupport.awaitAll();
                 f.texto("costoDesde").setText("12,30");
                 assertEquals(2, f.tabla.getItems().size());
                 f.texto("costoHasta").setText("12.29");
@@ -279,7 +279,7 @@ class AlmacenUxFiltrosTest {
                 assertEquals(1, f.tabla.getItems().size());
                 f.texto("costoHasta").setText("1.234");
                 assertEquals("12.29", f.texto("costoHasta").getText(), "Máscara previa: dos decimales");
-                f.boton("btnLimpiar").fire();
+                f.boton("btnLimpiar").fire(); FxTestSupport.awaitAll();
                 f.texto("stockDesde").setText("0");
                 assertEquals(3, f.tabla.getItems().size());
                 verifyNoInteractions(f.servicio, f.jdbc);
@@ -296,7 +296,7 @@ class AlmacenUxFiltrosTest {
                 assertTrue(f.tabla.getItems().isEmpty());
                 f.combo("estado").setValue("Todos los estados");
                 assertEquals(List.of(f.champu), f.tabla.getItems());
-                f.boton("btnLimpiar").fire();
+                f.boton("btnLimpiar").fire(); FxTestSupport.awaitAll();
                 var sinRegistrar = f.combo("proveedor").getItems().stream().filter(v -> v.startsWith("\u0000")).findFirst().orElseThrow();
                 f.combo("proveedor").setValue(sinRegistrar);
                 assertEquals(List.of(f.sinProveedor, f.cepillo), f.tabla.getItems());
@@ -313,7 +313,7 @@ class AlmacenUxFiltrosTest {
                 assertEquals(List.of(f.champu), f.tabla.getItems());
                 when(f.servicio.listarProductos()).thenReturn(List.of(f.cepillo));
                 clearInvocations(f.servicio);
-                f.boton("btnRefrescar").fire();
+                f.boton("btnRefrescar").fire(); FxTestSupport.awaitAll();
             });
             esperarPulso();
             fx(() -> {
@@ -324,7 +324,7 @@ class AlmacenUxFiltrosTest {
                 assertTrue(f.combo("proveedor").getItems().contains("Sin proveedor"));
                 verify(f.servicio, times(1)).listarProductos();
                 clearInvocations(f.servicio);
-                f.boton("btnLimpiar").fire();
+                f.boton("btnLimpiar").fire(); FxTestSupport.awaitAll();
             });
             esperarPulso();
             fx(() -> {
@@ -448,7 +448,7 @@ class AlmacenUxFiltrosTest {
             try (var f = new Vista()) {
                 var segundo = new FXMLLoader(getClass().getResource("/views/modulos/almacen.fxml"));
                 segundo.setControllerFactory(f.contexto::getBean);
-                segundo.load();
+                segundo.load(); FxTestSupport.await(segundo.getController());
                 assertNotSame(f.loader.getController(), segundo.getController());
                 assertNotSame(f.loader.getNamespace().get("panelFiltrosController"), segundo.getNamespace().get("panelFiltrosController"));
                 f.texto("buscar").setText("champ");
@@ -525,6 +525,24 @@ class AlmacenUxFiltrosTest {
         });
     }
 
+    /** Caracterización del contrato previo: un fallo del panel reciente no descarta el catálogo. */
+    @Test @SuppressWarnings("unchecked") void falloDeMovimientosRecientesNoDescartaProductosActualizados() throws Exception {
+        fx(() -> {
+            try (var f = new Vista()) {
+                when(f.servicio.listarProductos()).thenReturn(List.of(f.cepillo));
+                doThrow(new IllegalStateException("Lectura reciente controlada")).when(f.jdbc)
+                        .query(anyString(), any(org.springframework.jdbc.core.RowMapper.class));
+                f.boton("btnRefrescar").fire(); FxTestSupport.awaitAll();
+                assertEquals(List.of(f.cepillo), List.copyOf(f.tabla.getItems()));
+                assertTrue(((javafx.scene.layout.VBox) f.control("listaMovimientos")).getChildren().stream()
+                        .flatMap(n -> n.lookupAll(".label").stream()).map(Label.class::cast)
+                        .anyMatch(l -> l.getText().contains("No se pudieron cargar movimientos")));
+                verify(f.contexto.getBean(com.gatrix.sistemaGatrix.util.alert.AlertManager.class), never())
+                        .error(any(), anyString(), anyString());
+            }
+        });
+    }
+
     private static class Vista implements AutoCloseable {
         final ProductoService servicio = mock(ProductoService.class);
         final JdbcTemplate jdbc = mock(JdbcTemplate.class);
@@ -543,9 +561,9 @@ class AlmacenUxFiltrosTest {
             contexto.registerBean(ProductoService.class, () -> servicio);
             contexto.registerBean(JdbcTemplate.class, () -> jdbc);
             contexto.register(AlmacenController.class, FiltrosAlmacenController.class);
-            contexto.refresh();
+            FxTestSupport.register(contexto); contexto.refresh();
             loader.setControllerFactory(contexto::getBean);
-            root = loader.load();
+            root = loader.load(); FxTestSupport.await(loader.getController());
             tabla = (TableView<Producto>) loader.getNamespace().get("tabla");
             var scene = new Scene(root, 1100, 900);
             StyleManager.applyModules(scene);

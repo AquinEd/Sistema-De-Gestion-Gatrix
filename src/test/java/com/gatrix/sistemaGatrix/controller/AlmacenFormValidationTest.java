@@ -485,7 +485,7 @@ class AlmacenFormValidationTest {
                                 .filter(javafx.scene.control.Button.class::isInstance)
                                 .map(javafx.scene.control.Button.class::cast)
                                 .filter(b -> "Cancelar".equals(b.getText())).findFirst().orElseThrow();
-                        cancelar.fire();
+                        cancelar.fire(); FxTestSupport.awaitAll();
                         assertTrue(v.stage.isShowing());
                         assertEquals("23", campo.getText());
                         if (revertir) campo.setText(inicial);
@@ -560,7 +560,7 @@ class AlmacenFormValidationTest {
             context.registerBean(ProductoService.class, () -> servicio);
             context.register(ValidationConfig.class, FormValidationSessionFactory.class,
                     ProductoFormController.class, MovimientoInventarioController.class);
-            context.refresh();
+            FxTestSupport.register(context); context.refresh();
         }
         Vista producto() throws Exception {
             Vista v = cargar("producto-form");
@@ -574,7 +574,7 @@ class AlmacenFormValidationTest {
         Vista cargar(java.net.URL recurso) throws Exception {
             var loader = new FXMLLoader(recurso);
             loader.setControllerFactory(context::getBean);
-            Parent root = loader.load();
+            Parent root = loader.load(); FxTestSupport.await(loader.getController());
             var stage = new Stage(javafx.stage.StageStyle.TRANSPARENT);
             ventanas.add(stage);
             stage.setScene(new Scene(root, 900, 600));
@@ -598,9 +598,11 @@ class AlmacenFormValidationTest {
             return (FormValidationSession) field.get(controller());
         }
         void invocar(String nombre) throws Exception {
+            boolean pendiente = FxTestSupport.isBusy(controller());
             var metodo = controller().getClass().getDeclaredMethod(nombre);
             metodo.setAccessible(true);
             metodo.invoke(controller());
+            if (!pendiente) FxTestSupport.await(controller());
         }
     }
     private static void enFx(Accion accion) throws Exception {
