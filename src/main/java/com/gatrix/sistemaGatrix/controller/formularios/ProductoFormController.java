@@ -1,5 +1,8 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
+import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
+import com.gatrix.sistemaGatrix.util.concurrent.FxRequest;
+
 import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
 import com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario;
 import lombok.extern.slf4j.Slf4j;
@@ -37,13 +40,16 @@ import java.util.TreeSet;
 public class ProductoFormController implements DialogController {
     private final ProductoService productoService;
     private final FormValidationSessionFactory validationFactory;
+    private final FxExecutor executor;
+    private FxRequest consulta, escritura;
+    @FXML private Button btnGuardar, btnCancelar;
     @FXML private Label titulo, error;
     @FXML private Label nombreError, categoriaError, proveedorError, stockError, minimoError, costoError;
     @FXML private TextField nombre, stock, minimo, costo, proveedor;
     @FXML private ComboBox<String> categoria;
 
     private Stage stage;
-    private boolean guardando, registrado, cerrado;
+    private boolean guardando, registrado, cerrado, incierto;
     private boolean cargandoNombre;
     private Integer idEditando;
     private Runnable alGuardar;
@@ -51,17 +57,34 @@ public class ProductoFormController implements DialogController {
 
     @FXML
     public void initialize() {
+        consulta = new FxRequest(executor);
+        escritura = new FxRequest(executor);
         ValidationUtils.applyLengthLimit(nombre, 120, () -> cargandoNombre);
         Set<String> categorias = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         categorias.addAll(List.of("Químicos", "Accesorios", "Consumibles", "Herramientas"));
-        productoService.listarCategoriasParaFormulario().stream()
-                .filter(s -> s != null && !s.isBlank()).forEach(categorias::add);
         categoria.getItems().setAll(categorias);
         ValidationUtils.applyNumericMask(stock, 10);
         ValidationUtils.applyNumericMask(minimo, 10);
         costo.setTextFormatter(new TextFormatter<>(c ->
                 c.getControlNewText().matches("[0-9]{0,10}([\\.,][0-9]{0,2})?") ? c : null));
         configurarValidacion();
+        categoria.setPromptText("Cargando categorías…");
+        error.setText("Cargando categorías…");
+        var servicio = productoService;
+        consulta.read(servicio::listarCategoriasParaFormulario, resultado -> {
+            resultado.stream().filter(s -> s != null && !s.isBlank()).forEach(categorias::add);
+            String seleccion = categoria.getValue();
+            if (seleccion != null) categorias.add(seleccion);
+            categoria.getItems().setAll(categorias);
+            categoria.setValue(seleccion);
+            categoria.setPromptText("Selecciona una categoría");
+            if ("Cargando categorías…".equals(error.getText())) error.setText("");
+        }, fallo -> {
+            if (!Navigator.tratarAutorizacion(fallo)) {
+                categoria.setPromptText("Categorías habituales disponibles");
+                error.setText("No se pudo consultar el catálogo de categorías. Puedes elegir una categoría habitual.");
+            }
+        });
     }
 
     private void configurarValidacion() {
@@ -120,10 +143,10 @@ public class ProductoFormController implements DialogController {
     }
 
     @FXML private void guardar() {
-        if (stage == null || guardando || registrado || cerrado) return;
+        if (stage == null || guardando || escritura.isBusy() || registrado || cerrado || incierto) return;
         guardando = true;
         try { guardarCambios(); }
-        finally { guardando = false; }
+        finally { if (!escritura.isBusy()) guardando = false; }
     }
 
     private void guardarCambios() {
@@ -147,9 +170,6 @@ public class ProductoFormController implements DialogController {
             if (!AlmacenAvisos.confirmar(stage, "Confirmar producto", "¿Deseas " + accion + " «" + nombreLimpio + "»?"))
                 return;
 
-            boolean duplicado = productoService.existeNombreParaFormulario(nombreLimpio, idEditando);
-            if (duplicado) throw new IllegalArgumentException("Ya existe un producto con ese nombre.");
-
             Producto p = new Producto();
             p.setIdProducto(idEditando);
             p.setNombre(nombreLimpio);
@@ -160,7 +180,15 @@ public class ProductoFormController implements DialogController {
             p.setProveedor(proveedor.getText() == null || proveedor.getText().isBlank()
                     ? null : proveedor.getText().strip());
             GuardadoFormulario.exigirSinTransaccion();
-            productoService.guardarProducto(p);
+            estadoGuardado(true);
+            var servicio = productoService;
+            escritura.write(() -> {
+                GuardadoFormulario.exigirSinTransaccion();
+                if (servicio.existeNombreParaFormulario(p.getNombre(), p.getIdProducto()))
+                    throw new IllegalArgumentException("Ya existe un producto con ese nombre.");
+                servicio.guardarProducto(p);
+                return null;
+            }, ignorado -> guardadoConfirmado(), this::falloGuardado);
         } catch (IllegalArgumentException e) {
             if (Navigator.tratarAutorizacion(e)) return;
             mostrarError(e.getMessage(), true);
@@ -171,8 +199,48 @@ public class ProductoFormController implements DialogController {
             mostrarError(GuardadoFormulario.resultadoNoConfirmado("el guardado del producto"), false);
             return;
         }
+    }
+
+    private void falloGuardado(Throwable e) {
+        guardando = false;
+        if (cerrado) {
+            if (!Navigator.tratarAutorizacion(e))
+                AlmacenAvisos.advertencia(Navigator.stage(), "Guardado sin confirmar",
+                        GuardadoFormulario.resultadoNoConfirmado("el guardado del producto"));
+            return;
+        }
+        estadoGuardado(false);
+        if (Navigator.tratarAutorizacion(e)) return;
+        if (e instanceof IllegalArgumentException) {
+            mostrarError(e.getMessage(), true);
+        } else if (e instanceof FxExecutor.SesionCambiadaException) {
+            incierto = true;
+            btnGuardar.setDisable(true);
+            mostrarError(e.getMessage(), false);
+        } else if (e instanceof java.util.concurrent.RejectedExecutionException) {
+            mostrarError("Hay varias operaciones en curso. Espera y vuelve a guardar.", false);
+        } else {
+            incierto = true;
+            btnGuardar.setDisable(true);
+            mostrarError(GuardadoFormulario.resultadoNoConfirmado("el guardado del producto"), false);
+        }
+    }
+
+    private void estadoGuardado(boolean activo) {
+        for (Control control : List.of(nombre, categoria, stock, minimo, costo, proveedor, btnGuardar, btnCancelar))
+            control.setDisable(activo);
+        btnGuardar.setText(activo ? "Guardando…" : "Guardar producto");
+        if (activo) error.setText("Guardando producto. Espera la confirmación antes de cerrar.");
+    }
+
+    private void guardadoConfirmado() {
         registrado = true;
         DescarteFormulario.marcarGuardado(stage);
+        if (cerrado) {
+            AlmacenAvisos.advertencia(Navigator.stage(), "Producto guardado",
+                    "La operación pendiente terminó y el producto se guardó. Actualiza Almacén para consultar el registro.");
+            return;
+        }
         // La transacción ya terminó: un fallo de presentación no autoriza reintentar la escritura.
         try {
             if (alGuardar != null) alGuardar.run();
@@ -216,13 +284,17 @@ public class ProductoFormController implements DialogController {
         error.setText("");
         stage.close();
     }
-    @FXML private void cancelar() { DescarteFormulario.solicitar(stage); }
+    @FXML private void cancelar() { if (!guardando) DescarteFormulario.solicitar(stage); }
     @Override public void setDialogStage(Stage stage) {
         this.stage = stage;
+        stage.addEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, evento -> {
+            if (guardando) evento.consume();
+        });
         DescarteFormulario.instalar(stage, this::estadoEditable, AlmacenAvisos::confirmar);
         FormValidationSession sesion = validation;
         stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, evento -> {
             cerrado = true;
+            consulta.close();
             alGuardar = null;
             sesion.close();
             error.setText("");

@@ -45,7 +45,7 @@ class CierreVentanasTest {
         v.context.registerBean(ShellController.class, () -> new ShellController(v.sesion, mock(AccesoService.class), v.context.getBean(AlertManager.class), mock(com.gatrix.sistemaGatrix.model.service.NotificacionesService.class)), bd -> bd.setScope("prototype"));
         v.context.registerBean(SplashController.class, SplashController::new, bd -> bd.setScope("prototype"));
         var pagos = mock(PagoService.class); when(pagos.totalIngresosHoy()).thenReturn(BigDecimal.ZERO);
-        v.context.registerBean(DashboardController.class, () -> new DashboardController(mock(AtencionService.class), mock(ProductoService.class), pagos, v.context.getBean(AlertManager.class), mock(com.gatrix.sistemaGatrix.model.service.ActividadRecienteService.class)));
+        v.context.registerBean(DashboardController.class, () -> new DashboardController(mock(AtencionService.class), mock(ProductoService.class), pagos, v.context.getBean(AlertManager.class), mock(com.gatrix.sistemaGatrix.model.service.ActividadRecienteService.class), FxTestSupport.executor()));
         var loader = new FXMLLoader(CierreVentanasTest.class.getResource("/views/global/shell.fxml"));
         loader.setControllerFactory(v.context::getBean);
         v.stage.setScene(new Scene(loader.load(), 1080, 680));
@@ -60,7 +60,7 @@ class CierreVentanasTest {
                 if (accion.equals("X")) Event.fireEvent(dialogo, new WindowEvent(dialogo, WindowEvent.WINDOW_CLOSE_REQUEST));
                 else {
                     var tipo = pane.getButtonTypes().stream().filter(b -> b.getText().equals(accion)).findFirst().orElseThrow();
-                    ((Button)pane.lookupButton(tipo)).fire();
+                    ((Button)pane.lookupButton(tipo)).fire(); FxTestSupport.awaitAll();
                 }
             } catch (Throwable e) { fallo.set(e); if (dialogo != null) dialogo.hide(); }
         });
@@ -146,7 +146,7 @@ class CierreVentanasTest {
                 if (estado.equals("normal")) capturar(v.stage, "login-tras-logout");
                 ((TextField)v.stage.getScene().lookup("#txtUsuario")).setText("segunda");
                 ((PasswordField)v.stage.getScene().lookup("#txtPassword")).setText("prueba");
-                ((Button)v.stage.getScene().lookup("#btnIngresar")).fire(); return null;
+                ((Button)v.stage.getScene().lookup("#btnIngresar")).fire(); FxTestSupport.awaitAll(); return null;
             });
             esperar(() -> fx(() -> v.sesion.getUsuarioActual() == segunda));
             esperar(() -> fx(() -> v.stage.getScene().lookup("#btnUsuario") != null));
@@ -217,7 +217,7 @@ class CierreVentanasTest {
             when(v.auth.autenticar(anyString(), anyString())).thenThrow(new RuntimeException("fallo simulado")).thenReturn(segunda);
             fx(() -> { v.credenciales(); ingresar(v.controller); return null; });
             esperar(() -> fx(() -> !v.boton().isDisabled()));
-            fx(() -> { ingresar(v.controller); ingresar(v.controller); v.boton().fire(); return null; });
+            fx(() -> { ingresar(v.controller); ingresar(v.controller); v.boton().fire(); FxTestSupport.awaitAll(); return null; });
             esperar(() -> fx(() -> v.sesion.getUsuarioActual() == segunda));
             fx(() -> { assertTrue(v.boton().isDisabled()); return null; });
             verify(v.auth, times(2)).autenticar(anyString(), anyString());
@@ -274,7 +274,7 @@ class CierreVentanasTest {
                 fx(() -> {
                     ((TextField)v.stage.getScene().lookup("#txtUsuario")).setText(cuenta.getNombreUsuario());
                     ((PasswordField)v.stage.getScene().lookup("#txtPassword")).setText("prueba");
-                    ((Button)v.stage.getScene().lookup("#btnIngresar")).fire(); return null;
+                    ((Button)v.stage.getScene().lookup("#btnIngresar")).fire(); FxTestSupport.awaitAll(); return null;
                 });
                 esperar(() -> fx(() -> v.stage.getScene().lookup("#btnUsuario") != null));
                 fx(() -> {

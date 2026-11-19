@@ -45,7 +45,7 @@ class NotificacionesVisibilidadTest {
                 assertNotNull(tarjeta.getGraphic());
                 assertNotNull(tarjeta.getAccessibleText());
                 assertTrue(tarjeta.isFocusTraversable());
-                tarjeta.fire();
+                tarjeta.fire(); FxTestSupport.awaitAll();
                 assertEquals(id.equals("btnTodas") ? 2 : 1, f.lista().getChildren().size());
                 assertTrue(tarjeta.getStyleClass().contains("gx-filter-active"));
             }
@@ -99,6 +99,7 @@ class NotificacionesVisibilidadTest {
             assertTrue(f.etiqueta("ingresos").getText().contains("10"));
             f.vigente.setActivo(false);
             assertDoesNotThrow(() -> ((DashboardController) f.controlador).initialize());
+            FxTestSupport.await(f.controlador);
             for (String id : List.of("servicios", "productos", "ingresos", "programadas")) {
                 assertEquals("—", f.etiqueta(id).getText());
             }
@@ -109,11 +110,11 @@ class NotificacionesVisibilidadTest {
     @Test void filtrosRevalidanCargoYRestablecenCategoriaQueDejoDeEstarPermitida() throws Exception {
         enFx(() -> {
             var f = new Vista(Cargo.ADMINISTRADOR, "dialogos/notificaciones", NotificacionesController.class);
-            f.boton("btnAtencion").fire();
+            f.boton("btnAtencion").fire(); FxTestSupport.awaitAll();
             assertEquals(1, f.lista().getChildren().size());
             f.vigente.getEmpleado().setCargo(Cargo.OPERARIO);
             clearInvocations(f.ordenes);
-            f.boton("btnAtencion").fire();
+            f.boton("btnAtencion").fire(); FxTestSupport.awaitAll();
             f.comprobar(1, 1, 0);
             assertFalse(f.boton("btnAtencion").isManaged());
             assertTrue(f.boton("btnTodas").getStyleClass().contains("gx-filter-active"));
@@ -174,7 +175,7 @@ class NotificacionesVisibilidadTest {
                     }
                     for (String id : List.of("btnTodas", "btnInventario", "btnAtencion")) {
                         var tarjeta = f.boton(id);
-                        tarjeta.fire();
+                        tarjeta.fire(); FxTestSupport.awaitAll();
                         tarjeta.requestFocus();
                         root.applyCss();
                         assertTrue(tarjeta.isFocused());
@@ -198,10 +199,10 @@ class NotificacionesVisibilidadTest {
                             .filter(n -> n instanceof Button b && b.getText().equals("Actualizar")).findFirst().orElseThrow();
                     assertNotNull(actualizar.getGraphic());
                     clearInvocations(f.productos);
-                    actualizar.fire();
+                    actualizar.fire(); FxTestSupport.awaitAll();
                     verify(f.productos).findAvisosBajoStock();
                     assertTrue(f.boton("btnAtencion").getStyleClass().contains("gx-filter-active"));
-                    f.boton("btnTodas").fire();
+                    f.boton("btnTodas").fire(); FxTestSupport.awaitAll();
                     var imagen = root.snapshot(null, null);
                     int w = (int) imagen.getWidth(), h = (int) imagen.getHeight();
                     var pixels = new int[w * h];
@@ -236,6 +237,7 @@ class NotificacionesVisibilidadTest {
             sesion.setUsuarioActual(Usuario.builder().idUsuario(1).build());
             when(usuarios.findActualConEmpleado(1)).thenReturn(Optional.of(vigente));
             beans.registerSingleton("sesion", sesion);
+            beans.registerSingleton("fxExecutor", FxTestSupport.executor());
             beans.registerSingleton("acceso", new AccesoService(sesion, usuarios));
             beans.registerSingleton("alertas", alertas);
             beans.registerSingleton("clock", Clock.systemDefaultZone());
@@ -266,7 +268,7 @@ class NotificacionesVisibilidadTest {
             controlador = crear(tipo);
             loader = new FXMLLoader(getClass().getResource("/views/" + vista + ".fxml"));
             loader.setControllerFactory(ignorado -> controlador);
-            loader.load();
+            loader.load(); FxTestSupport.await(loader.getController());
         }
 
         <T> T repo(Class<T> tipo) {

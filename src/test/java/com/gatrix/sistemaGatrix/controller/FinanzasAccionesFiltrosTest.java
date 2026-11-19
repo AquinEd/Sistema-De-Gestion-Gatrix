@@ -50,12 +50,12 @@ class FinanzasAccionesFiltrosTest {
         fx(() -> { try (var v = new Vista()) {
             v.periodo(Periodo.PERSONALIZADO);
             v.fecha("fechaInicio").setValue(HOY); v.fecha("fechaFin").setValue(HOY);
-            v.boton("btnFiltrar").fire();
+            v.boton("btnFiltrar").fire(); FxTestSupport.awaitAll();
             assertEquals(3, v.tabla().getItems().size());
             v.periodo(Periodo.MES_ANTERIOR);
             assertNull(v.fecha("fechaInicio").getValue(), "Descartar fechas visibles al salir de personalizado");
             assertNull(v.fecha("fechaFin").getValue());
-            v.boton("btnRefrescar").fire(); assertEquals(1, v.tabla().getItems().size());
+            v.boton("btnRefrescar").fire(); FxTestSupport.awaitAll(); assertEquals(1, v.tabla().getItems().size());
             v.periodo(Periodo.PERSONALIZADO);
             assertNull(v.fecha("fechaInicio").getValue()); assertNull(v.fecha("fechaFin").getValue());
             assertEquals(1, v.tabla().getItems().size(), "Conservar período efectivo hasta aplicar un rango nuevo");
@@ -75,19 +75,19 @@ class FinanzasAccionesFiltrosTest {
             assertTrue(v.label("filtrosAplicados").getText().contains("Hoy"));
             v.<String>combo("estadoFiltro").setValue("Confirmado");
             assertEquals(1, v.tabla().getItems().size(), "Estado usa Hoy aplicado, no el borrador del mes");
-            v.boton("btnRefrescar").fire(); assertEquals(1, v.tabla().getItems().size());
+            v.boton("btnRefrescar").fire(); FxTestSupport.awaitAll(); assertEquals(1, v.tabla().getItems().size());
             verify(v.service, times(1)).listarPagos(); verify(v.service, times(1)).listarMetodosPago();
             clearInvocations(v.service);
-            v.boton("btnFiltrar").fire();
+            v.boton("btnFiltrar").fire(); FxTestSupport.awaitAll();
             assertEquals(3, v.tabla().getItems().size()); assertEquals("S/ 30.00", v.label("mCaja").getText());
             v.fecha("fechaInicio").setValue(HOY); v.fecha("fechaFin").setValue(HOY);
             v.<String>combo("estadoFiltro").setValue("Todos los estados");
             assertEquals(5, v.tabla().getItems().size(), "Fechas nuevas todavía no aplicadas");
-            v.boton("btnFiltrar").fire(); assertEquals(3, v.tabla().getItems().size(), "00:00 y último nanosegundo incluidos");
+            v.boton("btnFiltrar").fire(); FxTestSupport.awaitAll(); assertEquals(3, v.tabla().getItems().size(), "00:00 y último nanosegundo incluidos");
             assertEquals("S/ 10.00", v.label("mCaja").getText(), "Pendiente y anulado no suman ingresos");
             assertTrue(v.label("mensajeFiltro").getText().contains("Rango aplicado"));
             v.fecha("fechaInicio").setValue(HOY.plusDays(1));
-            v.boton("btnFiltrar").fire(); assertEquals(3, v.tabla().getItems().size());
+            v.boton("btnFiltrar").fire(); FxTestSupport.awaitAll(); assertEquals(3, v.tabla().getItems().size());
             verifyNoInteractions(v.service);
         }});
     }
@@ -99,13 +99,13 @@ class FinanzasAccionesFiltrosTest {
             for (int i=0; i<periodos.length; i++) {
                 v.periodo(Periodo.PERSONALIZADO);
                 v.fecha("fechaInicio").setValue(HOY); v.fecha("fechaFin").setValue(HOY);
-                v.boton("btnFiltrar").fire();
+                v.boton("btnFiltrar").fire(); FxTestSupport.awaitAll();
                 v.periodo(periodos[i]);
                 assertNull(v.fecha("fechaInicio").getValue()); assertNull(v.fecha("fechaFin").getValue());
                 assertTrue(v.fecha("fechaInicio").isDisabled()); assertTrue(v.boton("btnFiltrar").isDisabled());
                 assertEquals(cantidades[i], v.tabla().getItems().size());
                 clearInvocations(v.service);
-                v.boton("btnRefrescar").fire(); assertEquals(cantidades[i], v.tabla().getItems().size());
+                v.boton("btnRefrescar").fire(); FxTestSupport.awaitAll(); assertEquals(cantidades[i], v.tabla().getItems().size());
                 verify(v.service, times(1)).listarPagos(); verify(v.service, times(1)).listarMetodosPago();
                 verifyNoMoreInteractions(v.service);
                 v.periodo(Periodo.PERSONALIZADO);
@@ -130,7 +130,7 @@ class FinanzasAccionesFiltrosTest {
             v.<String>combo("estadoFiltro").setValue("Todos los estados");
             assertEquals(1, cambios.getAndSet(0));
             for (int i=0; i<3; i++) {
-                v.boton("btnRefrescar").fire(); assertEquals(1, cambios.getAndSet(0));
+                v.boton("btnRefrescar").fire(); FxTestSupport.awaitAll(); assertEquals(1, cambios.getAndSet(0));
                 assertEquals("Yape", v.combo("metodoFiltro").getValue());
                 assertEquals("Todos los estados", v.combo("estadoFiltro").getValue());
                 assertEquals(Periodo.HOY, v.combo("periodo").getValue());
@@ -138,7 +138,7 @@ class FinanzasAccionesFiltrosTest {
             verify(v.service, times(3)).listarPagos(); verify(v.service, times(3)).listarMetodosPago();
             verifyNoMoreInteractions(v.service);
             clearInvocations(v.service);
-            v.boton("btnLimpiar").fire(); assertEquals(1, cambios.get());
+            v.boton("btnLimpiar").fire(); FxTestSupport.awaitAll(); assertEquals(1, cambios.get());
             assertEquals(7, v.tabla().getItems().size());
             assertEquals("Todos los métodos", v.combo("metodoFiltro").getValue());
             assertEquals("Todos los estados", v.combo("estadoFiltro").getValue());
@@ -163,7 +163,7 @@ class FinanzasAccionesFiltrosTest {
             assertTrue(resultado.await(3, TimeUnit.SECONDS));
             fx(() -> {
                 assertEquals(1, cambios.getAndSet(0)); assertEquals(1, v.tabla().getItems().size());
-                v.boton("btnRefrescar").fire();
+                v.boton("btnRefrescar").fire(); FxTestSupport.awaitAll();
                 assertEquals("HIST-2020", v.texto().getText()); assertEquals(1, v.tabla().getItems().size());
                 cambios.set(0); clearInvocations(v.service);
                 v.texto().setText("Ana"); v.<String>combo("estadoFiltro").setValue("Confirmado");
@@ -172,7 +172,7 @@ class FinanzasAccionesFiltrosTest {
             Thread.sleep(500);
             fx(() -> {
                 assertEquals(0, cambios.get()); verifyNoInteractions(v.service);
-                v.texto().setText("inexistente"); v.boton("btnLimpiar").fire();
+                v.texto().setText("inexistente"); v.boton("btnLimpiar").fire(); FxTestSupport.awaitAll();
                 assertEquals(7, v.tabla().getItems().size()); cambios.set(0);
             });
             Thread.sleep(500);
@@ -210,7 +210,7 @@ class FinanzasAccionesFiltrosTest {
                             mock(com.gatrix.sistemaGatrix.util.alert.AlertManager.class)));
             var loader = new javafx.fxml.FXMLLoader(getClass().getResource("/views/formularios/pago-form.fxml"));
             loader.setControllerFactory(v.context::getBean);
-            javafx.scene.Parent root = loader.load();
+            javafx.scene.Parent root = loader.load(); FxTestSupport.await(loader.getController());
             Stage stage = new Stage();
             try {
                 stage.setScene(new Scene(root)); root.applyCss(); root.layout();
@@ -228,7 +228,7 @@ class FinanzasAccionesFiltrosTest {
                         .estadoPago(com.gatrix.sistemaGatrix.model.entity.EstadoPago.CONFIRMADO).build());
                 when(v.service.listarPagos()).thenReturn(existentes);
                 clearInvocations(v.service);
-                ((Button)root.lookup(".primary-btn")).fire();
+                ((Button)root.lookup(".primary-btn")).fire(); FxTestSupport.awaitAll();
                 verify(acceso).verificarAccesoModulo("/views/modulos/finanzas.fxml");
                 verify(v.service).registrarPago(orden, metodo, "OP-8");
                 verify(v.service, times(1)).listarPagos(); verify(v.service, times(1)).listarMetodosPago();

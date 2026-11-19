@@ -35,7 +35,7 @@ class EmpleadosCsvExportacionTest {
             var datos = new ArrayList<EmpleadoVista>();
             for (int i=20; i>=1; i--) datos.add(new EmpleadoVista(i,"00000001","Persona","Prueba " + i,
                     Cargo.OPERARIO,i%2==0,"usuario"+i,true,null));
-            when(v.service.listarEmpleados()).thenReturn(datos); v.controller.actualizar();
+            when(v.service.listarEmpleados()).thenReturn(datos); v.controller.actualizar(); FxTestSupport.await(v.controller);
             v.buscar().setText("Persona"); v.estado().setValue("Activos");
             assertEquals(8,v.tabla().getItems().size());
             var columna = v.tabla().getColumns().get(1);

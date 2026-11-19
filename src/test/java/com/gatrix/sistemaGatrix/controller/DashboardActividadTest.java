@@ -27,22 +27,22 @@ class DashboardActividadTest {
             var repo = f.beans.getBean(MovimientoInventarioRepository.class);
             when(repo.findActividad(any(), any())).thenReturn(List.of(movimiento()));
             var c = (DashboardController) f.controlador;
-            c.actualizar();
+            c.actualizar(); FxTestSupport.awaitAll();
             assertEquals(1, lista(f).getChildren().size());
             assertEquals("Salida de inventario", ((Label) tarjeta(f).lookup(".activity-title")).getText());
             assertTrue(((Label) tarjeta(f).lookup(".activity-reference")).getText().contains("Producto #7"));
             assertFalse(f.etiqueta("estadoActividad").isManaged());
             clearInvocations(repo);
-            c.actualizar();
+            c.actualizar(); FxTestSupport.awaitAll();
             assertEquals(1, lista(f).getChildren().size());
             verify(repo, times(1)).findActividad(any(), any());
             f.vigente.getEmpleado().setCargo(Cargo.RECEPCIONISTA);
             clearInvocations(repo);
-            c.actualizar();
+            c.actualizar(); FxTestSupport.awaitAll();
             assertTrue(lista(f).getChildren().isEmpty());
             verifyNoInteractions(repo);
             f.vigente.setActivo(false);
-            c.actualizar();
+            c.actualizar(); FxTestSupport.awaitAll();
             assertTrue(lista(f).getChildren().isEmpty());
         });
     }
@@ -52,7 +52,7 @@ class DashboardActividadTest {
             var f = vista();
             when(f.beans.getBean(MovimientoInventarioRepository.class).findActividad(any(), any()))
                     .thenThrow(new IllegalStateException("Fallo técnico de prueba"));
-            ((DashboardController) f.controlador).actualizar();
+            ((DashboardController) f.controlador).actualizar(); FxTestSupport.awaitAll();
             assertTrue(lista(f).getChildren().isEmpty());
             assertTrue(f.etiqueta("estadoActividad").getText().startsWith("No se pudo cargar"));
             assertTrue(f.etiqueta("ingresos").getText().contains("10"));
@@ -65,16 +65,16 @@ class DashboardActividadTest {
             var f = vista();
             when(f.beans.getBean(MovimientoInventarioRepository.class).findActividad(any(), any()))
                     .thenReturn(List.of(movimiento()));
-            ((DashboardController) f.controlador).actualizar();
+            ((DashboardController) f.controlador).actualizar(); FxTestSupport.awaitAll();
             try (var nav = mockStatic(Navigator.class)) {
                 nav.when(() -> Navigator.showModule("/views/modulos/almacen.fxml")).thenReturn(true);
-                accion(f).fire();
+                accion(f).fire(); FxTestSupport.awaitAll();
                 nav.verify(() -> Navigator.showModule("/views/modulos/almacen.fxml"));
             }
-            ((DashboardController) f.controlador).actualizar();
+            ((DashboardController) f.controlador).actualizar(); FxTestSupport.awaitAll();
             f.vigente.getEmpleado().setCargo(Cargo.RECEPCIONISTA);
             try (var nav = mockStatic(Navigator.class)) {
-                accion(f).fire();
+                accion(f).fire(); FxTestSupport.awaitAll();
                 nav.verify(() -> Navigator.showModule(anyString()), never());
                 assertTrue(lista(f).getChildren().isEmpty());
             }
@@ -86,7 +86,7 @@ class DashboardActividadTest {
             var f = vista();
             when(f.beans.getBean(MovimientoInventarioRepository.class).findActividad(any(), any()))
                     .thenReturn(List.of(movimiento()));
-            ((DashboardController) f.controlador).actualizar();
+            ((DashboardController) f.controlador).actualizar(); FxTestSupport.awaitAll();
             Parent root = f.loader.getRoot();
             Scene scene = new Scene(root, 860, 720);
             StyleManager.applyModules(scene);
@@ -116,7 +116,7 @@ class DashboardActividadTest {
                             + "sin superponer texto, fecha ni controles ".repeat(5))).toList();
             when(f.beans.getBean(MovimientoInventarioRepository.class).findActividad(any(), any())).thenReturn(datos);
             var c = (DashboardController) f.controlador;
-            c.actualizar();
+            c.actualizar(); FxTestSupport.awaitAll();
             Parent root = f.loader.getRoot();
             Scene scene = new Scene(root, 1100, 800);
             StyleManager.applyModules(scene);
@@ -152,7 +152,7 @@ class DashboardActividadTest {
             when(f.beans.getBean(MovimientoInventarioRepository.class).findActividad(any(), any())).thenReturn(List.of(movimiento()));
             when(f.pagos.findActividad(any(), any(), any())).thenReturn(List.of(movimiento()));
             when(f.ordenes.findActividadEntregada(any(), any())).thenReturn(List.of(movimiento()));
-            ((DashboardController) f.controlador).actualizar();
+            ((DashboardController) f.controlador).actualizar(); FxTestSupport.awaitAll();
             Parent root = f.loader.getRoot();
             Scene scene = new Scene(root, 1100, 800); StyleManager.applyModules(scene);
             root.applyCss(); root.layout();
@@ -238,6 +238,7 @@ class DashboardActividadTest {
         final Object shellAnterior;
         final javafx.stage.Stage stage = new javafx.stage.Stage();
         final org.springframework.context.support.GenericApplicationContext contexto;
+        final java.util.List<DashboardController> dashboards = new java.util.ArrayList<>();
         ShellVista() throws Exception {
             var campo = Navigator.class.getDeclaredField("shell"); campo.setAccessible(true);
             shellAnterior = campo.get(null);
@@ -246,10 +247,12 @@ class DashboardActividadTest {
                     .thenReturn(java.util.stream.IntStream.rangeClosed(1, 8)
                             .mapToObj(i -> movimiento(i, "Producto de prueba visual")).toList());
             contexto = new org.springframework.context.support.GenericApplicationContext(f.beans);
-            contexto.registerBean(DashboardController.class, () -> f.crear(DashboardController.class), d -> d.setScope("prototype"));
+            contexto.registerBean(DashboardController.class, () -> {
+                var controller = f.crear(DashboardController.class); dashboards.add(controller); return controller;
+            }, d -> d.setScope("prototype"));
             contexto.registerBean(com.gatrix.sistemaGatrix.controller.global.ShellController.class,
                     () -> f.crear(com.gatrix.sistemaGatrix.controller.global.ShellController.class));
-            contexto.refresh();
+            FxTestSupport.register(contexto); contexto.refresh();
             assertTrue(contexto.isPrototype("com.gatrix.sistemaGatrix.controller.modulos.DashboardController"));
             Navigator.init(stage); Navigator.setApplicationContext(contexto);
             stage.setWidth(1080); stage.setHeight(800);
@@ -257,6 +260,7 @@ class DashboardActividadTest {
             stage.setOpacity(0); stage.show();
         }
         void comprobar() {
+            FxTestSupport.await(dashboards.getLast());
             var root = stage.getScene().getRoot(); root.applyCss(); root.layout();
             var lista = (TilePane) root.lookup("#listaActividad");
             assertNotNull(lista); assertEquals(8, lista.getChildren().size());

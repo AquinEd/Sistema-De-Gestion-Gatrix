@@ -1,5 +1,8 @@
 package com.gatrix.sistemaGatrix.util.navigation;
 
+import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
+import com.gatrix.sistemaGatrix.util.WindowUtil;
+
 import com.gatrix.sistemaGatrix.util.style.StyleManager;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
 import com.gatrix.sistemaGatrix.security.SesionManager;
@@ -41,7 +44,7 @@ public final class Navigator {
         cerrandoSesion = false;
         splash = null;
         stage = primaryStage;
-        com.gatrix.sistemaGatrix.util.WindowUtil.configureApplicationIcon(stage);
+        WindowUtil.configureApplicationIcon(stage);
         confirmandoCierre = false;
         saliendo = false;
         stage.setOnCloseRequest(event -> {
@@ -97,6 +100,7 @@ public final class Navigator {
 
     private static void confirmarSalida() {
         if (confirmandoCierre || saliendo || !stage.isShowing()) return;
+        if (escrituraPendiente()) return;
         confirmandoCierre = true;
         long version = versionVista;
         SplashController splashActual = splash;
@@ -120,6 +124,7 @@ public final class Navigator {
     /** Logout voluntario. La invalidación obligatoria conserva el camino directo showLogin de 3B. */
     public static void solicitarLogout(Window owner) {
         if (confirmandoCierre || cerrandoSesion || saliendo || bloqueaCargas() || !stage.isShowing()) return;
+        if (escrituraPendiente()) return;
         var sesion = applicationContext.getBean(SesionManager.class);
         var usuario = sesion.getUsuarioActual();
         if (usuario == null) return;
@@ -151,6 +156,22 @@ public final class Navigator {
             if (owner == principal) return true;
         }
         return false;
+    }
+
+    private static boolean escrituraPendiente() {
+        if (!hayEscriturasPendientes()) return false;
+        confirmandoCierre = true;
+        try {
+            applicationContext.getBean(AlertManager.class).advertencia(stage, "Operación en curso",
+                    "Espera la confirmación del guardado o de la exportación antes de salir o cerrar sesión.");
+        } finally { confirmandoCierre = false; }
+        return true;
+    }
+
+    public static boolean hayEscriturasPendientes() {
+        if (applicationContext == null) return false;
+        var executor = applicationContext.getBeanProvider(FxExecutor.class).getIfAvailable();
+        return executor != null && executor.hasWrites();
     }
 
     private static AutorizacionUi autorizacionUi() {

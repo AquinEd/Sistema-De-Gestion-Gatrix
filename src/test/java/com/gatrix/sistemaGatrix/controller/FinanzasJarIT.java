@@ -29,11 +29,11 @@ class FinanzasJarIT {
         String base = "jar:" + archivo.toUri() + "!/BOOT-INF/classes/";
         FinanzasFiltrosTest.fx(() -> {
             try (var context = new GenericApplicationContext()) {
-                context.registerBean(FinanzasController.class, () -> new FinanzasController(mock(PagoService.class), mock(AlertManager.class), FinanzasFiltrosTest.CLOCK));
-                context.refresh();
+                context.registerBean(FinanzasController.class, () -> new FinanzasController(mock(PagoService.class), mock(AlertManager.class), FinanzasFiltrosTest.CLOCK, FxTestSupport.executor()));
+                FxTestSupport.register(context); context.refresh();
                 var loader = new FXMLLoader(URI.create(base + "views/modulos/finanzas.fxml").toURL());
                 loader.setControllerFactory(context::getBean);
-                Parent root = loader.load();
+                Parent root = loader.load(); FxTestSupport.await(loader.getController());
                 Scene scene = new Scene(root, 1080, 680);
                 scene.getStylesheets().add(URI.create(base + "css/general.css").toString());
                 scene.getStylesheets().add(URI.create(base + "css/modules.css").toString());

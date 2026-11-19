@@ -188,7 +188,8 @@ class SesionInvalidadaUiTest {
                     f.revocar(Revocacion.CUENTA);
                     return 0L;
                 });
-                assertFalse(Navigator.showShell("/views/modulos/dashboard.fxml"));
+                assertTrue(Navigator.showShell("/views/modulos/dashboard.fxml"), "La vista se abre con carga pendiente");
+                FxTestSupport.awaitAll();
                 f.comprobarLogout();
             }
         });
@@ -315,7 +316,7 @@ class SesionInvalidadaUiTest {
             contexto.register(LoginController.class, ShellController.class, DashboardController.class,
                     HistorialProductoController.class, NotificacionesController.class, FalloInitializeController.class);
             contexto.scan("com.gatrix.sistemaGatrix.util.navigation");
-            contexto.refresh();
+            FxTestSupport.register(contexto); contexto.refresh();
             Navigator.init(stage);
             Navigator.setApplicationContext(contexto);
             DialogManager.setApplicationContext(contexto);

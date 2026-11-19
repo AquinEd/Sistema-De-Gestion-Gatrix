@@ -1,5 +1,8 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
+import com.gatrix.sistemaGatrix.util.concurrent.FxRequest;
+
 import com.gatrix.sistemaGatrix.controller.dialogos.BoletaInternaController;
 import com.gatrix.sistemaGatrix.controller.dialogos.CierreCajaController;
 import com.gatrix.sistemaGatrix.controller.formularios.PagoFormController;
@@ -70,6 +73,9 @@ public class FinanzasController {
     private final PagoService pagoService;
     private final AlertManager alertManager;
     private final Clock clock;
+    private final FxExecutor executor;
+    private FxRequest consulta;
+    @FXML private Button btnRefrescar;
 
     public enum Periodo {
         HOY("Hoy"), SEMANA("Semana"), MES("Mes"), MES_ANTERIOR("Mes anterior"),
@@ -143,6 +149,8 @@ public class FinanzasController {
 
     @FXML
     public void initialize() {
+        consulta = new FxRequest(executor);
+        btnRefrescar.textProperty().bind(javafx.beans.binding.Bindings.when(consulta.busyProperty()).then("Cargando…").otherwise("Refrescar"));
         configurarTabla();
         configurarGrafico();
         // Etiqueta estable de la paginación que puede recibir el foco.
@@ -175,7 +183,7 @@ public class FinanzasController {
         buscar.textProperty().addListener((obs, anterior, actual) -> {
             if (!actualizandoControles && !cerrado) esperaBusqueda.playFromStart();
         });
-        WindowUtil.onDiscard(finScroll, () -> { cerrado = true; esperaBusqueda.stop(); });
+        WindowUtil.onDiscard(finScroll, () -> { cerrado = true; esperaBusqueda.stop(); consulta.close(); });
         actualizar();
     }
 
@@ -259,11 +267,11 @@ public class FinanzasController {
         });
     }
 
-    private void cargarMetodos() {
+    private void cargarMetodos(List<MetodoPago> metodos) {
         String seleccionAnterior = metodoFiltro.getValue();
         List<String> nombres = new ArrayList<>();
         nombres.add(TODOS_METODOS);
-        for (MetodoPago metodo : pagoService.listarMetodosPago()) {
+        for (MetodoPago metodo : metodos) {
             if (!nombres.contains(metodo.getNombre())) {
                 nombres.add(metodo.getNombre());
             }
@@ -276,9 +284,21 @@ public class FinanzasController {
 
     public void actualizar() {
         if (cerrado) return;
-        todosLosPagos = pagoService.listarPagos();
+        lblResultado.setText("Cargando pagos…");
+        var servicio = pagoService;
+        consulta.read(() -> new Datos(servicio.listarPagos(), servicio.listarMetodosPago()), this::presentar, e -> {
+            if (Navigator.tratarAutorizacion(e)) { todosLosPagos = List.of(); aplicarFiltros(); return; }
+            lblResultado.setText("No se pudieron cargar los pagos. Usa Refrescar.");
+            alertManager.error(Navigator.stage(), "No se pudo actualizar Finanzas", "Revisa la conexión e inténtalo de nuevo.");
+        });
+    }
+
+    private record Datos(List<Pago> pagos, List<MetodoPago> metodos) {}
+
+    private void presentar(Datos datos) {
+        todosLosPagos = datos.pagos();
         actualizandoControles = true;
-        try { cargarMetodos(); }
+        try { cargarMetodos(datos.metodos()); }
         finally { actualizandoControles = false; }
         // Si se retiró un método del catálogo, conservar el fallback previo a Todos.
         filtro = new Filtro(filtro.periodo(), filtro.desde(), filtro.hasta(), filtro.busqueda(),

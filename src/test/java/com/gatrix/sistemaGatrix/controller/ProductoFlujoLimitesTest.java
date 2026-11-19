@@ -49,11 +49,11 @@ class ProductoFlujoLimitesTest {
         var recurso = java.net.URI.create("jar:" + archivo.toUri() + "!/BOOT-INF/classes/views/formularios/producto-form.fxml").toURL();
         fx(() -> { try (var f = new Vista(editar, recurso); var avisos = mockStatic(AlmacenAvisos.class)) {
             avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
-            f.nombre().setTextFormatter(null); f.nombre().setText("asdjkadjka".repeat(13)); f.guardar().fire();
+            f.nombre().setTextFormatter(null); f.nombre().setText("asdjkadjka".repeat(13)); f.guardar().fire(); FxTestSupport.awaitAll();
             verifyNoInteractions(f.productos);
             assertThrows(IllegalArgumentException.class, () -> f.servicio.guardarProducto(f.producto("asdjkadjka".repeat(13))));
             verifyNoInteractions(f.productos);
-            f.nombre().setText("asdjkadjka".repeat(12)); f.guardar().fire();
+            f.nombre().setText("asdjkadjka".repeat(12)); f.guardar().fire(); FxTestSupport.awaitAll();
             verify(f.productos).saveAndFlush(argThat(p -> p.getNombre().length() == 120));
         }});
     }
@@ -63,7 +63,7 @@ class ProductoFlujoLimitesTest {
         fx(() -> { try (var f = new Vista(editar); var avisos = mockStatic(AlmacenAvisos.class)) {
             avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
             String nombre = "asdjkadjka".repeat(12); assertEquals(120, nombre.length());
-            f.nombre().setText(nombre); f.guardar().fire(); f.guardar().fire();
+            f.nombre().setText(nombre); f.guardar().fire(); FxTestSupport.awaitAll(); f.guardar().fire(); FxTestSupport.awaitAll();
             verify(f.productos).saveAndFlush(argThat(p -> p.getNombre().equals(nombre)));
             assertEquals(1, f.tx.commits); assertFalse(f.stage.isShowing());
         }});
@@ -76,7 +76,7 @@ class ProductoFlujoLimitesTest {
             // Omite deliberadamente el filtro para probar las defensas independientes de guardar.
             f.nombre().setTextFormatter(null);
             for (String nombre : List.of("n".repeat(121), "asdjkadjka".repeat(13))) {
-                f.nombre().setText(nombre); f.guardar().fire();
+                f.nombre().setText(nombre); f.guardar().fire(); FxTestSupport.awaitAll();
                 verifyNoInteractions(f.productos); assertTrue(f.stage.isShowing()); assertEquals(0, f.tx.commits);
                 Producto entrada = f.producto(nombre);
                 assertThrows(IllegalArgumentException.class, () -> f.servicio.guardarProducto(entrada));
@@ -93,7 +93,7 @@ class ProductoFlujoLimitesTest {
             avisos.when(() -> AlmacenAvisos.confirmar(any(), anyString(), anyString())).thenReturn(true);
             f.nombre().setTextFormatter(null); // Caracteriza la limpieza de dominio ya existente.
             String entrada = " " + "n".repeat(120) + " "; assertEquals(122, entrada.length());
-            f.nombre().setText(entrada); f.guardar().fire();
+            f.nombre().setText(entrada); f.guardar().fire(); FxTestSupport.awaitAll();
             verify(f.productos).saveAndFlush(argThat(p -> p.getNombre().length() == 120));
         }});
     }
@@ -117,10 +117,10 @@ class ProductoFlujoLimitesTest {
             contexto.registerBean(ProductoRepository.class, () -> productos);
             contexto.registerBean(MovimientoInventarioRepository.class, () -> mock(MovimientoInventarioRepository.class));
             contexto.registerBean(AccesoService.class, () -> mock(AccesoService.class));
-            contexto.registerBean(PlatformTransactionManager.class, () -> tx); contexto.refresh();
+            contexto.registerBean(PlatformTransactionManager.class, () -> tx); FxTestSupport.register(contexto); contexto.refresh();
             servicio = contexto.getBean(ProductoService.class); assertTrue(AopUtils.isAopProxy(servicio));
             loader = new FXMLLoader(recurso);
-            loader.setControllerFactory(contexto::getBean); Parent root = loader.load();
+            loader.setControllerFactory(contexto::getBean); Parent root = loader.load(); FxTestSupport.await(loader.getController());
             var controlador = (ProductoFormController) loader.getController();
             stage.setScene(new Scene(root)); controlador.setDialogStage(stage); controlador.configure(editar ? producto("Anterior") : null, null);
             if (!editar) {
@@ -133,8 +133,7 @@ class ProductoFlujoLimitesTest {
         Producto producto(String nombre) { return Producto.builder().idProducto(editar ? 1 : null).nombre(nombre)
                 .categoria("Químicos").stock(0).minimo(0).costo(BigDecimal.ONE).build(); }
         TextField nombre() { return (TextField) loader.getNamespace().get("nombre"); }
-        Button guardar() { return stage.getScene().getRoot().lookupAll(".button").stream().filter(Button.class::isInstance)
-                .map(Button.class::cast).filter(b -> "Guardar producto".equals(b.getText())).findFirst().orElseThrow(); }
+        Button guardar() { return (Button) loader.getNamespace().get("btnGuardar"); }
         public void close() { stage.close(); contexto.close(); }
     }
     static class Gestor extends AbstractPlatformTransactionManager {

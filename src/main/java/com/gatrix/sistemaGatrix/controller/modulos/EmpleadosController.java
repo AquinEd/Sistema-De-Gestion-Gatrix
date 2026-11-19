@@ -1,5 +1,9 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
+import com.gatrix.sistemaGatrix.util.concurrent.FxRequest;
+import com.gatrix.sistemaGatrix.util.WindowUtil;
+
 import com.gatrix.sistemaGatrix.controller.formularios.EmpleadoFormController;
 import com.gatrix.sistemaGatrix.empleados.export.EmpleadosCsv;
 
@@ -46,6 +50,9 @@ public class EmpleadosController {
 
     private final EmpleadoGestionService empleadoGestionService;
     private final AlertManager alertManager;
+    private final FxExecutor executor;
+    private FxRequest consulta, detalle;
+    @FXML private Button btnRefrescar;
 
     @FXML private TextField buscar;
     @FXML private ComboBox<String> filtroEstado;
@@ -74,6 +81,10 @@ public class EmpleadosController {
 
     @FXML
     public void initialize() {
+        consulta = new FxRequest(executor);
+        btnRefrescar.textProperty().bind(javafx.beans.binding.Bindings.when(consulta.busyProperty()).then("Cargando…").otherwise("Refrescar"));
+        detalle = new FxRequest(executor);
+        WindowUtil.onDiscard(empMain, () -> { consulta.close(); detalle.close(); });
         filtroEstado.getItems().setAll("Todos", "Activos", "Inactivos", "Con usuario", "Sin usuario");
         filtroEstado.setValue("Todos");
         empMain.widthProperty().addListener((o, anterior, actual) -> distribuirPaneles(actual.doubleValue()));
@@ -189,11 +200,22 @@ public class EmpleadosController {
     }
 
     public void actualizar() {
+        lblResultados.setText("Cargando empleados…");
+        detalle.discard();
+        var servicio = empleadoGestionService;
+        consulta.read(servicio::listarEmpleados, this::presentar, e -> {
+            if (Navigator.tratarAutorizacion(e)) { presentar(List.of()); return; }
+            lblResultados.setText("No se pudieron cargar los empleados. Usa Refrescar.");
+            mostrarAlerta("No se pudo actualizar Empleados", "Revisa la conexión e inténtalo de nuevo.");
+        });
+    }
+
+    private void presentar(List<EmpleadoVista> resultado) {
         Integer idSeleccionado = tabla.getSelectionModel().getSelectedItem() == null
                 ? null : tabla.getSelectionModel().getSelectedItem().idEmpleado();
 
         // Único refresco de la lista al abrir, guardar, cambiar estado o pulsar Refrescar.
-        todos = empleadoGestionService.listarEmpleados();
+        todos = resultado;
         cacheAtenciones.clear();
 
         mTotal.setText(String.valueOf(todos.size()));
@@ -370,6 +392,7 @@ public class EmpleadosController {
     }
 
     private void mostrarDetalle(EmpleadoVista empleado, boolean permitirConsulta) {
+        detalle.discard();
         boolean vacio = empleado == null;
         btnEditarSeleccionado.setDisable(vacio);
         detalleNombre.setText(vacio ? "Selecciona un empleado" : empleado.nombreCompleto());
@@ -389,14 +412,31 @@ public class EmpleadosController {
         }
         List<AtencionVista> atenciones = cacheAtenciones.get(empleado.idEmpleado());
         if (atenciones == null && permitirConsulta) {
-            atenciones = empleadoGestionService.ultimasAtenciones(empleado.idEmpleado());
-            cacheAtenciones.put(empleado.idEmpleado(), atenciones);
+            listaAtenciones.getChildren().add(etiquetaInfo("Cargando atenciones…"));
+            var servicio = empleadoGestionService;
+            int id = empleado.idEmpleado();
+            detalle.read(() -> servicio.ultimasAtenciones(id), resultado -> {
+                var seleccionado = tabla.getSelectionModel().getSelectedItem();
+                if (seleccionado == null || seleccionado.idEmpleado() != id) return;
+                cacheAtenciones.put(id, resultado);
+                listaAtenciones.getChildren().clear();
+                pintarAtenciones(resultado);
+            }, e -> {
+                listaAtenciones.getChildren().clear();
+                if (!Navigator.tratarAutorizacion(e))
+                    listaAtenciones.getChildren().add(etiquetaInfo("No se pudieron consultar las atenciones."));
+            });
+            return;
         }
         if (atenciones == null) {
             listaAtenciones.getChildren().add(etiquetaInfo(
                     "Selecciona este empleado para consultar sus atenciones."));
             return;
         }
+        pintarAtenciones(atenciones);
+    }
+
+    private void pintarAtenciones(List<AtencionVista> atenciones) {
         if (atenciones.isEmpty()) {
             listaAtenciones.getChildren().add(etiquetaInfo("No hay atenciones registradas."));
             return;

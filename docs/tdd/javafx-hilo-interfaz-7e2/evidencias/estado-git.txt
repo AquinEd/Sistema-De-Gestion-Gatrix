@@ -1,0 +1,106 @@
+Rama: perf/javafx-hilo-interfaz-7e2
+HEAD: 528210058a518bcdc9cf594a7142e70e77466a32
+
+Estado corto:
+ M src/main/java/com/gatrix/sistemaGatrix/JavaFxApplication.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/dialogos/BoletaInternaController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/formularios/ProductoFormController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/global/LoginController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/AlmacenController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/DashboardController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/EmpleadosController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/FinanzasController.java
+ M src/main/java/com/gatrix/sistemaGatrix/util/navigation/Navigator.java
+ M src/main/resources/views/formularios/producto-form.fxml
+ M src/test/java/com/gatrix/sistemaGatrix/controller/AlmacenFormValidationTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/AlmacenUxFiltrosTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/CierreVentanasTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/ComprobanteFlujoUiTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/DashboardActividadTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/EmpleadosCsvExportacionTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/EmpleadosFiltrosTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasAccionesFiltrosTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasFiltrosTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasFormRegressionTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasJarIT.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/GuardadoFormularioTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/NavegacionPermisosTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/NotificacionesVisibilidadTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/PagoCicloVidaTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/ProductoFlujoLimitesTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/SesionInvalidadaUiTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/TablasSeleccionTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/model/service/ConsultasRendimientoPostgresIT.java
+?? docs/tdd/javafx-hilo-interfaz-7e2/
+?? src/main/java/com/gatrix/sistemaGatrix/util/concurrent/
+?? src/test/java/com/gatrix/sistemaGatrix/controller/FxConcurrencyTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/controller/FxProductoConcurrencyTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/controller/FxTestSupport.java
+?? src/test/java/com/gatrix/sistemaGatrix/controller/FxThreadAuditTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/controller/FxWordConcurrencyTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/controller/FxWriteAuditTest.java
+
+Archivos existentes modificados:
+src/main/java/com/gatrix/sistemaGatrix/JavaFxApplication.java
+src/main/java/com/gatrix/sistemaGatrix/controller/dialogos/BoletaInternaController.java
+src/main/java/com/gatrix/sistemaGatrix/controller/formularios/ProductoFormController.java
+src/main/java/com/gatrix/sistemaGatrix/controller/global/LoginController.java
+src/main/java/com/gatrix/sistemaGatrix/controller/modulos/AlmacenController.java
+src/main/java/com/gatrix/sistemaGatrix/controller/modulos/DashboardController.java
+src/main/java/com/gatrix/sistemaGatrix/controller/modulos/EmpleadosController.java
+src/main/java/com/gatrix/sistemaGatrix/controller/modulos/FinanzasController.java
+src/main/java/com/gatrix/sistemaGatrix/util/navigation/Navigator.java
+src/main/resources/views/formularios/producto-form.fxml
+src/test/java/com/gatrix/sistemaGatrix/controller/AlmacenFormValidationTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/AlmacenUxFiltrosTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/CierreVentanasTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/ComprobanteFlujoUiTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/DashboardActividadTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/EmpleadosCsvExportacionTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/EmpleadosFiltrosTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasAccionesFiltrosTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasFiltrosTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasFormRegressionTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/FinanzasJarIT.java
+src/test/java/com/gatrix/sistemaGatrix/controller/GuardadoFormularioTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/NavegacionPermisosTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/NotificacionesVisibilidadTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/PagoCicloVidaTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/ProductoFlujoLimitesTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/SesionInvalidadaUiTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/TablasSeleccionTest.java
+src/test/java/com/gatrix/sistemaGatrix/model/service/ConsultasRendimientoPostgresIT.java
+
+Archivos nuevos:
+docs/tdd/javafx-hilo-interfaz-7e2/README.md
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/compile.log
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/estado-git.txt
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/herramientas.log
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/instrumento-baseline-FxThreadAuditTest.java.txt
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/instrumento-baseline-FxWriteAuditTest.java.txt
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/jar.log
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/package.log
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/red-escrituras.log
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/red-lecturas.log
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/red-regresion-panel.log
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/red-reproducido-head.log
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/refactor-focalizado.log
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/regresion-final.log
+docs/tdd/javafx-hilo-interfaz-7e2/evidencias/verificacion.txt
+src/main/java/com/gatrix/sistemaGatrix/util/concurrent/FxExecutor.java
+src/main/java/com/gatrix/sistemaGatrix/util/concurrent/FxRequest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/FxConcurrencyTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/FxProductoConcurrencyTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/FxTestSupport.java
+src/test/java/com/gatrix/sistemaGatrix/controller/FxThreadAuditTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/FxWordConcurrencyTest.java
+src/test/java/com/gatrix/sistemaGatrix/controller/FxWriteAuditTest.java
+
+Índice (sin staging):
+(vacío)
+
+Cambios en servicios/repositorios/entidades/scripts/POM:
+(ninguno)
+
+PNG históricos modificados:
+(ninguno; restaurados desde HEAD)
