@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
 import com.gatrix.sistemaGatrix.util.concurrent.FxRequest;
 
@@ -289,7 +290,7 @@ public class FinanzasController {
         consulta.read(() -> new Datos(servicio.listarPagos(), servicio.listarMetodosPago()), this::presentar, e -> {
             if (Navigator.tratarAutorizacion(e)) { todosLosPagos = List.of(); aplicarFiltros(); return; }
             lblResultado.setText("No se pudieron cargar los pagos. Usa Refrescar.");
-            alertManager.error(Navigator.stage(), "No se pudo actualizar Finanzas", "Revisa la conexión e inténtalo de nuevo.");
+            alertManager.error(Navigator.stage(), "No se pudo actualizar Finanzas", ErroresSeguros.mensaje(e, "No se pudo consultar la información. Usa Refrescar para volver a cargarla."));
         });
     }
 
@@ -554,10 +555,10 @@ public class FinanzasController {
                     c -> ((BoletaInternaController) c).configure(seleccionado));
         } catch (RuntimeException e) {
             if (Navigator.tratarAutorizacion(e)) return;
+            ErroresSeguros.registrar("abrir-comprobante", e);
             alertManager.error(finScroll.getScene().getWindow(),
                     "No se pudo abrir el comprobante",
-                    "Revisa los datos del pago y el registro de errores. Detalle: "
-                            + e.getMessage());
+                    ErroresSeguros.mensaje(e, "No se pudo abrir el comprobante. Vuelve a consultar el pago e inténtalo nuevamente."));
         }
     }
 

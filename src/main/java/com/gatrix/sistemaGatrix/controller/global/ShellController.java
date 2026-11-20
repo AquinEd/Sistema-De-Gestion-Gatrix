@@ -1,6 +1,7 @@
 
 package com.gatrix.sistemaGatrix.controller.global;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import java.util.concurrent.CompletableFuture;
 import javafx.scene.shape.Circle;
 import com.gatrix.sistemaGatrix.controller.dialogos.NotificacionesController;
@@ -143,10 +144,10 @@ public class ShellController {
 
         } catch (AccesoDenegadoException e) {
             if (Navigator.tratarAutorizacion(e)) return false;
-            alertManager.advertencia(Navigator.stage(), "Acceso restringido", e.getMessage());
+            alertManager.advertencia(Navigator.stage(), "Acceso restringido", ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."));
         } catch (Exception e) {
             if (Navigator.tratarAutorizacion(e)) return false;
-            log.error("No se pudo cargar módulo {}", resource, e);
+            ErroresSeguros.registrar("cargar-modulo", e);
             alertManager.error(Navigator.stage(), "No se pudo abrir el módulo",
                     "Ocurrió un problema al abrir el módulo. Inténtalo de nuevo.");
         }
@@ -181,7 +182,7 @@ public class ShellController {
                     if (dialogo != revisionDialogo) return;
                     puntoAvisos.setVisible(error == null && Boolean.TRUE.equals(pendientes));
                     if (error != null && !Navigator.tratarAutorizacion(error)) {
-                        log.warn("No se pudo consultar el indicador de avisos", error);
+                        ErroresSeguros.registrar("No se pudo consultar el indicador de avisos", error);
                     }
                 }));
     }

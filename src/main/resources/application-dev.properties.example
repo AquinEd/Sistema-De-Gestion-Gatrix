@@ -1,3 +1,7 @@
 spring.datasource.url=jdbc:postgresql://localhost:5432/tu_base
 spring.datasource.username=tu_usuario
 spring.datasource.password=tu_contrasena
+
+# Conserva los valores seguros de application.properties: sin SQL ni parámetros en consola.
+# No habilites show-sql, bind/extract, DEBUG o TRACE con datos reales.
+# La distribución recibe DB_URL, DB_USERNAME y DB_PASSWORD por entorno o configuración externa.

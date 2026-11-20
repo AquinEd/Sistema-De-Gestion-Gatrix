@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
 import com.gatrix.sistemaGatrix.util.concurrent.FxRequest;
 import com.gatrix.sistemaGatrix.util.WindowUtil;
@@ -38,6 +39,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.HashSet;
 
 @Component
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
@@ -74,6 +77,8 @@ public class EmpleadosController {
 
     // Cada consulta de atenciones se reutiliza hasta que se refresquen los datos.
     private final Map<Integer, List<AtencionVista>> cacheAtenciones = new HashMap<>();
+    // Estado de UI por apertura; no repetir un cambio de estado hasta consultar su resultado.
+    private final Set<Integer> estadosPorVerificar = new HashSet<>();
 
     // Evita que TableView haga consultas JPA al reconstruirse por búsqueda o paginación.
     private boolean actualizandoTabla = false;
@@ -206,7 +211,7 @@ public class EmpleadosController {
         consulta.read(servicio::listarEmpleados, this::presentar, e -> {
             if (Navigator.tratarAutorizacion(e)) { presentar(List.of()); return; }
             lblResultados.setText("No se pudieron cargar los empleados. Usa Refrescar.");
-            mostrarAlerta("No se pudo actualizar Empleados", "Revisa la conexión e inténtalo de nuevo.");
+            mostrarAlerta("No se pudo actualizar Empleados", ErroresSeguros.mensaje(e, "No se pudo consultar la información. Usa Refrescar para volver a cargarla."));
         });
     }
 
@@ -216,6 +221,7 @@ public class EmpleadosController {
 
         // Único refresco de la lista al abrir, guardar, cambiar estado o pulsar Refrescar.
         todos = resultado;
+        estadosPorVerificar.clear();
         cacheAtenciones.clear();
 
         mTotal.setText(String.valueOf(todos.size()));
@@ -372,6 +378,10 @@ public class EmpleadosController {
     }
 
     private void cambiarEstado(EmpleadoVista empleado) {
+        if (estadosPorVerificar.contains(empleado.idEmpleado())) {
+            mostrarAlerta("Cambio sin confirmar", "Usa Refrescar para verificar el estado del empleado antes de repetir la operación.");
+            return;
+        }
         String titulo = (empleado.activo() ? "Desactivar" : "Activar") + " empleado";
         String mensaje = (empleado.activo() ? "Desactivar" : "Activar") + " a "
                 + empleado.nombreCompleto() + "?\n\n"
@@ -382,12 +392,24 @@ public class EmpleadosController {
         if (!alertManager.confirmar(tabla.getScene().getWindow(), titulo, mensaje)) {
             return;
         }
+        boolean confirmado = false;
         try {
             empleadoGestionService.cambiarEstado(empleado.idEmpleado());
+            confirmado = true;
             actualizar();
         } catch (RuntimeException ex) {
             if (Navigator.tratarAutorizacion(ex)) return;
-            mostrarAlerta("No se pudo cambiar el estado", ex.getMessage());
+            ErroresSeguros.registrar("cambiar-estado-empleado", ex);
+            if (confirmado) {
+                alertManager.advertencia(tabla.getScene().getWindow(), "Estado guardado",
+                        "El estado se guardó, pero no se pudo actualizar Empleados. Usa Refrescar.");
+            } else {
+                if (!ErroresSeguros.rechazoConfirmado(ex)) {
+                    estadosPorVerificar.add(empleado.idEmpleado());
+                    consulta.discard(); // Una lectura iniciada antes del fallo no verifica su resultado.
+                }
+                mostrarAlerta("No se pudo cambiar el estado", ErroresSeguros.escritura(ex, "el cambio de estado"));
+            }
         }
     }
 
@@ -472,7 +494,7 @@ public class EmpleadosController {
             Files.writeString(archivo.toPath(), EmpleadosCsv.serializar(filtrados), StandardCharsets.UTF_8);
         } catch (Exception ex) {
             // No registrar ruta, mensaje de excepción ni contenido: pueden contener datos personales.
-            log.error("Fallo al exportar CSV de empleados ({})", ex.getClass().getSimpleName());
+            ErroresSeguros.registrar("Fallo al exportar CSV de empleados", ex);
             mostrarAlerta("Error al exportar", "No se pudo guardar el archivo CSV.");
         }
     }

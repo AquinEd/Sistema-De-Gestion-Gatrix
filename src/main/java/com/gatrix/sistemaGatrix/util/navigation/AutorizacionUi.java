@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.util.navigation;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.security.AccesoDenegadoException;
 import com.gatrix.sistemaGatrix.security.SesionInvalidaException;
 import com.gatrix.sistemaGatrix.security.SesionManager;
@@ -54,7 +55,7 @@ public class AutorizacionUi {
             if (causa instanceof SesionInvalidaException) {
                 invalidarSesion();
             } else {
-                alertManager.advertencia(Navigator.stage(), "Acceso restringido", causa.getMessage());
+                alertManager.advertencia(Navigator.stage(), "Acceso restringido", ErroresSeguros.mensaje(causa, "Revisa los datos ingresados e inténtalo nuevamente."));
             }
         } finally {
             mostrandoAviso = false;
@@ -80,7 +81,7 @@ public class AutorizacionUi {
                 return original.dispatchEvent(evento, cadena);
             } catch (RuntimeException e) {
                 if (!manejar(e)) {
-                    log.error("Fallo técnico en un evento JavaFX", e);
+                    ErroresSeguros.registrar("Fallo técnico en un evento JavaFX", e);
                     alertManager.error(Navigator.stage(), "No se pudo completar la acción",
                             "Ocurrió un problema al realizar la acción. Inténtalo de nuevo.");
                 }
@@ -92,11 +93,11 @@ public class AutorizacionUi {
     /** Respaldo para callbacks fuera de la cadena de eventos; conserva el tratamiento técnico anterior. */
     public void instalarEnHiloFx() {
         Thread hilo = Thread.currentThread();
-        var anterior = hilo.getUncaughtExceptionHandler();
         hilo.setUncaughtExceptionHandler((origen, error) -> {
             if (!manejar(error)) {
-                if (anterior != null) anterior.uncaughtException(origen, error);
-                else log.error("Excepción no gestionada en JavaFX", error);
+                ErroresSeguros.registrar("evento-fx-no-gestionado", error);
+                alertManager.error(Navigator.stage(), "No se pudo completar la acción",
+                        "No se pudo confirmar la acción. Revisa el registro antes de volver a intentarlo.");
             }
         });
     }

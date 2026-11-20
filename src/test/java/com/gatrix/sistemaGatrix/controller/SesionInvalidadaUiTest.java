@@ -195,7 +195,7 @@ class SesionInvalidadaUiTest {
         });
     }
 
-    @Test void respaldoDeCallbacksReconoceCausasAnidadasYSoloGestionaAutorizacion() throws Exception {
+    @Test void respaldoDeCallbacksReconoceAutorizacionYEvitaDelegarCausasPrivadas() throws Exception {
         enFx(() -> {
             try (var f = new Vista()) {
                 var hilo = Thread.currentThread();
@@ -206,8 +206,9 @@ class SesionInvalidadaUiTest {
                     f.contexto.getBean(AutorizacionUi.class).instalarEnHiloFx();
                     var tecnico = new IllegalStateException("Fallo técnico simulado");
                     hilo.getUncaughtExceptionHandler().uncaughtException(hilo, tecnico);
-                    assertSame(tecnico, recibido.get());
-                    verifyNoInteractions(f.alertas);
+                    assertNull(recibido.get(), "El handler anterior podría imprimir la causa sin sanitizar");
+                    verify(f.alertas).error(any(), anyString(), contains("Revisa el registro"));
+                    clearInvocations(f.alertas);
                     f.revocar(Revocacion.CUENTA);
                     var error = assertThrows(AccesoDenegadoException.class, () -> f.productos.listarMovimientos(f.producto));
                     hilo.getUncaughtExceptionHandler().uncaughtException(hilo, new RuntimeException(

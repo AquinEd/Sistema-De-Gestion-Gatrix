@@ -7,6 +7,7 @@ import com.gatrix.sistemaGatrix.security.SesionManager;
 import com.gatrix.sistemaGatrix.security.CredencialesInvalidasException;
 import com.gatrix.sistemaGatrix.security.CuentaDeshabilitadaException;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.animation.Animator;
 import com.gatrix.sistemaGatrix.util.navigation.Navigator;
 import com.gatrix.sistemaGatrix.util.WindowUtil;
@@ -175,8 +176,9 @@ public class LoginController {
             Animator.shake(txtUsuario);
             Animator.shake(visible ? txtPasswordVisible : txtPassword);
         } else {
+            ErroresSeguros.registrar("iniciar-sesion", error);
             alertManager.error(Navigator.stage(), "No se pudo iniciar sesión",
-                    "No se pudo completar el inicio de sesión. Inténtalo de nuevo.");
+                    ErroresSeguros.mensaje(error, "No se pudo completar el inicio de sesión. Inténtalo de nuevo."));
         }
     }
 

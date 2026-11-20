@@ -210,7 +210,8 @@ class EstimacionAtencionFormTest {
             f.guardar.fire();
             assertTrue(f.stage.isShowing());
             assertEquals("Conservar esta nota", notas.getText());
-            assertEquals("Error de prueba", ((Label) f.stage.getScene().lookup("#error")).getText());
+            assertTrue(((Label) f.stage.getScene().lookup("#error")).getText().contains("Verifica"));
+            assertTrue(f.guardar.isDisabled(), "Un fallo técnico sin resultado conocido exige verificar antes de reenviar");
             var alertas = f.context.getBean(AlertManager.class);
             verify(alertas, never()).confirmar(any(), eq("Descartar cambios"), anyString());
             when(alertas.confirmar(eq(f.stage), eq("Descartar cambios"), anyString())).thenReturn(true);

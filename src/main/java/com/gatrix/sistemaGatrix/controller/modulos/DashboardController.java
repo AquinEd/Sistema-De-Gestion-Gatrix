@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
 import com.gatrix.sistemaGatrix.util.concurrent.FxRequest;
 import com.gatrix.sistemaGatrix.util.WindowUtil;
@@ -87,12 +88,12 @@ public class DashboardController {
             limpiarActividad();
             if (Navigator.tratarAutorizacion(e)) return;
             if (e instanceof AccesoDenegadoException) {
-                alertManager.advertencia(Navigator.stage(), "Acceso restringido", e.getMessage());
+                alertManager.advertencia(Navigator.stage(), "Acceso restringido", ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."));
                 return;
             }
-            log.error("No se pudieron consultar los indicadores de Dashboard", e);
+            ErroresSeguros.registrar("No se pudieron consultar los indicadores de Dashboard", e);
             alertManager.error(Navigator.stage(), "No se pudo actualizar Dashboard",
-                    "No fue posible consultar los indicadores. Inténtalo de nuevo.");
+                    ErroresSeguros.mensaje(e, "No fue posible consultar los indicadores. Inténtalo de nuevo."));
         });
     }
 
@@ -118,10 +119,10 @@ public class DashboardController {
             if (Navigator.tratarAutorizacion(e)) return;
             if (e instanceof AccesoDenegadoException) {
                 mostrarEstado("La actividad no está disponible con tus permisos actuales.");
-                alertManager.advertencia(Navigator.stage(), "Acceso restringido", e.getMessage());
+                alertManager.advertencia(Navigator.stage(), "Acceso restringido", ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."));
             } else {
                 mostrarEstado("No se pudo cargar la actividad reciente. Vuelve a abrir Dashboard para reintentar.");
-                log.error("No se pudo consultar la actividad de Dashboard", e);
+                ErroresSeguros.registrar("No se pudo consultar la actividad de Dashboard", e);
             }
         });
     }
@@ -193,7 +194,7 @@ public class DashboardController {
             if (Navigator.tratarAutorizacion(e)) return;
             if (e instanceof AccesoDenegadoException) {
                 mostrarEstado("Tus permisos cambiaron. Vuelve a abrir Dashboard.");
-                alertManager.advertencia(Navigator.stage(), "Acceso restringido", e.getMessage());
+                alertManager.advertencia(Navigator.stage(), "Acceso restringido", ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."));
             } else {
                 mostrarEstado("No se pudo abrir el módulo. Vuelve a intentarlo.");
                 alertManager.error(Navigator.stage(), "No se pudo abrir el módulo", "Vuelve a intentarlo.");

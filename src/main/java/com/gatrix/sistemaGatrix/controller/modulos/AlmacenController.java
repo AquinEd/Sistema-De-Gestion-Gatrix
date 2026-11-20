@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
 import com.gatrix.sistemaGatrix.util.concurrent.FxRequest;
 import com.gatrix.sistemaGatrix.util.WindowUtil;
@@ -218,7 +219,7 @@ public class AlmacenController implements DestinoNotificacion {
                     }
                     mProductos.setText("—");
                     alertManager.error(Navigator.stage(),
-                            "Error de inventario", "No se pudo actualizar Almacén. Vuelve a intentarlo.");
+                            "Error de inventario", ErroresSeguros.mensaje(e, "No se pudo actualizar Almacén. Vuelve a intentarlo."));
                 });
     }
 
@@ -252,7 +253,10 @@ public class AlmacenController implements DestinoNotificacion {
         panelFiltrosController.actualizarOpciones(datos);
         actualizarAlertas();
         if (resultado.errorMovimientos() == null) actualizarMovimientos(resultado.recientes());
-        else listaMovimientos.getChildren().setAll(mensajeVacio("fas-exclamation-circle", "No se pudieron cargar movimientos", "#df5265"));
+        else {
+            ErroresSeguros.registrar("movimientos-recientes", resultado.errorMovimientos());
+            listaMovimientos.getChildren().setAll(mensajeVacio("fas-exclamation-circle", "No se pudieron cargar movimientos", "#df5265"));
+        }
         tabla.getSelectionModel().clearSelection();
         if (seleccion != null) datos.stream()
                 .filter(p -> seleccion.equals(p.getIdProducto()) && criterios != null && criterios.acepta(p) && filtroBusqueda.getPredicate().test(p))
@@ -420,7 +424,7 @@ public class AlmacenController implements DestinoNotificacion {
         catch (RuntimeException e) {
             if (!Navigator.tratarAutorizacion(e))
                 alertManager.error(Navigator.stage(),
-                        "Error de inventario", "No se pudo actualizar Almacén. Vuelve a intentarlo.");
+                        "Error de inventario", ErroresSeguros.mensaje(e, "No se pudo actualizar Almacén. Vuelve a intentarlo."));
         }
     }
 }

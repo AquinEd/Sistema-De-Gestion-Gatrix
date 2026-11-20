@@ -282,7 +282,7 @@ class PagoCicloVidaTest {
             assertEquals("OP-B", v.texto("nroOperacion").getText());
             assertEquals("", v.error().getText());
             assertEquals(0, f.callbacks.get());
-            verify(f.alerts).advertencia(eq(f.owner), eq("Acceso restringido"), eq("Permiso revocado"));
+            verify(f.alerts).advertencia(eq(f.owner), eq("Acceso restringido"), eq("No tienes permisos para realizar esta operación."));
             verify(f.alerts, never()).error(any(), anyString(), anyString());
             if (!desdeServicio) verify(f.service, never()).registrarPago(any(), any(), any());
         }});
@@ -324,7 +324,7 @@ class PagoCicloVidaTest {
     }
 
     @ParameterizedTest @ValueSource(booleans = {false, true})
-    void fallosConservanDatosPermitenCorregirYNoContaminanReapertura(boolean tecnico) throws Exception {
+    void rechazoPermiteCorregirYResultadoInciertoBloqueaReenvioSinContaminarReapertura(boolean tecnico) throws Exception {
         fx(() -> { try (var f = new Fixture()) {
             var v = f.abrir(f.a);
             v.metodo().setValue(f.efectivo);
@@ -347,9 +347,16 @@ class PagoCicloVidaTest {
             v.orden().setValue(f.b);
             v.texto("nroOperacion").setText("OP-B");
             v.boton("Registrar pago").fire(); FxTestSupport.awaitAll();
-            verify(f.service).registrarPago(f.b, f.efectivo, "OP-B");
-            assertFalse(v.stage.isShowing());
-            assertEquals(1, f.callbacks.get());
+            if (tecnico) {
+                verify(f.service, never()).registrarPago(f.b, f.efectivo, "OP-B");
+                verify(f.service, times(1)).registrarPago(any(), any(), any());
+                assertTrue(v.boton("Registrar pago").isDisabled());
+                assertTrue(v.stage.isShowing()); assertEquals(0, f.callbacks.get());
+                v.stage.hide();
+            } else {
+                verify(f.service).registrarPago(f.b, f.efectivo, "OP-B");
+                assertFalse(v.stage.isShowing()); assertEquals(1, f.callbacks.get());
+            }
             var siguiente = f.abrir(f.b);
             assertNull(siguiente.metodo().getValue());
             assertEquals("", siguiente.texto("nroOperacion").getText());

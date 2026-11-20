@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.model.service.*;
 import com.gatrix.sistemaGatrix.security.SesionManager;
 import com.gatrix.sistemaGatrix.util.alert.AlertManager;
@@ -187,6 +188,7 @@ public class ClientesVehiculosController {
             if (!vigente.getAsBoolean() || vista.getScene() == null || version != Navigator.versionVista()
                     || actor != sesion.getUsuarioActual() || Navigator.bloqueaCargas()) return;
             if (error == null) { mostrar.accept(valor); return; }
+            ErroresSeguros.registrar("consulta-asincrona", error);
             invalidar();
             paginaActual.setText("Consulta no disponible");
             if (Navigator.tratarAutorizacion(error)) return;
@@ -194,7 +196,7 @@ public class ClientesVehiculosController {
             while (causa.getCause() != null) causa = causa.getCause();
             if (causa instanceof NoSuchElementException) detalleNombre.setText("El cliente ya no está disponible. Refresca el listado.");
             else alertas.error(vista.getScene().getWindow(), "Clientes y vehículos",
-                    "No se pudo consultar la información. Inténtalo de nuevo.");
+                    ErroresSeguros.mensaje(error, "No se pudo consultar la información. Inténtalo de nuevo."));
         }));
     }
 }

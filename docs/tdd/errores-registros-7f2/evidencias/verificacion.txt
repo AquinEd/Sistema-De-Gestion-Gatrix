@@ -1,0 +1,64 @@
+Fecha: 19/11/2026 America/Lima
+Rama: fix/errores-registros-7f2
+HEAD inicial/final: ba71fe0e9affe99f5c786cb1362b82a7710d8ad7
+Archivos modificados/nuevos: 50
+Staging: vacío
+Eliminados rastreados: ninguno
+Commit/push: no realizados
+diff --check: exit 0
+POM, SQL, AGENTS, evidencia 7F.1, servicios y repositorios: sin cambios
+Históricos docs comparados por SHA256 contra respaldo inicial: 652, cero alterados
+Capturas regeneradas: siete; preservadas bajo target/7f2-capturas-* y originales restaurados
+Logs crudos nuevos bajo target/7f2-*: conservados; no se distribuyen valores/propiedades JVM
+Resultado final consolidado: 919 casos únicos, 90 clases, cero duplicados o no aprobados
+Último barrido amplio: 918 casos, cero fallos, un error de restubbing del fixture
+Clase del fixture corregida: 15/15; diagnóstico/concurrencia posterior: 62/62; JAR posterior: 6/6
+No se suman repeticiones ni RED en el total único
+PostgreSQL/contextLoads/smoke real: no ejecutados; sin consultas ni modificaciones de bases
+Configuración local: no hay overrides de logging/show_sql; no se imprimió conexión
+JAR definitivo: recursos públicos idénticos al fuente; application-dev.properties ausente
+JAR SHA256: 198BBC28F7E70B50EAB39747E3A5348F71010A78BEC1E89E10C1E51F45D35A4A
+
+Estado Git final:
+ M README.md
+ M src/main/java/com/gatrix/sistemaGatrix/JavaFxApplication.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/AlmacenAvisos.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/dialogos/BoletaInternaController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/dialogos/NotificacionesController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/formularios/AtencionFormController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/formularios/EmpleadoFormController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/formularios/MovimientoInventarioController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/formularios/PagoFormController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/formularios/ProductoFormController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/global/LoginController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/global/ShellController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/AlmacenController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/AtencionController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/ClientesVehiculosController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/DashboardController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/EmpleadosController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/FiltrosAlmacenController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/FinanzasController.java
+ M src/main/java/com/gatrix/sistemaGatrix/controller/modulos/MisAtencionesController.java
+ M src/main/java/com/gatrix/sistemaGatrix/model/entity/Usuario.java
+ M src/main/java/com/gatrix/sistemaGatrix/util/concurrent/FxRequest.java
+ M src/main/java/com/gatrix/sistemaGatrix/util/navigation/AutorizacionUi.java
+ M src/main/java/com/gatrix/sistemaGatrix/util/navigation/Navigator.java
+ M src/main/resources/application-dev.properties.example
+ M src/main/resources/application.properties
+ M src/main/resources/views/formularios/empleado-form.fxml
+ M src/main/resources/views/formularios/movimiento-inventario.fxml
+ M src/main/resources/views/formularios/pago-form.fxml
+ M src/test/java/com/gatrix/sistemaGatrix/controller/AtencionVistaTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/EstimacionAtencionFormTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/PagoCicloVidaTest.java
+ M src/test/java/com/gatrix/sistemaGatrix/controller/SesionInvalidadaUiTest.java
+?? docs/tdd/errores-registros-7f2/
+?? src/main/java/com/gatrix/sistemaGatrix/util/alert/ErroresSeguros.java
+?? src/main/java/com/gatrix/sistemaGatrix/util/alert/MensajeLogSeguro.java
+?? src/main/resources/logback-spring.xml
+?? src/test/java/com/gatrix/sistemaGatrix/controller/ErroresAsincronosTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/controller/ErroresRegistrosUiTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/controller/InicioSeguroTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/controller/LoggingSeguroTest.java
+?? src/test/java/com/gatrix/sistemaGatrix/util/ErroresSegurosTest.java

@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
 import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
 import com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario;
@@ -45,9 +46,10 @@ public class PagoFormController implements DialogController {
     @FXML private TextField cliente,monto,nroOperacion;
     @FXML private Label error;
 
+    @FXML private javafx.scene.control.Button btnGuardar;
     private Stage stage;
     private Runnable done;
-    private boolean guardando;
+    private boolean guardando, incierto;
     private boolean registrado;
     private final ChangeListener<OrdenAtencion> cambioOrden = (obs, anterior, nueva) -> mostrarDatosOrden(nueva);
     private final EventHandler<WindowEvent> alOcultar = this::liberar;
@@ -70,7 +72,7 @@ public class PagoFormController implements DialogController {
     }
 
     @FXML private void guardar(){
-        if (stage == null || guardando || registrado) return;
+        if (stage == null || incierto || guardando || registrado) return;
         guardando = true;
         error.setText("");
 
@@ -84,15 +86,19 @@ public class PagoFormController implements DialogController {
             );
         } catch (IllegalArgumentException | IllegalStateException e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            mostrarError(e.getMessage());
+            incierto = !ErroresSeguros.rechazoConfirmado(e);
+            if (incierto) ErroresSeguros.registrar("registrar-pago", e);
+            mostrarError(ErroresSeguros.escritura(e, "el registro del pago"));
             return;
         } catch (Exception e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            log.warn("Resultado de registrar pago no confirmado ({})", e.getClass().getName());
-            mostrarError(GuardadoFormulario.resultadoNoConfirmado("el registro del pago"));
+            ErroresSeguros.registrar("Resultado de registrar pago no confirmado", e);
+            incierto = !ErroresSeguros.rechazoConfirmado(e);
+            mostrarError(ErroresSeguros.escritura(e, "el registro del pago"));
             return;
         } finally {
             guardando = false;
+            btnGuardar.setDisable(incierto);
         }
 
         registrado = true;
@@ -105,7 +111,7 @@ public class PagoFormController implements DialogController {
             if (alGuardar != null) alGuardar.run();
         } catch (RuntimeException e) {
             if (!Navigator.tratarAutorizacion(e)) {
-                log.warn("Pago registrado; fallo al actualizar Finanzas ({})", e.getClass().getName());
+                ErroresSeguros.registrar("Pago registrado; fallo al actualizar Finanzas", e);
                 alertManager.advertencia(propietario, "Pago registrado",
                         "El pago se registró, pero no se pudo actualizar Finanzas. Usa Refrescar para volver a cargarlo.");
             }

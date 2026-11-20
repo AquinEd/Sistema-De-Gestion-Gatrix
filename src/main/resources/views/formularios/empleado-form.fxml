@@ -53,7 +53,7 @@
         <Separator/>
         <HBox alignment="CENTER_RIGHT" spacing="9" styleClass="dialog-footer">
             <Button onAction="#cancelar" text="Cancelar" styleClass="secondary-btn"/>
-            <Button onAction="#guardar" text="Guardar empleado" styleClass="primary-btn"/>
+            <Button fx:id="btnGuardar" onAction="#guardar" text="Guardar empleado" styleClass="primary-btn"/>
         </HBox>
     </VBox>
 </StackPane>

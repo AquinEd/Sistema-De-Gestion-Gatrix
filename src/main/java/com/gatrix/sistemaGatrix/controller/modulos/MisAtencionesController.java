@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.*;
 import static com.gatrix.sistemaGatrix.atencion.presentation.AtencionPresentacion.formatearEstado;
 import com.gatrix.sistemaGatrix.model.entity.EstadoOrden;
@@ -142,7 +143,7 @@ public class MisAtencionesController {
     @FXML private void aplicar() {
         var filtro = new Filtro(Periodo.PERSONALIZADO, "", null, null, inicio.getValue(), fin.getValue());
         try { filtro.intervalo(LocalDate.now(clock), false); }
-        catch (IllegalArgumentException e) { advertir(e.getMessage()); return; }
+        catch (IllegalArgumentException e) { advertir(ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente.")); return; }
         desde = inicio.getValue();
         hasta = fin.getValue();
         primera();
@@ -210,10 +211,11 @@ public class MisAtencionesController {
             if (!vigente.getAsBoolean() || vista.getScene() == null || version != Navigator.versionVista()
                     || sesion.getUsuarioActual() != actor) return;
             if (error == null) { mostrar.accept(valor); return; }
+            ErroresSeguros.registrar("consulta-asincrona", error);
             invalidar();
             paginaActual.setText("Consulta no disponible");
             if (!Navigator.tratarAutorizacion(error)) alertas.error(vista.getScene().getWindow(), "Mis atenciones",
-                    "No se pudo consultar la atención. Vuelve a refrescar.");
+                    ErroresSeguros.mensaje(error, "No se pudo consultar la atención. Vuelve a refrescar."));
         }));
     }
 
@@ -240,9 +242,10 @@ public class MisAtencionesController {
                         if (vista.getScene() == null || sesion.getUsuarioActual() != actor
                                 || version != Navigator.versionVista()) return;
                         if (fallo != null) {
+                            ErroresSeguros.registrar("finalizar-atencion-asinc", fallo);
                             invalidar();
                             if (!Navigator.tratarAutorizacion(fallo)) {
-                                if (fallo.getCause() instanceof IllegalArgumentException e) advertir(e.getMessage());
+                                if (fallo.getCause() instanceof IllegalArgumentException e) advertir(ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."));
                                 else alertas.error(vista.getScene().getWindow(), "Mis atenciones",
                                         "No se pudo confirmar la finalización. Revisa el estado actualizado.");
                             }

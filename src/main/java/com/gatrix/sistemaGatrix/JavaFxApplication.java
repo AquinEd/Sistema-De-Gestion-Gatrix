@@ -14,12 +14,18 @@ import org.springframework.context.ConfigurableApplicationContext;
 public class JavaFxApplication extends Application {
 
     private ConfigurableApplicationContext applicationContext;
+    private Throwable falloInicio;
 
     @Override
     public void init() {
-        this.applicationContext = new SpringApplicationBuilder()
-                .sources(SistemaGatrixApplication.class)
-                .run(getParameters().getRaw().toArray(new String[0]));
+        try {
+            this.applicationContext = new SpringApplicationBuilder()
+                    .sources(SistemaGatrixApplication.class)
+                    .run(getParameters().getRaw().toArray(new String[0]));
+        } catch (RuntimeException e) {
+            falloInicio = e;
+            com.gatrix.sistemaGatrix.util.alert.ErroresSeguros.registrar("iniciar-aplicacion", e);
+        }
     }
 
     @Override
@@ -28,6 +34,11 @@ public class JavaFxApplication extends Application {
         stage.setTitle("Gatrix Desktop — Sistema de Gestión Interna");
         stage.setMinWidth(960);
         stage.setMinHeight(620);
+
+        if (informarFalloInicio(stage)) {
+            javafx.application.Platform.exit();
+            return;
+        }
 
         Navigator.init(stage);
         Navigator.setApplicationContext(applicationContext);
@@ -38,6 +49,15 @@ public class JavaFxApplication extends Application {
 
         stage.centerOnScreen();
         stage.show();
+    }
+
+    private boolean informarFalloInicio(Stage stage) {
+        if (falloInicio == null) return false;
+        new com.gatrix.sistemaGatrix.util.alert.AlertManager().error(stage, "No se pudo iniciar Gatrix",
+                com.gatrix.sistemaGatrix.util.alert.ErroresSeguros.mensaje(falloInicio,
+                        "No se pudo iniciar Gatrix. Consulta al administrador para revisar la configuración."));
+        falloInicio = null;
+        return true;
     }
 
     @Override

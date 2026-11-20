@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.util.navigation;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
 import com.gatrix.sistemaGatrix.util.WindowUtil;
 
@@ -242,7 +243,7 @@ public final class Navigator {
             return true;
         } catch (Exception e) {
             if (tratarAutorizacion(e)) return false;
-            log.error("No se pudo cargar shell.fxml", e);
+            ErroresSeguros.registrar("No se pudo cargar shell.fxml", e);
             applicationContext.getBean(AlertManager.class).error(stage, "No se pudo abrir la ventana",
                     "Ocurrió un problema al abrir la ventana principal. Inténtalo de nuevo.");
             return false;

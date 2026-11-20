@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
 import com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario;
 import lombok.extern.slf4j.Slf4j;
@@ -51,8 +52,9 @@ public class EmpleadoFormController implements DialogController {
     @FXML private CheckBox activo, asociarCuenta, cuentaActiva;
 
     private FormValidationSession validation;
+    @FXML private javafx.scene.control.Button btnGuardar;
     private Stage stage;
-    private boolean guardando, registrado, cerrado;
+    private boolean guardando, registrado, cerrado, incierto;
     private EmpleadoVista editando;
     private Runnable despuesGuardar;
     private boolean cargandoDni;
@@ -171,10 +173,10 @@ public class EmpleadoFormController implements DialogController {
     }
 
     @FXML private void guardar() {
-        if (stage == null || guardando || registrado || cerrado) return;
+        if (stage == null || incierto || guardando || registrado || cerrado) return;
         guardando = true;
         try { guardarCambios(); }
-        finally { guardando = false; }
+        finally { guardando = false; btnGuardar.setDisable(incierto); }
     }
 
     private void guardarCambios() {
@@ -200,14 +202,17 @@ public class EmpleadoFormController implements DialogController {
             );
         } catch (IllegalArgumentException | IllegalStateException ex) {
             if (Navigator.tratarAutorizacion(ex)) return;
-            error.setText(ex.getMessage());
-            alertManager.advertencia(stage, "No se pudo guardar el empleado", ex.getMessage());
+            incierto = !ErroresSeguros.rechazoConfirmado(ex);
+            if (incierto) ErroresSeguros.registrar("guardar-empleado", ex);
+            error.setText(ErroresSeguros.escritura(ex, "el guardado del empleado"));
+            alertManager.advertencia(stage, "No se pudo guardar el empleado", ErroresSeguros.escritura(ex, "el guardado del empleado"));
             return;
         } catch (Exception ex) {
             if (Navigator.tratarAutorizacion(ex)) return;
-            log.warn("Resultado de guardar empleado no confirmado ({})", ex.getClass().getName());
-            error.setText(GuardadoFormulario.resultadoNoConfirmado("el guardado del empleado"));
-            alertManager.error(stage, "Guardado sin confirmar",
+            ErroresSeguros.registrar("Resultado de guardar empleado no confirmado", ex);
+            incierto = !ErroresSeguros.rechazoConfirmado(ex);
+            error.setText(ErroresSeguros.escritura(ex, "el guardado del empleado"));
+            alertManager.error(stage, incierto ? "Guardado sin confirmar" : "Revisa los datos del empleado",
                     error.getText());
             return;
         }
@@ -217,7 +222,7 @@ public class EmpleadoFormController implements DialogController {
             if (despuesGuardar != null) despuesGuardar.run();
         } catch (RuntimeException ex) {
             if (!Navigator.tratarAutorizacion(ex)) {
-                log.warn("Empleado registrado; fallo al actualizar Empleados ({})", ex.getClass().getName());
+                ErroresSeguros.registrar("Empleado registrado; fallo al actualizar Empleados", ex);
                 alertManager.advertencia(stage, "Empleado guardado",
                         "El empleado se registró, pero no se pudo actualizar Empleados. Usa Refrescar para volver a cargarlo.");
             }

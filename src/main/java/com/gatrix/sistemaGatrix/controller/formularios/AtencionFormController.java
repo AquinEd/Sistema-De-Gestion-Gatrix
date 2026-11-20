@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
 import com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario;
 import lombok.extern.slf4j.Slf4j;
@@ -77,7 +78,7 @@ public class AtencionFormController implements DialogController {
     @FXML private Label estadoCliente;
 
     private Stage stage;
-    private boolean guardando, registrado;
+    private boolean guardando, registrado, incierto;
     private ShortcutUtils.Registro atajos;
     private OrdenAtencion editando;
     private Runnable onSaved;
@@ -243,16 +244,16 @@ public class AtencionFormController implements DialogController {
         tarea.setOnFailed(e -> {
             try {
                 Throwable fallo = tarea.getException();
-                if (cerrado || Navigator.tratarAutorizacion(fallo) || !vigente.getAsBoolean()) return;
+                if (cerrado || !vigente.getAsBoolean() || Navigator.tratarAutorizacion(fallo)) return;
                 desvincularVehiculo(false);
                 if (fallo instanceof AtencionService.VehiculoDeOtroClienteException)
-                    alertManager.advertencia(stage, "Revisa la asociación", fallo.getMessage());
+                    alertManager.advertencia(stage, "Revisa la asociación", ErroresSeguros.mensaje(fallo, "Revisa los datos ingresados e inténtalo nuevamente."));
                 else if (fallo instanceof IllegalArgumentException)
                     alertManager.advertencia(stage, "Revisa la asociación", "No se puede vincular la placa al cliente actual. Verifica el documento y la placa.");
                 else {
-                    System.getLogger(getClass().getName()).log(System.Logger.Level.ERROR,
-                            "Falló la consulta de vehículos ({0})", fallo.getClass().getSimpleName());
-                    alertManager.error(stage, "No se pudo buscar el vehículo", "Error al consultar los vehículos. Intenta nuevamente.");
+                    ErroresSeguros.registrar("consultar-vehiculos", fallo);
+                    alertManager.error(stage, "No se pudo buscar el vehículo", ErroresSeguros.mensaje(fallo,
+                            "Error al consultar los vehículos. Intenta nuevamente."));
                 }
             } finally { terminarConsultaVehiculo(); }
         });
@@ -423,8 +424,10 @@ public class AtencionFormController implements DialogController {
 
     private void errorBusqueda(Throwable e) {
         if (Navigator.tratarAutorizacion(e)) return;
+        ErroresSeguros.registrar("buscar-cliente", e);
         estadoCliente.setText("No se pudo consultar el cliente. Intenta nuevamente.");
-        alertManager.error(stage, "No se pudo buscar el cliente", "Ocurrió un error al consultar el cliente. Intenta nuevamente.");
+        alertManager.error(stage, "No se pudo buscar el cliente", ErroresSeguros.mensaje(e,
+                "Ocurrió un error al consultar el cliente. Intenta nuevamente."));
     }
 
     private void terminarBusqueda(Task<?> tarea) {
@@ -454,6 +457,7 @@ public class AtencionFormController implements DialogController {
             });
         } catch (Exception e) {
             if (AutorizacionUi.esAutorizacion(e)) throw new IllegalStateException("Carga de formulario cancelada", e);
+            ErroresSeguros.registrar("catalogo-servicios-formulario", e);
             error.setText("No se pudieron cargar los servicios.");
         }
     }
@@ -464,6 +468,7 @@ public class AtencionFormController implements DialogController {
             configurarCeldaOperario(operario);
         } catch (Exception e) {
             if (AutorizacionUi.esAutorizacion(e)) throw new IllegalStateException("Carga de formulario cancelada", e);
+            ErroresSeguros.registrar("catalogo-operarios-formulario", e);
             error.setText("No se pudieron cargar los operarios.");
         }
     }
@@ -722,10 +727,10 @@ public class AtencionFormController implements DialogController {
     }
 
     @FXML private void guardar() {
-        if (stage == null || guardando || registrado) return;
+        if (stage == null || incierto || guardando || registrado) return;
         guardando = true;
         try { guardarCambios(); }
-        finally { guardando = false; }
+        finally { guardando = false; btnGuardar.setDisable(incierto || ordenCerrada()); }
     }
 
     private void guardarCambios() {
@@ -742,7 +747,7 @@ public class AtencionFormController implements DialogController {
             LimitesDatos.longitud(tipoVehiculo.getText(), 30, "El tipo de vehículo");
             LimitesDatos.longitud(observaciones.getText(), 250, "Las observaciones");
         } catch (IllegalArgumentException e) {
-            mostrarError(e.getMessage());
+            mostrarError(ErroresSeguros.escritura(e, "el guardado de la atención"));
             return;
         }
 
@@ -807,15 +812,22 @@ public class AtencionFormController implements DialogController {
 
         } catch (IllegalArgumentException | IllegalStateException e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            mostrarError(e.getMessage());
+            incierto = !ErroresSeguros.rechazoConfirmado(e);
+            if (incierto) ErroresSeguros.registrar("guardar-atencion", e);
+            mostrarError(ErroresSeguros.escritura(e, "el guardado de la atención"));
             return;
         } catch (DataIntegrityViolationException e) {
-            mostrarError("Hay un conflicto con los datos registrados. Revisa el documento y la placa e intenta nuevamente.");
+            if (Navigator.tratarAutorizacion(e)) return;
+            ErroresSeguros.registrar("guardar-atencion", e);
+            incierto = !ErroresSeguros.rechazoConfirmado(e);
+            mostrarError(ErroresSeguros.escritura(e, "el guardado de la atención"));
             return;
         } catch (Exception e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            log.warn("Resultado de guardar atención no confirmado ({})", e.getClass().getName());
-            mostrarError(GuardadoFormulario.resultadoNoConfirmado("el guardado de la atención"), "Guardado sin confirmar");
+            ErroresSeguros.registrar("Resultado de guardar atención no confirmado", e);
+            incierto = !ErroresSeguros.rechazoConfirmado(e);
+            mostrarError(ErroresSeguros.escritura(e, "el guardado de la atención"),
+                    incierto ? "Guardado sin confirmar" : "Revisa los datos de la atención");
             return;
         }
         registrado = true;
@@ -824,7 +836,7 @@ public class AtencionFormController implements DialogController {
             if (onSaved != null) onSaved.run();
         } catch (RuntimeException e) {
             if (!Navigator.tratarAutorizacion(e)) {
-                log.warn("Atención registrada; fallo al actualizar Atención ({})", e.getClass().getName());
+                ErroresSeguros.registrar("Atención registrada; fallo al actualizar Atención", e);
                 alertManager.advertencia(stage, "Atención guardada",
                         "La atención se registró, pero no se pudo actualizar Atención. Usa Refrescar para volver a cargarla.");
             }

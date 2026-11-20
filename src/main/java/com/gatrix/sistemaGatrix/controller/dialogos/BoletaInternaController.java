@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.dialogos;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
 import com.gatrix.sistemaGatrix.util.concurrent.FxRequest;
 
@@ -115,7 +116,7 @@ public class BoletaInternaController implements DialogController {
         try {
             if (e instanceof ComprobanteLegadoException) { mostrarLegado(); return; }
             if (!Navigator.tratarAutorizacion(e)) {
-                mensajeImpresion.setText(e instanceof IllegalArgumentException ? e.getMessage() : "Revisa la conexión e intenta consultar de nuevo.");
+                mensajeImpresion.setText(ErroresSeguros.mensaje(e, "No se pudo consultar el comprobante. Vuelve a intentarlo."));
                 if (paraGuardar && e instanceof IllegalArgumentException) {
                     alertManager.advertencia(dialogStage, "No se puede exportar el comprobante", mensajeImpresion.getText());
                 } else if (!(e instanceof IllegalArgumentException)) {
@@ -193,6 +194,7 @@ public class BoletaInternaController implements DialogController {
             });
         } catch (RuntimeException e) {
             terminarOperacion();
+            ErroresSeguros.registrar("seleccionar-destino-word", e);
             if (!Navigator.tratarAutorizacion(e))
                 mostrarError("No se pudo seleccionar el archivo", "Elige otro destino para guardar el Word.");
         }
@@ -219,6 +221,7 @@ public class BoletaInternaController implements DialogController {
                 tipoComprobante.setDisable(true);
                 mensajeImpresion.setText("Archivo Word guardado. Ábrelo en Word para imprimirlo cuando desees.");
             } catch (RuntimeException e) {
+                ErroresSeguros.registrar("presentar-word-confirmado", e);
                 incierto = true;
                 mostrarError("Archivo Word guardado", "El archivo se guardó, pero no se pudo actualizar la vista. Vuelve a consultar el comprobante.");
             } finally { terminarOperacion(); }
@@ -228,7 +231,11 @@ public class BoletaInternaController implements DialogController {
     private void falloExportacion(Throwable e) {
         if (cerrado) {
             enOperacion = false;
-            if (!Navigator.tratarAutorizacion(e))
+            if (e instanceof java.io.IOException) {
+                emitidoConfirmado = true;
+                alertManager.advertencia(Navigator.stage(), "Comprobante registrado",
+                        "El comprobante permanece registrado. No se pudo guardar el documento en la ubicación seleccionada. Vuelve a exportarlo desde Finanzas.");
+            } else if (!Navigator.tratarAutorizacion(e))
                 alertManager.advertencia(Navigator.stage(), "Exportación sin confirmar",
                         "Verifica el comprobante registrado y el archivo de destino antes de volver a exportar.");
             return;
@@ -243,11 +250,11 @@ public class BoletaInternaController implements DialogController {
                 mostrarLegado();
             } else if (e instanceof IllegalArgumentException) {
                 vistaValida = false;
-                mensajeImpresion.setText(e.getMessage());
-                alertManager.advertencia(dialogStage, "No se puede exportar el comprobante", e.getMessage());
+                mensajeImpresion.setText(ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."));
+                alertManager.advertencia(dialogStage, "No se puede exportar el comprobante", ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."));
             } else if (e instanceof FxExecutor.SesionCambiadaException) {
                 incierto = true;
-                mostrarError("Sesión actualizada", e.getMessage());
+                mostrarError("Sesión actualizada", "La sesión cambió. Vuelve a abrir el comprobante antes de continuar.");
             } else if (e instanceof java.util.concurrent.RejectedExecutionException) {
                 mostrarError("Operaciones en curso", "Espera a que terminen las otras operaciones y vuelve a exportar.");
             } else {
