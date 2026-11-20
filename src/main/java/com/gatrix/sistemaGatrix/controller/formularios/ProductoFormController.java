@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.concurrent.FxExecutor;
 import com.gatrix.sistemaGatrix.util.concurrent.FxRequest;
 
@@ -191,12 +192,12 @@ public class ProductoFormController implements DialogController {
             }, ignorado -> guardadoConfirmado(), this::falloGuardado);
         } catch (IllegalArgumentException e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            mostrarError(e.getMessage(), true);
+            mostrarError(ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."), true);
             return;
         } catch (RuntimeException e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            log.warn("Resultado de guardar producto no confirmado ({})", e.getClass().getName());
-            mostrarError(GuardadoFormulario.resultadoNoConfirmado("el guardado del producto"), false);
+            ErroresSeguros.registrar("Resultado de guardar producto no confirmado", e);
+            mostrarError(ErroresSeguros.escritura(e, "el guardado del producto"), false);
             return;
         }
     }
@@ -206,23 +207,23 @@ public class ProductoFormController implements DialogController {
         if (cerrado) {
             if (!Navigator.tratarAutorizacion(e))
                 AlmacenAvisos.advertencia(Navigator.stage(), "Guardado sin confirmar",
-                        GuardadoFormulario.resultadoNoConfirmado("el guardado del producto"));
+                        ErroresSeguros.escritura(e, "el guardado del producto"));
             return;
         }
         estadoGuardado(false);
         if (Navigator.tratarAutorizacion(e)) return;
-        if (e instanceof IllegalArgumentException) {
-            mostrarError(e.getMessage(), true);
+        if (ErroresSeguros.rechazoConfirmado(e)) {
+            mostrarError(ErroresSeguros.escritura(e, "el guardado del producto"), true);
         } else if (e instanceof FxExecutor.SesionCambiadaException) {
             incierto = true;
             btnGuardar.setDisable(true);
-            mostrarError(e.getMessage(), false);
+            mostrarError("La sesión cambió. Vuelve a abrir el formulario antes de continuar.", false);
         } else if (e instanceof java.util.concurrent.RejectedExecutionException) {
             mostrarError("Hay varias operaciones en curso. Espera y vuelve a guardar.", false);
         } else {
             incierto = true;
             btnGuardar.setDisable(true);
-            mostrarError(GuardadoFormulario.resultadoNoConfirmado("el guardado del producto"), false);
+            mostrarError(ErroresSeguros.escritura(e, "el guardado del producto"), false);
         }
     }
 
@@ -246,7 +247,7 @@ public class ProductoFormController implements DialogController {
             if (alGuardar != null) alGuardar.run();
         } catch (RuntimeException e) {
             if (!Navigator.tratarAutorizacion(e)) {
-                log.warn("Producto guardado; fallo al actualizar Almacén ({})", e.getClass().getName());
+                ErroresSeguros.registrar("Producto guardado; fallo al actualizar Almacén", e);
                 AlmacenAvisos.advertencia(stage, "Producto guardado",
                         "El producto se guardó, pero no se pudo actualizar Almacén. Usa Refrescar para volver a cargarlo.");
             }

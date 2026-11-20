@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@ToString(exclude = "empleado")
+@ToString(exclude = {"empleado", "claveHash"})
 public class Usuario {
 
     @Id

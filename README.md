@@ -86,6 +86,10 @@ ejecutarlo en otro equipo, proporciona `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`
 en su entorno, o una configuración externa de Spring Boot. El archivo local
 del código fuente sigue disponible para `spring-boot:run`.
 
+La distribución desactiva SQL, parámetros y niveles DEBUG/TRACE por defecto y
+usa una consola con diagnóstico sanitizado. Conserva esos valores al configurar
+el destino; consulta la [política de errores y registros 7F.2](docs/tdd/errores-registros-7f2/README.md).
+
 La instalación real y la regresión PostgreSQL en clústeres locales efímeros se
 registran en el [informe 7F.1](docs/tdd/regresion-integral-7f1/README.md).
 La aceptación manual en pgAdmin y en el equipo de destino sigue pendiente.

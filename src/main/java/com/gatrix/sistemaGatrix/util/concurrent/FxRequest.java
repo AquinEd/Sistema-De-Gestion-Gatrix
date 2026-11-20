@@ -4,6 +4,7 @@ import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.concurrent.Task;
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 
 import java.util.concurrent.Callable;
 import java.util.concurrent.RejectedExecutionException;
@@ -30,7 +31,10 @@ public final class FxRequest implements AutoCloseable {
         invalidar();
         submit(trabajo, resultado -> {
             try { presentar.accept(resultado); }
-            catch (RuntimeException e) { error.accept(e); }
+            catch (RuntimeException e) {
+                ErroresSeguros.registrar("presentar-lectura", e);
+                error.accept(e);
+            }
         }, error, false);
     }
 
@@ -63,6 +67,7 @@ public final class FxRequest implements AutoCloseable {
             if (cerrada || version != revision) return;
             actual = null;
             if (!escritura && !identidad.getAsBoolean()) { terminar(task, version, false); return; }
+            ErroresSeguros.registrar(escritura ? "escritura-fx" : "lectura-fx", task.getException());
             try { error.accept(task.getException()); }
             finally { terminar(task, version, escritura); }
         });

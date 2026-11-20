@@ -651,7 +651,7 @@ class AtencionVistaTest {
                 assertDoesNotThrow(() -> f.boton("btnFinalizar").fire());
                 assertTrue(sesion.haySesionActiva());
                 navegador.verify(Navigator::showLogin, never());
-                verify(f.alertas).advertencia(any(), eq("Acceso restringido"), eq("Sin permiso vigente"));
+                verify(f.alertas).advertencia(any(), eq("Acceso restringido"), eq("No tienes permisos para realizar esta operación."));
                 verify(f.alertas, never()).informacion(any(), anyString(), anyString());
                 verify(f.alertas, never()).error(any(), anyString(), anyString());
                 verify(f.atencion, never()).consultar(any(), anyBoolean(), anyInt(), anyInt());

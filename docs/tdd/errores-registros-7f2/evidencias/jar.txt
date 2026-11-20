@@ -1,0 +1,6 @@
+application-dev.properties: AUSENTE
+application.properties: PRESENTE e IDÉNTICO
+application-dev.properties.example: PRESENTE e IDÉNTICO
+logback-spring.xml: PRESENTE e IDÉNTICO
+SHA256: 198BBC28F7E70B50EAB39747E3A5348F71010A78BEC1E89E10C1E51F45D35A4A
+Bytes: 71833935

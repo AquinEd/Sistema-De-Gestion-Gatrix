@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.dialogos;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import java.util.function.Consumer;
 import org.springframework.context.annotation.Scope;
 import com.gatrix.sistemaGatrix.util.dialog.DialogController;
@@ -103,13 +104,13 @@ public class NotificacionesController implements DialogController {
         } catch (AccesoDenegadoException e) {
             limpiarDatos();
             if (Navigator.tratarAutorizacion(e)) return false;
-            alertManager.advertencia(Navigator.stage(), "Acceso restringido", e.getMessage());
+            alertManager.advertencia(Navigator.stage(), "Acceso restringido", ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."));
         } catch (RuntimeException e) {
             limpiarDatos();
             if (Navigator.tratarAutorizacion(e)) return false;
-            log.error("No se pudieron consultar las notificaciones", e);
+            ErroresSeguros.registrar("No se pudieron consultar las notificaciones", e);
             alertManager.error(Navigator.stage(), "No se pudieron actualizar las notificaciones",
-                    "No fue posible consultar los avisos. Inténtalo de nuevo.");
+                    ErroresSeguros.mensaje(e, "No fue posible consultar los avisos. Inténtalo de nuevo."));
         }
         return false;
     }

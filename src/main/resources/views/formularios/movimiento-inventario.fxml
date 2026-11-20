@@ -54,7 +54,7 @@
         <HBox alignment="CENTER_RIGHT" spacing="10">
             <Button text="Cancelar" onAction="#cancelar" minHeight="40" styleClass="secondary-btn"
                     style="-fx-padding: 10 17; -fx-background-radius: 10;"/>
-            <Button text="Registrar movimiento" onAction="#guardar" minHeight="40" graphicTextGap="9"
+            <Button fx:id="btnGuardar" text="Registrar movimiento" onAction="#guardar" minHeight="40" graphicTextGap="9"
                     styleClass="primary-btn,success-btn"
                     style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-background-radius: 10; -fx-padding: 10 18; -fx-font-weight: bold;">
                 <graphic><FontIcon iconLiteral="fas-check" iconColor="WHITE" iconSize="13"/></graphic>

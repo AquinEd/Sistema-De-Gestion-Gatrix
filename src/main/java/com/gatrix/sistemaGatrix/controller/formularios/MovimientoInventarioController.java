@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.formularios;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.dialog.DescarteFormulario;
 import com.gatrix.sistemaGatrix.util.dialog.GuardadoFormulario;
 import lombok.extern.slf4j.Slf4j;
@@ -42,8 +43,9 @@ public class MovimientoInventarioController implements DialogController {
     @FXML private Label error;
     @FXML private Label tipoError, productoError, cantidadError, motivoError;
 
+    @FXML private javafx.scene.control.Button btnGuardar;
     private Stage stage;
-    private boolean guardando, registrado, cerrado;
+    private boolean guardando, registrado, cerrado, incierto;
     private Runnable alGuardar;
     private FormValidationSession validation;
 
@@ -80,7 +82,7 @@ public class MovimientoInventarioController implements DialogController {
         validation.showMessageBelow(producto, productoError, () -> "Selecciona un producto.");
         validation.showMessageBelow(cantidad, cantidadError, () -> {
             try { leerCantidad(); return ""; }
-            catch (IllegalArgumentException e) { return e.getMessage(); }
+            catch (IllegalArgumentException e) { return ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."); }
         });
         validation.showMessageBelow(motivo, motivoError, () -> "El motivo no puede superar 250 caracteres.");
     }
@@ -96,10 +98,10 @@ public class MovimientoInventarioController implements DialogController {
     public void configure(Runnable alGuardar) { this.alGuardar = alGuardar; }
 
     @FXML private void guardar() {
-        if (stage == null || guardando || registrado || cerrado) return;
+        if (stage == null || incierto || guardando || registrado || cerrado) return;
         guardando = true;
         try { guardarCambios(); }
-        finally { guardando = false; }
+        finally { guardando = false; btnGuardar.setDisable(incierto); }
     }
 
     private void guardarCambios() {
@@ -120,14 +122,17 @@ public class MovimientoInventarioController implements DialogController {
                     motivo.getText() == null ? "" : motivo.getText().strip());
         } catch (IllegalArgumentException e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            error.setText(e.getMessage());
+            incierto = !ErroresSeguros.rechazoConfirmado(e);
+            if (incierto) ErroresSeguros.registrar("registrar-movimiento", e);
+            error.setText(ErroresSeguros.escritura(e, "el registro del movimiento"));
             Animator.shake(error);
-            AlmacenAvisos.advertencia(stage, "Revisa el movimiento", e.getMessage());
+            AlmacenAvisos.advertencia(stage, "Revisa el movimiento", ErroresSeguros.escritura(e, "el registro del movimiento"));
             return;
         } catch (RuntimeException e) {
             if (Navigator.tratarAutorizacion(e)) return;
-            log.warn("Resultado de registrar movimiento no confirmado ({})", e.getClass().getName());
-            error.setText(GuardadoFormulario.resultadoNoConfirmado("el registro del movimiento"));
+            ErroresSeguros.registrar("Resultado de registrar movimiento no confirmado", e);
+            incierto = !ErroresSeguros.rechazoConfirmado(e);
+            error.setText(ErroresSeguros.escritura(e, "el registro del movimiento"));
             Animator.shake(error);
             AlmacenAvisos.error(stage, "Error de inventario", error.getText());
             return;
@@ -138,7 +143,7 @@ public class MovimientoInventarioController implements DialogController {
             if (alGuardar != null) alGuardar.run();
         } catch (RuntimeException e) {
             if (!Navigator.tratarAutorizacion(e)) {
-                log.warn("Movimiento guardado; fallo al actualizar Almacén ({})", e.getClass().getName());
+                ErroresSeguros.registrar("Movimiento guardado; fallo al actualizar Almacén", e);
                 AlmacenAvisos.advertencia(stage, "Movimiento guardado",
                         "El movimiento se guardó, pero no se pudo actualizar Almacén. Usa Refrescar para volver a cargarlo.");
             }

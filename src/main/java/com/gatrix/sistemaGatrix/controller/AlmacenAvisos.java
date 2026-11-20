@@ -65,8 +65,9 @@ public final class AlmacenAvisos {
                 return invocar(clase, opcionSinVentana, titulo, mensaje);
             }
         } catch (ReflectiveOperationException | SecurityException | LinkageError e) {
-            System.err.println("Almacén: no se pudo utilizar AlertManager; se usará JavaFX: "
-                    + e.getClass().getSimpleName());
+            com.gatrix.sistemaGatrix.util.alert.ErroresSeguros.registrar("alerta-almacen", e);
+            // Una invocación iniciada puede haber mostrado el aviso; no abrir un segundo diálogo.
+            if (e instanceof java.lang.reflect.InvocationTargetException) return Boolean.FALSE;
         }
         return NO_ENCONTRADO;
     }

@@ -1,5 +1,6 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.navigation.DestinoNotificacion;
 import com.gatrix.sistemaGatrix.controller.formularios.AtencionFormController;
 
@@ -332,7 +333,7 @@ public class AtencionController implements DestinoNotificacion {
             periodoAplicado = Periodo.PERSONALIZADO;
         } catch (java.time.format.DateTimeParseException | IllegalArgumentException e) {
             mensajeRango.setText(e instanceof java.time.format.DateTimeParseException
-                    ? "Escribe fechas válidas o selecciónalas en el calendario." : e.getMessage());
+                    ? "Escribe fechas válidas o selecciónalas en el calendario." : ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."));
             alertManager.advertencia(tabla.getScene() == null ? null : tabla.getScene().getWindow(),
                     "Revisa el rango de fechas", mensajeRango.getText());
             return;
@@ -367,8 +368,10 @@ public class AtencionController implements DestinoNotificacion {
             numerosPagina.getChildren().clear();
             return;
         }
+        ErroresSeguros.registrar("consultar-atenciones", e);
         alertManager.error(tabla.getScene() == null ? null : tabla.getScene().getWindow(),
-                "No se pudo actualizar Atención", "Los resultados no se actualizaron. Vuelve a intentar la consulta.");
+                "No se pudo actualizar Atención", ErroresSeguros.mensaje(e,
+                        "Los resultados no se actualizaron. Vuelve a intentar la consulta."));
     }
 
     private Filtro filtroActual() {
@@ -750,8 +753,9 @@ public class AtencionController implements DestinoNotificacion {
                 atencionService.finalizarOrden(orden);
             } catch (Exception e) {
                 if (Navigator.tratarAutorizacion(e)) return;
+                ErroresSeguros.registrar("finalizar-atencion", e);
                 if (e instanceof IllegalArgumentException || e instanceof IllegalStateException) {
-                    alertManager.advertencia(owner, "No se puede finalizar la atención", e.getMessage());
+                    alertManager.advertencia(owner, "No se puede finalizar la atención", ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."));
                 } else {
                     alertManager.error(owner, "No se pudo finalizar la atención",
                             "No se pudo confirmar la operación. Vuelve a cargar la atención antes de reintentar.");
@@ -763,6 +767,7 @@ public class AtencionController implements DestinoNotificacion {
                 actualizar();
             } catch (Exception e) {
                 if (Navigator.tratarAutorizacion(e)) return;
+                ErroresSeguros.registrar("presentar-atencion-finalizada", e);
                 alertManager.advertencia(owner, "Atención finalizada",
                         "La atención se finalizó, pero no se pudo actualizar la vista. Vuelve a abrir Atención.");
                 return;
@@ -786,10 +791,13 @@ public class AtencionController implements DestinoNotificacion {
             accesoService.verificarAccesoModulo("/views/modulos/atencion.fxml");
             atencionService.entregarOrden(seleccionada);
         } catch (IllegalArgumentException e) {
-            alertManager.advertencia(owner, "No se puede entregar el vehículo", e.getMessage());
+            if (Navigator.tratarAutorizacion(e)) return;
+            ErroresSeguros.registrar("entregar-vehiculo", e);
+            alertManager.advertencia(owner, "No se puede entregar el vehículo", ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente."));
             return;
         } catch (Exception e) {
             if (Navigator.tratarAutorizacion(e)) return;
+            ErroresSeguros.registrar("entregar-vehiculo", e);
             alertManager.error(owner, "No se pudo registrar la entrega",
                     "No se pudo confirmar la operación. Vuelve a cargar la orden antes de reintentar.");
             return;
@@ -798,6 +806,7 @@ public class AtencionController implements DestinoNotificacion {
             aplicarFiltros(false);
         } catch (Exception e) {
             if (Navigator.tratarAutorizacion(e)) return;
+            ErroresSeguros.registrar("presentar-entrega-registrada", e);
             btnEntregar.setDisable(true);
             alertManager.advertencia(owner, "Entrega registrada",
                     "La entrega se registró, pero no se pudo actualizar la vista. Vuelve a abrir Atención.");

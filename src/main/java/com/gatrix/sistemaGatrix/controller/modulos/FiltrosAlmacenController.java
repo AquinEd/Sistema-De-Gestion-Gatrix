@@ -1,6 +1,7 @@
 package com.gatrix.sistemaGatrix.controller.modulos;
 import com.gatrix.sistemaGatrix.model.entity.Producto;
 
+import com.gatrix.sistemaGatrix.util.alert.ErroresSeguros;
 import com.gatrix.sistemaGatrix.util.validation.ValidationUtils;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -175,13 +176,13 @@ public class FiltrosAlmacenController {
             sHasta = entero(stockHasta.getText(), "Stock hasta");
             if (sDesde != null && sHasta != null && sDesde > sHasta)
                 throw new IllegalArgumentException("El stock inicial no puede superar al final.");
-        } catch (IllegalArgumentException e) { stockError.setText(e.getMessage()); }
+        } catch (IllegalArgumentException e) { stockError.setText(ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente.")); }
         try {
             cDesde = decimal(costoDesde.getText(), "Costo desde");
             cHasta = decimal(costoHasta.getText(), "Costo hasta");
             if (cDesde != null && cHasta != null && cDesde.compareTo(cHasta) > 0)
                 throw new IllegalArgumentException("El costo inicial no puede superar al final.");
-        } catch (IllegalArgumentException e) { costoError.setText(e.getMessage()); }
+        } catch (IllegalArgumentException e) { costoError.setText(ErroresSeguros.mensaje(e, "Revisa los datos ingresados e inténtalo nuevamente.")); }
         valido = stockError.getText().isEmpty() && costoError.getText().isEmpty();
         aplicarCriterios.accept(valido ? new Criterios(estado.getValue(), categoria.getValue(), proveedor.getValue(),
                 sDesde, sHasta, cDesde, cHasta) : null);
