@@ -180,8 +180,8 @@ global de entidades para resolver N+1.
 ## Cambios y SQL
 
 Fragmentos abreviados para lectura (los SELECT completos y su multiplicidad
-están en [antes.txt](evidencias/antes.txt) y
-[despues.txt](evidencias/despues.txt)). No representan EXPLAIN ni planes.
+están en [resumen histórico de mediciones](evidencias/mediciones-resumen.tsv) y
+[resumen histórico de mediciones](evidencias/mediciones-resumen.tsv)). No representan EXPLAIN ni planes.
 
 ```sql
 -- Pendientes ANTES: grafo de todas las órdenes, luego N veces:
@@ -285,9 +285,9 @@ Se compiló allí el instrumento baseline y se ejecutó:
 Esa repetición posterior a los cambios usa código de producción ORIGINAL:
 repitió exactamente los conteos de consultas/entidades y los dos fallos de
 presupuestos. Añade tiempos QueryStatistics, conservados aparte en
-[baseline-temporal.txt](evidencias/baseline-temporal.txt); no sustituye la primera
+[resumen histórico de mediciones](evidencias/mediciones-resumen.tsv); no sustituye la primera
 medición ni se presenta como realizada antes de editar. El código corregido
-volvió a pasar tres casos; [final.txt](evidencias/final.txt) contiene tiempos y
+volvió a pasar tres casos; [resumen histórico de mediciones](evidencias/mediciones-resumen.tsv) contiene tiempos y
 conteos finales, incluidos los dos rechazos por rol (una consulta de autorización
 y cero consultas de negocio). No se realizaron afirmaciones de rapidez basadas
 en esos tiempos puntuales.
@@ -380,7 +380,7 @@ Rutas relativas al repositorio:
 | `src/test/java/com/gatrix/sistemaGatrix/controller/AlmacenFormValidationTest.java` | Adapta el doble al contrato selectivo, conserva expectativas funcionales |
 | `src/test/java/com/gatrix/sistemaGatrix/model/service/ConsultasRendimientoPostgresIT.java` | Fixture protegido, instrumentación y regresión SQL/JavaFX real |
 | `docs/tdd/consultas-rendimiento-7e1/README.md` | Auditoría, metodología, resultados y límites |
-| `docs/tdd/consultas-rendimiento-7e1/evidencias/` | `antes.txt`, `despues.txt`, `red-resumen.txt`, `instrumento-baseline.java.txt`, `baseline-temporal.txt`, `final.txt`, `verificacion.txt` |
+| `docs/tdd/consultas-rendimiento-7e1/evidencias/` | `mediciones-resumen.tsv`, `red-resumen.txt`, `instrumento-baseline.java.txt`, `verificacion.txt` (volcados SQL retirados en 7F.3) |
 
 Estado final: misma rama `perf/consultas-medidas-7e1` y HEAD inicial; ocho
 archivos de producción y un test previo modificados, una IT y esta carpeta

@@ -1,5 +1,11 @@
 # Correcciones posteriores a revisión manual de 5D
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 13/11/2026, America/Lima. Se trabaja sobre `feature/almacen-ux-filtros`, HEAD `6f1712c199b8791432a524890529379f8d70e78a`. Los cambios pendientes de la entrega anterior estaban presentes y se conservaron. Se leyeron AGENTS.md, documentación MVC, controladores y recursos reales, pruebas y evidencia de 5D. No se creó otra rama ni se modificaron servicios, entidades, repositorios, SQL, autorización o transacciones.
 
 ## Categoría en blanco: causa raíz y corrección
@@ -46,13 +52,13 @@ FXML/CSS y Scene/Stage reales, con controladores obtenidos de fábrica Spring y 
 
 | Fase | Comando / resultado |
 |---|---|
-| RED válido | `test -Dtest=AlmacenUxFiltrosTest#refrescarConservaCategoriaEnSeleccionYEnCeldaVisible`: un test falla después de Refrescar por texto vacío, selectedItem nulo e índice -1; [red-categoria.log](red-categoria.log) |
-| GREEN mínimo | Mismo comando: 1/1 pasa sobre la sustitución completa de opciones y selección explícita; [green-categoria.log](green-categoria.log) |
-| Regresión focalizada de estilos y filtros | `test -Dtest=AlmacenUxFiltrosTest,AlmacenFormValidationTest,ProductoServiceTest,TablasSeleccionTest`: 50 aprobadas y una prueba JAR diferida hasta empaquetar; [focalizadas.log](focalizadas.log) |
-| Regresión disponible | `test -Dtest=*,!SistemaGatrixApplicationTests,!ProductoStockPostgresIT`: 428 contabilizadas, 427 aprobadas y una prueba JAR diferida; [regresion.log](regresion.log) |
-| Compilación Java 21 | `compile`: correcto; [compile.log](compile.log) |
-| Empaquetado | `package -DskipTests`: correcto; [package.log](package.log) |
-| REFACTOR y focalizadas finales, con JAR | Misma selección focalizada con `-Dgatrix.resourceJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar`: 51/51 aprobadas, sin omisiones; [refactor-final.log](refactor-final.log) |
+| RED válido | `test -Dtest=AlmacenUxFiltrosTest#refrescarConservaCategoriaEnSeleccionYEnCeldaVisible`: un test falla después de Refrescar por texto vacío, selectedItem nulo e índice -1; [resumen histórico: red-categoria.log](../../cierre-academico-7f3/archivos-retirados.tsv) |
+| GREEN mínimo | Mismo comando: 1/1 pasa sobre la sustitución completa de opciones y selección explícita; [resumen histórico: green-categoria.log](../../cierre-academico-7f3/archivos-retirados.tsv) |
+| Regresión focalizada de estilos y filtros | `test -Dtest=AlmacenUxFiltrosTest,AlmacenFormValidationTest,ProductoServiceTest,TablasSeleccionTest`: 50 aprobadas y una prueba JAR diferida hasta empaquetar; [resumen histórico: focalizadas.log](../../cierre-academico-7f3/archivos-retirados.tsv) |
+| Regresión disponible | `test -Dtest=*,!SistemaGatrixApplicationTests,!ProductoStockPostgresIT`: 428 contabilizadas, 427 aprobadas y una prueba JAR diferida; [resumen histórico: regresion.log](../../cierre-academico-7f3/archivos-retirados.tsv) |
+| Compilación Java 21 | `compile`: correcto; [resumen histórico: compile.log](../../cierre-academico-7f3/archivos-retirados.tsv) |
+| Empaquetado | `package -DskipTests`: correcto; [resumen histórico: package.log](../../cierre-academico-7f3/archivos-retirados.tsv) |
+| REFACTOR y focalizadas finales, con JAR | Misma selección focalizada con `-Dgatrix.resourceJar=target/sistemaGatrix-0.0.1-SNAPSHOT.jar`: 51/51 aprobadas, sin omisiones; [resumen histórico: refactor-final.log](../../cierre-academico-7f3/archivos-retirados.tsv) |
 
 Los primeros intentos de comprobación usaban `lookup(".list-cell")`, que encontraba una celda del popup y fallaban antes de refrescar. Se descartan como RED funcional y se conservan únicamente como diagnósticos. La reproducción válida comprueba primero que «Químicos» ya se muestra, pulsa Refrescar y falla en la comprobación posterior.
 
@@ -74,4 +80,4 @@ Los logs publicados están depurados: preservan comando, resultados y causas sig
 
 Los demás cambios pendientes de 5D se conservan. Las pruebas de 5B regeneraron cuatro imágenes históricas: se guardaron los resultados nuevos en target y se restauraron los originales de HEAD, que coincidían con el estado inicial de esta corrección. Sin commit ni push. La carga inicial y Refrescar siguen siendo síncronos, como en la entrega aceptada; no se amplía su alcance.
 
-Estado final: rama y HEAD iniciales conservados; sin cambios en el índice de Git. Worktree con los cambios de 5D y estas correcciones, listo para revisión manual. `git diff --check` correcto; [git-final.log](git-final.log). No quedan modificaciones en evidencias históricas de otros módulos.
+Estado final: rama y HEAD iniciales conservados; sin cambios en el índice de Git. Worktree con los cambios de 5D y estas correcciones, listo para revisión manual. `git diff --check` correcto; [resumen histórico: git-final.log](../../cierre-academico-7f3/archivos-retirados.tsv). No quedan modificaciones en evidencias históricas de otros módulos.

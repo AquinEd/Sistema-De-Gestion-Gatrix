@@ -1,5 +1,11 @@
 # Empleados — filtros 5G.2
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 ## Alcance e inspección
 
 Trabajo sobre `style/empleados-filtros-5g2`, HEAD inicial `104464eaf3d7da654e17fe13398398ee908e05b9`, worktree principal `C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix`. Estado inicial limpio. Se leyeron AGENTS.md y `docs/arquitectura/mvc/README.md` y se contrastaron FXML, CSS, controladores, StyleManager, servicios y pruebas con Finanzas 5G.1. Sin commit ni push.
@@ -99,6 +105,6 @@ Producción: `controller/modulos/EmpleadosController.java`, `views/modulos/emple
 
 La única omisión de la regresión es `AlmacenUxFiltrosTest.fxmlIncluidoYCssCarganDesdeJarConFabricaSpring`, que requiere `gatrix.resourceJar`. La prueba específica de Empleados desde el JAR se ejecutó explícitamente y pasó. PostgreSQL y contextLoads se excluyeron por los límites indicados arriba, no por fallos del producto.
 
-Capturas revisadas: [mínimo de Shell](empleados-960.png), [normal 1080](empleados-1080.png), [normal amplia](empleados-1280.png) y [maximizada](empleados-maximizada.png). En vistas estrechas se usa el desplazamiento vertical existente para llegar a la ficha situada debajo de la tabla. Pendiente únicamente revisión manual en el arranque habitual y con otros escalados de pantalla; las pruebas visuales usan un marco con las reservas de espacio de Shell y servicios simulados.
+Capturas revisadas: *(capturas retiradas en 7F.3)*. En vistas estrechas se usa el desplazamiento vertical existente para llegar a la ficha situada debajo de la tabla. Pendiente únicamente revisión manual en el arranque habitual y con otros escalados de pantalla; las pruebas visuales usan un marco con las reservas de espacio de Shell y servicios simulados.
 
 Estado Git final: tres archivos de producción modificados, tres pruebas nuevas y esta carpeta de evidencia sin añadir al índice. HEAD sigue en `104464eaf3d7da654e17fe13398398ee908e05b9`; sin commit ni push. Para preservar las cuatro capturas históricas regeneradas por CierreVentanasTest se recuperaron sus bytes de HEAD sin modificar el índice Git, que es de solo lectura en este entorno.

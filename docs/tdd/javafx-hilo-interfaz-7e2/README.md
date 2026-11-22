@@ -1,5 +1,11 @@
 # 7E.2 — Trabajo bloqueante en JavaFX Application Thread
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 ## 1. Objetivo y alcance
 
 Conservar la respuesta de la interfaz durante los recorridos cuyo bloqueo se
@@ -74,9 +80,9 @@ añadidos entonces fueron `FxThreadAuditTest` y `FxWriteAuditTest`.
 
 ## 4. Evidencia anterior a los cambios
 
-- [RED de lecturas](evidencias/red-lecturas.log): seis casos, seis fallos de
+- [resumen histórico: RED de lecturas](../cierre-academico-7f3/archivos-retirados.tsv): seis casos, seis fallos de
   respuesta, cero errores. Cada doble se invocó una sola vez y comenzó en FX.
-- [RED de escrituras/exportación](evidencias/red-escrituras.log): dos casos,
+- [resumen histórico: RED de escrituras/exportación](../cierre-academico-7f3/archivos-retirados.tsv): dos casos,
   dos fallos de respuesta, cero errores.
 - La primera compilación del instrumento falló por intentar acceder a un
   fixture privado. Se corrigió el instrumento antes de medir; no es RED.
@@ -97,7 +103,7 @@ de ejecución, no percentiles de latencia de SQL ni un benchmark de POI.
 
 Se repitieron los instrumentos compatibles con HEAD original en una copia
 creada con `git archive` bajo `target/7e2-baseline`, sin crear rama ni worktree.
-La [repetición](evidencias/red-reproducido-head.log) dio ocho fallos esperados,
+La [resumen histórico: repetición](../cierre-academico-7f3/archivos-retirados.tsv) dio ocho fallos esperados,
 cero errores y las ocho llamadas en FX. Es una reproducción posterior sobre
 **producción original**; no sustituye los dos RED anteriores a la edición.
 Las variantes compatibles del instrumento final se conservan como
@@ -218,10 +224,10 @@ tiempos se adaptaron sin eliminar las comprobaciones de sesión, permisos o erro
 La revisión encontró una regresión del primer refactor: fallar el panel de
 movimientos recientes descartaba productos recién consultados. Se añadió una
 **caracterización** de la tolerancia previa: dio un fallo real en esa versión
-intermedia ([evidencia](evidencias/red-regresion-panel.log)) y pasó al devolver
+intermedia ([resumen histórico: evidencia](../cierre-academico-7f3/archivos-retirados.tsv)) y pasó al devolver
 el resultado parcial del panel sin perder el catálogo. No es un noveno bloqueo
 en producción original. La comprobación focal final pasó 40 casos sin fallos,
-errores ni omitidos ([salida](evidencias/refactor-focalizado.log)).
+errores ni omitidos ([resumen histórico: salida](../cierre-academico-7f3/archivos-retirados.tsv)).
 
 `FxConcurrencyTest` comprueba hasta cuatro trabajadores simultáneos, 36 tareas
 aceptadas (cuatro activas y 32 en cola), rechazo de la siguiente sin ejecutarla
@@ -276,9 +282,9 @@ $env:MAVEN_USER_HOME = 'C:/Users/Eduardo/.m2'
 | Repetición de RED original | `./mvnw.cmd -o -f target/7e2-baseline/pom.xml test '-Dtest=FxThreadAuditTest,FxWriteAuditTest'` | Ocho fallos esperados; cero errores |
 | Diff | `git diff --check` | Sin errores |
 
-Las salidas completas se preservan en [regresión](evidencias/regresion-final.log),
-[compilación](evidencias/compile.log), [paquete](evidencias/package.log),
-[JAR](evidencias/jar.log) y [verificación](evidencias/verificacion.txt).
+Las salidas completas se preservan en [resumen histórico: regresión](../cierre-academico-7f3/archivos-retirados.tsv),
+[resumen histórico: compilación](../cierre-academico-7f3/archivos-retirados.tsv), [resumen histórico: paquete](../cierre-academico-7f3/archivos-retirados.tsv),
+[resumen histórico: JAR](../cierre-academico-7f3/archivos-retirados.tsv) y [verificación](evidencias/verificacion.txt).
 
 Las primeras iteraciones detectaron errores del soporte de pruebas (salida
 repetida de un bucle de eventos y un ejecutor simulado que no ejecutaba nada),

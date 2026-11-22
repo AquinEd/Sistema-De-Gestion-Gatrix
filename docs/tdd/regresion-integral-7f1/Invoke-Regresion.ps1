@@ -13,7 +13,7 @@ $env:JAVA_HOME = $Jdk
 $env:MAVEN_USER_HOME = Join-Path $env:USERPROFILE '.m2'
 $javaVersion7f1 = & "$Jdk/bin/java.exe" -version 2>&1
 if (($javaVersion7f1 -join "`n") -notmatch 'version "21\.') { throw 'El arnés exige JDK 21' }
-$evidence7f1 = Join-Path $PSScriptRoot 'evidencias'
+$evidence7f1 = Join-Path $repo7f1 'target/7f1-evidencias'
 New-Item -ItemType Directory -Force $evidence7f1 | Out-Null
 $run7f1 = Join-Path $repo7f1 ('target/7f1-pg-' + [guid]::NewGuid().ToString('N'))
 if (Test-Path -LiteralPath $run7f1) { throw 'El destino debe ser nuevo' }

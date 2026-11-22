@@ -1,5 +1,11 @@
 # Etapa 4A — auditoría y validación de Almacén
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 Fecha: 10/11/2026. Rama: `refactor/validaciones-formularios`.
 HEAD inicial: `df4b86b6714b10f0f76fb09371697cfadd24918b`. Worktree inicialmente limpio.
 
@@ -51,7 +57,7 @@ Los casos nuevos usan FXML real y `AnnotationConfigApplicationContext` limitado 
 
 Los ocho casos adicionales de servicio son caracterización: el servicio permanece idéntico a HEAD. El primer intento de caracterización requirió corregir un dato sintético que duplicaba el nombre existente; ese fallo de fixture no se presenta como RED del producto.
 
-No se ejecutaron `SistemaGatrixApplicationTests` ni `ProductoStockPostgresIT`: requieren un datasource/base aislada autorizada y no se preparó ni utilizó ninguna. Regresión ejecutada con exclusión explícita; no se ejecutaron migraciones. Véase [ejecuciones.log](ejecuciones.log) para comandos y resultados depurados.
+No se ejecutaron `SistemaGatrixApplicationTests` ni `ProductoStockPostgresIT`: requieren un datasource/base aislada autorizada y no se preparó ni utilizó ninguna. Regresión ejecutada con exclusión explícita; no se ejecutaron migraciones. Véase [resumen histórico: ejecuciones.log](../cierre-academico-7f3/archivos-retirados.tsv) para comandos y resultados depurados.
 
 El aislamiento Windows bloqueó la conexión local del agente Mockito (pipe de attach denegado); se repitieron las pruebas fuera del aislamiento con aprobación automática. La revisión rechazó inicialmente detener procesos sin evidencia completa; tras identificar sus comandos, se detuvieron solo Maven/Surefire/Attacher de esta tarea. La avería ambiental no se contabiliza como RED.
 

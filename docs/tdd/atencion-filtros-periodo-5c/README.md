@@ -1,5 +1,11 @@
 # Atención — filtros de período, etapa 5C
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 La revisión actual incorpora [ajustes de cabeceras, debounce y mensaje de rango](ajustes-cabeceras-busqueda/README.md), posteriores a la aceptación manual inicial. Ese anexo describe el comportamiento vigente y la auditoría de paginación; este documento conserva las evidencias de la primera entrega.
 
 ## Base e inspección
@@ -54,7 +60,7 @@ La cobertura ampliada incluye límites exactos con nanosegundos, cambio de año/
 
 `ConsultasCompartidasHqlTest` construye metadatos Hibernate reales y compila/bindea las variantes de consultas de los cinco períodos, con/sin filtros; también valida las dos consultas nuevas declaradas en el repositorio. `AtencionRepositorioTest` verifica offset/límite de IDs mediante EntityManager simulado. **Esto no equivale a ejecutar SQL ni integrar con PostgreSQL.**
 
-El último ajuste afecta únicamente a minWidth en el FXML y a su aserción geométrica; se repitieron las 100 focalizadas tras la regresión completa, sin cambios adicionales en Java de producción. Las capturas sintéticas nuevas se guardan en `visuals/`; se mantienen intactas las evidencias históricas de etapas anteriores. Los logs se depuran a comandos, resultados y diagnósticos relevantes.
+El último ajuste afecta únicamente a minWidth en el FXML y a su aserción geométrica; se repitieron las 100 focalizadas tras la regresión completa, sin cambios adicionales en Java de producción. Las capturas sintéticas de esa ejecución se retiraron en 7F.3; se mantienen intactas las evidencias históricas de etapas anteriores. Los logs se depuran a comandos, resultados y diagnósticos relevantes.
 
 ## Límites y revisión manual
 

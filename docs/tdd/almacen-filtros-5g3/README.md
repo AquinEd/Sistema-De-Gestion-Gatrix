@@ -1,5 +1,11 @@
 # Almacén — filtros 5G.3
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 ## Alcance e inspección
 
 Rama obligatoria `style/almacen-filtros-5g3`, HEAD inicial `1d65ed5a65621bbc22feaffcfaa49dabedb44ccd`, worktree inicial limpio en `C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix`. Se leyeron AGENTS.md, documentación MVC, controladores, FXML, CSS y StyleManager; se revisaron las regresiones y evidencias de 5A, 5D, 5F, Finanzas 5G.1 y Empleados 5G.2. Sin commit ni push.
@@ -78,17 +84,17 @@ Archivos modificados: AlmacenController.java, FiltrosAlmacenController.java, alm
 | Verificación | Resultado | Evidencia |
 |---|---|---|
 | JDK/Maven efectivos | Temurin 21.0.12.1 / Wrapper 3.9.16 | Comando -v ejecutado |
-| Compilación y focalizadas iniciales | 130 casos, 129 aprobados, 1 omitido, 0 fallos/errores | [focalizadas.log](focalizadas.log) |
-| Compilación y regresión sobre producción definitiva | 482 casos, 481 aprobados, 1 omitido, 0 fallos/errores | [regresion.log](regresion.log) |
-| Empaquetado sin repetir pruebas | BUILD SUCCESS | [package.log](package.log) |
-| Almacén con arnés definitivo y carga desde JAR habilitada | 15/15 aprobados, sin omisiones | [jar-final.log](jar-final.log) |
+| Compilación y focalizadas iniciales | 130 casos, 129 aprobados, 1 omitido, 0 fallos/errores | [resumen histórico: focalizadas.log](../cierre-academico-7f3/archivos-retirados.tsv) |
+| Compilación y regresión sobre producción definitiva | 482 casos, 481 aprobados, 1 omitido, 0 fallos/errores | [resumen histórico: regresion.log](../cierre-academico-7f3/archivos-retirados.tsv) |
+| Empaquetado sin repetir pruebas | BUILD SUCCESS | [resumen histórico: package.log](../cierre-academico-7f3/archivos-retirados.tsv) |
+| Almacén con arnés definitivo y carga desde JAR habilitada | 15/15 aprobados, sin omisiones | [resumen histórico: jar-final.log](../cierre-academico-7f3/archivos-retirados.tsv) |
 | Ventana mínima, normal, maximizada y restauraciones | Capturas revisadas; controles sin recortes y alineados | Enlaces inferiores |
-| diff --check y estado Git | Sin incidencias; misma rama/HEAD, índice vacío | [verificacion-final.log](verificacion-final.log) |
+| diff --check y estado Git | Sin incidencias; misma rama/HEAD, índice vacío | [resumen histórico: verificacion-final.log](../cierre-academico-7f3/archivos-retirados.tsv) |
 
 La omisión de la regresión corresponde únicamente a fxmlIncluidoYCssCarganDesdeJarConFabricaSpring, cuya condición gatrix.resourceJar se habilitó después: pasó en la ejecución final de 15 casos. La regresión general usa el código de producción definitivo; después se reforzó únicamente el arnés de Almacén con eventos del skin real de cabecera, alineación explícita y navegación con múltiples filtros, y se ejecutaron sus 15 casos completos sobre ese arnés.
 
 Los logs publicados son extractos depurados; originales en target/almacen-5g3-*.log. Se preservaron cuatro imágenes históricas regeneradas por CierreVentanasTest mediante las copias previas a la regresión, sin tocar el índice Git; las nuevas versiones de esas imágenes quedan en target/almacen-5g3-historicos-regenerados. La evidencia nueva de esta etapa está en esta carpeta.
 
-Capturas: [mínima](ventana-minima.png), [normal](ventana-normal.png), [maximizada](ventana-maximizada.png), [módulo de 1100 px](panel-1100.png). En el mínimo de 960×620 se conserva legibilidad y se necesita desplazamiento vertical para llegar a la tabla.
+Capturas: *(capturas retiradas en 7F.3)*. En el mínimo de 960×620 se conserva legibilidad y se necesita desplazamiento vertical para llegar a la tabla.
 
 Estado final comprobado para revisión: seis archivos existentes modificados y esta carpeta nueva, sin cambios en el índice, sin commit ni push, rama style/almacen-filtros-5g3 y HEAD 1d65ed5a65621bbc22feaffcfaa49dabedb44ccd conservados.

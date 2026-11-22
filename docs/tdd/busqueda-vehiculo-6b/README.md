@@ -1,5 +1,11 @@
 # Etapa 6B · Búsqueda de vehículos en el registro de Atención
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 ## Correcciones posteriores a la revisión manual
 
 El filtro común de `ValidationUtils.applyNumericMask` usaba el contenido completo de `getControlNewText()` como inserción cuando detectaba letras. JavaFX aplicaba esa inserción sobre el rango original y duplicaba los dígitos que ya estaban fuera del rango. Una vez superado el máximo, incluso borrar un solo carácter podía devolver un resultado demasiado largo y el filtro rechazaba esa edición. La reproducción con FXML real dio el mismo resultado para DNI y RUC, incluido el caso posterior a Ctrl+B.
@@ -10,7 +16,7 @@ El selector de vehículos reutiliza la clase CSS `service-list` y los estilos de
 
 La excepción específica de titularidad permite que AlertManager presente el mismo aviso al buscar y al guardar: «La placa pertenece a un vehículo de otro cliente. Verifique el número de placa ingresado». Ausencia de placa, identidad incompatible y fallo técnico conservan sus tratamientos independientes.
 
-La revisión modificó `ValidationUtils.java`, `AtencionFormController.java`, `AtencionService.java`, `atencion-form.fxml`, `BusquedaVehiculoFormTest.java` y `AtencionClientePersistenciaTest.java`, y añadió `MascaraDocumentoAtencionTest.java`. Los resultados de la revisión se conservan aparte de las ejecuciones originales. [Evidencia de las correcciones](04-revision-manual.log)
+La revisión modificó `ValidationUtils.java`, `AtencionFormController.java`, `AtencionService.java`, `atencion-form.fxml`, `BusquedaVehiculoFormTest.java` y `AtencionClientePersistenciaTest.java`, y añadió `MascaraDocumentoAtencionTest.java`. Los resultados de la revisión se conservan aparte de las ejecuciones originales. [resumen histórico: Evidencia de las correcciones](../cierre-academico-7f3/archivos-retirados.tsv)
 
 Rama `feature/atencion-busqueda-vehiculo-6b`, HEAD inicial `87a9c9eada069aebb9a32057034ddf580f63c717`, árbol inicialmente limpio. JDK Eclipse Temurin 21.0.12.1, Maven Wrapper 3.9.16 y JavaFX 21.0.6.
 
@@ -44,6 +50,6 @@ El servicio exige permiso de Atención y el flujo de sesión inválida delega en
 
 Producción: `AtencionFormController.java`, `atencion-form.fxml`, `AtencionService.java` y `VehiculoRepository.java`. Pruebas: `AtencionClientePersistenciaTest.java` y `BusquedaVehiculoFormTest.java`. El formulario utiliza el CSS existente.
 
-[RED del guardado original](01-red.log) · [GREEN y pruebas focalizadas](02-green.log) · [Verificación después del refactor](03-refactor.log).
+[resumen histórico: RED del guardado original](../cierre-academico-7f3/archivos-retirados.tsv) · [resumen histórico: GREEN y pruebas focalizadas](../cierre-academico-7f3/archivos-retirados.tsv) · [resumen histórico: Verificación después del refactor](../cierre-academico-7f3/archivos-retirados.tsv).
 
 Las pruebas del formulario usan FXML real, controllerFactory de Spring, controles JavaFX y servicios simulados. Las pruebas de persistencia usan repositorios simulados. Las pruebas con contexto y datasource real y la integración de bloqueo de stock requieren una base PostgreSQL aislada autorizada.

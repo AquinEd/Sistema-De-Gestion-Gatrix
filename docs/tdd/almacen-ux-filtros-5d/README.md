@@ -1,6 +1,12 @@
 # Almacén — UX y filtros, etapa 5D
 
-**Actualización del 13/11/2026:** tras la aceptación manual de 5D se corrigen el selector de categoría en blanco al refrescar y la presentación de filtros avanzados. El comportamiento vigente usa un ToggleButton secundario, con sección visible/managed ligada a su selección y textos Mínimo/Máximo. Causa raíz, RED–GREEN, regresiones y nuevas capturas en [correcciones de revisión](correcciones-revision/README.md). Los apartados siguientes conservan la evidencia de la entrega inicial, incluido su TitledPane anterior.
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
+**Actualización del 13/11/2026:** tras la aceptación manual de 5D se corrigen el selector de categoría en blanco al refrescar y la presentación de filtros avanzados. El comportamiento vigente usa un ToggleButton secundario, con sección visible/managed ligada a su selección y textos Mínimo/Máximo. Causa raíz, RED–GREEN, regresiones y resultados en [correcciones de revisión](correcciones-revision/README.md). Los apartados siguientes conservan la evidencia de la entrega inicial, incluido su TitledPane anterior.
 
 ## Base y alcance
 

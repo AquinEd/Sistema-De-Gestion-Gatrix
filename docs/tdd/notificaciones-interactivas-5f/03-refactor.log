@@ -1,9 +1,0 @@
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.118 s -- in com.gatrix.sistemaGatrix.controller.AlmacenUxFiltrosTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.507 s -- in com.gatrix.sistemaGatrix.controller.AtencionVistaTest
-[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.274 s -- in com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
-[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.783 s -- in com.gatrix.sistemaGatrix.controller.NotificacionesVisibilidadTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.263 s -- in com.gatrix.sistemaGatrix.model.service.ConsultasCompartidasHqlTest
-[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s -- in com.gatrix.sistemaGatrix.model.service.NotificacionesServiceTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.gatrix.sistemaGatrix.security.AccesoServiceTest
-[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0
-[INFO] BUILD SUCCESS

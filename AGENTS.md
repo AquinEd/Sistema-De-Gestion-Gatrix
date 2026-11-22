@@ -46,9 +46,12 @@ El paquete raíz es `com.gatrix.sistemaGatrix`, bajo `src/main/java/com/gatrix/s
 
 | Cargo | Módulos permitidos |
 |---|---|
-| ADMINISTRADOR | Dashboard, Atención, Almacén, Finanzas y Empleados (gestión de empleados y usuarios). |
-| RECEPCIONISTA | Dashboard, Atención y Finanzas. |
-| OPERARIO | Dashboard y Almacén. |
+| ADMINISTRADOR | Dashboard, Atención, Clientes y vehículos, Almacén, Finanzas y Empleados (gestión de empleados y usuarios). |
+| RECEPCIONISTA | Dashboard, Atención, Clientes y vehículos y Finanzas. |
+| OPERARIO | Dashboard, Mis Atenciones (solo asignaciones propias) y Almacén. |
+
+Mis Atenciones es exclusivo del operario. Véase la
+[matriz consolidada](docs/seguridad/permisos.md).
 
 **Lecturas compartidas.** Dashboard conserva para los tres cargos únicamente sus cuatro agregados: órdenes ingresadas hoy, órdenes REGISTRADAS de hoy, productos con stock menor o igual al mínimo e ingresos CONFIRMADOS de hoy. Sus consultas cuentan o suman sin recuperar entidades completas. Los listados detallados de órdenes, productos y pagos exigen permiso de Atención, Almacén y Finanzas respectivamente. `NotificacionesService.consultar()` recarga los permisos vigentes y consulta proyecciones mínimas solo de los módulos autorizados: administrador recibe Atención y Almacén; recepcionista, Atención; operario, Almacén. Los avisos programados abarcan desde hoy hasta el séptimo día inclusive. Notificaciones revalida al abrir, actualizar, cambiar filtros o iniciar una navegación; una denegación limpia los datos anteriores sin sustituirla por un resultado exitoso.
 
@@ -70,6 +73,13 @@ El paquete raíz es `com.gatrix.sistemaGatrix`, bajo `src/main/java/com/gatrix/s
 - Antes de editar, comprueba worktree, rama, HEAD y estado. Respeta cambios ajenos, evita reset, clean y sobrescrituras destructivas. Haz commit o push únicamente por indicación expresa.
 
 ## Pendientes conocidos
+
+- El cierre documental 7F.3 retira capturas de evidencia y logs crudos por decisión
+  del propietario; conserva informes, diffs, instrumentos y resúmenes históricos.
+  Las nuevas salidas regenerables van a `target`, no a `docs`. No restaurar
+  capturas históricas durante la regresión. Inventario y resultados nuevos en
+  [7F.3](docs/tdd/cierre-academico-7f3/README.md); deudas en
+  [registro consolidado](docs/DEUDAS-TECNICAS.md).
 
 - La regresión automatizada PostgreSQL de 7F.1 se documenta en `docs/tdd/regresion-integral-7f1/README.md`; su arnés crea clústeres nuevos en `target`, verifica identidad real antes del DDL y los detiene al terminar. La aceptación manual sigue pendiente. No reutilizar bases habituales para reproducirla. El JAR excluye `application-dev.properties`; la conexión de distribución se proporciona por entorno o configuración externa.
 

@@ -2,7 +2,8 @@
 $ErrorActionPreference='Stop'
 $repo7f1=(Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 Set-Location -LiteralPath $repo7f1
-$evidence7f1=Join-Path $PSScriptRoot 'evidencias'
+$evidence7f1=Join-Path $repo7f1 'target/7f1-evidencias'
+New-Item -ItemType Directory -Force $evidence7f1 | Out-Null
 $inventory7f1=@{}
 $matrix7f1=foreach ($file7f1 in Get-ChildItem src/test/java -Recurse -Filter '*.java' | Sort-Object FullName) {
     $source7f1=Get-Content -Raw -LiteralPath $file7f1.FullName

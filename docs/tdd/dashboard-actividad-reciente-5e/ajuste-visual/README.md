@@ -1,5 +1,11 @@
 # Ajuste visual final de Actividad reciente
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 13/11/2026, America/Lima. Misma rama `feature/dashboard-actividad-reciente`, HEAD `33d05e423ae74da1ca990632c910ddbae5f748b4`. Se conservan los cambios sin commit de la entrega funcional de 5E, aceptada manualmente por el usuario. No se crea otra rama ni se realiza commit/push.
 
 ## Referencia y causa del exceso de espacio
@@ -59,14 +65,14 @@ Las capturas de esta carpeta proceden del FXML/CSS real bajo pruebas, con datos 
 
 | Evidencia | Captura |
 |---|---|
-| Comparación de Dashboard antes del ajuste | [Antes, 860 px](capturas/antes-860.png) |
-| Dashboard después, mismo ancho | [Después, 860 px](capturas/dashboard-860.png) |
-| Tres categorías en paralelo | [Tres columnas](capturas/categorias.png) |
-| Ocho referencias largas, tres columnas | [Ancho](capturas/8-eventos-1100.png) |
-| Ocho referencias largas, dos columnas | [Intermedio](capturas/8-eventos-760.png) |
-| Ocho referencias largas, una columna | [Estrecho](capturas/8-eventos-430.png) |
-| Cero, uno y tres eventos | [Vacío](capturas/0-eventos-1100.png), [uno](capturas/1-eventos-1100.png), [tres](capturas/3-eventos-1100.png) |
-| Shell real con ocho eventos | [Normal](capturas/shell-normal.png), [maximizada](capturas/shell-maximizada.png), [restaurada](capturas/shell-restaurada.png) |
+| Comparación de Dashboard antes del ajuste | *(captura de evidencia retirada en 7F.3)* |
+| Dashboard después, mismo ancho | *(captura de evidencia retirada en 7F.3)* |
+| Tres categorías en paralelo | *(captura de evidencia retirada en 7F.3)* |
+| Ocho referencias largas, tres columnas | *(captura de evidencia retirada en 7F.3)* |
+| Ocho referencias largas, dos columnas | *(captura de evidencia retirada en 7F.3)* |
+| Ocho referencias largas, una columna | *(captura de evidencia retirada en 7F.3)* |
+| Cero, uno y tres eventos | *(capturas retiradas en 7F.3)*|
+| Shell real con ocho eventos | *(capturas retiradas en 7F.3)*|
 
 Se inspeccionan visualmente las capturas con tres categorías y los tamaños de una/dos/tres columnas, además del Dashboard completo y Shell. Las capturas de Shell esperan la transición de entrada de 320 ms mediante una PauseTransition de prueba, sin bloquear el hilo JavaFX. El primer intento de captura coincidía con el fade de entrada y se descartó como evidencia visual; no se cambia Animator ni Shell.
 

@@ -165,7 +165,7 @@ class CierreVentanasTest {
         var salida = new BufferedImage((int)imagen.getWidth(), (int)imagen.getHeight(), BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < salida.getHeight(); y++) for (int x = 0; x < salida.getWidth(); x++)
             salida.setRGB(x, y, imagen.getPixelReader().getArgb(x, y));
-        Path destino = Path.of("docs/tdd/login-shell-ventanas-5b/visuals-ajustes", nombre + ".png");
+        Path destino = Path.of("target/login-shell-ventanas-5b/visuals-ajustes", nombre + ".png");
         Files.createDirectories(destino.getParent()); ImageIO.write(salida, "png", destino.toFile());
     }
     @Test void confirmacionesReentrantesNoSeDuplican() throws Exception {

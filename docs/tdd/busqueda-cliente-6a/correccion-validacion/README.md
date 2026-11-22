@@ -1,5 +1,11 @@
 # Corrección de validación de 6A — 15/11/2026
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 El usuario confirmó que las pruebas funcionales manuales de 6A pasaron y solicitó
 corregir exclusivamente el estado visual de Cliente y el mensaje de documento
 obligatorio antes del commit/PR. No se hizo commit ni push.
@@ -102,7 +108,7 @@ Estado final: misma rama y HEAD, índice vacío, sin commit/push. Se conservan l
 cambios previos de 6A. Esta corrección modifica únicamente el controlador,
 añade BusquedaClienteValidacionTest y actualiza esta documentación más el enlace
 del README padre. FXML, CSS, servicios, entidades, repositorios, SQL, permisos y
-guardado no reciben cambios adicionales. Detalle en [10-git-final.log](10-git-final.log).
+guardado no reciben cambios adicionales. Detalle en [resumen histórico: 10-git-final.log](../../cierre-academico-7f3/archivos-retirados.tsv).
 
 La regresión regeneró cuatro capturas de Login; se repusieron únicamente esas
 salidas con sus blobs originales de HEAD y se verificaron sus hashes. No quedan

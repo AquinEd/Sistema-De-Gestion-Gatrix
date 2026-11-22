@@ -1,4 +1,10 @@
 > NOTA HISTÓRICA 7D.2: las rutas antiguas de scripts citadas aquí se retiraron del árbol actual.
+
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
 > Se recuperan con `git show a3e1b60:RUTA`. Este informe conserva resultados de su etapa;
 > sus comandos ya no son instrucciones de instalación vigentes. Consultar el README principal
 > para los dos SQL académicos actuales. No existe actualización automatizada de bases antiguas.
@@ -160,7 +166,7 @@ su falta y se empaquetó antes de repetirlas. No se las excluyó para conseguir 
 ```
 
 Se inspeccionó visualmente la captura del FXML real con general.css, modules.css
-y forms.css: [formulario.png](formulario.png). Se corrigió la alineación superior
+y forms.css: *(captura de evidencia retirada en 7F.3)*. Se corrigió la alineación superior
 del tipo de documento y se colocó el botón en la misma fila que el número, con
 la indicación debajo. El estado vacío no reserva espacio. El scroll y los botones
 Guardar/Cancelar permanecen accesibles.
@@ -214,4 +220,4 @@ La regresión existente regeneró cuatro PNG de `login-shell-ventanas-5b/visuals
 Se repusieron únicamente esas salidas generadas con sus blobs originales de HEAD,
 comprobando sus hashes. No quedan modificaciones de evidencias históricas.
 Sin commit, push ni operaciones Git destructivas. El estado completo se conserva
-en [12-estado-final.log](12-estado-final.log).
+en [resumen histórico: 12-estado-final.log](../cierre-academico-7f3/archivos-retirados.tsv).

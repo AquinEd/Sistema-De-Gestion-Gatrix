@@ -1,9 +1,0 @@
-[INFO] Nothing to compile - all classes are up to date.
-[INFO] Compiling 39 source files with javac [debug parameters release 21] to target\test-classes
-[INFO] Running com.gatrix.sistemaGatrix.controller.CierreVentanasTest
-[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 1.779 s <<< FAILURE! -- in com.gatrix.sistemaGatrix.controller.CierreVentanasTest
-[ERROR]   CierreVentanasTest.cuentaRevocadaConPerfilAbiertoNoOfreceConfirmacionCancelableNiAnimacion:163 � Execution org.opentest4j.AssertionFailedError: expected: <false> but was: <true>
-[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0
-[INFO] BUILD FAILURE
-[INFO] Total time:  7.047 s
-[INFO] Finished at: 2026-11-12T12:50:47-05:00

@@ -1,8 +1,0 @@
-Comando: ./mvnw.cmd -B -Dstyle.color=never -Dtest=NavegacionPermisosTest,AccesoServiceTest test
-2026-11-05T22:12:32.3924928-05:00
-[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.789 s -- in com.gatrix.sistemaGatrix.controller.NavegacionPermisosTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.gatrix.sistemaGatrix.security.AccesoServiceTest
-[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0
-[INFO] BUILD SUCCESS
-[INFO] Finished at: 2026-11-05T22:12:46-05:00
-EXIT_CODE=0

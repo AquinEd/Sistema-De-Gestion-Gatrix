@@ -1,6 +1,12 @@
 # Corrección puntual de V4.5.1 — Refresco e iconos
 
-Fecha: 25/10/2026, America/Lima. Rama comprobada: feature/alertas-v4. Al comenzar existían los cambios sin commit de V4.5.1; se conservaron y no se alteraron ramas ni se hicieron commits. Esta carpeta es evidencia incremental: los logs, snapshots y capturas originales de V4.5.1 permanecen intactos.
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
+Fecha: 25/10/2026, America/Lima. Rama comprobada: feature/alertas-v4. Al comenzar existían los cambios sin commit de V4.5.1; se conservaron y no se alteraron ramas ni se hicieron commits. Esta carpeta es evidencia incremental: los resultados originales de V4.5.1 no se reescriben; sus archivos crudos se retiraron en 7F.3.
 
 ## Causa reproducida
 
@@ -58,7 +64,7 @@ Regresión final:
 ./mvnw.cmd -B '-Dstyle.color=never' '-Dtest=AtencionPresentacionTest,AtencionVistaTest,EstimacionAtencionFormTest,EstimacionAtencionCalculatorTest,EstimacionAtencionServiceTest,EntregarOrdenTest,ClockConfigTest,EntregaUrgenciaCalculatorTest,AlertMessagesTest,FormValidationSessionListTest' test
 ```
 
-Los logs completos son ejecuciones reales con fecha, comando y código de salida. antes/ conserva los cuatro archivos al comenzar esta corrección; despues/ conserva sus versiones finales. cambios.diff se generó mediante git diff --no-index (salida 1 indica diferencias). No se afirma disponer de snapshots separados de cada paso intermedio. SHA256SUMS.txt registra los artefactos incrementales, sin modificar el manifiesto histórico.
+Se conserva cambios.diff, generado con git diff --no-index (salida 1 indica diferencias), y los resultados resumidos. En 7F.3 se retiraron copias antes/después, manifiestos y logs; no existían copias de cada paso intermedio.
 
 ## Cobertura y límites
 
@@ -69,7 +75,7 @@ Los logs completos son ejecuciones reales con fecha, comando y código de salida
 - Las diez verificaciones anteriores siguen cubriendo páginas/selección, filtros, catálogo histórico, datos vacíos, entrega/cancelación, único temporizador, cambio de día y layouts de 960/1440.
 - Se ejecutaron todas las 128 pruebas anteriores más cuatro nuevas: 132 aprobadas.
 
-La integración FXML utiliza servicios simulados y una ventana JavaFX de opacidad cero. Las capturas incrementales están en visuals/; se revisó visualmente la amplia para comprobar los PNG y los botones. No se conectó PostgreSQL ni se ejecutó contextLoads(). No se declara una nueva validación manual del sistema completo ni una prueba de transacciones de base de datos.
+La integración FXML utiliza servicios simulados y una ventana JavaFX de opacidad cero. La revisión visual histórica comprobó iconos y botones; las capturas se retiraron en 7F.3. No se conectó PostgreSQL ni se ejecutó contextLoads(). No se declara una nueva validación manual del sistema completo ni una prueba de transacciones de base de datos.
 
 ## Archivos cambiados en esta corrección
 
