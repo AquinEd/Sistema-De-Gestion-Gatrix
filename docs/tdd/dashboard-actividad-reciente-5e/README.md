@@ -1,5 +1,11 @@
 # Dashboard — Actividad reciente, etapa 5E
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 **Ajuste visual final:** la presentación vigente usa tarjetas compactas en una, dos o tres columnas. Consulta [diseño, caracterización, regresión y capturas](ajuste-visual/README.md). El contenido siguiente conserva la evidencia de la entrega funcional inicial.
 
 13/11/2026, America/Lima. Rama `feature/dashboard-actividad-reciente`, HEAD inicial `33d05e423ae74da1ca990632c910ddbae5f748b4`. Directorio y worktree verificados; árbol inicialmente limpio. Se leyeron AGENTS.md y documentación MVC, controlador/FXML/CSS, Shell/Navigator, autorización/sesión, servicios, entidades, repositorios y pruebas de visibilidad/navegación/sesión.

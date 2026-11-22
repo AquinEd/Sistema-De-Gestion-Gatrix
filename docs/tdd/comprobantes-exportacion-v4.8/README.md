@@ -1,5 +1,11 @@
 # Etapa 3F — comprobantes internos / exportación Word v4.8
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 Fecha: 10/11/2026 (America/Lima).
 Rama: `fix/comprobantes-exportacion`.
 HEAD inicial y final: `05e87b654ca388f9723b185cfb48403b9d7404bf`.

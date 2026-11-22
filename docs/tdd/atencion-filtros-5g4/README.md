@@ -1,5 +1,11 @@
 # Atención — pulido de filtros 5G.4
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 ## Alcance e inspección
 
 Fecha local: 14/11/2026. Directorio `C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix`, rama obligatoria `style/atencion-filtros-5g4`, HEAD inicial `a67162db43a7e4a28a97bec122b23066b9390e47`. Árbol inicial limpio. No se crea rama ni se hace commit/push.
@@ -107,8 +113,8 @@ Archivos de implementación: AtencionController.java, views/modulos/atencion.fxm
 
 La regresión general utilizó el código de producción definitivo. Después solo se amplió el arnés con carga opcional del JAR, registro de escala y comprobaciones explícitas de hover/foco/restauración; todo se volvió a ejecutar en las 139 focalizadas finales. Los errores técnicos simulados de los tests de autorización/navegación aparecen en los logs originales como parte de casos que pasan; los extractos publicados conservan conteos/resultados y omiten esos stacktraces previstos. No hubo errores CSS en la ejecución final.
 
-Logs depurados: [focalizadas](focalizadas.log), [regresión](regresion.log), [package](package.log) y [Git final](verificacion-final.log).
+Logs depurados: [resumen histórico: focalizadas](../cierre-academico-7f3/archivos-retirados.tsv), [resumen histórico: regresión](../cierre-academico-7f3/archivos-retirados.tsv), [resumen histórico: package](../cierre-academico-7f3/archivos-retirados.tsv) y [resumen histórico: Git final](../cierre-academico-7f3/archivos-retirados.tsv).
 
-Capturas revisadas: [Shell mínima con rango abierto](shell-960.png), [ventana normal con rango](shell-1080.png), [maximizada](shell-maximizada.png), [panel sin rango a 1440 px](atencion-1440.png), [rango aplicado](mensaje-aplicado-normal.png) y [validación de rango](mensaje-invalido-normal.png). La captura mínima corresponde al viewport del módulo después de reservar barra lateral y cabecera, no a una imagen completa de Shell.
+Capturas revisadas: *(capturas retiradas en 7F.3)*. La captura mínima corresponde al viewport del módulo después de reservar barra lateral y cabecera, no a una imagen completa de Shell.
 
 Limitaciones para revisión manual: no se ha iniciado la sesión productiva ni usado PostgreSQL; no se cambia el escalado global de Windows y quedan pendientes 125/150 % u otras pantallas. Verificar en el arranque habitual el panel, el calendario desplegado y los atajos de teclado. La navegación contextual, autorización y acciones se verifican mediante las regresiones con servicios simulados. Las deudas funcionales previas de AGENTS.md permanecen fuera del alcance.

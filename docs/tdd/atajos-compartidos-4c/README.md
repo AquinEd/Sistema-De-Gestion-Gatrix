@@ -1,5 +1,11 @@
 # Etapa 4C — atajos compartidos
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 Revisión del 10/11/2026. Rama `refactor/atajos-compartidos`, HEAD inicial
 `f4d09c0bd001d9f8bc1a5b25e9d479b0d9dd625a`. Worktree principal limpio antes de editar.
 No se modifican reglas de negocio, FXML, CSS, persistencia ni validaciones de 4A/4B.
@@ -68,7 +74,7 @@ de scope. PagoFormController conserva su deuda de estado mutable singleton.
 
 ## Evidencia y límites
 
-Comandos y resultados reales depurados: [ejecuciones.log](ejecuciones.log).
+Comandos y resultados reales depurados: [resumen histórico: ejecuciones.log](../cierre-academico-7f3/archivos-retirados.tsv).
 Cinco caracterizaciones pasan con la implementación original. Dos pruebas RED
 reproducen registros obsoletos (no averías de entorno). Las pruebas posteriores
 cubren cierre idempotente, Scene tardía o sustituida, edición, foco, modales,

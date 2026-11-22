@@ -1,4 +1,10 @@
 > NOTA HISTÓRICA 7D.2: las rutas antiguas de scripts citadas aquí se retiraron del árbol actual.
+
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
 > Se recuperan con `git show a3e1b60:RUTA`. Este informe conserva resultados de su etapa;
 > sus comandos ya no son instrucciones de instalación vigentes. Consultar el README principal
 > para los dos SQL académicos actuales. No existe actualización automatizada de bases antiguas.

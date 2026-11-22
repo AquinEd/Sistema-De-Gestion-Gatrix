@@ -1,5 +1,5 @@
 @startuml
-title sistemaGatrix · MVC de escritorio (V4.7)
+title sistemaGatrix · MVC de escritorio (7F.3)
 top to bottom direction
 skinparam shadowing false
 skinparam packageStyle rectangle
@@ -15,12 +15,14 @@ package "Controller · controller" as controllers #FFF2D8 {
 package "Utilidades compartidas · util" as util #F4F0FA {
   rectangle "navigation · dialog" as loaders
   rectangle "alert · validation\nanimation · style · shortcuts" as helpers
+  rectangle "concurrent\nFxExecutor · FxRequest" as async
 }
 package "config" as config
 package "security" as security
 package "atencion.presentation" as presentation
 package "atencion.calculation" as calculation
 package "finanzas.export" as export
+package "empleados.export" as csv
 package "Model · model" as model #E8F4EA {
   package "service" as services
   package "repository" as repos
@@ -37,6 +39,10 @@ ui --> loaders : navega y abre diálogos
 loaders ..> fxml : FXMLLoader
 loaders --> spring : getBean
 ui --> helpers
+ui --> async : I/O y retorno al hilo FX
+async --> security : identidad de la solicitud
+async --> helpers : diagnóstico seguro
+ui --> csv : exporta CSV
 config --> helpers : crea sesiones de validación
 ui --> services : casos de uso
 ui --> security : sesión y acceso

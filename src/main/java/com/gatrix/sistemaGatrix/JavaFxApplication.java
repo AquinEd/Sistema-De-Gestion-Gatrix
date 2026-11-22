@@ -53,7 +53,8 @@ public class JavaFxApplication extends Application {
 
     private boolean informarFalloInicio(Stage stage) {
         if (falloInicio == null) return false;
-        new com.gatrix.sistemaGatrix.util.alert.AlertManager().error(stage, "No se pudo iniciar Gatrix",
+        // Antes de Login la ventana puede no tener Scene; JavaFX no admite ese owner.
+        new com.gatrix.sistemaGatrix.util.alert.AlertManager().error(stage.getScene() == null ? null : stage, "No se pudo iniciar Gatrix",
                 com.gatrix.sistemaGatrix.util.alert.ErroresSeguros.mensaje(falloInicio,
                         "No se pudo iniciar Gatrix. Consulta al administrador para revisar la configuración."));
         falloInicio = null;

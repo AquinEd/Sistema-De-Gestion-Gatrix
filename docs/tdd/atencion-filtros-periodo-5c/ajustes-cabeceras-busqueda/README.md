@@ -1,5 +1,11 @@
 # Ajustes posteriores a revisión manual de 5C
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 Continuación del 12/11/2026 en `feature/atencion-filtros-periodo`, HEAD `b7696ae9e0dd52b40e595e75b2d0f76205e27491`. Los cambios iniciales de 5C estaban sin confirmar y fueron autorizados para continuar. Se conservaron las funcionalidades aceptadas manualmente, la rama y las evidencias anteriores. Sin commit, push, datasource ni migraciones.
 
 ## Diagnóstico y correcciones
@@ -55,7 +61,7 @@ La selección ampliada es `AtencionVistaTest,AtencionPresentacionTest,AtencionCo
 
 Cobertura: cuatro cabeceras en ambos sentidos y los cinco períodos; búsqueda/estado, refresco, indicadores y selección; orden global antes de página y desempates; variantes HQL de todos los campos/direcciones; una sola búsqueda por ráfaga; vaciar/refrescar/filtros sin búsqueda adicional; respuesta retenida que ignora interrupción descartada; FX disponible mientras corre el worker; salida/reapertura sin consultas tardías; mensaje debajo de ambas fechas con Y estable al aplicar, editar y validar, normal y maximizada.
 
-`visuals/` contiene las capturas sintéticas nuevas (aplicado, editado e inválido en ambos tamaños), revisadas visualmente. Los logs preservan resultados reales y se depuran de trazas repetitivas. Las evidencias iniciales de 5C y las históricas de 5A/5B se conservan.
+Se revisaron históricamente las variantes aplicado, editado e inválido en ambos tamaños; sus capturas se retiraron en 7F.3. Los logs preservan resultados reales y se depuran de trazas repetitivas. Las evidencias iniciales de 5C y las históricas de 5A/5B se conservan.
 
 Se excluyen `SistemaGatrixApplicationTests` y `ProductoStockPostgresIT`: no hay base PostgreSQL aislada autorizada. No se verifican SQL ejecutado, collation real, planes, tiempos ni aislamiento concurrente contra una base instalada. Revisión manual pendiente: pulsar las cabeceras reales (incluido multicolumna), escribir/limpiar/refrescar, abandonar la vista durante una búsqueda y comprobar teclado/layout con la escala de pantalla del usuario.
 

@@ -1,5 +1,11 @@
 # Evidencia TDD: urgencia de entrega (V4.3)
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 Fecha de trabajo: 24 de octubre de 2026, America/Lima (UTC-05:00).
 
 ## Objetivo y alcance
@@ -62,15 +68,9 @@ La suite pertinente incluye las once ejecuciones parametrizadas del calculador y
 
 ## Conservación y reproducción
 
-- `01-red-test.java.txt`: prueba escrita antes de implementar; coincide con la prueba final.
-- `enum.java.txt`: contrato del enum, igual en las tres fases.
-- `01-red-calculator.java.txt`: contrato vacío que produjo los once fallos.
-- `02-green-calculator.java.txt`: implementación mínima aprobada.
-- `03-refactor-calculator.java.txt`: calculador final refactorizado.
 - `01-a-02.diff` y `02-a-03.diff`: diferencias reales generadas con git diff --no-index; su salida 1 significa que existen diferencias.
-- `SHA256SUMS.txt`: hashes SHA-256 de los cuatro logs para detectar cambios posteriores; no constituyen una firma ni un sello de tiempo externo.
 
-Para reproducir, utilizar una copia aislada del repositorio con sus dependencias, poner el test y enum conservados en sus paquetes y sustituir el calculador por cada snapshot en orden; ejecutar los comandos anteriores. No reemplazar el código actual ni los logs históricos durante una revisión. La ejecución inicial sin tipos requiere además retirar la integración JavaFX en esa copia; el RED conductual se puede reproducir directamente con el contrato vacío.
+Para ejecutar la regresión actual, usar las fuentes permanentes y los comandos de este informe con JDK 21 y entorno gráfico cuando corresponda. Para reconstruir RED históricos, recuperar en una copia aislada los archivos de esta etapa desde el padre de 7F.3 (c1a219c); baseline y diffs conservados orientan la secuencia. No sustituir producción en el árbol actual.
 
 No se hicieron commits. Se conservaron los intentos fallidos; no se inició Spring ni se imprimieron variables de entorno o configuración de conexión. Los logs se revisaron buscando contraseñas y cadenas de conexión. No contienen credenciales ni cadenas JDBC.
 
@@ -82,7 +82,7 @@ No se hicieron commits. Se conservaron los intentos fallidos; no se inició Spri
 - `src/main/java/com/gatrix/sistemaGatrix/controller/AtencionController.java`: sexta columna con etiquetas y refresco temporal observable.
 - `src/main/resources/views/modulos/atencion.fxml`: columna Entrega entre Hora y Estado.
 - `src/main/resources/css/modules.css`: colores aplicados únicamente a las etiquetas.
-- `docs/tdd/entrega-urgencia/`: logs, snapshots, diferencias, hashes y este documento.
+- `docs/tdd/entrega-urgencia/`: diferencias, resumen TDD y este documento.
 
 AGENTS.md ya estaba modificado/sin seguimiento al iniciar esta tarea; no se cambió en este ciclo.
 

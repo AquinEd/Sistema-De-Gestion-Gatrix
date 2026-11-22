@@ -1,5 +1,11 @@
 # Etapa 4D — Alertas de finalización
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 Trabajo sobre `refactor/alertas-finalizacion`, HEAD inicial
 `da2d7935d8178ebbcabf88ceb03752033b31b3b9`, árbol inicialmente limpio.
 Sin commit, push, SQL, PostgreSQL ni cambios en servicios, entidades o transacciones.
@@ -72,10 +78,7 @@ clases y recursos antiguos de target; la verificación del JAR comprueba su ause
 | `12-fxml-jar.log` | Atención carga desde el JAR con Spring controllerFactory; CSS e imagen relativos también cargan |
 | `13-verificacion.txt` | Recursos retirados ausentes del JAR, recursos de alertas presentes, diff y estado Git final |
 
-La fuente `FinalizacionAnteriorTest.java.txt` contiene los cuatro casos de
-caracterización y el quinto caso RED añadido después. Se archiva porque no debe
-seguir compilando contra archivos retirados. Su equivalente GREEN permanente es
-`AtencionVistaTest.falloTecnicoNoEscapaDelEventoNiSeConfundeConPermisos`.
+La caracterización anterior tenía cuatro casos y un quinto RED técnico. Su copia de fuente se retiró en 7F.3; para la regresión actual se conserva el equivalente GREEN permanente `AtencionVistaTest.falloTecnicoNoEscapaDelEventoNiSeConfundeConPermisos`. El helper VerificarFxmlJar.java es un instrumento histórico: la distribución actual se verifica con *JarIT y los casos condicionados a JAR de src/test.
 
 Comandos PowerShell desde la raíz (JDK verificado: Temurin 21.0.12.1; Maven 3.9.16):
 

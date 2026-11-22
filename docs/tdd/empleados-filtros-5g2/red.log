@@ -1,9 +1,0 @@
-[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 3.823 s <<< FAILURE! -- in com.gatrix.sistemaGatrix.controller.EmpleadosFiltrosTest
-org.opentest4j.AssertionFailedError: expected: <null> but was: <EmpleadoVista[idEmpleado=1, dni=10000001, nombres=Ana, apellidos=Prueba, cargo=ADMINISTRADOR, activo=true, nombreUsuario=ana.admin, usuarioActivo=true, ultimoAcceso=null]>
-org.opentest4j.AssertionFailedError: Limpiar debe aplicar una sola vez ambos valores ==> expected: <1> but was: <2>
-[ERROR] Failures: 
-[ERROR]   EmpleadosFiltrosTest.lambda$limpiarReconstruyeUnaSolaVezSinConsultar$1:31 Limpiar debe aplicar una sola vez ambos valores ==> expected: <1> but was: <2>
-[ERROR]   EmpleadosFiltrosTest.lambda$refrescoDeEmpleadoEliminadoLimpiaSeleccionYDetalle$2:44 expected: <null> but was: <EmpleadoVista[idEmpleado=1, dni=10000001, nombres=Ana, apellidos=Prueba, cargo=ADMINISTRADOR, activo=true, nombreUsuario=ana.admin, usuarioActivo=true, ultimoAcceso=null]>
-[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0
-[INFO] BUILD FAILURE
-[INFO] Total time:  20.404 s

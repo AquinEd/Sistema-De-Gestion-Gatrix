@@ -1,0 +1,535 @@
+Categoria	Ruta retirada (relativa a la raiz)	Bytes	Resultado historico resumido
+Log crudo	docs/tdd/alertas-finalizacion-4d/01-caracterizacion.log	7934	Tests run: 4, Failures: 0, Errors: 4, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/alertas-finalizacion-4d/02-caracterizacion-agente.log	3317	Tests run: 10, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/alertas-finalizacion-4d/03-caracterizacion-alertas.log	2974	Tests run: 3, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/alertas-finalizacion-4d/04-red-tecnico.log	8182	Tests run: 1, Failures: 0, Errors: 1, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/alertas-finalizacion-4d/05-green.log	6917	Tests run: 35, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/alertas-finalizacion-4d/06-refactor.log	6057	Tests run: 36, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/alertas-finalizacion-4d/07-regresion.log	35118	Tests run: 331, Failures: 0, Errors: 5, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/alertas-finalizacion-4d/08-diagnostico-temporales.log	2058	Tests run: 9, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/alertas-finalizacion-4d/09-regresion-final.log	24746	Tests run: 331, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/alertas-finalizacion-4d/10-compile.log	967	BUILD SUCCESS
+Log crudo	docs/tdd/alertas-finalizacion-4d/11-package.log	1966	BUILD SUCCESS
+Log crudo	docs/tdd/alertas-finalizacion-4d/12-fxml-jar.log	398	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Copia histórica de fuente	docs/tdd/alertas-finalizacion-4d/FinalizacionAnteriorTest.java.txt	4361	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/almacen-filtros-5g3/focalizadas.log	2101	Tests run: 130, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/almacen-filtros-5g3/jar-final.log	665	Tests run: 15, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/almacen-filtros-5g3/package.log	377	BUILD SUCCESS
+Captura de evidencia	docs/tdd/almacen-filtros-5g3/panel-1100.png	56954	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/almacen-filtros-5g3/regresion.log	7408	Tests run: 482, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Captura de evidencia	docs/tdd/almacen-filtros-5g3/ventana-maximizada.png	55779	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/almacen-filtros-5g3/ventana-minima.png	23722	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/almacen-filtros-5g3/ventana-normal.png	32967	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/almacen-filtros-5g3/verificacion-final.log	551	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/almacen-ux-filtros-5d/compile.log	1162	BUILD SUCCESS
+Log crudo	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/compile.log	1127	BUILD SUCCESS
+Log crudo	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/diagnostico-celda-popup-atomico.log	5419	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/diagnostico-celda-popup-original.log	4547	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/focalizadas.log	4573	Tests run: 51, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/git-final.log	1723	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/green-categoria.log	3893	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/package.log	3003	BUILD SUCCESS
+Log crudo	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/red-categoria.log	5201	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/refactor-final.log	3761	Tests run: 51, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/regresion.log	11559	Tests run: 428, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Captura de evidencia	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/visuals/correccion-filtros-abiertos-1100.png	59204	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/visuals/correccion-filtros-abiertos-1720.png	62476	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/visuals/correccion-filtros-cerrados-1100.png	52521	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/visuals/correccion-filtros-cerrados-1720.png	56318	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/visuals/ventana-maximizada.png	57654	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/almacen-ux-filtros-5d/correcciones-revision/visuals/ventana-normal.png	28988	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/almacen-ux-filtros-5d/entorno-sandbox.log	4219	Tests run: 1, Failures: 0, Errors: 1, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/almacen-ux-filtros-5d/focalizadas-final.log	3573	Tests run: 65, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/almacen-ux-filtros-5d/green-inicial.log	5159	Tests run: 36, Failures: 3, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/almacen-ux-filtros-5d/green.log	4523	Tests run: 36, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/almacen-ux-filtros-5d/package.log	3910	BUILD SUCCESS
+Log crudo	docs/tdd/almacen-ux-filtros-5d/red-guardado.log	5646	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/almacen-ux-filtros-5d/red-refresco.log	4316	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/almacen-ux-filtros-5d/refactor-layout.log	12700	Tests run: 19, Failures: 0, Errors: 13, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/almacen-ux-filtros-5d/refactor.log	3375	Tests run: 20, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/almacen-ux-filtros-5d/regresion-final.log	11593	Tests run: 424, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/almacen-ux-filtros-5d/regresion.log	13871	Tests run: 420, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Captura de evidencia	docs/tdd/almacen-ux-filtros-5d/visuals/almacen-amplio-alto.png	62640	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/almacen-ux-filtros-5d/visuals/ventana-maximizada.png	51652	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/almacen-ux-filtros-5d/visuals/ventana-minima.png	26031	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/almacen-ux-filtros-5d/visuals/ventana-normal.png	29589	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/atajos-compartidos-4c/ejecuciones.log	5431	Tests run: 313, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; BUILD FAILURE
+Captura de evidencia	docs/tdd/atencion-filtros-5g4/atencion-1440.png	67447	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/atencion-filtros-5g4/focalizadas.log	1923	Tests run: 139, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Captura de evidencia	docs/tdd/atencion-filtros-5g4/mensaje-aplicado-normal.png	51569	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-5g4/mensaje-invalido-normal.png	50993	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/atencion-filtros-5g4/package.log	307	BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-5g4/regresion.log	10352	Tests run: 484, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Captura de evidencia	docs/tdd/atencion-filtros-5g4/shell-1080.png	43767	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-5g4/shell-960.png	26715	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-5g4/shell-maximizada.png	65077	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/atencion-filtros-5g4/verificacion-final.log	407	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/caracterizacion.log	4701	Tests run: 100, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/compile.log	1124	BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/green-ampliado.log	4701	Tests run: 109, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/green-inicial.log	4827	Tests run: 72, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/red.log	5173	Tests run: 3, Failures: 3, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/refactor.log	5573	Tests run: 111, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/regresion.log	10484	Tests run: 413, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals/atencion-1440.png	64700	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals/atencion-960.png	47565	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals/mensaje-aplicado-maximizada.png	61490	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals/mensaje-aplicado-normal.png	49723	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals/mensaje-editado-maximizada.png	61903	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals/mensaje-editado-normal.png	50141	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals/mensaje-invalido-maximizada.png	60984	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals/mensaje-invalido-normal.png	49201	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals/rango-maximizada.png	61835	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/ajustes-cabeceras-busqueda/visuals/rango-normal.png	50106	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/caracterizacion.log	4302	Tests run: 58, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/compile-final.log	1124	BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/compile.log	1997	BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/focalizadas-final.log	5573	Tests run: 100, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/focalizadas-geometria.log	4681	Tests run: 100, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/green-minimo.log	7555	Tests run: 60, Failures: 5, Errors: 1, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/green.log	3937	Tests run: 69, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/red.log	4597	Tests run: 2, Failures: 1, Errors: 1, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/refactor.log	5061	Tests run: 76, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/regresion-final.log	11332	Tests run: 402, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/atencion-filtros-periodo-5c/regresion.log	13250	Tests run: 402, Failures: 0, Errors: 2, Skipped: 0; BUILD FAILURE
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/visuals/atencion-1440.png	64700	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/visuals/atencion-960.png	47565	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/visuals/rango-maximizada.png	62025	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-filtros-periodo-5c/visuals/rango-normal.png	50966	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/atencion-ui-v4.5.1/01-red.log	61040	Tests run: 28, Failures: 25, Errors: 0, Skipped: 0; BUILD FAILURE; EXIT_CODE=1
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/01-red/AtencionPresentacion.java.txt	1654	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/01-red/AtencionPresentacionTest.java.txt	8513	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/01-test-inicial.java.txt	8512	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/atencion-ui-v4.5.1/02-green.log	2657	Tests run: 28, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/02-green/AtencionPresentacion.java.txt	6269	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/02-green/AtencionPresentacionTest.java.txt	8513	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/atencion-ui-v4.5.1/03-refactor.log	2657	Tests run: 28, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/03-refactor/AtencionPresentacion.java.txt	6449	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/03-refactor/AtencionPresentacionTest.java.txt	8513	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/atencion-ui-v4.5.1/04-compilacion.log	5277	Tests run: 112, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/atencion-ui-v4.5.1/05-fxml.log	6160	Tests run: 10, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE; EXIT_CODE=1
+Log crudo	docs/tdd/atencion-ui-v4.5.1/06-fxml-reintento.log	4562	Tests run: 10, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/atencion-ui-v4.5.1/07-layout-red.log	6092	Tests run: 10, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE; EXIT_CODE=1
+Log crudo	docs/tdd/atencion-ui-v4.5.1/08-layout-green.log	4660	Tests run: 10, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/09-final/AtencionController.java.txt	26292	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/09-final/AtencionPresentacion.java.txt	6449	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/09-final/AtencionPresentacionTest.java.txt	8513	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/09-final/AtencionVistaTest.java.txt	15905	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/09-final/EstimacionAtencionFormTest.java.txt	9791	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/09-final/atencion.css.txt	7179	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/09-final/atencion.fxml.txt	10402	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/atencion-ui-v4.5.1/09-regresion-final.log	6858	Tests run: 128, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Reporte o manifiesto redundante	docs/tdd/atencion-ui-v4.5.1/SHA256SUMS.txt	2851	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/01-red.log	6588	Tests run: 13, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE; EXIT_CODE=1
+Log crudo	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/02-green.log	4660	Tests run: 13, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/03-refactor.log	4660	Tests run: 14, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/04-regresion.log	6323	Tests run: 132, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Reporte o manifiesto redundante	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/SHA256SUMS.txt	1362	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/AtencionController.java.txt	26292	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/AtencionVistaTest.java.txt	15905	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/atencion.css.txt	7081	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/antes/atencion.fxml.txt	10402	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/AtencionController.java.txt	27066	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/AtencionVistaTest.java.txt	20513	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/atencion.css.txt	8343	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/despues/atencion.fxml.txt	11429	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/visuals/atencion-1440.png	64593	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-ui-v4.5.1/correccion-refresco-iconos/visuals/atencion-960.png	47505	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-ui-v4.5.1/visuals/atencion-1440.png	65357	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-ui-v4.5.1/visuals/atencion-960.png	48195	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-ui-v4.5.1/visuals/inicial/atencion-1440.png	65255	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/atencion-ui-v4.5.1/visuals/inicial/atencion-960.png	46601	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/autorizacion-servicios-v4.7/1a-atencion-focal.log	3526	Tests run: 19, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/autorizacion-servicios-v4.7/1a-atencion-suite-verificada.log	6971	Tests run: 185, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/autorizacion-servicios-v4.7/1a-atencion-suite.log	11680	Tests run: 185, Failures: 0, Errors: 1, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/autorizacion-servicios-v4.7/GREEN/1a-green.log	4235	Tests run: 17, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/autorizacion-servicios-v4.7/RED/1a-red-agent.log	221936	Tests run: 17, Failures: 14, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/autorizacion-servicios-v4.7/REFACTOR/1a-refactor.log	4235	Tests run: 17, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/01-red.log	10648	Tests run: 5, Failures: 2, Errors: 2, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/busqueda-cliente-6a/02-red-ui.log	6108	Tests run: 1, Failures: 0, Errors: 1, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/busqueda-cliente-6a/03-green-inicial.log	7842	Tests run: 19, Failures: 0, Errors: 1, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/busqueda-cliente-6a/04-green.log	5805	Tests run: 32, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/05-refactor.log	4818	Tests run: 39, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/06-regresion.log	34054	Tests run: 514, Failures: 0, Errors: 2, Skipped: 2; BUILD FAILURE
+Log crudo	docs/tdd/busqueda-cliente-6a/07-red-integridad.log	9269	Tests run: 1, Failures: 0, Errors: 1, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/busqueda-cliente-6a/08-green-final.log	5809	Tests run: 43, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/09-compile.log	970	BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/10-package.log	1983	BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/11-regresion-final.log	31200	Tests run: 516, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/12-estado-final.log	1273	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/busqueda-cliente-6a/correccion-validacion/01-red.log	19686	Tests run: 11, Failures: 0, Errors: 6, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/busqueda-cliente-6a/correccion-validacion/02-red-sin-blur.log	21344	Tests run: 11, Failures: 0, Errors: 7, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/busqueda-cliente-6a/correccion-validacion/03-green.log	9792	Tests run: 58, Failures: 0, Errors: 2, Skipped: 1; BUILD FAILURE
+Log crudo	docs/tdd/busqueda-cliente-6a/correccion-validacion/04-green.log	5794	Tests run: 58, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/correccion-validacion/05-refactor.log	5794	Tests run: 60, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/correccion-validacion/06-entorno.log	422	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/busqueda-cliente-6a/correccion-validacion/07-compile.log	970	BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/correccion-validacion/08-package.log	1983	BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/correccion-validacion/09-regresion.log	31430	Tests run: 529, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-cliente-6a/correccion-validacion/10-git-final.log	940	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Captura de evidencia	docs/tdd/busqueda-cliente-6a/formulario.png	40548	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/busqueda-vehiculo-6b/01-red.log	233	Tests run: 7, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/busqueda-vehiculo-6b/02-green.log	717	Tests run: 19, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-vehiculo-6b/03-refactor.log	1394	Tests run: 3, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/busqueda-vehiculo-6b/04-revision-manual.log	1472	Tests run: 140, Failures: 0, Errors: 0, Skipped: 0; BUILD FAILURE; BUILD SUCCESS
+Captura de evidencia	docs/tdd/clientes-vehiculos-consulta-6d/clientes-1380.png	28918	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/clientes-vehiculos-consulta-6d/clientes-740.png	20141	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/clientes-vehiculos-consulta-6d/evidencias.log	6269	Tests run: 7, Failures: 0, Errors: 0, Skipped: 0; BUILD FAILURE; BUILD SUCCESS
+Captura de evidencia	docs/tdd/clientes-vehiculos-consulta-6d/shell-0.png	69779	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/clientes-vehiculos-consulta-6d/shell-960.png	54792	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/comprobantes-exportacion-v4.8/compile.log	229	BUILD SUCCESS
+Log crudo	docs/tdd/comprobantes-exportacion-v4.8/green-final.log	1307	Tests run: 31, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/comprobantes-exportacion-v4.8/red-final.log	2279	Tests run: 31, Failures: 7, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/comprobantes-exportacion-v4.8/refactor.log	1307	Tests run: 35, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/comprobantes-exportacion-v4.8/regresion.log	6629	Tests run: 272, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/alcance.log	50	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/0-eventos-1100.png	5941	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/1-eventos-1100.png	9905	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/3-eventos-1100.png	11870	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/8-eventos-1100.png	25183	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/8-eventos-430.png	37838	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/8-eventos-760.png	27841	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/antes-860.png	46327	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/categorias.png	14774	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/dashboard-860.png	47898	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/shell-maximizada.png	99916	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/shell-normal.png	76549	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/capturas/shell-restaurada.png	76557	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/caracterizacion.log	2863	Tests run: 42, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/compile.log	970	BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/diagnostico-redondeo.log	5824	Tests run: 47, Failures: 2, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/entorno.log	408	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/final.log	4242	Tests run: 81, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/focalizadas.log	4296	Tests run: 47, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/git-final.log	1355	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/package.log	2580	BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/ajuste-visual/regresion.log	10822	Tests run: 447, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/caracterizacion.log	3614	Tests run: 6, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/compile.log	1699	BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/diagnostico-fixtures.log	15587	Tests run: 58, Failures: 0, Errors: 23, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/entorno.log	408	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/git-final.log	1355	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/green.log	4024	Tests run: 63, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/package.log	1875	BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/red.log	3900	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/refactor.log	3537	Tests run: 76, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/dashboard-actividad-reciente-5e/regresion.log	12253	Tests run: 441, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-csv-seguro-7b1/focalizadas.log	746	Tests run: 53, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-csv-seguro-7b1/green.log	308	Tests run: 37, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-csv-seguro-7b1/package.log	98	BUILD SUCCESS
+Log crudo	docs/tdd/empleados-csv-seguro-7b1/red.log	31581	Tests run: 37, Failures: 28, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/empleados-csv-seguro-7b1/refactor-jar.log	1039	Tests run: 55, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-csv-seguro-7b1/regresion.log	8238	Tests run: 635, Failures: 0, Errors: 0, Skipped: 5; BUILD SUCCESS
+Captura de evidencia	docs/tdd/empleados-filtros-5g2/empleados-1080.png	40866	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/empleados-filtros-5g2/empleados-1280.png	53901	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/empleados-filtros-5g2/empleados-960.png	34108	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/empleados-filtros-5g2/empleados-maximizada.png	58928	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/empleados-filtros-5g2/focalizadas.log	1179	Tests run: 45, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-filtros-5g2/green.log	252	Tests run: 2, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-filtros-5g2/jar.log	252	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-filtros-5g2/package.log	374	BUILD SUCCESS
+Log crudo	docs/tdd/empleados-filtros-5g2/red-ordenacion.log	535	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/empleados-filtros-5g2/red.log	1099	Tests run: 2, Failures: 2, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/empleados-filtros-5g2/regresion.log	6832	Tests run: 480, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-filtros-5g2/responsivo.log	735	Tests run: 16, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-filtros-5g2/verificacion-final.log	686	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/empleados-mascaras-7c1/green.log	4525	Tests run: 20, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-mascaras-7c1/jar.log	2466	Tests run: 2, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-mascaras-7c1/package.log	2352	BUILD SUCCESS
+Log crudo	docs/tdd/empleados-mascaras-7c1/red-confirmado.log	8214	Tests run: 7, Failures: 4, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/empleados-mascaras-7c1/red-pegado.log	4891	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/empleados-mascaras-7c1/red.log	9237	Tests run: 7, Failures: 4, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/empleados-mascaras-7c1/refactor-focalizadas.log	7318	Tests run: 54, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/empleados-mascaras-7c1/regresion.log	35249	Tests run: 668, Failures: 0, Errors: 0, Skipped: 5; BUILD SUCCESS
+Copia histórica de fuente	docs/tdd/entrega-urgencia/01-red-calculator.java.txt	373	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entrega-urgencia/01-red-test.java.txt	2265	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/entrega-urgencia/01-red.log	19451	Tests run: 11, Failures: 11, Errors: 0, Skipped: 0; BUILD FAILURE; EXIT_CODE=1
+Copia histórica de fuente	docs/tdd/entrega-urgencia/02-green-calculator.java.txt	708	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/entrega-urgencia/02-green.log	2658	Tests run: 11, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Copia histórica de fuente	docs/tdd/entrega-urgencia/03-refactor-calculator.java.txt	886	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/entrega-urgencia/03-refactor.log	2874	Tests run: 14, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/entrega-urgencia/04-integracion.log	2953	Tests run: 14, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Reporte o manifiesto redundante	docs/tdd/entrega-urgencia/SHA256SUMS.txt	327	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entrega-urgencia/enum.java.txt	140	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/entregar-orden/00-ausencia.log	13896	BUILD FAILURE; EXIT_CODE=1
+Log crudo	docs/tdd/entregar-orden/01-red.log	33892	Tests run: 28, Failures: 27, Errors: 0, Skipped: 0; BUILD FAILURE; EXIT_CODE=1
+Copia histórica de fuente	docs/tdd/entregar-orden/01-red/AtencionService.java.txt	15587	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/01-red/ClockConfig.java.txt	324	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/01-red/ClockConfigTest.java.txt	2118	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/01-red/EntregarOrdenTest.java.txt	8177	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/01-red/OrdenAtencionRepository.java.txt	1496	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/01-red/PagoRepository.java.txt	787	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/01-red/PagoService.java.txt	4236	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/entregar-orden/02-green.log	3783	Tests run: 28, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Copia histórica de fuente	docs/tdd/entregar-orden/02-green/AtencionService.java.txt	16883	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/02-green/ClockConfig.java.txt	324	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/02-green/ClockConfigTest.java.txt	2118	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/02-green/EntregarOrdenTest.java.txt	8177	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/02-green/OrdenAtencionRepository.java.txt	1496	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/02-green/PagoRepository.java.txt	787	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/02-green/PagoService.java.txt	5307	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/entregar-orden/03-refactor.log	4252	Tests run: 42, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Copia histórica de fuente	docs/tdd/entregar-orden/03-refactor/AtencionService.java.txt	16998	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/03-refactor/ClockConfig.java.txt	324	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/03-refactor/ClockConfigTest.java.txt	2118	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/03-refactor/EntregarOrdenTest.java.txt	8177	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/03-refactor/OrdenAtencionRepository.java.txt	1496	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/03-refactor/PagoRepository.java.txt	787	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/03-refactor/PagoService.java.txt	5367	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/04-javafx/AtencionController.java.txt	12658	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/entregar-orden/04-javafx/atencion.fxml.txt	4184	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/entregar-orden/04-verificacion-final.log	4252	Tests run: 42, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Reporte o manifiesto redundante	docs/tdd/entregar-orden/SHA256SUMS.txt	2990	Inventario; no constituye una prueba nueva
+Reporte o manifiesto redundante	docs/tdd/errores-registros-7f2/evidencias/capturas-preservadas.tsv	1471	Inventario; no constituye una prueba nueva
+Reporte o manifiesto redundante	docs/tdd/errores-registros-7f2/evidencias/casos-finales.tsv	125745	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/errores-validacion-campos-4b/ejecuciones.log	3516	Tests run: 297, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/estimacion-atencion/00-ausencia.log	5146	BUILD FAILURE; EXIT_CODE=1
+Log crudo	docs/tdd/estimacion-atencion/01-red.log	46660	Tests run: 40, Failures: 37, Errors: 0, Skipped: 0; BUILD FAILURE; EXIT_CODE=1
+Copia histórica de fuente	docs/tdd/estimacion-atencion/01-red/AtencionFormController.java.txt	16179	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/01-red/AtencionService.java.txt	17096	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/01-red/EstimacionAtencionCalculator.java.txt	326	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/01-red/EstimacionAtencionCalculatorTest.java.txt	2694	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/01-red/EstimacionAtencionServiceTest.java.txt	10704	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/01-red/ModoEstimacion.java.txt	110	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/01-red/Servicio.java.txt	1163	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/01-red/atencion-form.fxml.txt	5685	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/estimacion-atencion/02-green.log	3867	Tests run: 40, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Copia histórica de fuente	docs/tdd/estimacion-atencion/02-green/AtencionFormController.java.txt	16179	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/02-green/AtencionService.java.txt	18185	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/02-green/EstimacionAtencionCalculator.java.txt	1070	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/02-green/EstimacionAtencionCalculatorTest.java.txt	2694	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/02-green/EstimacionAtencionServiceTest.java.txt	10704	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/02-green/ModoEstimacion.java.txt	110	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/02-green/Servicio.java.txt	1163	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/02-green/atencion-form.fxml.txt	5685	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/estimacion-atencion/03-refactor.log	4785	Tests run: 82, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Copia histórica de fuente	docs/tdd/estimacion-atencion/03-refactor/AtencionFormController.java.txt	16179	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/03-refactor/AtencionService.java.txt	18563	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/03-refactor/EstimacionAtencionCalculator.java.txt	1070	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/03-refactor/EstimacionAtencionCalculatorTest.java.txt	2694	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/03-refactor/EstimacionAtencionServiceTest.java.txt	10704	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/03-refactor/ModoEstimacion.java.txt	110	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/03-refactor/Servicio.java.txt	1163	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/03-refactor/atencion-form.fxml.txt	5685	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/estimacion-atencion/04-form-red.log	27470	Tests run: 8, Failures: 6, Errors: 0, Skipped: 0; BUILD FAILURE; EXIT_CODE=1
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-red/AtencionFormController.java.txt	16211	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-red/AtencionService.java.txt	18563	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-red/EstimacionAtencionCalculator.java.txt	1070	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-red/EstimacionAtencionCalculatorTest.java.txt	2694	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-red/EstimacionAtencionFormTest.java.txt	9714	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-red/EstimacionAtencionServiceTest.java.txt	10704	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-red/FormValidationSession.java.txt	11058	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-red/FormValidationSessionListTest.java.txt	1064	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-red/ModoEstimacion.java.txt	110	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-red/Servicio.java.txt	1163	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-red/atencion-form.fxml.txt	5883	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/04-form-test-inicial.java.txt	9634	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/estimacion-atencion/05-form-green.log	4490	Tests run: 8, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Copia histórica de fuente	docs/tdd/estimacion-atencion/05-form-green/AtencionFormController.java.txt	19729	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/05-form-green/AtencionService.java.txt	18563	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/05-form-green/EstimacionAtencionCalculator.java.txt	1070	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/05-form-green/EstimacionAtencionCalculatorTest.java.txt	2694	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/05-form-green/EstimacionAtencionFormTest.java.txt	9714	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/05-form-green/EstimacionAtencionServiceTest.java.txt	10704	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/05-form-green/FormValidationSession.java.txt	11185	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/05-form-green/FormValidationSessionListTest.java.txt	1064	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/05-form-green/ModoEstimacion.java.txt	110	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/05-form-green/Servicio.java.txt	1163	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/05-form-green/atencion-form.fxml.txt	5880	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/estimacion-atencion/06-form-refactor.log	5942	Tests run: 90, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Copia histórica de fuente	docs/tdd/estimacion-atencion/06-form-refactor/AtencionFormController.java.txt	19287	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/06-form-refactor/AtencionService.java.txt	18563	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/06-form-refactor/EstimacionAtencionCalculator.java.txt	1070	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/06-form-refactor/EstimacionAtencionCalculatorTest.java.txt	2694	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/06-form-refactor/EstimacionAtencionFormTest.java.txt	9714	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/06-form-refactor/EstimacionAtencionServiceTest.java.txt	10704	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/06-form-refactor/FormValidationSession.java.txt	11204	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/06-form-refactor/FormValidationSessionListTest.java.txt	1064	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/06-form-refactor/ModoEstimacion.java.txt	110	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/06-form-refactor/Servicio.java.txt	1163	Inventario; no constituye una prueba nueva
+Copia histórica de fuente	docs/tdd/estimacion-atencion/06-form-refactor/atencion-form.fxml.txt	5880	Inventario; no constituye una prueba nueva
+Reporte o manifiesto redundante	docs/tdd/estimacion-atencion/SHA256SUMS.txt	7277	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/finanzas-pulido-visual-5g/5g1/finanzas-1600.png	76497	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/finanzas-pulido-visual-5g/5g1/finanzas-820.png	54574	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/finanzas-pulido-visual-5g/5g1/finanzas-maximizada.png	94523	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/5g1/green.log	653	Tests run: 3, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/5g1/jar.log	561	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/5g1/package.log	527	BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/5g1/red.log	1216	Tests run: 3, Failures: 3, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/5g1/refactor-final.log	1927	Tests run: 79, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/5g1/refactor.log	2078	Tests run: 78, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/5g1/regresion.log	6988	Tests run: 471, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/5g1/verificacion-final.log	1701	BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/final-focalizada.log	588	Tests run: 2, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Captura de evidencia	docs/tdd/finanzas-pulido-visual-5g/finanzas-1600.png	75948	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/finanzas-pulido-visual-5g/finanzas-820.png	52687	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/finanzas-pulido-visual-5g/finanzas-maximizada.png	93485	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/focalizadas.log	1077	Tests run: 17, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/green-inicial.log	645	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/jar.log	561	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/package.log	569	BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/red.log	1272	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/refactor.log	1024	Tests run: 32, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/regresion.log	6838	Tests run: 462, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/finanzas-pulido-visual-5g/verificacion-final.log	1427	BUILD SUCCESS
+Log crudo	docs/tdd/integracion-finanzas/fxml.log	5097	Tests run: 4, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/integracion-finanzas/green-exportacion.log	6669	Tests run: 12, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/integracion-finanzas/green-inicial.log	8354	Tests run: 109, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/integracion-finanzas/red-corregido.log	17014	Tests run: 13, Failures: 11, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/integracion-finanzas/red-exportacion.log	8580	Tests run: 3, Failures: 2, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/integracion-finanzas/red-notificaciones.log	7177	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/integracion-finanzas/red.log	12752	Tests run: 8, Failures: 5, Errors: 1, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/integracion-finanzas/suite-completa.log	16027	Tests run: 166, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/integracion-finanzas/suite-final.log	13600	Tests run: 167, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/javafx-hilo-interfaz-7e2/evidencias/compile.log	1957	BUILD SUCCESS
+Log crudo	docs/tdd/javafx-hilo-interfaz-7e2/evidencias/herramientas.log	422	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/javafx-hilo-interfaz-7e2/evidencias/jar.log	5619	Tests run: 19, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/javafx-hilo-interfaz-7e2/evidencias/package.log	2837	BUILD SUCCESS
+Log crudo	docs/tdd/javafx-hilo-interfaz-7e2/evidencias/red-escrituras.log	6849	Tests run: 2, Failures: 2, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/javafx-hilo-interfaz-7e2/evidencias/red-lecturas.log	10444	Tests run: 6, Failures: 6, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/javafx-hilo-interfaz-7e2/evidencias/red-regresion-panel.log	7267	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/javafx-hilo-interfaz-7e2/evidencias/red-reproducido-head.log	14885	Tests run: 8, Failures: 8, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/javafx-hilo-interfaz-7e2/evidencias/refactor-focalizado.log	7358	Tests run: 40, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/javafx-hilo-interfaz-7e2/evidencias/regresion-final.log	41944	Tests run: 863, Failures: 0, Errors: 0, Skipped: 9; BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/ajustes-capturas.log	523	Tests run: 3, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/ajustes-compile.log	155	BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/ajustes-focalizadas.log	1658	Tests run: 84, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/ajustes-green-autenticacion.log	771	Tests run: 21, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/ajustes-red-autenticacion.log	2548	Tests run: 8, Failures: 5, Errors: 2, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/login-shell-ventanas-5b/ajustes-refactor-focalizadas.log	1622	Tests run: 86, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/ajustes-regresion.log	8243	Tests run: 385, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/ambiente-sandbox.log	1707	Tests run: 8, Failures: 0, Errors: 5, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/login-shell-ventanas-5b/compile-final.log	155	BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/compile.log	155	BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/focalizadas-final.log	1658	Tests run: 69, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/green-ampliado.log	1621	Tests run: 63, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/green-inicial.log	1444	Tests run: 46, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/red-funcional.log	1838	Tests run: 10, Failures: 2, Errors: 4, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/login-shell-ventanas-5b/red-revocacion.log	728	Tests run: 1, Failures: 0, Errors: 1, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/login-shell-ventanas-5b/refactor.log	1658	Tests run: 67, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/regresion-final.log	8242	Tests run: 368, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/login-shell-ventanas-5b/regresion.log	8279	Tests run: 367, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Captura de evidencia	docs/tdd/login-shell-ventanas-5b/visuals-ajustes/login-tras-logout.png	84251	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/login-shell-ventanas-5b/visuals-ajustes/splash-logout-fullscreen.png	57749	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/login-shell-ventanas-5b/visuals-ajustes/splash-logout-maximizado.png	57924	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/login-shell-ventanas-5b/visuals-ajustes/splash-logout-normal.png	50441	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/mis-atenciones-operario-6c/1-shell.png	53115	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/mis-atenciones-operario-6c/2-shell.png	62460	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/mis-atenciones-operario-6c/3-shell.png	67785	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/mis-atenciones-operario-6c/4-shell.png	53095	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/mis-atenciones-operario-6c/evidencias.log	3154	Tests run: 562, Failures: 0, Errors: 0, Skipped: 0; BUILD FAILURE; BUILD SUCCESS
+Log crudo	docs/tdd/navegacion-permisos/01-red.log	3163	Tests run: 17, Failures: 12, Errors: 0, Skipped: 0; BUILD FAILURE; EXIT_CODE=1
+Log crudo	docs/tdd/navegacion-permisos/02-green.log	556	Tests run: 17, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/navegacion-permisos/03-refactor.log	556	Tests run: 17, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/navegacion-permisos/04-regresion.log	3639	Tests run: 201, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/notificaciones-interactivas-5f/01-red.log	81	BUILD FAILURE
+Log crudo	docs/tdd/notificaciones-interactivas-5f/02-green.log	1253	Tests run: 101, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/notificaciones-interactivas-5f/03-refactor.log	1105	Tests run: 50, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/notificaciones-interactivas-5f/04-regresion.log	6077	Tests run: 456, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Log crudo	docs/tdd/notificaciones-interactivas-5f/05-visual-focal.log	531	Tests run: 42, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/notificaciones-interactivas-5f/06-visual-regresion.log	6077	Tests run: 456, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS
+Captura de evidencia	docs/tdd/notificaciones-interactivas-5f/notificaciones-maximizada.png	40099	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/notificaciones-interactivas-5f/notificaciones-normal.png	31389	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/notificaciones-interactivas-5f/visual-ajustes-maximizada.png	41627	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/notificaciones-interactivas-5f/visual-ajustes-normal.png	32709	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/notificaciones-visibilidad-v4.8/01-red.log	2520	Tests run: 12, Failures: 11, Errors: 0, Skipped: 0; BUILD FAILURE; EXIT_CODE=1
+Log crudo	docs/tdd/notificaciones-visibilidad-v4.8/02-green.log	586	Tests run: 12, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/notificaciones-visibilidad-v4.8/03-refactor.log	1449	Tests run: 63, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/notificaciones-visibilidad-v4.8/04-regresion.log	4246	Tests run: 228, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/notificaciones-visibilidad-v4.8/sesion-invalidada/01-red.log	3592	Tests run: 15, Failures: 13, Errors: 0, Skipped: 0; BUILD FAILURE; EXIT_CODE=1
+Log crudo	docs/tdd/notificaciones-visibilidad-v4.8/sesion-invalidada/02-green-ampliado.log	1264	Tests run: 78, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/notificaciones-visibilidad-v4.8/sesion-invalidada/02-green.log	400	Tests run: 15, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/notificaciones-visibilidad-v4.8/sesion-invalidada/03-refactor.log	1264	Tests run: 78, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/notificaciones-visibilidad-v4.8/sesion-invalidada/04-regresion.log	4392	Tests run: 249, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT_CODE=0
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/academica-identidad.log	2696	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/academica-version.log	28	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/aislamiento-revision-ramas.log	508	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Captura de evidencia	docs/tdd/regresion-integral-7f1/evidencias/capturas/finanzas-1600.png	76505	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/regresion-integral-7f1/evidencias/capturas/login-tras-logout.png	84251	Inventario; no constituye una prueba nueva
+Reporte o manifiesto redundante	docs/tdd/regresion-integral-7f1/evidencias/casos-finales.tsv	160963	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/compile.log	970	BUILD SUCCESS
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-abrir-producto.txt	969	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-atencion-filtros.txt	5631	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-atencion-pagina.txt	3947	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-atencion-siguiente.txt	3950	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-dashboard.txt	2020	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-duplicado-excluyendo.txt	614	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-duplicado-formulario.txt	1020	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-duplicado-repositorio.txt	560	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-empleados.txt	1450	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-notificaciones.txt	1808	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-operario-sin-finanzas.txt	754	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-pagos.txt	1723	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-pendientes-pago.txt	2715	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-productos.txt	1032	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-recepcionista-sin-almacen.txt	758	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-total-ingresos.txt	997	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/20-ultimas-atenciones.txt	1623	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-abrir-producto.txt	969	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-atencion-filtros.txt	5632	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-atencion-pagina.txt	3948	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-atencion-siguiente.txt	3951	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-dashboard.txt	2021	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-duplicado-excluyendo.txt	615	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-duplicado-formulario.txt	1020	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-duplicado-repositorio.txt	561	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-empleados.txt	1451	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-notificaciones.txt	1809	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-pagos.txt	1728	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-pendientes-pago.txt	2713	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-productos.txt	1037	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-total-ingresos.txt	998	Inventario; no constituye una prueba nueva
+Medición consolidada	docs/tdd/regresion-integral-7f1/evidencias/consultas-7e1/200-ultimas-atenciones.txt	1623	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/consultas-identidad.log	343	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/consultas-version.log	28	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/contexto-validate.log	7714	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/green-configuracion-jar.log	2889	Tests run: 2, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/green-guarda-ramas.log	278	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/herramientas.log	438	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/historicas-identidad.log	3902	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/historicas-version.log	28	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/integral-final.log	41234	Tests run: 875, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/intento-arnes-inet.log	367	Tests run: 27, Failures: 0, Errors: 27, Skipped: 0
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/intento-arnes-inventario-jar.log	3776	Tests run: 2, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/intento-cierre-jar.log	78	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/intento-fixtures-historicas.log	27810	Tests run: 9, Failures: 1, Errors: 3, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/intento-sandbox.log	4047	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/jar-arranque.log	4223	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/jar-identidad.log	2145	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/jar-smoke.log	115	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/jar-stderr.log	177	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/jar-version.log	28	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Reporte o manifiesto redundante	docs/tdd/regresion-integral-7f1/evidencias/javafx-espera-threads.txt	42760	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/package-original.log	2901	BUILD SUCCESS
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/package.log	1890	BUILD SUCCESS
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/postgres-academica.log	8794	Tests run: 30, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/postgres-consultas-7e1.log	8500	Tests run: 3, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/postgres-historicas.log	19439	Tests run: 9, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/privacidad-revision-ramas.log	620	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/red-configuracion-jar.log	3890	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/red-guarda-ramas.log	297	Sin total Maven; consultar el informe de la etapa (no inferir aprobacion)
+Log crudo	docs/tdd/regresion-integral-7f1/evidencias/regresion-sin-datasource.log	40157	Tests run: 863, Failures: 0, Errors: 0, Skipped: 9; BUILD SUCCESS
+Log crudo	docs/tdd/stock-catalogo-v4.7/GREEN/1b-green.log	4221	Tests run: 8, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/stock-catalogo-v4.7/GREEN/1b-pg-green.log	10397	Tests run: 2, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/stock-catalogo-v4.7/RED/1b-pg-red.log	13411	Tests run: 2, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/stock-catalogo-v4.7/RED/1b-red.log	6016	Tests run: 8, Failures: 2, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/stock-catalogo-v4.7/REFACTOR/1b-pg-refactor.log	10398	Tests run: 2, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/stock-catalogo-v4.7/REFACTOR/1b-refactor.log	4221	Tests run: 8, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/stock-catalogo-v4.7/REFACTOR/1b-schema.log	18531	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/stock-catalogo-v4.7/REFACTOR/1b-suite.log	12214	Tests run: 189, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/tablas-seleccion-5a/compile.log	970	BUILD SUCCESS
+Log crudo	docs/tdd/tablas-seleccion-5a/green-minimo.log	2243	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/tablas-seleccion-5a/red.log	5929	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0; BUILD FAILURE
+Log crudo	docs/tdd/tablas-seleccion-5a/refactor.log	3110	Tests run: 7, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Log crudo	docs/tdd/tablas-seleccion-5a/regresion.log	24974	Tests run: 338, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Captura de evidencia	docs/tdd/tablas-seleccion-5a/visuals/almacen.png	56163	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/tablas-seleccion-5a/visuals/atencion.png	55071	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/tablas-seleccion-5a/visuals/empleados.png	55730	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/tablas-seleccion-5a/visuals/finanzas.png	72227	Inventario; no constituye una prueba nueva
+Captura de evidencia	docs/tdd/tablas-seleccion-5a/visuals/historial.png	19067	Inventario; no constituye una prueba nueva
+Log crudo	docs/tdd/validaciones-formularios-4a/ejecuciones.log	2385	Tests run: 292, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; BUILD FAILURE
+Log crudo	docs/tdd/validaciones-guardado-7c4/ejecuciones.log	5527	Tests run: 830, Failures: 0, Errors: 0, Skipped: 0; BUILD FAILURE; BUILD SUCCESS
+Medición consolidada	docs/tdd/consultas-rendimiento-7e1/evidencias/antes.txt	44485	Magnitudes conservadas en mediciones-resumen.tsv; SQL crudo retirado
+Medición consolidada	docs/tdd/consultas-rendimiento-7e1/evidencias/baseline-temporal.txt	63368	Magnitudes conservadas en mediciones-resumen.tsv; SQL crudo retirado
+Medición consolidada	docs/tdd/consultas-rendimiento-7e1/evidencias/despues.txt	42372	Magnitudes conservadas en mediciones-resumen.tsv; SQL crudo retirado
+Medición consolidada	docs/tdd/consultas-rendimiento-7e1/evidencias/final.txt	62749	Magnitudes conservadas en mediciones-resumen.tsv; SQL crudo retirado

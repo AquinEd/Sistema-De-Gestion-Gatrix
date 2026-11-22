@@ -1,5 +1,11 @@
 # V4.5.1 — Presentación del módulo Atención
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 Implementación del 25/10/2026 (America/Lima, UTC-05:00) en feature/alertas-v4. Rama y árbol limpio verificados antes de editar; baseline.txt contiene el HEAD inicial. No se hicieron commits ni operaciones de integración Git.
 
 ## Alcance y archivos
@@ -16,7 +22,7 @@ Nuevos:
 - src/main/resources/css/atencion.css: estilos exclusivos del módulo, cargados por una ruta relativa del FXML. Iconos de Ikonli ya existente; ninguna ruta externa ni dependencia nueva.
 - src/test/java/com/gatrix/sistemaGatrix/util/AtencionPresentacionTest.java: 28 ejecuciones deterministas.
 - src/test/java/com/gatrix/sistemaGatrix/controller/AtencionVistaTest.java: 10 pruebas de integración local FXML/JavaFX con servicios simulados.
-- docs/tdd/atencion-ui-v4.5.1/: logs completos, snapshots, diffs, capturas y este documento.
+- docs/tdd/atencion-ui-v4.5.1/: diffs, resumen TDD y este documento.
 
 No se modificaron AtencionService ni otros servicios, entidades, repositorios, SQL, Shell, seguridad, módulos ajenos, calculador de estimación o lógica de entrega/urgencia. AGENTS.md fue leído y no modificado.
 
@@ -82,11 +88,10 @@ Las 28 pruebas de lógica se escribieron antes de la implementación. El contrat
 
 El primer RED usaba orElseThrow en las aserciones de porcentajes, provocando cinco NoSuchElementException porque el contrato vacío devolvía Optional.empty. Antes de implementar se cambió la aserción para comparar Optional directamente y se repitió RED, expresando los mismos casos como fallos de aserción. Se conserva la prueba inicial y ambas salidas. Las tres pruebas inicialmente aprobadas cubrían ausencia de denominador, página vacía y fecha nula; se distinguen de los casos nuevos que fallaron.
 
-GREEN implementó las reglas. REFACTOR reemplazó varios recorridos de métricas por un conteo por período sin alterar resultados ni pruebas. Los snapshots 01-red/, 02-green/ y 03-refactor/ contienen fuentes completas y las mismas pruebas desde el RED corregido. 01-a-02.diff y 02-a-03.diff son diferencias reales mediante git diff --no-index (salida 1 indica diferencias).
+GREEN implementó las reglas. REFACTOR reemplazó varios recorridos de métricas por un conteo por período sin alterar resultados ni pruebas. Las copias por fase se retiraron en 7F.3; permanecen los diffs y resultados resumidos. 01-a-02.diff y 02-a-03.diff son diferencias reales mediante git diff --no-index (salida 1 indica diferencias).
 
-Las pruebas FXML se añadieron como verificación de integración de presentación después de conectar la vista; no se presentan como TDD previo de toda la interfaz. Su primer fallo se debía a que el cambio de tamaño nativo aún no había procesado un pulse. El fixture ahora redimensiona explícitamente el root antes del layout; no se atribuye ese fallo a producción. La revisión posterior de capturas sí detectó un fallo visual real de redondeo. Se añadió primero una aserción que lo reprodujo (07), luego se corrigió (08). Se preservan capturas iniciales y finales.
+Las pruebas FXML se añadieron como verificación de integración de presentación después de conectar la vista; no se presentan como TDD previo de toda la interfaz. Su primer fallo se debía a que el cambio de tamaño nativo aún no había procesado un pulse. El fixture ahora redimensiona explícitamente el root antes del layout; no se atribuye ese fallo a producción. La revisión posterior de capturas sí detectó un fallo visual real de redondeo. Se añadió primero una aserción que lo reprodujo (07), luego se corrigió (08). Las capturas iniciales y finales se retiraron en 7F.3.
 
-El snapshot 09-final/ contiene las fuentes finales, FXML, CSS y pruebas. integracion.diff registra cambios sobre archivos ya existentes. Los logs contienen stdout/stderr reales completos más encabezados con fecha, comando y código de salida. Invoke-Phase.ps1 muestra solo un resumen. Se ejecutó Maven fuera del sandbox para acceder a Java/dependencias, sin conectar la aplicación a PostgreSQL. Los logs se revisaron y no contienen contraseñas ni cadenas JDBC. SHA256SUMS.txt permite detectar cambios posteriores, pero no constituye un sello de tiempo externo.
 
 Comando RED/GREEN/REFACTOR de lógica:
 
@@ -100,7 +105,7 @@ Regresión conjunta final:
 ./mvnw.cmd -B '-Dstyle.color=never' '-Dtest=AtencionPresentacionTest,AtencionVistaTest,EstimacionAtencionFormTest,EstimacionAtencionCalculatorTest,EstimacionAtencionServiceTest,EntregarOrdenTest,ClockConfigTest,EntregaUrgenciaCalculatorTest,AlertMessagesTest,FormValidationSessionListTest' test
 ```
 
-Para reproducir el primer ciclo, usar una copia aislada del HEAD de baseline.txt, copiar el helper y test del snapshot correspondiente y ejecutar el comando de lógica. Para la integración final, usar las fuentes finales en sus rutas indicadas. No sobrescribir los logs históricos al repetir las pruebas.
+Para ejecutar la regresión actual, usar las fuentes permanentes y los comandos de este informe con JDK 21 y entorno gráfico cuando corresponda. Para reconstruir RED históricos, recuperar en una copia aislada los archivos de esta etapa desde el padre de 7F.3 (c1a219c); baseline y diffs conservados orientan la secuencia. No sustituir producción en el árbol actual.
 
 ## Cobertura de las 128 ejecuciones
 
@@ -112,7 +117,7 @@ No se ejecutó SistemaGatrixApplicationTests.contextLoads(), que requiere la con
 
 ## Capturas y revisión visual efectuada
 
-visuals/atencion-1440.png y visuals/atencion-960.png son capturas del FXML real renderizado con datos sintéticos de prueba, sin Shell, no maquetas ni capturas de la base del usuario. Se inspeccionaron ambas imágenes: cuatro tarjetas alineadas, tabla de seis columnas legible, fila seleccionada azul, layout lateral a 1440 y apilado a 960. La revisión inicial y la prueba de layout dieron lugar a la corrección de anchuras. visuals/inicial/ conserva el resultado 3+1 previo.
+La revisión visual histórica del FXML real con datos sintéticos observó tarjetas alineadas, tabla legible y disposición lateral a 1440 y apilada a 960. Produjo una corrección de anchuras. Las capturas, incluida la variante inicial 3+1, se retiraron en 7F.3; permanecen las aserciones geométricas.
 
 Las dimensiones corresponden al viewport aislado del módulo (alto 900), no al tamaño de toda la ventana del Shell. Esta revisión automatizada no equivale a validación manual completa: quedan por comprobar maximizar/restaurar en la aplicación, interacción prolongada, contraste con datos extensos y navegación real.
 

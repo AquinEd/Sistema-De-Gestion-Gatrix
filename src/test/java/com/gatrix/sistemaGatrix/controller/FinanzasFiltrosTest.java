@@ -155,7 +155,7 @@ class FinanzasFiltrosTest {
                     var snapshot = v.root.snapshot(null, null);
                     var png = new java.awt.image.BufferedImage((int)snapshot.getWidth(), (int)snapshot.getHeight(), java.awt.image.BufferedImage.TYPE_INT_ARGB);
                     for (int y=0; y<png.getHeight(); y++) for (int x=0; x<png.getWidth(); x++) png.setRGB(x,y,snapshot.getPixelReader().getArgb(x,y));
-                    Path path = Path.of("docs/tdd/finanzas-pulido-visual-5g/5g1/finanzas-" + (ancho == 0 ? "maximizada" : ancho) + ".png");
+                    Path path = Path.of("target/finanzas-pulido-visual-5g/5g1/finanzas-" + (ancho == 0 ? "maximizada" : ancho) + ".png");
                     Files.createDirectories(path.getParent()); javax.imageio.ImageIO.write(png, "png", path.toFile());
                 });
             }

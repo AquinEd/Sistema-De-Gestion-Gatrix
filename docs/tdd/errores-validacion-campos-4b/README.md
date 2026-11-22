@@ -1,5 +1,11 @@
 # Etapa 4B — errores debajo de los campos de Almacén
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 Fecha: 10/11/2026. Rama: `refactor/errores-validacion-campos`.
 HEAD inicial: `64ba40e72a75f46b48bda7dbaef052f541adf4b4`. Worktree inicialmente limpio.
 
@@ -40,7 +46,7 @@ Los casos existentes de límites, máscaras, duplicados, edición sin stock, can
 
 FXML real mediante `AnnotationConfigApplicationContext` limitado y `FXMLLoader.setControllerFactory(context::getBean)`, con servicio/avisos simulados. No es contexto completo ni persistencia real. Las capturas de QA se regeneran en `target/producto-form-4b.png` y `target/movimiento-inventario-4b.png`; se inspeccionaron visualmente y no se versionan.
 
-Comandos/resultados depurados en [ejecuciones.log](ejecuciones.log). JDK efectivo: Temurin **21.0.12.1**; Maven Wrapper **3.9.16**; JavaFX **21.0.6**. El intento inicial aislado quedó bloqueado en el attach local de Mockito; tras identificar los procesos de esta tarea se detuvieron y las pruebas se ejecutaron fuera del aislamiento. No se considera fallo funcional ni RED.
+Comandos/resultados depurados en [resumen histórico: ejecuciones.log](../cierre-academico-7f3/archivos-retirados.tsv). JDK efectivo: Temurin **21.0.12.1**; Maven Wrapper **3.9.16**; JavaFX **21.0.6**. El intento inicial aislado quedó bloqueado en el attach local de Mockito; tras identificar los procesos de esta tarea se detuvieron y las pruebas se ejecutaron fuera del aislamiento. No se considera fallo funcional ni RED.
 
 | Verificación final | Resultado |
 | --- | --- |

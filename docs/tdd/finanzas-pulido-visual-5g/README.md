@@ -1,5 +1,11 @@
 # Etapa 5G — Finanzas e icono de ventanas
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 ## 5G.1 — Contrato vigente de filtros (13/11/2026)
 
 Esta sección **sustituye el contrato de acciones y fechas de la implementación inicial 5G** que se conserva más abajo como evidencia histórica. El usuario comunicó que las pruebas manuales iniciales pasaron, incluidos histórico, rango, icono, pagos, permisos y responsividad. 5G.1 corrige exclusivamente los filtros de Finanzas; no modifica los iconos ni los demás módulos.
@@ -121,7 +127,7 @@ Todos usan los pagos filtrados, tal como antes de 5G. “Ingresos de hoy” inte
 
 Cambios locales a Finanzas: cabecera y filtros con disposición fluida, campos de fecha y botones agrupados, etiquetas asociadas a sus controles, método correctamente nombrado, iconos oficiales ya disponibles, texto explícito de Refrescar, alturas de 36 px, texto de campos de 12 px, foco azul, hover y opacidad deshabilitada. El aviso puede envolver texto. Se conserva el ScrollPane y el diseño adaptable existente de tabla/gráfico. No cambia el mínimo global de Shell ni se usan posiciones absolutas o estilos inline nuevos.
 
-Las capturas `finanzas-820.png`, `finanzas-1600.png` y `finanzas-maximizada.png` usan datos sintéticos, FXML/CSS reales y fábrica Spring. La prueba espera el cambio de tamaño nativo antes de capturar, comprueba límites horizontales de cada control y altura útil de tabla. En anchura reducida los paneles se apilan y la página se desplaza verticalmente; en anchura amplia se mantienen las dos columnas. Las capturas no equivalen a una ejecución conectada a datos reales ni a una sesión iniciada desde IntelliJ.
+Las capturas históricas, retiradas en 7F.3, usaban datos sintéticos, FXML/CSS reales y fábrica Spring. La prueba espera el cambio de tamaño nativo antes de capturar, comprueba límites horizontales de cada control y altura útil de tabla. En anchura reducida los paneles se apilan y la página se desplaza verticalmente; en anchura amplia se mantienen las dos columnas. Las capturas no equivalen a una ejecución conectada a datos reales ni a una sesión iniciada desde IntelliJ.
 
 ## Icono de ventanas frente a launcher
 

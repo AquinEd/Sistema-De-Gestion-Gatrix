@@ -1,5 +1,11 @@
 # Mis atenciones del operario · Etapa 6C
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 La rama de trabajo es `feature/operario-mis-atenciones-6c`. El árbol inicial estaba limpio en `40556f5c4f2a4c0c2c8b920ba60c15fa6b256c6b`. La etapa incorpora un módulo independiente para el operario y conserva los permisos del módulo Atención. [Matriz de autorización](matriz-autorizacion.md)
 
 ## Auditoría de asignación y estados
@@ -16,13 +22,13 @@ El repositorio agrupa los nombres de los servicios dentro de la consulta. La lis
 
 La página muestra hasta diez órdenes y recupera una fila adicional para habilitar Siguiente. Buscar admite número de orden, placa y nombre de servicio, con 350 ms de debounce. Período usa los intervalos de Atención, incluido el rango personalizado con fin inclusivo. Los filtros de período y estado se aplican en la base. Las cabeceras de orden, ingreso, placa y estado ordenan el conjunto antes del límite. El desempate es el ID de orden. Limpiar vuelve a Hoy y a la primera página y conserva el orden de las cabeceras.
 
-El FXML usa la misma secuencia de hojas de estilo de 5G.4 y sus clases fin-filter-card, fin-search, fin-field, fin-clear-btn y fin-refresh-btn. Tabla, selección, detalle, estados, paginación y acción usan las clases de Atención. El nuevo acceso usa nav-btn y nav-active en la Shell existente. El ancho disponible determina si el detalle queda al lado o debajo de la tabla. [Mínima](1-shell.png) · [Normal](2-shell.png) · [Maximizada](3-shell.png) · [Restaurada](4-shell.png)
+El FXML usa la misma secuencia de hojas de estilo de 5G.4 y sus clases fin-filter-card, fin-search, fin-field, fin-clear-btn y fin-refresh-btn. Tabla, selección, detalle, estados, paginación y acción usan las clases de Atención. El nuevo acceso usa nav-btn y nav-active en la Shell existente. El ancho disponible determina si el detalle queda al lado o debajo de la tabla. *(captura de evidencia retirada en 7F.3)* · *(captura de evidencia retirada en 7F.3)* · *(captura de evidencia retirada en 7F.3)* · *(captura de evidencia retirada en 7F.3)*
 
 Las consultas y la escritura ocurren fuera del hilo JavaFX. Cambiar de selección borra el detalle anterior. La revisión de consulta, la versión de navegación y la identidad de sesión descartan resultados tardíos. El controlador prototype detiene el debounce al desacoplar la escena. La confirmación usa AlertManager e identifica la orden. La operación deshabilita la acción hasta completar la transacción. El refresco conserva la selección por ID solo si la orden sigue en la página.
 
 ## Verificación y límites
 
-Las pruebas usan datos sintéticos. La prueba de Hibernate compila HQL contra los mapeos reales y el dialecto PostgreSQL e inspecciona el SQL antes de ejecutar JDBC. Los conflictos de asignación y estado se simulan con repositorios. Queda pendiente medir el plan de ejecución con datos representativos y probar dos transacciones PostgreSQL en una base aislada autorizada. No se ejecutaron migraciones. [Comandos y resultados](evidencias.log)
+Las pruebas usan datos sintéticos. La prueba de Hibernate compila HQL contra los mapeos reales y el dialecto PostgreSQL e inspecciona el SQL antes de ejecutar JDBC. Los conflictos de asignación y estado se simulan con repositorios. Queda pendiente medir el plan de ejecución con datos representativos y probar dos transacciones PostgreSQL en una base aislada autorizada. No se ejecutaron migraciones. [resumen histórico: Comandos y resultados](../cierre-academico-7f3/archivos-retirados.tsv)
 
 ## Archivos de implementación y pruebas
 

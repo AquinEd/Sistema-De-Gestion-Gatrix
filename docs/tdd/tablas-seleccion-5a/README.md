@@ -1,5 +1,11 @@
 # Etapa 5A — selección de tablas
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 ## Punto de partida y auditoría (antes de implementar)
 
 Directorio: `C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix`. Rama `style/tablas-seleccion`, HEAD `a68f9942f14fa06e89cdf09079aefe2895c8a62c`. Worktree limpio. Se leyó AGENTS.md.
@@ -43,11 +49,11 @@ Temurin 21.0.12.1, Maven Wrapper 3.9.16, JavaFX 21.0.6. JavaFX real en Windows c
 
 | Paso | Resultado | Evidencia |
 |---|---|---|
-| RED, antes de cambios de producción | 1 prueba, 1 fallo: la fila está seleccionada pero su Background coincide con el normal | [red.log](red.log) |
-| GREEN mínimo, solo Historial + regla :selected | 1 prueba, 0 fallos/errores | [green-minimo.log](green-minimo.log) |
-| REFACTOR, cinco tablas y cobertura ampliada | 7 casos, 0 fallos/errores/omitidos | [refactor.log](refactor.log) |
-| Regresión disponible sin BD | 338 pruebas, 0 fallos/errores/omitidas | [regresion.log](regresion.log) |
-| Compilar con JDK 21 | BUILD SUCCESS | [compile.log](compile.log) |
+| RED, antes de cambios de producción | 1 prueba, 1 fallo: la fila está seleccionada pero su Background coincide con el normal | [resumen histórico: red.log](../cierre-academico-7f3/archivos-retirados.tsv) |
+| GREEN mínimo, solo Historial + regla :selected | 1 prueba, 0 fallos/errores | [resumen histórico: green-minimo.log](../cierre-academico-7f3/archivos-retirados.tsv) |
+| REFACTOR, cinco tablas y cobertura ampliada | 7 casos, 0 fallos/errores/omitidos | [resumen histórico: refactor.log](../cierre-academico-7f3/archivos-retirados.tsv) |
+| Regresión disponible sin BD | 338 pruebas, 0 fallos/errores/omitidas | [resumen histórico: regresion.log](../cierre-academico-7f3/archivos-retirados.tsv) |
+| Compilar con JDK 21 | BUILD SUCCESS | [resumen histórico: compile.log](../cierre-academico-7f3/archivos-retirados.tsv) |
 | `git diff --check` | Código 0 | Comprobación final en esta sesión |
 
 Durante la ampliación se corrigieron una colisión de especificidad del hover de Atención, un error de captura genérica en el fixture de ordenación y las coordenadas Scene del PickResult sintético. Esos ajustes del fixture no se presentan como RED del defecto original. Tras la regresión se reforzaron las aserciones de propietario del foco y se repitieron los 7 casos focalizados con éxito; no hubo cambios posteriores de producción.
@@ -88,7 +94,7 @@ No se ejecutaron contexto Spring Boot con datasource, integración PostgreSQL, s
 
 ## Inspección visual y límites
 
-Se inspeccionaron capturas PNG de escenas JavaFX reales con datos sintéticos: [Atención](visuals/atencion.png), [Productos](visuals/almacen.png), [Pagos](visuals/finanzas.png), [Empleados](visuals/empleados.png), [Historial](visuals/historial.png). Se observa selección azul uniforme, resto blanco, textos y elementos semánticos visibles. Las pruebas generan capturas nuevas en `target/tablas-seleccion-5a/`; las de `visuals/` conservan esta ejecución.
+Se inspeccionaron capturas PNG de escenas JavaFX reales con datos sintéticos: *(capturas retiradas en 7F.3)*. Se observa selección azul uniforme, resto blanco, textos y elementos semánticos visibles. Las pruebas generan capturas nuevas en `target/tablas-seleccion-5a/`; las históricas de docs se retiraron en 7F.3.
 
 No se arrancó la aplicación con datos persistidos. La pseudoclase hover se activa sobre nodos reales de forma determinista, y los clics y flechas se envían como eventos JavaFX al skin; esto no prueba desplazamiento físico continuo ni ausencia de parpadeos durante scroll con un ratón real. No se cambian animaciones ni se añaden listeners que pudieran provocar repintados repetidos. Estas pruebas y capturas no sustituyen la revisión manual interactiva del usuario, incluyendo Tab, flechas, clic, doble clic, scroll, cabeceras y refresco con la configuración local autorizada. No se verificaron otros temas, escalas de pantalla ni tamaños distintos de los fixtures existentes.
 

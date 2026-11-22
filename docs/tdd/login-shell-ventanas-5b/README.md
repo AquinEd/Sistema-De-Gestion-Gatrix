@@ -1,5 +1,11 @@
 # Etapa 5B — Login, Shell y ventanas
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 ## Diagnóstico previo a modificar producción
 
 Base: rama `fix/login-shell-ventanas`, HEAD `25f18824f45b89c7c5abdaf400db962acd7cfaa1`, worktree limpio.
@@ -94,6 +100,6 @@ No se afirma que un formulario tenga cambios pendientes: no existe un detector f
 
 Pendiente de aceptación manual con una base **de pruebas aislada y autorizada**: aspecto/foco con escalado DPI y varios monitores; doble clic y Enter durante autenticación lenta; repetir logout desde normal/maximizado; otra cuenta y sus módulos; No/X en ambas confirmaciones; salir también desde Login/Splash; revocar cuenta con Perfil abierto y cerrar el proceso comprobando liberación de conexiones. Las automatizadas ya ejercitan Stage/Scene nativos, Sí/No/X, fullscreen real, cierre de descendientes, cancelación de tareas y callbacks, una confirmación por operación y cambio de cuenta hasta Shell. No se inició la aplicación contra un datasource real.
 
-Estado de la entrega inicial: sin commit ni push, rama y HEAD conservados; 9 archivos de producción modificados, 2 clases de pruebas y esta carpeta de evidencia nuevas. La regresión regenera `atencion-960.png` y `atencion-1440.png` desde `AtencionVistaTest.capturar`; sus bytes se restituyen desde HEAD para preservar evidencia histórica. Esta misma restitución se aplica tras la regresión de los ajustes.
+Estado de la entrega inicial: sin commit ni push, rama y HEAD conservados; 9 archivos de producción modificados, 2 clases de pruebas y esta carpeta de evidencia nuevas. Durante esa etapa se preservaron las capturas históricas regeneradas. En 7F.3 se retiraron; las nuevas salidas de pruebas van a target.
 
 Estado final con los ajustes: rama `fix/login-shell-ventanas`, HEAD `25f18824f45b89c7c5abdaf400db962acd7cfaa1`, sin commit, push ni staging. Se conservan los cambios originales de 5B y se añaden los archivos enumerados en la sección de ajustes. No hay cambios de otras etapas, permisos, persistencia, atajos, validación ni tablas. `git diff --check` sin errores. La evidencia adicional se depura por separado con el prefijo `ajustes-`; los logs anteriores se preservan.

@@ -1,5 +1,11 @@
 # Clientes y vehículos — etapa 6D de solo consulta
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 Implementación del 15/11/2026 (America/Lima). Rama obligatoria:
 `feature/clientes-vehiculos-consulta-6d`. Auditoría inicial: directorio correcto,
 HEAD `1fa029bf7ab3215262232c55822f4b3486674968`, árbol limpio. No se creó otra
@@ -111,7 +117,7 @@ preferida para evitar un bloque blanco alto junto a muchos vehículos.
 
 ## TDD y cobertura
 
-Los resultados y comandos reales se resumen en [evidencias.log](evidencias.log).
+Los resultados y comandos reales se resumen en [resumen histórico: evidencias.log](../cierre-academico-7f3/archivos-retirados.tsv).
 Las pruebas de autorización de ruta fallaron sobre el código original. Para el
 servicio inexistente se introdujo primero el contrato mínimo con operaciones
 pendientes: sus fallos no se presentan como una regresión del servicio previo.
@@ -165,8 +171,8 @@ Quedan pendientes la ejecución SQL real de estas proyecciones, conteos,
 límites/offset y planes de consulta sobre esa base; también la prueba manual con
 el contexto completo y datos autorizados. Ninguna exclusión se cuenta como GREEN.
 
-Capturas sintéticas: [Shell mínima](shell-960.png), [Shell maximizada](shell-0.png),
-[consulta ancha](clientes-1380.png) y [consulta estrecha](clientes-740.png).
+Capturas sintéticas: *(capturas retiradas en 7F.3)*
+*(capturas retiradas en 7F.3)*.
 
 ## Archivos y alcance reservado
 
@@ -190,13 +196,8 @@ preparar en el índice; sin commit ni push. Las evidencias previas se conservan.
 
 - `docs/arquitectura/mvc/diagrama-paquetes-mvc.puml`
 - `docs/arquitectura/mvc/README.md`
-- `docs/tdd/clientes-vehiculos-consulta-6d/clientes-1380.png`
-- `docs/tdd/clientes-vehiculos-consulta-6d/clientes-740.png`
-- `docs/tdd/clientes-vehiculos-consulta-6d/evidencias.log`
 - `docs/tdd/clientes-vehiculos-consulta-6d/matriz-permisos.md`
 - `docs/tdd/clientes-vehiculos-consulta-6d/README.md`
-- `docs/tdd/clientes-vehiculos-consulta-6d/shell-0.png`
-- `docs/tdd/clientes-vehiculos-consulta-6d/shell-960.png`
 - `src/main/java/com/gatrix/sistemaGatrix/controller/global/ShellController.java`
 - `src/main/java/com/gatrix/sistemaGatrix/controller/modulos/ClientesVehiculosController.java`
 - `src/main/java/com/gatrix/sistemaGatrix/model/repository/ClienteRepository.java`

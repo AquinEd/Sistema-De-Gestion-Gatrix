@@ -1,5 +1,11 @@
 # 7B.1 — Exportación CSV de Empleados
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 ## Auditoría y alcance
 
 Auditoría del 15/11/2026 (America/Lima), en `C:/Users/Eduardo/GitHub-Proyectos/sistemaGatrix`.
@@ -34,7 +40,7 @@ Primero se añadió EmpleadosCsvCeldaTest sin cambios de producción. Un adaptad
 La aserción exigía que la celda comenzara con comilla doble seguida de apóstrofo; para `=1+1` la implementación original devolvía `"=1+1"` y fallaba. Otras aserciones exigían que los saltos de línea de los datos no sobrevivieran como separadores físicos.
 
 Comando: `./mvnw.cmd test '-Dtest=EmpleadosCsvCeldaTest'`.
-Resultado: **37 casos, 28 fallos, 0 errores**; 22 fallos de neutralización y 6 de líneas físicas. Los nueve casos normales/null/vacío pasaban. Evidencia íntegra: [red.log](red.log).
+Resultado: **37 casos, 28 fallos, 0 errores**; 22 fallos de neutralización y 6 de líneas físicas. Los nueve casos normales/null/vacío pasaban. Evidencia íntegra: [resumen histórico: red.log](../cierre-academico-7f3/archivos-retirados.tsv).
 El nombre de paquete del test en RED era `controller`; tras la extracción se trasladó a `empleados.export` y el adaptador llama directamente a la misma responsabilidad, ahora sin reflexión.
 
 Un primer `mvnw -v` sin JAVA_HOME quedó sin salida y fue cancelado. Se diagnosticó aparte fijando Temurin 21; ese problema de entorno no cuenta como RED.
@@ -95,7 +101,7 @@ La extracción retira la serialización del controlador. El refactor posterior e
 | Regresión sin datasource | 635 casos: 630 aprobados, 5 omitidos, 0 fallos y 0 errores |
 | `git diff --check` | Sin incidencias |
 
-Evidencias de estas ejecuciones: [GREEN](green.log), [focalizadas](focalizadas.log), [refactor y JAR](refactor-jar.log), [compilación y empaquetado](package.log), [regresión](regresion.log). Los logs GREEN y posteriores son extractos reales de resúmenes Maven; los logs completos quedan en `target/7b1-*.log`.
+Evidencias de estas ejecuciones: [resumen histórico: GREEN](../cierre-academico-7f3/archivos-retirados.tsv), [resumen histórico: focalizadas](../cierre-academico-7f3/archivos-retirados.tsv), [resumen histórico: refactor y JAR](../cierre-academico-7f3/archivos-retirados.tsv), [resumen histórico: compilación y empaquetado](../cierre-academico-7f3/archivos-retirados.tsv), [resumen histórico: regresión](../cierre-academico-7f3/archivos-retirados.tsv). Los logs GREEN y posteriores son extractos reales de resúmenes Maven; los logs completos quedan en `target/7b1-*.log`.
 Los cinco omitidos de esta regresión son variantes de carga desde JAR de Almacén, Atención, búsqueda de cliente, Clientes/Vehículos y navegación, condicionadas a propiedades de JAR ausentes en ese comando. La prueba JAR de Empleados sí se ejecutó explícitamente antes, con éxito.
 
 Las pruebas de celda cubren los cuatro prefijos ASCII y de ancho completo, blancos Unicode, controles/invisibles iniciales, separadores/comillas, saltos de línea, null, vacío, Ñ, tildes y espacios legítimos. Las de documento verifican BOM en bytes, cabecera exacta, traducciones, DNI con ceros, inmutabilidad de la vista y ocho columnas mediante un lector pequeño que consume comillas duplicadas y exige cierre correcto de campos. No se añadió analizador externo.

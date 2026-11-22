@@ -1,5 +1,11 @@
 # Notificaciones interactivas · Etapa 5F
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 Rama `feature/notificaciones-interactivas`. Auditoría inicial sobre `1d3d4a3ffb2a25c37c7f2acdb6e951e8753c1dee`, árbol limpio.
 
 | Elemento | Antes | Después |
@@ -52,7 +58,7 @@ Con cada cargo, abrir la campana, recorrer las tarjetas con Tab y Espacio, actua
 - RED: 1 prueba, 1 fallo esperado. GREEN: 101 pruebas satisfactorias.
 - Refactor focalizado: 50 pruebas satisfactorias; incluye la carga desde JAR. Se creó un JAR temporal con views, css e images y se indicó `-Dgatrix.resourceJar=target/5f-recursos.jar` a la prueba.
 - Regresión: 456 casos, 455 satisfactorios y 1 condicionado a la propiedad del JAR. Ese caso pasó en la ejecución focalizada. Sin fallos ni errores en las ejecuciones finales.
-- Capturas revisadas: [ventana normal](notificaciones-normal.png) y [ventana maximizada](notificaciones-maximizada.png).
+- Capturas revisadas: *(capturas retiradas en 7F.3)*.
 - Vistas y estilos: notificaciones.fxml, shell.fxml, dialogos-gatrix.css.
 - Controladores: NotificacionesController, ShellController, AlmacenController y AtencionController.
 - Navegación: Navigator y el nuevo contrato DestinoNotificacion.
@@ -69,6 +75,6 @@ Actualizar reutiliza secondary-btn de general.css. El FXML previo tenía solo te
 
 Se amplió la regresión visual existente con CSS real para comprobar las tres selecciones, pérdida de foco, halo de foco, hover, cursor HAND, actualización de datos y conservación del filtro. Compilación con Java 21 y 42 pruebas focalizadas satisfactorias. Se revisaron visualmente las capturas nuevas de 900×600 y ventana maximizada. Se usa caracterización y regresión visual.
 
-Capturas de esta revisión: [normal](visual-ajustes-normal.png) y [maximizada](visual-ajustes-maximizada.png).
+Capturas de esta revisión: *(capturas retiradas en 7F.3)*.
 
 La regresión final en el escritorio Windows registró 456 casos, 455 satisfactorios y uno omitido por requerir la propiedad del JAR de recursos. Se excluyó el contexto PostgreSQL y la integración PostgreSQL explícita. El primer intento aislado quedó detenido en los diálogos nativos de cierre y se canceló antes de repetir en el escritorio. git diff --check pasó. Evidencias nuevas en 05-visual-focal.log y 06-visual-regresion.log. Se conservaron las capturas históricas de 5B.

@@ -1,4 +1,10 @@
 > NOTA HISTÓRICA 7D.2: las rutas antiguas de scripts citadas aquí se retiraron del árbol actual.
+
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
 > Se recuperan con `git show a3e1b60:RUTA`. Este informe conserva resultados de su etapa;
 > sus comandos ya no son instrucciones de instalación vigentes. Consultar el README principal
 > para los dos SQL académicos actuales. No existe actualización automatizada de bases antiguas.
@@ -56,7 +62,7 @@ Se escribieron seis pruebas del FXML y dos de observación de listas antes de im
 | 05-form-green.log | 18:29:11 | 8 aprobadas, 0 fallos/errores/omitidas, salida 0 |
 | 06-form-refactor.log | 18:30:14 | 90 aprobadas, 0 fallos/errores/omitidas, salida 0 |
 
-Incidencia real: root.lookup() no encontró controles del contenido de ScrollPane antes de crear su skin. Se corrigió el fixture para obtenerlos del namespace de FXMLLoader, sin cambiar aún el comportamiento de producción. Se preservan ambos intentos y la prueba original en 04-form-test-inicial.java.txt. Solo el reintento sin errores de infraestructura sustenta el RED conductual del segundo ciclo; dos escenarios ya estaban satisfechos por el comportamiento previo.
+Incidencia real: root.lookup() no encontró controles del contenido de ScrollPane antes de crear su skin. Se corrigió el fixture para obtenerlos del namespace de FXMLLoader, sin cambiar aún el comportamiento de producción. Ambos intentos quedan resumidos aquí; la copia original se retiró en 7F.3 y puede recuperarse en Git c1a219c. Solo el reintento sin errores de infraestructura sustenta el RED conductual del segundo ciclo; dos escenarios ya estaban satisfechos por el comportamiento previo.
 
 GREEN añadió los modos al formulario y la limpieza del listener de lista. REFACTOR eliminó una cellFactory redundante y simplificó imports; las pruebas se mantuvieron iguales desde el RED corregido.
 
@@ -109,11 +115,10 @@ Pruebas nuevas permanentes:
 
 AGENTS.md se actualizó con código ya existente/implementado: V4.4, Clock, V4.5, pruebas y sus límites, observeList y corrección de la sobrecarga de máscara de placa. No se declara una verificación independiente de PostgreSQL. mostrarError()/AlertManager sigue documentado como deuda futura y no se unificó en esta tarea.
 
-Los directorios 01-red/, 02-green/, 03-refactor/, 04-form-red/, 05-form-green/ y 06-form-refactor/ conservan las fuentes .java.txt y FXML de cada fase. Los diffs 01-a-02.diff, 02-a-03.diff, 04-a-05.diff y 05-a-06.diff proceden de git diff --no-index (salida 1 indica diferencias). Save-Snapshot.ps1 conserva los snapshots; Invoke-Phase.ps1 guarda stdout/stderr completos y añade comando, fecha y código de salida. El resumen de consola es deliberadamente breve.
+Las copias de fuentes por fase se retiraron en 7F.3; se conservan los cuatro diffs del ciclo, baseline y pruebas permanentes. Save-Snapshot.ps1 e Invoke-Phase.ps1 escriben nuevas salidas solo en target/evidencias.
 
-Para reproducir, usar una copia aislada del HEAD de baseline.txt. Colocar solo las fuentes de la fase correspondiente en sus rutas de paquetes, en orden. Los tests del segundo ciclo deben incorporarse a partir de 04-form-red; no dejar tests de fases posteriores al reproducir una fase anterior. Ejecutar el comando del ciclo sin sobrescribir los logs históricos. Las pruebas del calculador/servicio son idénticas entre RED, GREEN y REFACTOR; las del formulario son idénticas desde el RED corregido. Las pruebas JavaFX necesitan runtime gráfico local. Los logs se generaron realmente con Maven fuera del sandbox para acceder a Java y dependencias, sin mostrar ventanas ni conectar la aplicación a la base.
+Para ejecutar la regresión actual, usar las fuentes permanentes y los comandos de este informe con JDK 21 y entorno gráfico cuando corresponda. Para reconstruir RED históricos, recuperar en una copia aislada los archivos de esta etapa desde el padre de 7F.3 (c1a219c); baseline y diffs conservados orientan la secuencia. No sustituir producción en el árbol actual.
 
-SHA256SUMS.txt contiene hashes de logs, snapshots y diffs; permiten detectar cambios, no sustituyen una firma ni un sello de tiempo externo. Se buscaron credenciales y cadenas de conexión en todos los logs: no hay contraseñas ni cadenas JDBC.
 
 ## Comprobaciones manuales pendientes
 

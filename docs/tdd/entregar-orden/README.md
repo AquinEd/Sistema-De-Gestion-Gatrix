@@ -1,5 +1,11 @@
 # V4.4 — Entrega real del vehículo: evidencia TDD
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 Trabajo realizado el 24/10/2026, America/Lima (UTC-05:00), exclusivamente en feature/alertas-v4. La rama y el árbol limpio se comprobaron antes de editar. No se realizaron commits, cambios de rama, pull, merge, rebase, reset ni push.
 
 ## Objetivo y reglas
@@ -103,11 +109,10 @@ AGENTS.md, SQL, entidades, calculador y CSS de V4.3 permanecen sin cambios. No s
 
 ## Evidencia conservada y reproducción
 
-01-red/, 02-green/ y 03-refactor/ conservan snapshots completos de los dos servicios, repositorios, configuración y tests como .java.txt. 04-javafx/ conserva el controlador y el FXML finales. Las fuentes JUnit permanentes permanecen en src/test/java, siguiendo los paquetes.
+Las copias completas por fase se retiraron en 7F.3. Se conservan baseline, diffs reales, tablas RED–GREEN–REFACTOR y pruebas permanentes en src/test/java.
 
 01-a-02.diff y 02-a-03.diff son diferencias reales generadas con git diff --no-index entre snapshots. 04-javafx.diff muestra la integración respecto del HEAD inicial. El retorno 1 de git diff --no-index significa que existen diferencias, no un fallo de prueba. baseline.txt registra el HEAD y la rama de referencia.
 
-Para reproducir, usar una copia aislada de ese HEAD, colocar las fuentes de cada snapshot en sus paquetes y ejecutar el comando de la fase. Hacerlo en orden RED, GREEN, REFACTOR, sin sobrescribir estos logs históricos. Los archivos de pruebas son idénticos en las tres fases. SHA256SUMS.txt registra hashes de logs, snapshots y diffs; detecta cambios posteriores pero no es un sello de tiempo externo.
 
 ## Integración JavaFX y comprobaciones manuales pendientes
 

@@ -32,3 +32,11 @@ build/
 ### VS Code ###
 .vscode/
 /src/main/resources/application-dev.properties
+
+### Evidencia regenerable: conservar solo resúmenes revisados en docs ###
+*.log
+/docs/**/*.png
+/docs/**/*.jpg
+/docs/**/*.jpeg
+/docs/**/*.webp
+/docs/**/*.gif

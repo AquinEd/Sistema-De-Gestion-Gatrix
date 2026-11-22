@@ -1,5 +1,11 @@
 # 7F.2 — Tratamiento de errores y registros seguros
 
+> Limpieza documental 7F.3: se retiraron las capturas, logs crudos y copias
+> redundantes de evidencia. Los resultados de este informe son históricos; no
+> representan nuevas ejecuciones. Véase el [inventario con resultados resumidos](../cierre-academico-7f3/archivos-retirados.tsv).
+> Los nombres de archivos retirados que aparecen en el relato identifican el
+> registro original; no son archivos distribuidos ni requisitos de reproducción.
+
 19/11/2026, America/Lima. Preparación para revisión técnica y aceptación manual.
 
 ## Auditoría inicial y límites
@@ -112,7 +118,7 @@ Resultados y comandos exactos se completan en la sección de regresión y en evi
 | Compilación y package -DskipTests | Aprobados | JDK 21 y Wrapper, artefacto final |
 | Inspección JAR y diff --check | Aprobados | Recursos públicos idénticos; configuración privada ausente |
 
-La consolidación toma el último resultado completo de cada clase del barrido amplio y las repeticiones focales posteriores de UI, diagnóstico/concurrencia y JAR. LoggingSeguroTest añade un caso después de ese barrido. **No se suman 918 + 15 ni los RED/focales/repeticiones.** No se afirma que el último barrido de 918 terminara SUCCESS: tuvo la incidencia de fixture descrita y se reejecutó la clase afectada. Después se modificó únicamente el registro de fallos de presentación en FxRequest: se volvió a ejecutar la selección focal de diagnóstico/concurrencia y se empaquetó y verificó el JAR actualizado. Los resultados de esas selecciones se incorporan sin duplicar casos. [Casos finales](evidencias/casos-finales.tsv), [suites finales](evidencias/suites-finales.tsv) y [todos los intentos resumidos](evidencias/resultados.tsv).
+La consolidación toma el último resultado completo de cada clase del barrido amplio y las repeticiones focales posteriores de UI, diagnóstico/concurrencia y JAR. LoggingSeguroTest añade un caso después de ese barrido. **No se suman 918 + 15 ni los RED/focales/repeticiones.** No se afirma que el último barrido de 918 terminara SUCCESS: tuvo la incidencia de fixture descrita y se reejecutó la clase afectada. Después se modificó únicamente el registro de fallos de presentación en FxRequest: se volvió a ejecutar la selección focal de diagnóstico/concurrencia y se empaquetó y verificó el JAR actualizado. Los resultados de esas selecciones se incorporan sin duplicar casos. [resumen histórico: Casos finales](../cierre-academico-7f3/archivos-retirados.tsv), [suites finales](evidencias/suites-finales.tsv) y [todos los intentos resumidos](evidencias/resultados.tsv).
 
 Pasaron las validaciones 7C de límites, máscaras, edición, pago, registro y Word; GuardadoFormulario/FronteraGuardado; Acceso/Auth/Autorizacion/SesionInvalidadaUi/NavegacionPermisos; ComprobanteHistorico/Validacion/Exportacion; y FxThreadAudit/FxWriteAudit/FxConcurrency/FxProductoConcurrency/FxWordConcurrency. Se cargaron FXML reales con fábricas Spring parciales, incluidos los tres formularios con nuevo fx:id de botón. Los 21 casos de JAR incluyen recursos/clases, FXML/CSS/imágenes y exclusión de configuración privada. Tras el último ajuste de diagnóstico se repitieron los seis casos *JarIT sobre el JAR definitivo; los otros 15 casos condicionados a JAR pertenecen al barrido anterior. No se modificaron rutas, FXML, CSS o imágenes en ese último ajuste; la prueba del artefacto definitivo compara también todas las clases y recursos compilados. Son pruebas gráficas reales con servicios simulados, sin contexto JPA ni servidor PostgreSQL.
 
@@ -135,7 +141,7 @@ git diff --check
 
 Los RED solo se reproducen con las implementaciones originales correspondientes; con el código final se espera GREEN. Se ejecutó también la selección focal de 89 casos detallada arriba y las selecciones de intentos de [resultados.tsv](evidencias/resultados.tsv). Herramientas: [herramientas.txt](evidencias/herramientas.txt). Artefacto: target/sistemaGatrix-0.0.1-SNAPSHOT.jar, **71 833 935 bytes**, SHA-256 **198BBC28F7E70B50EAB39747E3A5348F71010A78BEC1E89E10C1E51F45D35A4A**. [Inspección explícita del JAR](evidencias/jar.txt).
 
-Siete capturas históricas fueron regeneradas por pruebas existentes. Se preservaron las salidas de cada intento en target/7f2-capturas-intento1, intento2 y capturas-finales, y se restauraron sus originales desde el respaldo previo. [Hashes de originales y regeneradas](evidencias/capturas-preservadas.tsv). No son una aceptación manual nueva. La comparación final de **652 archivos históricos rastreados** confirma que todos conservan sus bytes.
+Durante 7F.2 se regeneraron siete capturas y se preservaron los originales. La comparación histórica de 652 archivos entonces conservó sus bytes. En 7F.3 se retiraron todas las capturas y el manifiesto redundante; ese resultado de 7F.2 no se presenta como inventario actual.
 
 
 No se repiten las 42 IT PostgreSQL ni contextLoads ni el smoke de arranque real contra PostgreSQL: no se modificaron transacciones, consultas, repositorios, reglas de persistencia, exportación o esquema. El único cambio de entidad excluye un campo de toString y no altera el mapeo. Se cubren la presentación y los límites de commit con dobles y las pruebas existentes; **no** se atribuye a esos dobles rollback físico ni un commit incierto real. El arnés 7F.1 se conserva intacto: su guarda no autoriza esta rama y no se evade ni se cambia de rama para ejecutarlo. Si la revisión amplía el alcance a persistencia, deberá prepararse una ejecución autorizada del arnés efímero.
@@ -164,7 +170,7 @@ Usar solo una instalación académica aislada y autorizada, con datos sintético
 - La consola segura resume mensajes de infraestructura: para diagnóstico profundo se necesita reproducción aislada; no activar logs de parámetros sobre datos reales.
 - El respaldo de AlmacenAvisos evita un segundo diálogo tras fallo parcial, pero una avería del propio sistema de alertas puede impedir mostrarlo. Queda diagnóstico seguro.
 - Se mantienen las deudas de edición concurrente de catálogo, volumen de listados, rango histórico de Atención y experiencia de instalación de 7F.1/AGENTS.md.
-- **Conservar como evidencia TDD**: informes, casos finales, matrices, resúmenes de pruebas, capturas e identidad/apagado de clústeres de 7F.1 y etapas previas. No se borró ni reescribió su evidencia.
+- La política de conservación de 7F.2 se sustituyó por decisión del propietario en 7F.3: permanecen informes, matrices y resúmenes; capturas, logs y reportes duplicados se retiraron sin cambiar resultados históricos.
 - **Candidatos a revisión en 7F.3**, sin borrar aquí: logs repetidos de intentos/compilación bajo target/7f2-*, reportes Surefire crudos, respaldos de capturas bajo target/7f2-historico, JAR y directorios efímeros ya detenidos de etapas previas. Separar capturas regeneradas de sus originales. No decidir eliminación solo por nombre o antigüedad.
 
 ## Archivos y estado Git
