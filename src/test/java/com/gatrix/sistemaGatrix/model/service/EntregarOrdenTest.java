@@ -33,7 +33,7 @@ class EntregarOrdenTest {
     void preparar() {
         ordenes = mock(OrdenAtencionRepository.class);
         pagos = mock(PagoRepository.class);
-        PagoService finanzas = new PagoService(pagos, mock(MetodoPagoRepository.class), ordenes, mock(AccesoService.class));
+        PagoService finanzas = new PagoService(pagos, mock(MetodoPagoRepository.class), ordenes, mock(AccesoService.class), java.time.Clock.systemUTC());
         servicio = new AtencionService(ordenes, mock(DetalleOrdenRepository.class),
                 mock(EmpleadoRepository.class), mock(ClienteRepository.class),
                 mock(VehiculoRepository.class), mock(ServicioRepository.class),

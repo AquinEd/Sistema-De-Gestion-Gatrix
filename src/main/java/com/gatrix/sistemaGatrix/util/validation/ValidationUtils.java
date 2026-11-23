@@ -186,6 +186,12 @@ public final class ValidationUtils {
         }));
     }
 
+    /** Cantidades: rechaza la edición completa sin reinterpretar signos ni separadores. */
+    public static void applyIntegerMask(TextField field, int maxLength) {
+        field.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().matches("[0-9]{0," + maxLength + "}") ? change : null));
+    }
+
     public static void applyTelefonoMask(TextField field) {
         applyNumericMask(field, 9);
     }

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.dialogos.ReporteIngresosController"
+           styleClass="dialog-overlay,dialog-size-content" alignment="CENTER">
+    <VBox fx:id="reporte" prefWidth="620" maxWidth="620" maxHeight="-Infinity" styleClass="dialog-card,dialog-card-padding" spacing="14">
+        <Label text="Reportes de ingresos" styleClass="dialog-title"/>
+        <Label text="Pagos confirmados de Gatrix Carwash. Selecciona un período para exportar todos sus ingresos." wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="muted"/>
+        <HBox spacing="16">
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                <Label text="Período"/>
+                <ComboBox fx:id="tipo" maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                <Label text="Formato"/>
+                <ComboBox fx:id="formato" maxWidth="Infinity"/>
+            </VBox>
+        </HBox>
+        <HBox spacing="16">
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                <Label text="Fecha de referencia / inicio"/>
+                <DatePicker fx:id="desde" maxWidth="Infinity"/>
+                <Label fx:id="desdeError" styleClass="field-error-message" wrapText="true"
+                       minHeight="36" prefHeight="36" maxWidth="Infinity" visible="false"/>
+            </VBox>
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                <Label text="Fin del rango (inclusive)"/>
+                <DatePicker fx:id="hasta" maxWidth="Infinity"/>
+                <Label fx:id="hastaError" styleClass="field-error-message" wrapText="true"
+                       minHeight="36" prefHeight="36" maxWidth="Infinity" visible="false"/>
+            </VBox>
+        </HBox>
+        <Label fx:id="rangoError" styleClass="field-error-message" wrapText="true" minHeight="22" visible="false"/>
+        <Label fx:id="periodoAplicado" wrapText="true"/>
+        <Label text="El reporte incluye todos los métodos de pago. La búsqueda y los filtros de la tabla de Finanzas no se aplican a este documento." wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="muted"/>
+        <Label fx:id="estado" wrapText="true"/>
+        <HBox alignment="CENTER_RIGHT" spacing="9">
+            <Button text="Cerrar" onAction="#cerrar" styleClass="secondary-btn"/>
+            <Button fx:id="generar" text="Guardar reporte" onAction="#exportar" styleClass="primary-btn,purple-btn"/>
+        </HBox>
+    </VBox>
+</StackPane>

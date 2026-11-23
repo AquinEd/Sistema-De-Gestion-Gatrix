@@ -12,6 +12,15 @@ Los módulos son Dashboard, Atención, Clientes y vehículos (consulta), Mis
 Atenciones (operario), Almacén, Finanzas y Empleados/usuarios. Consulta la
 [matriz de permisos](docs/seguridad/permisos.md) para las operaciones por cargo.
 
+Finanzas permite exportar ingresos confirmados a PDF o Excel mediante
+**Reportes de ingresos PDF / Excel**: diario, semanal (lunes a domingo), mensual
+o rango inclusivo. El reporte usa la fecha del pago y todos los métodos, con zona
+de negocio America/Lima; sus filtros se eligen en el diálogo de reporte.
+Empleados conserva **Exportar** para CSV y añade **Excel XLSX** con la misma lista
+filtrada y columnas, disponible para administrador vigente. La generación PDF/XLSX
+se realiza en segundo plano. Consulta el [informe de 8.1](docs/tdd/reportes-exportaciones-8-1/README.md)
+para pruebas, licencias y aceptación manual pendiente.
+
 ## Instalación de la base de datos con pgAdmin
 
 Requisitos: Java 21 (JDK para compilar), PostgreSQL (validado con 18.3 en 7F.1), pgAdmin y

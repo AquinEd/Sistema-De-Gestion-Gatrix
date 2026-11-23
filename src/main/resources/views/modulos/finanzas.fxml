@@ -35,6 +35,9 @@
             </HBox>
 
             <!-- Filtros funcionales (sin abrir la ventana de filtros genérica). -->
+            <HBox alignment="CENTER_RIGHT">
+                <Button text="Reportes de ingresos PDF / Excel" onAction="#reportes" styleClass="fin-action-outline"/>
+            </HBox>
             <VBox spacing="8" styleClass="fin-filter-card">
                 <FlowPane alignment="CENTER_LEFT" hgap="10" vgap="9">
                     <VBox spacing="4">

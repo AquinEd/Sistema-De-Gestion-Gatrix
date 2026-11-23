@@ -1,0 +1,28 @@
+Reportes de Gatrix - dependencias de distribución
+
+Apache PDFBox 3.0.8 y FontBox 3.0.8
+Copyright The Apache Software Foundation y contribuyentes.
+Licencia Apache License, Version 2.0.
+https://pdfbox.apache.org/
+https://www.apache.org/licenses/LICENSE-2.0
+
+El JAR de distribución conserva los JAR originales con sus META-INF/LICENSE
+y META-INF/NOTICE. No se ha modificado PDFBox ni FontBox.
+
+Fuente Liberation Sans Regular
+Se carga del recurso org/apache/pdfbox/resources/ttf/LiberationSans-Regular.ttf
+del propio JAR de PDFBox y se incorpora por subconjunto en los PDF.
+Digitized data copyright (c) 2010 Google Corporation,
+with Reserved Font Arimo, Tinos and Cousine.
+Copyright (c) 2012 Red Hat, Inc., with Reserved Font Name Liberation.
+SIL Open Font License, Version 1.1 (26 February 2007).
+El texto completo y los avisos originales se conservan en META-INF/LICENSE
+de pdfbox-3.0.8.jar dentro de BOOT-INF/lib.
+https://openfontlicense.org/
+
+Apache POI OOXML 5.4.1
+Licencia Apache License, Version 2.0; sus avisos y los de las dependencias
+se conservan en sus JAR originales incluidos en BOOT-INF/lib.
+https://poi.apache.org/
+
+No se distribuyen fuentes comerciales ni se requieren fuentes del sistema.

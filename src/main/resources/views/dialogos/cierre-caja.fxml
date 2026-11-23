@@ -4,8 +4,8 @@
 <?import javafx.scene.layout.*?>
 
 <StackPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gatrix.sistemaGatrix.controller.dialogos.CierreCajaController"
-           styleClass="dialog-overlay" alignment="CENTER">
-    <VBox maxWidth="520" styleClass="dialog-card,dialog-card-padding" spacing="12">
+           styleClass="dialog-overlay,dialog-size-content" alignment="CENTER">
+    <VBox prefWidth="520" maxWidth="520" maxHeight="-Infinity" styleClass="dialog-card,dialog-card-padding" spacing="12">
         <Label text="Cerrar caja" styleClass="dialog-title"/>
         <Label text="Saldo actual" styleClass="dialog-subtitle"/>
         <Label fx:id="saldo" text="S/ 0.00" styleClass="dialog-balance"/>

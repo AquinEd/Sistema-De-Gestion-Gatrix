@@ -30,6 +30,23 @@ public class EmpleadoGestionService {
     private final SesionManager sesionManager;
     private final AccesoService accesoService;
 
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NEVER)
+    public void exportarXlsx(List<EmpleadoVista> filtrados, java.nio.file.Path destino,
+                            boolean reemplazar, Usuario actor, java.util.function.BooleanSupplier vistaVigente)
+            throws java.io.IOException {
+        if (destino == null) return;
+        Runnable validar = () -> {
+            if (actor == null || sesionManager.getUsuarioActual() != actor)
+                throw new com.gatrix.sistemaGatrix.security.AccesoDenegadoException("La sesión de la lista cambió.");
+            verificarAdministrador();
+            if (!vistaVigente.getAsBoolean()) throw new java.util.concurrent.CancellationException("La vista se cerró.");
+        };
+        validar.run();
+        var copia = List.copyOf(filtrados);
+        com.gatrix.sistemaGatrix.util.export.PublicadorArchivo.publicar(destino, reemplazar,
+                temporal -> new com.gatrix.sistemaGatrix.empleados.export.EmpleadosXlsx().escribir(temporal, copia), validar);
+    }
+
     public record EmpleadoVista(
             Integer idEmpleado,
             String dni,

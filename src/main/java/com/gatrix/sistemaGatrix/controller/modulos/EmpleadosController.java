@@ -54,7 +54,10 @@ public class EmpleadosController {
     private final EmpleadoGestionService empleadoGestionService;
     private final AlertManager alertManager;
     private final FxExecutor executor;
-    private FxRequest consulta, detalle;
+    private FxRequest consulta, detalle, exportacion;
+    private com.gatrix.sistemaGatrix.model.entity.Usuario identidadLista;
+    private final java.util.concurrent.atomic.AtomicBoolean vistaVigente = new java.util.concurrent.atomic.AtomicBoolean(true);
+    @FXML private Button btnExcel;
     @FXML private Button btnRefrescar;
 
     @FXML private TextField buscar;
@@ -89,7 +92,10 @@ public class EmpleadosController {
         consulta = new FxRequest(executor);
         btnRefrescar.textProperty().bind(javafx.beans.binding.Bindings.when(consulta.busyProperty()).then("Cargando…").otherwise("Refrescar"));
         detalle = new FxRequest(executor);
-        WindowUtil.onDiscard(empMain, () -> { consulta.close(); detalle.close(); });
+        exportacion = new FxRequest(executor);
+        btnExcel.disableProperty().bind(exportacion.busyProperty().or(consulta.busyProperty()));
+        btnExcel.textProperty().bind(javafx.beans.binding.Bindings.when(exportacion.busyProperty()).then("Generando…").otherwise("Excel XLSX"));
+        WindowUtil.onDiscard(empMain, () -> { vistaVigente.set(false); consulta.close(); detalle.close(); exportacion.close(); });
         filtroEstado.getItems().setAll("Todos", "Activos", "Inactivos", "Con usuario", "Sin usuario");
         filtroEstado.setValue("Todos");
         empMain.widthProperty().addListener((o, anterior, actual) -> distribuirPaneles(actual.doubleValue()));
@@ -208,7 +214,8 @@ public class EmpleadosController {
         lblResultados.setText("Cargando empleados…");
         detalle.discard();
         var servicio = empleadoGestionService;
-        consulta.read(servicio::listarEmpleados, this::presentar, e -> {
+        var identidadConsulta = executor.identidadActual();
+        consulta.read(servicio::listarEmpleados, resultado -> { identidadLista = identidadConsulta; presentar(resultado); }, e -> {
             if (Navigator.tratarAutorizacion(e)) { presentar(List.of()); return; }
             lblResultados.setText("No se pudieron cargar los empleados. Usa Refrescar.");
             mostrarAlerta("No se pudo actualizar Empleados", ErroresSeguros.mensaje(e, "No se pudo consultar la información. Usa Refrescar para volver a cargarla."));
@@ -479,6 +486,30 @@ public class EmpleadosController {
             fila.getStyleClass().add("emp-client-row");
             listaAtenciones.getChildren().add(fila);
         }
+    }
+
+    @FXML private void exportarExcel() {
+        if (exportacion.isBusy() || consulta.isBusy() || !vistaVigente.get()) return;
+        var datos = List.copyOf(filtrados);
+        var actor = identidadLista;
+        FileChooser selector = new FileChooser();
+        selector.setTitle("Exportar empleados a Excel");
+        selector.setInitialFileName("gatrix-empleados.xlsx");
+        selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel XLSX", "*.xlsx"));
+        File archivo = selector.showSaveDialog(tabla.getScene().getWindow());
+        if (archivo == null) return;
+        var destino = archivo.toPath();
+        boolean reemplazar = Files.exists(destino);
+        if (reemplazar && !alertManager.confirmar(tabla.getScene().getWindow(), "Reemplazar archivo",
+                "El archivo ya existe. ¿Deseas reemplazarlo por la exportación terminada?")) return;
+        var servicio = empleadoGestionService;
+        var vigente = vistaVigente;
+        exportacion.read(() -> { servicio.exportarXlsx(datos, destino, reemplazar, actor, vigente::get); return true; },
+                ok -> alertManager.informacion(tabla.getScene().getWindow(), "Exportación terminada", "Se guardó el archivo Excel de empleados."),
+                error -> {
+                    if (Navigator.tratarAutorizacion(error) || error instanceof java.util.concurrent.CancellationException) return;
+                    mostrarAlerta("Error al exportar", "No se pudo guardar el archivo Excel. Comprueba el destino y vuelve a intentarlo.");
+                });
     }
 
     @FXML private void exportar() {

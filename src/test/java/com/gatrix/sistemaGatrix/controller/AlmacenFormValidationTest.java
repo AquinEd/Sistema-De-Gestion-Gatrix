@@ -393,19 +393,50 @@ class AlmacenFormValidationTest {
         });
     }
 
+    @Test void cantidadesRechazanPegadoAmbiguoSinCambiarSeleccion() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture()) {
+                var p = f.producto();
+                var m = f.movimiento();
+                for (var campo : List.of(p.texto("stock"), p.texto("minimo"), m.texto("cantidad"))) {
+                    campo.setText("1234");
+                    campo.selectRange(1, 3);
+                    for (String entrada : List.of("-5", "+5", "1,5", "1.5", " 5 ", "a12b")) {
+                        campo.replaceSelection(entrada);
+                        assertEquals("1234", campo.getText(), entrada);
+                        assertEquals(1, campo.getSelection().getStart());
+                        assertEquals(3, campo.getCaretPosition());
+                    }
+                }
+            }
+        });
+    }
+
+    @Test void caracterizacion81EdicionCompletaEnCadaCampoNumerico() throws Exception {
+        enFx(() -> {
+            try (var f = new Fixture()) {
+                var p = f.producto();
+                var m = f.movimiento();
+                for (var campo : List.of(p.texto("stock"), p.texto("minimo"), m.texto("cantidad")))
+                    MascarasNumericas81.entero(campo);
+                MascarasNumericas81.decimal(p.texto("costo"));
+            }
+        });
+    }
+
     @Test void mascarasConservanPegadoCompletoYLimites() throws Exception {
         enFx(() -> {
             try (var f = new Fixture()) {
                 var p = f.producto();
                 p.texto("stock").replaceText(0, 0, "a12b");
-                assertEquals("12", p.texto("stock").getText());
+                assertEquals("", p.texto("stock").getText());
                 p.texto("stock").setText("12345678901");
-                assertEquals("12", p.texto("stock").getText());
+                assertEquals("", p.texto("stock").getText());
                 p.texto("costo").setText("1.234");
                 assertEquals("", p.texto("costo").getText());
                 var m = f.movimiento();
                 m.texto("cantidad").replaceText(0, 0, "a12b");
-                assertEquals("12", m.texto("cantidad").getText());
+                assertEquals("", m.texto("cantidad").getText());
             }
         });
     }

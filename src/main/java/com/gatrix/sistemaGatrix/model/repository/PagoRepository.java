@@ -14,6 +14,17 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public interface PagoRepository extends JpaRepository<Pago, Integer> {
+    @Query("""
+            select new com.gatrix.sistemaGatrix.finanzas.reportes.IngresoReporte(
+                p.idPago, p.ordenAtencion.idOrden, p.fechaHora, m.nombre, p.monto, p.nroOperacion)
+            from Pago p join p.metodoPago m
+            where p.estadoPago = :estado and p.fechaHora >= :desde and p.fechaHora < :hasta
+            order by p.fechaHora, p.idPago
+            """)
+    List<com.gatrix.sistemaGatrix.finanzas.reportes.IngresoReporte> consultarIngresos(
+            @Param("estado") EstadoPago estado, @Param("desde") LocalDateTime desde,
+            @Param("hasta") LocalDateTime hasta);
+
     @Query("select coalesce(sum(p.monto), 0) from Pago p where p.estadoPago = :estado")
     BigDecimal sumarPorEstado(@Param("estado") EstadoPago estado);
 

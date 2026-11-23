@@ -25,6 +25,7 @@ public class PagoService {
     private final MetodoPagoRepository metodoPagoRepository;
     private final OrdenAtencionRepository ordenAtencionRepository;
     private final AccesoService accesoService;
+    private final java.time.Clock clock;
 
     public List<Pago> listarPagos() {
         accesoService.verificarAcceso(Modulo.FINANZAS);
@@ -67,7 +68,7 @@ public class PagoService {
 
     public BigDecimal totalIngresosHoy() {
         accesoService.verificarAcceso(Modulo.DASHBOARD);
-        LocalDate hoy = LocalDate.now();
+        LocalDate hoy = LocalDate.now(clock.withZone(com.gatrix.sistemaGatrix.finanzas.reportes.PeriodoReporte.ZONA));
 
         return pagoRepository.sumarEnPeriodo(EstadoPago.CONFIRMADO,
                 hoy.atStartOfDay(), hoy.plusDays(1).atStartOfDay());
@@ -110,6 +111,7 @@ public class PagoService {
                 .orElseThrow(() -> new IllegalArgumentException("El método de pago ya no existe."));
 
         Pago pago = Pago.builder()
+                .fechaHora(java.time.LocalDateTime.now(clock.withZone(com.gatrix.sistemaGatrix.finanzas.reportes.PeriodoReporte.ZONA)))
                 .ordenAtencion(orden)
                 .metodoPago(metodo)
                 .monto(orden.getTotal())

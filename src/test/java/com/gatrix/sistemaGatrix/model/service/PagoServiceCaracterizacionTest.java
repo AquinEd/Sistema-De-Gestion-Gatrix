@@ -21,7 +21,8 @@ class PagoServiceCaracterizacionTest {
     final MetodoPagoRepository metodos = mock(MetodoPagoRepository.class);
     final OrdenAtencionRepository ordenes = mock(OrdenAtencionRepository.class);
     final AccesoService acceso = mock(AccesoService.class);
-    final PagoService service = new PagoService(pagos, metodos, ordenes, acceso);
+    final PagoService service = new PagoService(pagos, metodos, ordenes, acceso,
+            java.time.Clock.fixed(java.time.Instant.parse("2027-01-01T03:00:00Z"),java.time.ZoneOffset.UTC));
     final OrdenAtencion orden = OrdenAtencion.builder().idOrden(2).estado(EstadoOrden.FINALIZADA)
             .total(new BigDecimal("27.50")).build();
     final MetodoPago metodo = MetodoPago.builder().idMetodo(1).nombre("Efectivo").build();
@@ -48,6 +49,14 @@ class PagoServiceCaracterizacionTest {
         secuencia.verify(pagos).save(pago);
         secuencia.verify(ordenes).save(orden);
         verifyNoMoreInteractions(acceso, ordenes, pagos, metodos);
+    }
+
+    @Test void nuevoPagoYResumenHoyUsanLimaAunqueElRelojEsteEnUtc() {
+        var pago = service.registrarPago(orden, metodo, null);
+        assertEquals(java.time.LocalDateTime.of(2026,12,31,22,0),pago.getFechaHora());
+        service.totalIngresosHoy();
+        verify(pagos).sumarEnPeriodo(EstadoPago.CONFIRMADO,
+                java.time.LocalDate.of(2026,12,31).atStartOfDay(),java.time.LocalDate.of(2027,1,1).atStartOfDay());
     }
 
     @Test void rechazaPagoDuplicadoSinEscrituras() {

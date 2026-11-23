@@ -287,6 +287,17 @@ class AlmacenUxFiltrosTest {
         });
     }
 
+    @Test void caracterizacion81DeAmbosExtremosEnterosYDecimales() throws Exception {
+        fx(() -> {
+            try (var f = new Vista()) {
+                clearInvocations(f.servicio, f.jdbc);
+                for (var id : List.of("stockDesde", "stockHasta")) MascarasNumericas81.entero(f.texto(id));
+                for (var id : List.of("costoDesde", "costoHasta")) MascarasNumericas81.decimal(f.texto(id));
+                verifyNoInteractions(f.servicio, f.jdbc);
+            }
+        });
+    }
+
     @Test void estadoYProveedorConservanMarcadorSinRegistrarSinColision() throws Exception {
         fx(() -> {
             try (var f = new Vista()) {
