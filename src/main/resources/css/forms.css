@@ -11,6 +11,14 @@
     -fx-padding: 36;
 }
 
+/* El error del DatePicker debe prevalecer sobre su borde normal y enfocado. */
+.dialog-size-content .date-picker.field-error,
+.dialog-size-content .date-picker.field-error:focused {
+    -fx-border-color: #d83e45;
+    -fx-border-width: 2;
+    -fx-background-color: #fef2f2;
+}
+
 .dialog-card {
     -fx-background-color: white;
     -fx-background-radius: 20;

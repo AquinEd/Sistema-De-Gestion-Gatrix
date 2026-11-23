@@ -786,6 +786,11 @@ public class FinanzasController {
                 c -> ((CierreCajaController) c).configure(pagoService.totalIngresos()));
     }
 
+    @FXML
+    private void reportes() {
+        DialogManager.show("/views/dialogos/reporte-ingresos.fxml", c -> {});
+    }
+
     private String formatearEstado(EstadoPago estado) {
         if (estado == null) {
             return "Pendiente";

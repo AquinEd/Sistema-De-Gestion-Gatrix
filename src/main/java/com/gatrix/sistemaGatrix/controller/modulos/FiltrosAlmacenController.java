@@ -73,8 +73,8 @@ public class FiltrosAlmacenController {
 
     @FXML
     public void initialize() {
-        ValidationUtils.applyNumericMask(stockDesde, 10);
-        ValidationUtils.applyNumericMask(stockHasta, 10);
+        ValidationUtils.applyIntegerMask(stockDesde, 10);
+        ValidationUtils.applyIntegerMask(stockHasta, 10);
         costoDesde.setTextFormatter(new TextFormatter<>(c ->
                 c.getControlNewText().matches("[0-9]{0,10}([\\.,][0-9]{0,2})?") ? c : null));
         costoHasta.setTextFormatter(new TextFormatter<>(c ->

@@ -13,6 +13,7 @@ import javafx.scene.paint.Color;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.stage.Screen;
 import lombok.Setter;
 import org.springframework.context.ApplicationContext;
 
@@ -53,11 +54,6 @@ public final class DialogManager {
             StyleManager.applyForms(scene);
 
             dialog.setScene(scene);
-            dialog.setX(owner.getX());
-            dialog.setY(owner.getY());
-            dialog.setWidth(width);
-            dialog.setHeight(height);
-
             if (controller instanceof DialogController dc) {
                 dc.setDialogStage(dialog);
             }
@@ -71,6 +67,29 @@ public final class DialogManager {
                 return null;
             }
 
+            if (root.getStyleClass().contains("dialog-size-content")) {
+                // Opt-in para los tres diálogos compactos. Los formularios grandes conservan
+                // su viewport anterior hasta revisar su desplazamiento y descarte.
+                root.applyCss();
+                var pantalla = Screen.getScreensForRectangle(owner.getX(), owner.getY(),
+                        owner.getWidth(), owner.getHeight()).stream().findFirst().orElse(Screen.getPrimary());
+                var limites = pantalla.getVisualBounds();
+                width = Math.min(root.prefWidth(-1), limites.getWidth() - 48);
+                height = Math.min(root.prefHeight(width), limites.getHeight() - 48);
+                dialog.setWidth(width);
+                dialog.setHeight(height);
+                dialog.setMinWidth(width);
+                dialog.setMinHeight(height);
+                dialog.setX(Math.max(limites.getMinX(), Math.min(owner.getX() + (owner.getWidth() - width) / 2,
+                        limites.getMaxX() - width)));
+                dialog.setY(Math.max(limites.getMinY(), Math.min(owner.getY() + (owner.getHeight() - height) / 2,
+                        limites.getMaxY() - height)));
+            } else {
+                dialog.setX(owner.getX());
+                dialog.setY(owner.getY());
+                dialog.setWidth(width);
+                dialog.setHeight(height);
+            }
             dialog.show();
 
             Animator.overlayIn(root);

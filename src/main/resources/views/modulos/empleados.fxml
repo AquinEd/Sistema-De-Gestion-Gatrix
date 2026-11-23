@@ -4,197 +4,205 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
-<ScrollPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.gatrix.sistemaGatrix.controller.modulos.EmpleadosController"
-            fitToWidth="true" hbarPolicy="NEVER"
-            styleClass="page-scroll,emp-scroll"
-            stylesheets="@../../css/finanzas.css,@../../css/empleados.css">
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll,emp-scroll" stylesheets="@../../css/finanzas.css,@../../css/empleados.css" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/17.0.12" fx:controller="com.gatrix.sistemaGatrix.controller.modulos.EmpleadosController">
     <content>
         <VBox spacing="14" styleClass="emp-page">
             <HBox alignment="CENTER_LEFT" spacing="10">
                 <VBox spacing="4">
-                    <Label text="Empleados" styleClass="emp-page-title"/>
-                    <Label text="Gestiona los datos de tus empleados y sus cuentas de acceso."
-                           styleClass="emp-subtitle"/>
+                    <Label styleClass="emp-page-title" text="Empleados" />
+                    <Label styleClass="emp-subtitle" text="Gestiona los datos de tus empleados y sus cuentas de acceso." />
                 </VBox>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Button onAction="#exportar" text="Exportar" styleClass="emp-btn-light"/>
-                <Button onAction="#nuevoEmpleado" text="+  Registrar empleado" styleClass="emp-btn-blue"/>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button onAction="#exportar" styleClass="emp-btn-light" text="Exportar a CSV" />
+                <Button fx:id="btnExcel" onAction="#exportarExcel" styleClass="emp-btn-light" text="Exportar a Excel XLSX" />
+                <Button onAction="#nuevoEmpleado" styleClass="emp-btn-blue" text="+  Registrar empleado" />
             </HBox>
 
             <GridPane hgap="10">
                 <columnConstraints>
-                    <ColumnConstraints percentWidth="25"/>
-                    <ColumnConstraints percentWidth="25"/>
-                    <ColumnConstraints percentWidth="25"/>
-                    <ColumnConstraints percentWidth="25"/>
+                    <ColumnConstraints percentWidth="25" />
+                    <ColumnConstraints percentWidth="25" />
+                    <ColumnConstraints percentWidth="25" />
+                    <ColumnConstraints percentWidth="25" />
                 </columnConstraints>
                 <HBox alignment="CENTER_LEFT" spacing="10" styleClass="emp-stat-card">
                     <StackPane styleClass="emp-stat-icon,emp-stat-blue">
-                        <ImageView fitWidth="19" fitHeight="19" preserveRatio="true">
-                            <image><Image url="@../../images/icons/gatrix/users-blue.png"/></image>
+                        <ImageView fitHeight="19" fitWidth="19" preserveRatio="true">
+                            <image><Image url="@../../images/icons/gatrix/users-blue.png" /></image>
                         </ImageView>
                     </StackPane>
                     <VBox spacing="3">
-                        <Label text="Total de empleados" styleClass="emp-stat-caption"/>
+                        <Label styleClass="emp-stat-caption" text="Total de empleados" />
                         <HBox alignment="BASELINE_LEFT" spacing="5">
-                            <Label fx:id="mTotal" text="0" styleClass="emp-stat-value"/>
-                            <Label text="Registrados" styleClass="emp-stat-foot"/>
+                            <Label fx:id="mTotal" styleClass="emp-stat-value" text="0" />
+                            <Label styleClass="emp-stat-foot" text="Registrados" />
                         </HBox>
                     </VBox>
                 </HBox>
-                <HBox GridPane.columnIndex="1" alignment="CENTER_LEFT" spacing="10" styleClass="emp-stat-card">
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="emp-stat-card" GridPane.columnIndex="1">
                     <StackPane styleClass="emp-stat-icon,emp-stat-green">
-                        <ImageView fitWidth="19" fitHeight="19" preserveRatio="true">
-                            <image><Image url="@../../images/icons/gatrix/check-green.png"/></image>
+                        <ImageView fitHeight="19" fitWidth="19" preserveRatio="true">
+                            <image><Image url="@../../images/icons/gatrix/check-green.png" /></image>
                         </ImageView>
                     </StackPane>
                     <VBox spacing="3">
-                        <Label text="Empleados activos" styleClass="emp-stat-caption"/>
+                        <Label styleClass="emp-stat-caption" text="Empleados activos" />
                         <HBox alignment="BASELINE_LEFT" spacing="5">
-                            <Label fx:id="mActivos" text="0" styleClass="emp-stat-value"/>
-                            <Label text="Activos" styleClass="emp-stat-foot"/>
+                            <Label fx:id="mActivos" styleClass="emp-stat-value" text="0" />
+                            <Label styleClass="emp-stat-foot" text="Activos" />
                         </HBox>
                     </VBox>
                 </HBox>
-                <HBox GridPane.columnIndex="2" alignment="CENTER_LEFT" spacing="10" styleClass="emp-stat-card">
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="emp-stat-card" GridPane.columnIndex="2">
                     <StackPane styleClass="emp-stat-icon,emp-stat-blue">
-                        <ImageView fitWidth="19" fitHeight="19" preserveRatio="true">
-                            <image><Image url="@../../images/icons/gatrix/user-blue.png"/></image>
+                        <ImageView fitHeight="19" fitWidth="19" preserveRatio="true">
+                            <image><Image url="@../../images/icons/gatrix/user-blue.png" /></image>
                         </ImageView>
                     </StackPane>
                     <VBox spacing="3">
-                        <Label text="Con usuario asociado" styleClass="emp-stat-caption"/>
+                        <Label styleClass="emp-stat-caption" text="Con usuario asociado" />
                         <HBox alignment="BASELINE_LEFT" spacing="5">
-                            <Label fx:id="mConCuenta" text="0" styleClass="emp-stat-value"/>
-                            <Label text="Acceso vinculado" styleClass="emp-stat-foot"/>
+                            <Label fx:id="mConCuenta" styleClass="emp-stat-value" text="0" />
+                            <Label styleClass="emp-stat-foot" text="Acceso vinculado" />
                         </HBox>
                     </VBox>
                 </HBox>
-                <HBox GridPane.columnIndex="3" alignment="CENTER_LEFT" spacing="10" styleClass="emp-stat-card">
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="emp-stat-card" GridPane.columnIndex="3">
                     <StackPane styleClass="emp-stat-icon,emp-stat-amber">
-                        <ImageView fitWidth="19" fitHeight="19" preserveRatio="true">
-                            <image><Image url="@../../images/icons/gatrix/user-gray.png"/></image>
+                        <ImageView fitHeight="19" fitWidth="19" preserveRatio="true">
+                            <image><Image url="@../../images/icons/gatrix/user-gray.png" /></image>
                         </ImageView>
                     </StackPane>
                     <VBox spacing="3">
-                        <Label text="Sin usuario" styleClass="emp-stat-caption"/>
+                        <Label styleClass="emp-stat-caption" text="Sin usuario" />
                         <HBox alignment="BASELINE_LEFT" spacing="5">
-                            <Label fx:id="mSinCuenta" text="0" styleClass="emp-stat-value"/>
-                            <Label text="Sin acceso al sistema" styleClass="emp-stat-foot"/>
+                            <Label fx:id="mSinCuenta" styleClass="emp-stat-value" text="0" />
+                            <Label styleClass="emp-stat-foot" text="Sin acceso al sistema" />
                         </HBox>
                     </VBox>
                 </HBox>
+            <rowConstraints>
+               <RowConstraints />
+            </rowConstraints>
             </GridPane>
 
             <!-- Patrón CSS de filtros 5G.1; solo acciones propias de Empleados. -->
             <HBox alignment="BOTTOM_LEFT" spacing="10" styleClass="fin-filter-card">
-                <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
-                    <Label text="Buscar empleado" styleClass="fin-field-label" labelFor="$buscar"/>
+                <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
+                    <Label styleClass="fin-field-label" text="Buscar empleado" />
                     <HBox alignment="CENTER_LEFT" spacing="6" styleClass="fin-search">
-                        <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
-                            <image><Image url="@../../images/icons/gatrix/search-gray.png"/></image>
+                        <ImageView fitHeight="16" fitWidth="16" preserveRatio="true">
+                            <image><Image url="@../../images/icons/gatrix/search-gray.png" /></image>
                         </ImageView>
-                        <TextField fx:id="buscar" promptText="Nombre, DNI, código o nombre de usuario"
-                                   minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="buscar" maxWidth="Infinity" minWidth="0" promptText="Nombre, DNI, código o nombre de usuario" HBox.hgrow="ALWAYS" />
                     </HBox>
                 </VBox>
                 <VBox spacing="4">
-                    <Label text="Estado del empleado" styleClass="fin-field-label" labelFor="$filtroEstado"/>
-                    <ComboBox fx:id="filtroEstado" minWidth="160" prefWidth="160" styleClass="fin-field"/>
+                    <Label styleClass="fin-field-label" text="Estado del empleado" />
+                    <ComboBox fx:id="filtroEstado" minWidth="160" prefWidth="160" styleClass="fin-field" />
                 </VBox>
-                <Button fx:id="btnLimpiar" onAction="#limpiar" text="Limpiar" styleClass="fin-clear-btn">
-                    <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/x-gray.png"/></image></ImageView></graphic>
+                <Button fx:id="btnLimpiar" onAction="#limpiar" styleClass="fin-clear-btn" text="Limpiar">
+                    <graphic><ImageView fitHeight="16" fitWidth="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/x-gray.png" /></image></ImageView></graphic>
                 </Button>
-                <Button fx:id="btnRefrescar" onAction="#refrescar" text="Refrescar" styleClass="fin-refresh-btn">
-                    <graphic><ImageView fitWidth="16" fitHeight="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/refresh-purple.png"/></image></ImageView></graphic>
+                <Button fx:id="btnRefrescar" onAction="#refrescar" styleClass="fin-refresh-btn" text="Refrescar">
+                    <graphic><ImageView fitHeight="16" fitWidth="16" preserveRatio="true"><image><Image url="@../../images/icons/gatrix/refresh-purple.png" /></image></ImageView></graphic>
                 </Button>
             </HBox>
 
             <GridPane fx:id="empMain" hgap="12" vgap="12">
                 <columnConstraints>
-                    <ColumnConstraints percentWidth="69"/>
-                    <ColumnConstraints percentWidth="31"/>
+                    <ColumnConstraints percentWidth="69" />
+                    <ColumnConstraints percentWidth="31" />
                 </columnConstraints>
                 <VBox fx:id="empTableCard" spacing="0" styleClass="emp-table-card">
                     <HBox alignment="CENTER_LEFT" spacing="8" styleClass="emp-card-heading">
-                        <Label text="Listado de empleados" styleClass="emp-section-title"/>
-                        <Label fx:id="lblResultados" text="0 registros" styleClass="emp-count-pill"/>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="Selecciona un empleado" styleClass="emp-small-muted"/>
+                        <Label styleClass="emp-section-title" text="Listado de empleados" />
+                        <Label fx:id="lblResultados" styleClass="emp-count-pill" text="0 registros" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label styleClass="emp-small-muted" text="Selecciona un empleado" />
                     </HBox>
-                    <TableView fx:id="tabla" prefHeight="415" minHeight="415"
-                               fixedCellSize="46" VBox.vgrow="ALWAYS" styleClass="emp-table,gatrix-selection-table">
+                    <TableView fx:id="tabla" fixedCellSize="46" minHeight="415" prefHeight="415" styleClass="emp-table,gatrix-selection-table" VBox.vgrow="ALWAYS">
                         <placeholder>
-                            <Label text="No hay empleados que coincidan con los filtros." styleClass="emp-small-muted"/>
+                            <Label styleClass="emp-small-muted" text="No hay empleados que coincidan con los filtros." />
                         </placeholder>
                         <columns>
-                            <TableColumn fx:id="colEmpleado" text="Empleado" prefWidth="190" minWidth="150"/>
-                            <TableColumn fx:id="colCargo" text="Cargo" prefWidth="105" minWidth="80"/>
-                            <TableColumn fx:id="colEstado" text="Estado" prefWidth="82" minWidth="70"/>
-                            <TableColumn fx:id="colAcceso" text="Usuario de acceso" prefWidth="125" minWidth="90"/>
-                            <TableColumn fx:id="colAcciones" text="Acciones" prefWidth="84" minWidth="75"/>
+                            <TableColumn fx:id="colEmpleado" minWidth="150" prefWidth="190" text="Empleado" />
+                            <TableColumn fx:id="colCargo" minWidth="80" prefWidth="105" text="Cargo" />
+                            <TableColumn fx:id="colEstado" minWidth="70" prefWidth="82" text="Estado" />
+                            <TableColumn fx:id="colAcceso" minWidth="90" prefWidth="125" text="Usuario de acceso" />
+                            <TableColumn fx:id="colAcciones" minWidth="75" prefWidth="84" text="Acciones" />
                         </columns>
                     </TableView>
                     <HBox alignment="CENTER_LEFT" spacing="8" styleClass="emp-pagination">
-                        <Label fx:id="lblRango" text="Mostrando 0 empleados" styleClass="emp-small-muted"/>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Button fx:id="btnAnterior" onAction="#anterior" text="‹" styleClass="emp-page-button"/>
-                        <Label fx:id="lblPagina" text="1 / 1" styleClass="emp-page-indicator"/>
-                        <Button fx:id="btnSiguiente" onAction="#siguiente" text="›" styleClass="emp-page-button"/>
+                        <Label fx:id="lblRango" styleClass="emp-small-muted" text="Mostrando 0 empleados" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnAnterior" onAction="#anterior" styleClass="emp-page-button" text="‹" />
+                        <Label fx:id="lblPagina" styleClass="emp-page-indicator" text="1 / 1" />
+                        <Button fx:id="btnSiguiente" onAction="#siguiente" styleClass="emp-page-button" text="›" />
                     </HBox>
                 </VBox>
 
-                <VBox fx:id="empDetailCard" GridPane.columnIndex="1" spacing="12" styleClass="emp-detail-card">
+                <VBox fx:id="empDetailCard" spacing="12" styleClass="emp-detail-card" GridPane.columnIndex="1">
                     <HBox alignment="CENTER_LEFT" styleClass="emp-detail-heading">
-                        <Label text="Empleado seleccionado" styleClass="emp-section-title"/>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="ⓘ" styleClass="emp-small-muted"/>
+                        <Label styleClass="emp-section-title" text="Empleado seleccionado" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label styleClass="emp-small-muted" text="ⓘ" />
                     </HBox>
                     <HBox alignment="CENTER_LEFT" spacing="12" styleClass="emp-profile-row">
-                        <Label text="👤" styleClass="emp-avatar-lg"/>
+                        <Label styleClass="emp-avatar-lg" text="👤" />
                         <VBox spacing="4">
-                            <Label fx:id="detalleNombre" text="Selecciona un empleado" wrapText="true" styleClass="emp-detail-name"/>
-                            <Label fx:id="detalleCodigo" text="" styleClass="emp-small-muted"/>
+                            <Label fx:id="detalleNombre" styleClass="emp-detail-name" text="Selecciona un empleado" wrapText="true" />
+                            <Label fx:id="detalleCodigo" styleClass="emp-small-muted" text="" />
                         </VBox>
                     </HBox>
-                    <GridPane hgap="6" vgap="9" styleClass="emp-detail-summary">
+                    <GridPane hgap="6" styleClass="emp-detail-summary" vgap="9">
                         <columnConstraints>
-                            <ColumnConstraints percentWidth="54"/>
-                            <ColumnConstraints percentWidth="46"/>
+                            <ColumnConstraints percentWidth="54" />
+                            <ColumnConstraints percentWidth="46" />
                         </columnConstraints>
-                        <Label text="Cargo" styleClass="emp-small-muted"/>
-                        <Label fx:id="detalleCargo" GridPane.columnIndex="1" text="—" styleClass="emp-detail-value" wrapText="true"/>
-                        <Label text="DNI" GridPane.rowIndex="1" styleClass="emp-small-muted"/>
-                        <Label fx:id="detalleDni" GridPane.columnIndex="1" GridPane.rowIndex="1" text="—" styleClass="emp-detail-value"/>
-                        <Label text="Estado" GridPane.rowIndex="2" styleClass="emp-small-muted"/>
-                        <Label fx:id="detalleEstado" GridPane.columnIndex="1" GridPane.rowIndex="2" text="—" styleClass="emp-detail-value"/>
+                        <Label styleClass="emp-small-muted" text="Cargo" />
+                        <Label fx:id="detalleCargo" styleClass="emp-detail-value" text="—" wrapText="true" GridPane.columnIndex="1" />
+                        <Label styleClass="emp-small-muted" text="DNI" GridPane.rowIndex="1" />
+                        <Label fx:id="detalleDni" styleClass="emp-detail-value" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <Label styleClass="emp-small-muted" text="Estado" GridPane.rowIndex="2" />
+                        <Label fx:id="detalleEstado" styleClass="emp-detail-value" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <rowConstraints>
+                     <RowConstraints />
+                     <RowConstraints />
+                     <RowConstraints />
+                  </rowConstraints>
                     </GridPane>
-                    <Separator/>
-                    <Label text="Usuario de acceso asociado" styleClass="emp-detail-subheading"/>
+                    <Separator />
+                    <Label styleClass="emp-detail-subheading" text="Usuario de acceso asociado" />
                     <GridPane hgap="6" vgap="10">
                         <columnConstraints>
-                            <ColumnConstraints percentWidth="47"/>
-                            <ColumnConstraints percentWidth="53"/>
+                            <ColumnConstraints percentWidth="47" />
+                            <ColumnConstraints percentWidth="53" />
                         </columnConstraints>
-                        <Label text="Cuenta" styleClass="emp-small-muted"/>
-                        <Label fx:id="detalleUsuario" GridPane.columnIndex="1" text="—" styleClass="emp-detail-value" wrapText="true"/>
-                        <Label text="Estado de cuenta" GridPane.rowIndex="1" styleClass="emp-small-muted"/>
-                        <Label fx:id="detalleEstadoCuenta" GridPane.columnIndex="1" GridPane.rowIndex="1" text="—" styleClass="emp-detail-value" wrapText="true"/>
+                        <Label styleClass="emp-small-muted" text="Cuenta" />
+                        <Label fx:id="detalleUsuario" styleClass="emp-detail-value" text="—" wrapText="true" GridPane.columnIndex="1" />
+                        <Label styleClass="emp-small-muted" text="Estado de cuenta" GridPane.rowIndex="1" />
+                        <Label fx:id="detalleEstadoCuenta" styleClass="emp-detail-value" text="—" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                  <rowConstraints>
+                     <RowConstraints />
+                     <RowConstraints />
+                  </rowConstraints>
                     </GridPane>
                     <VBox spacing="4" styleClass="emp-last-access">
-                        <Label text="Último acceso" styleClass="emp-small-muted"/>
-                        <Label fx:id="detalleAcceso" text="—" wrapText="true" styleClass="emp-detail-value"/>
+                        <Label styleClass="emp-small-muted" text="Último acceso" />
+                        <Label fx:id="detalleAcceso" styleClass="emp-detail-value" text="—" wrapText="true" />
                     </VBox>
-                    <Separator/>
-                    <Label text="Clientes atendidos recientemente" styleClass="emp-detail-subheading" wrapText="true"/>
+                    <Separator />
+                    <Label styleClass="emp-detail-subheading" text="Clientes atendidos recientemente" wrapText="true" />
                     <VBox fx:id="listaAtenciones" spacing="6">
-                        <Label text="Selecciona un empleado para ver sus atenciones." styleClass="emp-small-muted" wrapText="true"/>
+                        <Label styleClass="emp-small-muted" text="Selecciona un empleado para ver sus atenciones." wrapText="true" />
                     </VBox>
-                    <Region VBox.vgrow="ALWAYS"/>
-                    <Button fx:id="btnEditarSeleccionado" onAction="#editarSeleccionado" text="✎  Ver / editar empleado"
-                            maxWidth="Infinity" styleClass="emp-btn-light,emp-full-button"/>
+                    <Region VBox.vgrow="ALWAYS" />
+                    <Button fx:id="btnEditarSeleccionado" maxWidth="Infinity" onAction="#editarSeleccionado" styleClass="emp-btn-light,emp-full-button" text="✎  Ver / editar empleado" />
                 </VBox>
+            <rowConstraints>
+               <RowConstraints />
+            </rowConstraints>
             </GridPane>
         </VBox>
     </content>

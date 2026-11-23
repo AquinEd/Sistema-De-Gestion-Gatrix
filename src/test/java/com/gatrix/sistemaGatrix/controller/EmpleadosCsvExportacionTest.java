@@ -23,7 +23,8 @@ class EmpleadosCsvExportacionTest {
     @BeforeAll static void iniciarFx() throws Exception { iniciar(); }
 
     private static void exportar(EmpleadosFiltrosTest.Vista v) {
-        v.root.lookupAll(".button").stream().filter(n -> n instanceof Button b && b.getText().equals("Exportar"))
+        v.root.lookupAll(".button").stream().filter(n -> n instanceof Button b
+                        && (b.getText().equals("Exportar") || b.getText().equals("Exportar a CSV")))
                 .map(n -> (Button)n).findFirst().orElseThrow().fire();
     }
 

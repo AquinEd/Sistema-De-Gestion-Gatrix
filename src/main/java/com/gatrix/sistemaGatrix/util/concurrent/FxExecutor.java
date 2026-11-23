@@ -28,6 +28,9 @@ public final class FxExecutor implements AutoCloseable {
 
     public void execute(Runnable trabajo) { pool.execute(trabajo); }
 
+    /** Identidad a asociar con una instantánea presentada por la vista. No almacena permisos. */
+    public com.gatrix.sistemaGatrix.model.entity.Usuario identidadActual() { return sesion.getUsuarioActual(); }
+
     <T> Callable<T> conIdentidad(Callable<T> trabajo) {
         var actor = sesion.getUsuarioActual();
         return () -> {

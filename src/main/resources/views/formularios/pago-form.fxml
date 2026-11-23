@@ -5,8 +5,8 @@
 
 <StackPane xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.gatrix.sistemaGatrix.controller.formularios.PagoFormController"
-           styleClass="dialog-overlay">
-    <VBox maxWidth="650" styleClass="dialog-card">
+           styleClass="dialog-overlay,dialog-size-content">
+    <VBox prefWidth="650" maxWidth="650" maxHeight="-Infinity" styleClass="dialog-card">
         <VBox spacing="4" styleClass="dialog-header">
             <Label text="Registrar pago" styleClass="dialog-title"/>
             <Label text="Selecciona una orden finalizada y registra su método de pago."

@@ -53,7 +53,7 @@ public class MovimientoInventarioController implements DialogController {
     public void initialize() {
         tipo.getItems().setAll(TipoMovimiento.values());
         producto.getItems().setAll(productoService.listarProductos());
-        ValidationUtils.applyNumericMask(cantidad, 10);
+        ValidationUtils.applyIntegerMask(cantidad, 10);
         producto.setCellFactory(lista -> new ListCell<>() {
             @Override protected void updateItem(Producto p, boolean empty) {
                 super.updateItem(p, empty);

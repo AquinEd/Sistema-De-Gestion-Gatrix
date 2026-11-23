@@ -64,8 +64,8 @@ public class ProductoFormController implements DialogController {
         Set<String> categorias = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         categorias.addAll(List.of("Químicos", "Accesorios", "Consumibles", "Herramientas"));
         categoria.getItems().setAll(categorias);
-        ValidationUtils.applyNumericMask(stock, 10);
-        ValidationUtils.applyNumericMask(minimo, 10);
+        ValidationUtils.applyIntegerMask(stock, 10);
+        ValidationUtils.applyIntegerMask(minimo, 10);
         costo.setTextFormatter(new TextFormatter<>(c ->
                 c.getControlNewText().matches("[0-9]{0,10}([\\.,][0-9]{0,2})?") ? c : null));
         configurarValidacion();
